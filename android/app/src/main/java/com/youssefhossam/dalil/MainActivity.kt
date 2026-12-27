@@ -126,6 +126,9 @@ class MainActivity : Activity() {
     private val accentBlueDeep = DivePalette.SKY_DEEP
     private val accentGreen = DivePalette.SEA
     private val accentRed = DivePalette.CORAL_DEEP
+    private var updateBusy = false
+    private var updateApk: java.io.File? = null
+    private var updateNote: String? = null
     private val dialogTheme = android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
 
     override fun attachBaseContext(newBase: Context) {
@@ -1188,13 +1191,57 @@ class MainActivity : Activity() {
                 text = getString(R.string.update_title, latest); textSize = 16f
                 setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
             }, lp(bottom = 4))
-            addView(setupDetail(getString(R.string.update_desc)), lp(bottom = 10))
-            addView(pillButton(getString(R.string.update_button), accentBlue) {
-                // The patch path installs directly; anything unexpected inside opens the full download instead.
-                prefs.latestVersion?.let { version -> scope.launch { UpdateInstaller.update(this@MainActivity, version) } }
-            })
-            addView(setupLink(getString(R.string.btn_not_now)) { prefs.laterVersion = latest; renderUpdateCard() }, lp(top = 6))
+            addView(setupDetail(updateNote ?: getString(R.string.update_desc)), lp(bottom = 10))
+            val ready = updateApk
+            when {
+                updateBusy -> addView(setupDetail(getString(R.string.update_preparing)), lp(bottom = 6))
+                ready != null -> addView(pillButton(getString(R.string.update_install_now), accentBlue) {
+                    if (!UpdateInstaller.install(this@MainActivity, ready)) {
+                        updateNote = getString(R.string.update_allow_install)
+                        renderUpdateCard()
+                    }
+                })
+                else -> addView(pillButton(getString(R.string.update_button), accentBlue) {
+                    prefs.latestVersion?.let { version -> startUpdate(version) }
+                })
+            }
+            addView(setupLink(getString(R.string.btn_not_now)) {
+                prefs.laterVersion = latest; updateApk = null; updateNote = null; renderUpdateCard()
+            }, lp(top = 6))
         }, lp(bottom = 14))
+    }
+
+    /**
+     * Downloads the delta and checks it, then leaves the card on an explicit install step so the user
+     * always sees what happened and can press the system installer themselves.
+     */
+    private fun startUpdate(version: String) {
+        if (updateBusy) return
+        updateBusy = true
+        updateNote = null
+        renderUpdateCard()
+        scope.launch {
+            val result = UpdateInstaller.prepare(this@MainActivity, version) { }
+            updateBusy = false
+            when (result) {
+                is UpdateInstaller.Result.Ready -> {
+                    updateApk = result.apk
+                    updateNote = null
+                    if (!UpdateInstaller.install(this@MainActivity, result.apk)) {
+                        updateNote = getString(R.string.update_allow_install)
+                    }
+                }
+                is UpdateInstaller.Result.Permission -> {
+                    updateApk = result.apk
+                    updateNote = getString(R.string.update_allow_install)
+                }
+                is UpdateInstaller.Result.Full -> {
+                    updateApk = null
+                    updateNote = getString(R.string.update_fallback)
+                }
+            }
+            renderUpdateCard()
+        }
     }
 
     private fun batteryTipCard() = card().apply {

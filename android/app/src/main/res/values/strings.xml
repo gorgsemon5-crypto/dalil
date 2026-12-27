@@ -450,4 +450,8 @@
     <string name="hint_model_id">Model id</string>
     <string name="about_title">About Dalil</string>
     <string name="about_developer">Developed by Youssef Hossam Ezzeldin</string>
+    <string name="update_preparing">Preparing the update…</string>
+    <string name="update_install_now">Install update</string>
+    <string name="update_allow_install">Allow Dalil to install apps, then tap Install update.</string>
+    <string name="update_fallback">Could not build the update inside the app, so the full download opened instead.</string>
 </resources>

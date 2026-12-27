@@ -450,4 +450,8 @@
     <string name="hint_model_id">معرّف الموديل</string>
     <string name="about_title">عن دليل</string>
     <string name="about_developer">المطور: يوسف حسام عزالدين</string>
+    <string name="update_preparing">بنجهّز التحديث…</string>
+    <string name="update_install_now">ثبّت التحديث</string>
+    <string name="update_allow_install">اسمح لدليل بتثبيت التطبيقات، وبعدين اضغط ثبّت التحديث.</string>
+    <string name="update_fallback">مش قادر أجهّز التحديث جوه التطبيق، فتحتلك التحميل الكامل.</string>
 </resources>
