@@ -32,6 +32,7 @@ import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
@@ -126,9 +127,6 @@ class MainActivity : Activity() {
     private val accentBlueDeep = DivePalette.SKY_DEEP
     private val accentGreen = DivePalette.SEA
     private val accentRed = DivePalette.CORAL_DEEP
-    private var updateBusy = false
-    private var updateApk: java.io.File? = null
-    private var updateNote: String? = null
     private val dialogTheme = android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
 
     override fun attachBaseContext(newBase: Context) {
@@ -770,6 +768,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         AgentService.onStateChanged = { runOnUiThread { refresh() } }
+        UpdateInstaller.listener = { runOnUiThread { renderUpdateCard() } }
         memory.load()
         continueRestriction()
         refresh()
@@ -778,6 +777,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         AgentService.onStateChanged = null
+        UpdateInstaller.listener = null
         super.onPause()
     }
 
@@ -1182,8 +1182,9 @@ class MainActivity : Activity() {
     private fun renderUpdateCard() {
         updateBox.removeAllViews()
         val latest = prefs.latestVersion
-        val show = Updates.isNewer(latest, BuildConfig.VERSION_NAME) && prefs.laterVersion != latest &&
-            AgentService.instance?.sessionOn != true
+        val state = UpdateInstaller.state
+        val show = (Updates.isNewer(latest, BuildConfig.VERSION_NAME) || state.phase != UpdateInstaller.Phase.Idle) &&
+            prefs.laterVersion != latest && AgentService.instance?.sessionOn != true
         updateBox.visibility = if (show) View.VISIBLE else View.GONE
         if (!show) return
         updateBox.addView(card().apply {
@@ -1191,58 +1192,59 @@ class MainActivity : Activity() {
                 text = getString(R.string.update_title, latest); textSize = 16f
                 setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
             }, lp(bottom = 4))
-            addView(setupDetail(updateNote ?: getString(R.string.update_desc)), lp(bottom = 10))
-            val ready = updateApk
-            when {
-                updateBusy -> addView(setupDetail(getString(R.string.update_preparing)), lp(bottom = 6))
-                ready != null -> addView(pillButton(getString(R.string.update_install_now), accentBlue) {
-                    if (!UpdateInstaller.install(this@MainActivity, ready)) {
-                        updateNote = getString(R.string.update_allow_install)
-                        renderUpdateCard()
-                    }
-                })
-                else -> addView(pillButton(getString(R.string.update_button), accentBlue) {
-                    prefs.latestVersion?.let { version -> startUpdate(version) }
-                })
+            when (state.phase) {
+                UpdateInstaller.Phase.Downloading, UpdateInstaller.Phase.Verifying -> {
+                    addView(setupDetail(if (state.phase == UpdateInstaller.Phase.Verifying) {
+                        getString(R.string.update_verifying)
+                    } else {
+                        getString(
+                            R.string.update_progress,
+                            megabytes(state.done),
+                            if (state.total > 0) megabytes(state.total) else "?",
+                            (state.fraction * 100).toInt(),
+                        )
+                    }), lp(bottom = 8))
+                    addView(ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
+                        max = 1000
+                        progress = (state.fraction * 1000).toInt()
+                        isIndeterminate = state.phase == UpdateInstaller.Phase.Verifying || state.total <= 0
+                    }, lp(bottom = 8))
+                    addView(setupLink(getString(R.string.update_cancel)) { UpdateInstaller.cancel() })
+                }
+                UpdateInstaller.Phase.Ready, UpdateInstaller.Phase.NeedsPermission -> {
+                    addView(setupDetail(if (state.phase == UpdateInstaller.Phase.NeedsPermission) {
+                        getString(R.string.update_allow_install)
+                    } else {
+                        getString(R.string.update_ready)
+                    }), lp(bottom = 10))
+                    val apk = state.apk
+                    if (apk != null) addView(pillButton(getString(R.string.update_install_now), accentBlue) {
+                        if (!UpdateInstaller.install(this@MainActivity, apk)) renderUpdateCard()
+                    })
+                }
+                UpdateInstaller.Phase.Failed -> {
+                    addView(setupDetail(state.note ?: getString(R.string.update_failed_net)), lp(bottom = 10))
+                    addView(pillButton(getString(R.string.update_retry), accentBlue) {
+                        prefs.latestVersion?.let { UpdateInstaller.start(this@MainActivity, it) }
+                    })
+                    addView(setupLink(getString(R.string.update_open_link)) {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Updates.APK_URL)))
+                    }, lp(top = 6))
+                }
+                UpdateInstaller.Phase.Idle -> {
+                    addView(setupDetail(getString(R.string.update_desc)), lp(bottom = 10))
+                    addView(pillButton(getString(R.string.update_button), accentBlue) {
+                        prefs.latestVersion?.let { UpdateInstaller.start(this@MainActivity, it) }
+                    })
+                }
             }
             addView(setupLink(getString(R.string.btn_not_now)) {
-                prefs.laterVersion = latest; updateApk = null; updateNote = null; renderUpdateCard()
+                prefs.laterVersion = latest; UpdateInstaller.cancel(); renderUpdateCard()
             }, lp(top = 6))
         }, lp(bottom = 14))
     }
 
-    /**
-     * Downloads the delta and checks it, then leaves the card on an explicit install step so the user
-     * always sees what happened and can press the system installer themselves.
-     */
-    private fun startUpdate(version: String) {
-        if (updateBusy) return
-        updateBusy = true
-        updateNote = null
-        renderUpdateCard()
-        scope.launch {
-            val result = UpdateInstaller.prepare(this@MainActivity, version) { }
-            updateBusy = false
-            when (result) {
-                is UpdateInstaller.Result.Ready -> {
-                    updateApk = result.apk
-                    updateNote = null
-                    if (!UpdateInstaller.install(this@MainActivity, result.apk)) {
-                        updateNote = getString(R.string.update_allow_install)
-                    }
-                }
-                is UpdateInstaller.Result.Permission -> {
-                    updateApk = result.apk
-                    updateNote = getString(R.string.update_allow_install)
-                }
-                is UpdateInstaller.Result.Full -> {
-                    updateApk = null
-                    updateNote = getString(R.string.update_fallback)
-                }
-            }
-            renderUpdateCard()
-        }
-    }
+    private fun megabytes(bytes: Long): String = String.format(java.util.Locale.US, "%.1f MB", bytes / 1048576.0)
 
     private fun batteryTipCard() = card().apply {
         addView(TextView(this@MainActivity).apply {

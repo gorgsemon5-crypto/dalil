@@ -7,71 +7,122 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import okhttp3.Request
 import java.io.File
 
 /**
- * Prepares the newest release for installation. It prefers the patch built from the version installed
- * here, checks the rebuilt APK against the published SHA-256 and against the installed signing
- * certificate, and falls back to the full APK whenever anything does not add up.
+ * Downloads an update inside the app, verifies it and hands it to the system installer.
+ *
+ * It prefers the patch built from the version installed here and falls back to the full APK when the
+ * patch is missing, does not fit or fails a check. Nothing here opens a browser: the download runs in
+ * the app, reports its progress, and can be cancelled.
  */
 object UpdateInstaller {
     private const val MANIFEST = "update.json"
 
-    /** What the caller should show and do next. */
-    sealed class Result {
-        /** A verified APK is on disk and the installer can be opened. */
-        data class Ready(val apk: File) : Result()
+    enum class Phase { Idle, Downloading, Verifying, Ready, NeedsPermission, Failed }
 
-        /** A verified APK is on disk, but Android has not allowed Dalil to install apps yet. */
-        data class Permission(val apk: File) : Result()
-
-        /** Nothing usable could be built, so the browser download was opened instead. */
-        data class Full(val reason: String) : Result()
+    /** Everything the update card needs to draw itself. */
+    data class State(
+        val phase: Phase = Phase.Idle,
+        val done: Long = 0,
+        val total: Long = 0,
+        val note: String? = null,
+        val apk: File? = null,
+    ) {
+        val fraction: Float get() = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
     }
 
-    /** Builds the update off the main thread and reports a short progress label as it goes. */
-    suspend fun prepare(context: Context, latest: String, onProgress: (String) -> Unit): Result =
-        withContext(Dispatchers.IO) {
-            val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-            val manifest = runCatching { fetchText("${Updates.RELEASE_BASE}/$MANIFEST") }
-                .getOrNull()?.let(UpdateManifestParser::parse)
-            if (manifest != null && manifest.version == latest &&
-                UpdateManifestParser.patchFits(manifest, BuildConfig.VERSION_NAME)
-            ) {
-                val built = runCatching {
-                    onProgress("patch")
-                    val patch = File(dir, manifest.patchAsset!!)
-                    download("${Updates.RELEASE_BASE}/${manifest.patchAsset}", patch)
-                    check(Patch.hex(Patch.sha256(patch)) == manifest.patchSha256) { "patch digest" }
-                    val rebuilt = File(dir, "Dalil-${manifest.version}.apk")
-                    val digest = Patch.apply(File(context.applicationInfo.sourceDir), patch, rebuilt)
-                        ?: error("patch does not fit this build")
-                    check(Patch.hex(digest) == manifest.sha256) { "rebuilt digest" }
-                    check(sameSignature(context, rebuilt)) { "signature" }
-                    patch.delete()
-                    rebuilt
-                }.getOrNull()
-                if (built != null) {
-                    onProgress("ready")
-                    return@withContext if (canInstall(context)) Result.Ready(built) else Result.Permission(built)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var job: Job? = null
+    private var dir: File? = null
+
+    @Volatile
+    var state: State = State()
+        private set
+
+    /** The screen listens while it is visible; the download itself does not depend on it. */
+    @Volatile
+    var listener: ((State) -> Unit)? = null
+
+    private fun publish(next: State) {
+        state = next
+        listener?.invoke(next)
+    }
+
+    fun start(context: Context, latest: String) {
+        if (job?.isActive == true) return
+        val app = context.applicationContext
+        val work = File(app.cacheDir, "updates").apply { mkdirs() }
+        dir = work
+        publish(State(Phase.Downloading))
+        job = scope.launch {
+            try {
+                run(app, work, latest)
+            } catch (t: Throwable) {
+                if (job?.isCancelled == true) {
+                    publish(State(Phase.Idle))
+                } else {
+                    publish(State(Phase.Failed, note = t.message))
                 }
             }
-            // No patch, a patch for another version, or anything unexpected: the full APK, as before.
-            onProgress("full")
-            val opened = runCatching {
-                context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(Updates.APK_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }.isSuccess
-            Result.Full(if (opened) "browser" else "no browser")
+        }
+    }
+
+    fun cancel() {
+        job?.cancel()
+        dir?.listFiles()?.forEach { it.delete() }
+        publish(State(Phase.Idle))
+    }
+
+    private suspend fun run(app: Context, work: File, latest: String) {
+        val manifest = runCatching { fetchText("${Updates.RELEASE_BASE}/$MANIFEST") }
+            .getOrNull()?.let(UpdateManifestParser::parse)
+
+        if (manifest != null && manifest.version == latest &&
+            UpdateManifestParser.patchFits(manifest, BuildConfig.VERSION_NAME)
+        ) {
+            val built = runCatching {
+                val patch = File(work, manifest.patchAsset!!)
+                download("${Updates.RELEASE_BASE}/${manifest.patchAsset}", patch)
+                publish(State(Phase.Verifying, total = 1, done = 1))
+                check(Patch.hex(Patch.sha256(patch)) == manifest.patchSha256) { "patch digest" }
+                val rebuilt = File(work, "Dalil-${manifest.version}.apk")
+                val digest = Patch.apply(File(app.applicationInfo.sourceDir), patch, rebuilt)
+                    ?: error("patch does not fit this build")
+                check(Patch.hex(digest) == manifest.sha256) { "rebuilt digest" }
+                check(sameSignature(app, rebuilt)) { "signature" }
+                patch.delete()
+                rebuilt
+            }.getOrNull()
+            if (built != null) {
+                ready(app, built)
+                return
+            }
         }
 
+        // The full APK, still inside the app.
+        val apk = File(work, "Dalil-${latest}.apk")
+        download(Updates.APK_URL, apk)
+        publish(State(Phase.Verifying, total = 1, done = 1))
+        val expected = manifest?.takeIf { it.version == latest }?.sha256
+        if (expected != null) check(Patch.hex(Patch.sha256(apk)) == expected) { "download digest" }
+        check(sameSignature(app, apk)) { "signature" }
+        ready(app, apk)
+    }
+
+    private fun ready(app: Context, apk: File) {
+        publish(State(if (canInstall(app)) Phase.Ready else Phase.NeedsPermission, apk = apk,
+            total = 1, done = 1))
+    }
+
     /** True when Android lets this app hand an APK to the package installer. */
-    fun canInstall(context: Context): Boolean =
-        context.packageManager.canRequestPackageInstalls()
+    fun canInstall(context: Context): Boolean = context.packageManager.canRequestPackageInstalls()
 
     /** The system screen where the user allows Dalil to install apps. */
     fun openInstallPermission(context: Context) {
@@ -107,14 +158,38 @@ object UpdateInstaller {
             response.body.string()
         }
 
-    private fun download(url: String, into: File) {
-        Http.auth.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            if (!response.isSuccessful) error("HTTP ${response.code}")
-            into.outputStream().use { out -> response.body.byteStream().copyTo(out) }
+    private suspend fun download(url: String, into: File) {
+        val response = Http.auth.newCall(Request.Builder().url(url).build()).execute()
+        response.use {
+            if (!it.isSuccessful) error("HTTP ${it.code}")
+            val total = it.body.contentLength().takeIf { n -> n > 0 } ?: 0L
+            var done = 0L
+            var lastPublish = 0L
+            it.body.byteStream().use { input ->
+                into.outputStream().use { out ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        if (job?.isCancelled == true) {
+                            into.delete()
+                            return
+                        }
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        done += n
+                        val now = System.currentTimeMillis()
+                        if (now - lastPublish > 200) {
+                            lastPublish = now
+                            publish(State(Phase.Downloading, done = done, total = total))
+                        }
+                    }
+                }
+            }
+            publish(State(Phase.Downloading, done = done, total = if (total > 0) total else done))
         }
     }
 
-    /** The rebuilt APK must be signed by the same key as the copy already on the phone. */
+    /** The downloaded APK must be signed by the same key as the copy already on the phone. */
     @Suppress("DEPRECATION")
     private fun sameSignature(context: Context, apk: File): Boolean {
         val pm = context.packageManager

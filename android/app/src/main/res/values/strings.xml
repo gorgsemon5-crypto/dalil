@@ -454,4 +454,11 @@
     <string name="update_install_now">Install update</string>
     <string name="update_allow_install">Allow Dalil to install apps, then tap Install update.</string>
     <string name="update_fallback">Could not build the update inside the app, so the full download opened instead.</string>
+    <string name="update_progress">%1$s of %2$s · %3$d%%</string>
+    <string name="update_verifying">Checking the download…</string>
+    <string name="update_ready">Ready to install.</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_open_link">Open the download page</string>
+    <string name="update_failed_net">The download did not finish. Check the connection and try again.</string>
 </resources>

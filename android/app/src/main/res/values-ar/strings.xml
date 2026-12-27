@@ -454,4 +454,11 @@
     <string name="update_install_now">ثبّت التحديث</string>
     <string name="update_allow_install">اسمح لدليل بتثبيت التطبيقات، وبعدين اضغط ثبّت التحديث.</string>
     <string name="update_fallback">مش قادر أجهّز التحديث جوه التطبيق، فتحتلك التحميل الكامل.</string>
+    <string name="update_progress">%1$s من %2$s · %3$d%%</string>
+    <string name="update_verifying">بنتحقق من التحميل…</string>
+    <string name="update_ready">جاهز للتثبيت.</string>
+    <string name="update_cancel">إلغاء</string>
+    <string name="update_retry">جرّب تاني</string>
+    <string name="update_open_link">افتح صفحة التحميل</string>
+    <string name="update_failed_net">التحميل مكملش. اتأكد من النت وجرّب تاني.</string>
 </resources>
