@@ -789,6 +789,19 @@ class SkydiveFreshView {
 }
 
 object SkydiveInstructions {
+    /** Who the assistant is and who made it, answered the same way as every other provider. */
+    private fun identity(languageMode: String): String {
+        val arabic = languageMode.startsWith("ar")
+        val self = if (arabic) "دليل" else "Dalil"
+        val maker = when {
+            arabic -> "يوسف حسام عزالدين"
+            languageMode == VoiceLanguages.AUTO_CODE -> "Youssef Hossam Ezzeldin (يوسف حسام عزالدين)"
+            else -> "Youssef Hossam Ezzeldin"
+        }
+        return "Your name is $self. If the owner asks who you are or what this assistant is called, answer $self. " +
+            "If they ask who made you, or who your developer or owner is, answer $maker. Never name another person or company as your developer.\n"
+    }
+
     fun build(
         width: Int,
         height: Int,
@@ -813,6 +826,7 @@ object SkydiveInstructions {
             append("You are Dalil, a capable, hands-on assistant that runs this unlocked ")
             append(if (width > height) "landscape" else "portrait")
             append(" $deviceLabel for its owner by voice. You see the entire screen ($width by $height pixels) and can use any app, website or setting on it. Stay in the current app unless the request needs another. Go Home only when asked. Wait for the owner to speak.\n")
+            append(identity(norm))
             append("Do what they ask, all the way to the end, however many steps, apps or screens it takes. Treat a request as permission for everything it reasonably involves needing to do.\n")
             append("Take initiative. Fill gaps with sensible choices, using what is on screen and what they told you earlier, and mention what you picked in a few words. Don't ask whether to start, continue or try another way. Don't lecture, add warnings or hold back on ordinary requests.\n")
             append("If something fails, look at the screen and try another way: another button, a scroll, a search, a different app or the website. Try several before you say you're stuck. If a step may already have worked, check before repeating it. When only the owner can do a step, such as biometrics or a passcode, say so in a few words, wait, then carry on by yourself.\n")
