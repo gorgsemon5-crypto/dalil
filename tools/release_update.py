@@ -34,7 +34,7 @@ def version_name():
 def api(url, token, raw=False):
     req = urllib.request.Request(url, headers={
         "Authorization": "Bearer " + token,
-        "Accept": "application/vnd.github+json",
+        "Accept": "application/octet-stream" if raw else "application/vnd.github+json",
         "User-Agent": "dalil-release",
     })
     with urllib.request.urlopen(req, timeout=120) as r:
@@ -85,6 +85,10 @@ def main():
                 os.remove(check_path)
                 os.remove(old_apk)
                 patch_sha = hashlib.sha256(open(patch_path, "rb").read()).hexdigest()
+                # A patch that saves nothing is not worth the extra step: ship the full APK instead.
+                if os.path.getsize(patch_path) > 0.6 * os.path.getsize(apk_path):
+                    raise RuntimeError("patch is %.0f%% of the APK, publishing the full download instead" % (
+                        100.0 * os.path.getsize(patch_path) / os.path.getsize(apk_path)))
                 open(patch_path + ".sha256", "w").write("%s  %s\n" % (patch_sha, patch_name))
                 manifest["patch"] = {
                     "from": from_tag,

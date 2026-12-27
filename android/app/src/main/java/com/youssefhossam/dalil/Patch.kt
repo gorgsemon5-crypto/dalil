@@ -80,8 +80,8 @@ object Patch {
                         while (true) {
                             when (ops.readUnsignedByte()) {
                                 OP_COPY -> {
-                                    val offset = ops.readLong()
-                                    val length = ops.readInt()
+                                    val offset = readLeLong(ops)
+                                    val length = readLeInt(ops)
                                     if (offset < 0 || length < 0 || offset + length > oldSize) return null
                                     src.seek(offset)
                                     var left = length
@@ -95,7 +95,7 @@ object Patch {
                                     }
                                 }
                                 OP_LITERAL -> {
-                                    var left = ops.readInt()
+                                    var left = readLeInt(ops)
                                     if (left < 0) return null
                                     while (left > 0) {
                                         val n = ops.read(buffer, 0, minOf(left, buffer.size))
@@ -126,6 +126,21 @@ object Patch {
     private fun readLong(bytes: ByteArray, at: Int): Long {
         var value = 0L
         for (i in 7 downTo 0) value = (value shl 8) or (bytes[at + i].toLong() and 0xFF)
+        return value
+    }
+
+    private fun readLeInt(ops: DataInputStream): Int {
+        val bytes = ByteArray(4)
+        ops.readFully(bytes)
+        return (bytes[0].toInt() and 0xFF) or ((bytes[1].toInt() and 0xFF) shl 8) or
+            ((bytes[2].toInt() and 0xFF) shl 16) or ((bytes[3].toInt() and 0xFF) shl 24)
+    }
+
+    private fun readLeLong(ops: DataInputStream): Long {
+        val bytes = ByteArray(8)
+        ops.readFully(bytes)
+        var value = 0L
+        for (i in 7 downTo 0) value = (value shl 8) or (bytes[i].toLong() and 0xFF)
         return value
     }
 }
