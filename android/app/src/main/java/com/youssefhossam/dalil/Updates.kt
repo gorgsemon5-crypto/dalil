@@ -6,7 +6,9 @@ import okhttp3.Request
 
 /** Finds out if GitHub has a newer APK. It sends nothing about the user or the phone. */
 object Updates {
-    const val APK_URL = "https://github.com/gorgsemon5-crypto/dalil/releases/latest/download/Dalil.apk"
+    /** Everything the newest release publishes sits under this address. */
+    const val RELEASE_BASE = "https://github.com/gorgsemon5-crypto/dalil/releases/latest/download"
+    const val APK_URL = "$RELEASE_BASE/Dalil.apk"
     const val CHECK_EVERY_MS = 12 * 60 * 60_000L
     private const val LATEST_URL = "https://github.com/gorgsemon5-crypto/dalil/releases/latest"
 

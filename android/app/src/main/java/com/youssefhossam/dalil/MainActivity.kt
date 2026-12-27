@@ -1190,7 +1190,8 @@ class MainActivity : Activity() {
             }, lp(bottom = 4))
             addView(setupDetail(getString(R.string.update_desc)), lp(bottom = 10))
             addView(pillButton(getString(R.string.update_button), accentBlue) {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Updates.APK_URL)))
+                // The patch path installs directly; anything unexpected inside opens the full download instead.
+                prefs.latestVersion?.let { version -> scope.launch { UpdateInstaller.update(this@MainActivity, version) } }
             })
             addView(setupLink(getString(R.string.btn_not_now)) { prefs.laterVersion = latest; renderUpdateCard() }, lp(top = 6))
         }, lp(bottom = 14))
