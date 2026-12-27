@@ -1,0 +1,5 @@
+DALIL_BUNDLE_ID = com.example.dalil
+DALIL_TEAM =
+DALIL_SEED_GEMINI_KEY =
+DALIL_SEED_DEEPSEEK_KEY =
+#include? "Local.xcconfig"
