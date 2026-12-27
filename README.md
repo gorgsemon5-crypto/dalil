@@ -48,7 +48,14 @@ The GitHub workflow in `.github/workflows/build-apk.yml` runs the unit tests, An
 
 ## The in-app updater
 
-`Updates.kt` asks `https://github.com/gorgsemon5-crypto/dalil/releases/latest` for the newest tag, at most twice a day, and compares it with the installed version. The download link is `.../releases/latest/download/Dalil.apk`, so a release must carry a tag like `v1.0.9` and an asset named exactly `Dalil.apk`. It sends nothing about the user or the phone.
+`Updates.kt` asks `https://github.com/gorgsemon5-crypto/dalil/releases/latest` for the newest tag, at most twice a day, and compares it with the installed version. It sends nothing about the user or the phone.
+
+Tapping **Update** reads `update.json` from the same release and takes the smaller of two routes:
+
+- **Delta.** When the release carries `patch-<installed>-to-<new>.bin`, the app downloads only that patch, rebuilds the new APK from the copy already installed on the phone, and checks the result twice: the SHA-256 must equal the published one, and the signing certificate must equal the installed app's. Only then does it hand the file to the system installer.
+- **Full.** A missing patch, a patch for a different version, a damaged download, a digest mismatch or a signature mismatch all fall back to the full `Dalil.apk` download. A failed patch never blocks the update.
+
+`tools/make_patch.py` writes the patch (rsync-style block matching, zlib, no native code) and `tools/release_update.py` generates it in the workflow from the newest published release, proves it rebuilds the new APK byte for byte, and skips publishing it when it would save less than 40% of the download. `PatchTest` runs the real applier on a real fixture patch, so a format change cannot slip through.
 
 ## Privacy
 
