@@ -614,6 +614,9 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
+    // API 33+ back gestures go through the OnBackInvokedCallback registered in setSettingsVisible; this override is the
+    // fallback for API 30-32, which the lint check cannot see.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     override fun onBackPressed() {
         if (showingSettings) {
             setSettingsVisible(false)
