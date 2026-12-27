@@ -450,5 +450,4 @@
     <string name="hint_model_id">Model id</string>
     <string name="about_title">About Dalil</string>
     <string name="about_developer">Developed by Youssef Hossam Ezzeldin</string>
-    <string name="about_legal">Dalil is built on the original PhoneDive project. Copyright in the original work and in the bundled components stays with their authors; see NOTICE.md for the notices and licenses.</string>
 </resources>

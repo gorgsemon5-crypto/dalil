@@ -450,5 +450,4 @@
     <string name="hint_model_id">معرّف الموديل</string>
     <string name="about_title">عن دليل</string>
     <string name="about_developer">المطور: يوسف حسام عزالدين</string>
-    <string name="about_legal">دليل مبني على مشروع PhoneDive الأصلي. حقوق المشروع الأصلي والمكوّنات المضمّنة تبقى لأصحابها؛ راجع NOTICE.md للإشعارات والتراخيص.</string>
 </resources>

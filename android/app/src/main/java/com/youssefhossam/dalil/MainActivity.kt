@@ -1945,7 +1945,7 @@ class MainActivity : Activity() {
         background = diveBadgeDrawable(d, hue, sizeDp * 0.32f)
     }
 
-    /** The app name, who made it, and where the notices of the original project live. */
+    /** The app name, who made it and the version. The notices of the original project live in NOTICE.md. */
     private fun aboutCard() = card().apply {
         addView(rowLabel(getString(R.string.about_title)))
         addView(TextView(this@MainActivity).apply {
@@ -1958,11 +1958,6 @@ class MainActivity : Activity() {
             textSize = 13f
             setTextColor(textMuted)
         }, lp(top = 2))
-        addView(TextView(this@MainActivity).apply {
-            text = getString(R.string.about_legal)
-            textSize = 12f
-            setTextColor(textMuted)
-        }, lp(top = 8))
     }
 
     private fun card() = LinearLayout(this).apply {
