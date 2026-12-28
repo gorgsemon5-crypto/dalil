@@ -28,7 +28,7 @@ class PaperCommandTest {
         assertNull(Grammar.parse("paper add 0 3 120 340"))
         assertNull(Grammar.parse("paper add 0 3 120 340 560"))
         assertNull(Grammar.parse("paper add 0 3 " + List(132) { "10" }.joinToString(" ")))
-        assertNull(Grammar.parse("paper add red 3 120 340 560 780"))
+        assertNull(Grammar.parse("paper add glitter 3 120 340 560 780"))
         assertNull(Grammar.parse("paper open"))
     }
 
@@ -80,5 +80,21 @@ class PaperCommandTest {
         for (verb in listOf("guide", "draw", "wait", "read_notifs", "read_clip")) {
             assertEquals("$verb must be answered by the executor", true, verb in Executor.VERBS)
         }
+    }
+
+    @Test fun aStrokeLineIsReadGenerously() {
+        // A model writing a drawing under time pressure names colours, drops a coordinate and strays off
+        // the 0-1000 grid. Each of those used to reject the row, and a rejected row threw the whole
+        // drawing away, so the sheet never appeared at all.
+        val named = requireNotNull(Grammar.parse("paper add red 5 120 340 560 780"))
+        assertEquals("paper_add", named.verb)
+        assertEquals(listOf(1, 5, 120, 340, 560, 780), named.nums)
+        val odd = requireNotNull(Grammar.parse("paper add 0 3 120 340 560 780 800"))
+        assertEquals(listOf(0, 3, 120, 340, 560, 780), odd.nums)
+        val stray = requireNotNull(Grammar.parse("paper add 0 3 -40 340 1400 780"))
+        assertEquals(listOf(0, 3, 0, 340, 1000, 780), stray.nums)
+        // The palette keeps its numbering: a plain ink stroke is still colour 0.
+        val ink = requireNotNull(Grammar.parse("paper add ink 4 100 100 900 900"))
+        assertEquals(listOf(0, 4, 100, 100, 900, 900), ink.nums)
     }
 }

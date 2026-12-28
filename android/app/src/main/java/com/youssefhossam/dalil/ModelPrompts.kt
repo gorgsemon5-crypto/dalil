@@ -119,6 +119,9 @@ object ModelPrompts {
     val RUN_COMMANDS_DESC = """
         Execute one or more newline-separated Dalil commands on this live Android phone, wait for the UI to settle, then return a fresh screenshot and [Screen #N] element table (#1..#M on 0-1000 grid).
         Valid syntax ONLY (never add prose or explanations):
+        - Drawing for the user (the ONLY way Dalil draws a picture): paper | paper add COLOUR WIDTH x y x y ... | paper end | paper save
+          $PAPER_DESC
+        - Teaching marks on the screen: guide circle|underline|star|heart|wave|point #N|"Label"|X Y X Y ["label"]
         - Launch & compound (FASTEST): open "App" | open "App" -> "Tab" | appsearch "App" -> "query" | search "query" | scroll_until "target" [down|up|left|right] | wait_for "target" [ms]
         - Teleports: settings "wifi|bluetooth|display|sound|battery|storage|apps|notifications|location|date_time|language|keyboard|accessibility|nfc|about" | default "camera|browser|calculator|calendar|contacts|email|files|gallery|maps|messaging|music" | maps "query" | navigate "place" | yt "query" | playstore "query" | websearch "query" | whatsapp "phone_or_name" ["msg"] | sms "num" ["body"] | mail "to" ["subj"] ["body"] | call "num" | volume up|down|mute | timer SECONDS ["label"] | alarm HOUR MIN ["label"] | url "https://..."
         - UI, canvas drawing & teach overlays: tap #N|"Label"|X Y | long #N|"Label"|X Y | double #N|"Label"|X Y | drag #A #B|X1 Y1 X2 Y2 | swipe X1 Y1 X2 Y2 [MS] | stroke X1 Y1 X2 Y2 [X3 Y3 ...] | circle CX CY R [RY] | scroll down|up|left|right [#N] | point #N "label" | arrow #A #B "label" | box #N "label" | clear

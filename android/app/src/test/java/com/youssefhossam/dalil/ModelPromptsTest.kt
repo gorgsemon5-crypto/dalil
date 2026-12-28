@@ -145,4 +145,16 @@ class ModelPromptsTest {
         assertTrue(sdYolo.contains("YOLO mode is enabled"))
         assertTrue(sdYolo.contains("without calling computer.confirm"))
     }
+
+    @Test
+    fun theCommandToolDescriptionTeachesThePaperVerbs() {
+        // The paper verbs lived in the system prompt but not in the tool description the model reads for
+        // command syntax, so a drawing turn came back as `stroke` on the app, or as nothing at all.
+        for (verb in listOf("paper |", "paper add", "paper end", "paper save", "guide")) {
+            assertTrue(
+                "run_commands never teaches `$verb`",
+                ModelPrompts.RUN_COMMANDS_DESC.contains(verb),
+            )
+        }
+    }
 }

@@ -171,6 +171,19 @@ object Grammar {
         return tokens.joinToString(" ") { it.text }.trim().ifEmpty { null }
     }
 
+    /** The paper palette, so a model that names a colour instead of numbering it still gets ink. */
+    private fun paperColour(word: String?): Int? = when (word?.lowercase()) {
+        "ink", "black", "dark" -> 0
+        "coral", "red", "orange" -> 1
+        "gold", "yellow", "amber" -> 2
+        "green" -> 3
+        "blue" -> 4
+        "purple", "violet" -> 5
+        "pink", "magenta" -> 6
+        "white" -> 7
+        else -> null
+    }
+
     private fun parseCoordNums(tokens: List<Token>): List<Int>? {
         if (tokens.isEmpty()) return null
         val out = ArrayList<Int>(tokens.size * 2)
@@ -249,10 +262,22 @@ object Grammar {
                 rest.size == 1 && !rest[0].quoted && rest[0].text.equals("end", true) -> Cmd("paper_end", raw = s)
                 rest.size == 1 && !rest[0].quoted && rest[0].text.equals("save", true) -> Cmd("paper_save", raw = s)
                 rest.firstOrNull()?.text?.equals("add", true) == true -> {
-                    val coords = parseCoordNums(rest.drop(1))
-                    if (coords != null && coords.size in 6..130 && coords.size % 2 == 0) {
-                        Cmd("paper_add", nums = coords, raw = s)
-                    } else null
+                    // A stroke line is written by a model under time pressure, so it is read generously:
+                    // a named colour, a stray odd coordinate and a point off the 0-1000 grid all still draw.
+                    var body = rest.drop(1)
+                    var named: Int? = null
+                    body.firstOrNull()?.takeIf { !it.quoted }?.let { t ->
+                        paperColour(t.text)?.let { c -> named = c; body = body.drop(1) }
+                    }
+                    val nums = parseCoordNums(body)
+                    if (nums == null || nums.size < 4) null else {
+                        val colour = named ?: nums[0].coerceIn(0, 7)
+                        val width = (if (named != null) nums[0] else nums.getOrElse(1) { 3 }).coerceIn(1, 8)
+                        var pts = if (named != null) nums.drop(1) else nums.drop(2)
+                        if (pts.size % 2 == 1) pts = pts.dropLast(1)
+                        if (pts.size < 4 || pts.size > 128) null
+                        else Cmd("paper_add", nums = listOf(colour, width) + pts.map { it.coerceIn(0, 1000) }, raw = s)
+                    }
                 }
                 else -> null
             }
