@@ -58,14 +58,14 @@ class InkLinesTest {
     @Test fun limitsStrokesPointsAndStrokeLength() {
         val full = listOf(2, 3) + List(128) { it % 100 }      // 64 points
         val page = InkLines()
-        repeat(12) { assertNotNull(page.accept(full)) }        // 768 points, the page limit
-        assertNull(page.accept(full))
-        assertEquals(12, page.strokeCount)
+        repeat(62) { assertNotNull(page.accept(full)) }        // 3968 points, under the 4000 page limit
+        assertNull(page.accept(full))                          // 4032 would cross it
+        assertEquals(62, page.strokeCount)
 
         val many = InkLines()
-        repeat(64) { assertNotNull(many.accept(line)) }
+        repeat(200) { assertNotNull(many.accept(line)) }
         assertNull(many.accept(line))
-        assertEquals(64, many.strokeCount)
+        assertEquals(200, many.strokeCount)
 
         val tooLong = InkLines()
         assertNull(tooLong.accept(listOf(0, 3) + List(130) { it % 100 }))

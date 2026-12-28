@@ -70,8 +70,8 @@ internal class InkDrawing private constructor(val strokes: List<InkStroke>) {
     }
 
     companion object {
-        const val MAX_STROKES = 64
-        private const val MAX_POINTS = 768
+        const val MAX_STROKES = 200
+        private const val MAX_POINTS = 4000
         const val MAX_ROW = 2 + 2 * 64
         const val START_VALUES = 2 + 2 * 6
 

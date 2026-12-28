@@ -259,6 +259,7 @@
     <string name="btn_copy">Copy</string>
     <string name="toast_copied">Copied</string>
     <string name="paper_open">The drawing sheet is ready</string>
+    <string name="paper_close">Close</string>
     <string name="paper_not_opened">The drawing sheet did not open</string>
     <string name="btn_speak">Speak</string>
     <string name="paper_save">Save drawing</string>

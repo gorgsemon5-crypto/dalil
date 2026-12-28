@@ -50,18 +50,36 @@ object ModelPrompts {
      */
     private fun drawingRule(languageMode: String): String = if (languageMode.startsWith("ar")) """
         Remember: قواعد الرسم
-        - لما المستخدم يطلب رسمة أو شكل أو رسم توضيحي، ارسمه على ورقة دليل: سطر `paper` مرة، وبعده سطر `paper add <لون> <عرض> <x y x y ...>` لكل خط قلم، وفي الآخر `paper end`.
+        - لما المستخدم يطلب رسمة أو شكل أو رسم توضيحي، ارسمه على ورقة دليل: سطر `paper` مرة، وبعدها سطر `paper add <لون> <عرض> <x y x y ...>` لكل خط قلم، وفي الآخر `paper end`.
         - `paper end` بيحفظ الرسمة جوه دليل ويسيبها على الشاشة. بعدها ابعت سطر `answer` قصير: إن الرسمة جاهزة وإنك تقدر تحفظها في صوره لو طلب. لو طلب الحفظ في صور الموبايل، ابعت `paper save`.
-        - الإحداثيات من 0 لـ1000 من أعلى شمال الورقة. الألوان: 0 حبر 1 كورال 2 ذهبي 3 أخضر 4 أزرق 5 بنفسجي 6 وردي 7 أبيض. العرض من 1 لـ8. من نقطتين لـ64 نقطة في الخط، وأقصى 64 خط.
-        - ارسم زي الإيد: الحدود الأول، وبعدها التفاصيل، ونقط قريبة في المنحنيات عشان تطلع ناعمة. متكتبش وصف الرسمة بدل ما ترسمها.
+        - الإحداثيات من 0 لـ1000 من أعلى شمال الورقة. الألوان: 0 حبر 1 كورال 2 ذهبي 3 أخضر 4 أزرق 5 بنفسجي 6 وردي 7 أبيض. العرض من 1 لـ8. من نقطتين لـ64 نقطة في الخط، وأقصى 200 خط.
+        - الرسمة الحلوة 20 لـ40 خط، وبأكتر من لون: الحدود بلون، والتفاصيل بلون تاني، والخدود واللمسة الأخيرة بلون تالت. الرسمة بلون واحد طفلة.
+        - ارسم التفاصيل اللي بتخلي الحاجة تتعرّف: القطة ليها شنب، وداخل ودان بلون تاني، وعين مقفولة، ومناخير، وخدود وردية، وقلب فوق. العربيبة ليها عجل وكشافات وشبكة. وكل حاجة ليها تفاصيلها المميزة، متسيبهاش شكل عام.
+        - املا الورقة: الرسمة من حوالي 80 لـ920 على المحورين، مش رسمة صغيرة في نص الورقة.
+        - نقط كتير في المنحنى (20 نقطة أو أكتر) عشان يطلع ناعم، زي ما الإيد بترسم. متكتبش وصف الرسمة بدل ما ترسمها.
+        - شكل السطر الواحد (لون، عرض، وبعدها النقط)، وكل سطر خط قلم واحد:
+        <examples>
+        paper add 0 5 140 300 165 255 205 225 265 212 345 208 425 220 480 250 505 300
+        paper add 1 3 300 420 320 398 358 392 398 402 420 428
+        paper add 2 2 180 340 200 318 232 313 262 330
+        </examples>
         - الورقة مش تطبيق: متفتحش تطبيق رسم ومتدوّرش على قلم. `stroke` و`circle` بس لما المستخدم يطلب الرسم جوه تطبيق معيّن هو سمّاه.
         - عشان توري المستخدم حاجة على الشاشة، استخدم `guide circle #N` أو `guide underline #N` أو `guide star`/`heart`/`wave`/`point` بدل `box` و`arrow`: دي بترسم علامة بالقلم حوالين العنصر.
     """.trimIndent() else """
         Remember: drawing rules
         - When the user asks for a drawing, a sketch or a diagram, draw it on Dalil's paper: one `paper` line, then one `paper add <colour> <width> <x y x y ...>` line per pen stroke, then `paper end`.
         - `paper end` keeps the drawing inside Dalil and leaves it on screen. Then send one short `answer` line: the drawing is ready, and you can save it to their photos if they ask. If they asked for the picture in their photos, also send `paper save`.
-        - Coordinates are 0-1000 from the top left of the sheet. Colours: 0 ink 1 coral 2 gold 3 green 4 blue 5 purple 6 pink 7 white. Width 1-8. Two to 64 points per stroke, at most 64 strokes.
-        - Stroke the way a hand would: outline first, then details, with close points on curves so they come out smooth. Never describe a drawing instead of drawing it.
+        - Coordinates are 0-1000 from the top left of the sheet. Colours: 0 ink 1 coral 2 gold 3 green 4 blue 5 purple 6 pink 7 white. Width 1-8. Two to 64 points per stroke, up to 200 strokes.
+        - A good drawing is 20 to 40 strokes in more than one colour: the outline in one colour, the details in a second, the cheeks and the last touch in a third. One colour looks like a child drew it.
+        - Draw the details that make the subject recognisable: a cat has whiskers, inner ears in a second colour, a closed eye, a nose, pink cheeks and a heart above it. A car has wheels, headlights and a grille. Never leave a subject as a generic outline.
+        - Fill the sheet: the drawing runs from about 80 to about 920 on both axes, not a small sketch in the middle.
+        - Many points on every curve (20 or more) so it comes out smooth, the way a hand draws. Never describe a drawing instead of drawing it.
+        - One line per stroke (colour, width, then the points):
+        <examples>
+        paper add 0 5 140 300 165 255 205 225 265 212 345 208 425 220 480 250 505 300
+        paper add 1 3 300 420 320 398 358 392 398 402 420 428
+        paper add 2 2 180 340 200 318 232 313 262 330
+        </examples>
         - The paper is not an app: do not open a drawing app and look for a pen. Use `stroke` and `circle` only when the user asked for a drawing inside a named app.
         - To show the user something on screen, use `guide circle #N`, `guide underline #N`, `guide star`, `heart`, `wave` or `point` instead of `box` and `arrow`: it draws a hand-drawn mark around the control.
     """.trimIndent()
@@ -105,7 +123,7 @@ object ModelPrompts {
         "Draw on Dalil's paper: `paper` opens a sheet, `paper add <colour> <width> <x y x y ...>` is one pen stroke, " +
             "`paper end` finishes and saves it. Coordinates are 0-1000 from the top left of the sheet. " +
             "Colours: 0 ink 1 coral 2 gold 3 green 4 blue 5 purple 6 pink 7 white. Width 1-8. " +
-            "Two to 64 points per stroke, at most 64 strokes. Outline first, then details, with close points on curves."
+            "Two to 64 points per stroke, up to 200 strokes. A real drawing is 20 to 60 strokes, with 20 or more points on every curve. Outline first, then details, with close points on curves."
 
     const val LIST_APPS_DESC =
         "Search the REAL installed apps on this Android phone (supports localized, translated, and phonetic app names). Pass query='' to list installed apps."

@@ -726,6 +726,7 @@ class Overlay(private val svc: AgentService) {
         ink = session
         paperSheet = sheet
         resetPaperIdle()
+        showPaperControls()
         // Attached is not the same as visible: a window can land with no size at all.
         session.view.post {
             if (ink === session && (session.view.width == 0 || session.view.height == 0)) {
@@ -783,7 +784,7 @@ class Overlay(private val svc: AgentService) {
             lastDrawing = session.drawing()
             session.save(svc, gallery = false) { ok ->
                 done?.invoke(ok)
-                if (keep) showSaveChip() else main.postDelayed({ if (ink === session) closePaper() }, 600L)
+                if (keep) showPaperControls() else main.postDelayed({ if (ink === session) closePaper() }, 600L)
             }
         }
     }
@@ -815,25 +816,37 @@ class Overlay(private val svc: AgentService) {
         runCatching { wm.removeView(session.view) }
     }
 
-    // The finished drawing stays up, with one tap that keeps it in the phone's photos.
-    private fun showSaveChip() = main.post {
+    // The paper carries its own two controls: keep the drawing, or throw it away. They are a separate
+    // touchable window and they appear the moment the sheet does, so they work while it is still drawing.
+    private fun showPaperControls() = main.post {
         clearSaveChip()
         val sheet = paperSheet ?: return@post
         val uiRes = Strings.of(svc, svc.prefs)
-        val chip = TextView(svc).apply {
-            text = uiRes.getString(R.string.paper_save)
+        fun chip(text: String, color: Int, onClick: () -> Unit): TextView = TextView(svc).apply {
+            this.text = text
             textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(16f).toInt(), dp(9f).toInt(), dp(16f).toInt(), dp(9f).toInt())
-            background = GradientDrawable().apply { setColor(0xFF3B82F6.toInt()); cornerRadius = dp(16f) }
-            setOnClickListener {
-                isEnabled = false
-                saveDrawingToGallery { ok ->
-                    text = uiRes.getString(if (ok) R.string.paper_saved else R.string.paper_failed)
-                    main.postDelayed({ clearSaveChip() }, 1_800L)
-                }
+            background = GradientDrawable().apply { setColor(color); cornerRadius = dp(16f) }
+            setOnClickListener { onClick() }
+        }
+        val save = chip(uiRes.getString(R.string.paper_save), 0xFF3B82F6.toInt()) {
+            saveDrawingToGallery { ok ->
+                Toast.makeText(
+                    svc,
+                    uiRes.getString(if (ok) R.string.paper_saved else R.string.paper_failed),
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
+        }
+        val close = chip(uiRes.getString(R.string.paper_close), 0xFF6B7280.toInt()) { cancelPaper() }
+        val row = LinearLayout(svc).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(save)
+            addView(View(svc), LinearLayout.LayoutParams(dp(8f).toInt(), 1))
+            addView(close)
         }
         val (_, h) = svc.screen.size()
         val params = WindowManager.LayoutParams(
@@ -844,11 +857,17 @@ class Overlay(private val svc: AgentService) {
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = (sheet.bottom + dp(10f)).toInt().coerceAtMost(h - dp(64f).toInt())
-            title = "Dalil paper save"
+            title = "Dalil paper controls"
         }
-        if (runCatching { wm.addView(chip, params) }.isFailure) return@post
-        saveChip = chip
+        if (runCatching { wm.addView(row, params) }.isFailure) return@post
+        saveChip = row
         saveChipParams = params
+    }
+
+    /** The user closed the paper themselves: drop it without keeping or saving it. */
+    fun cancelPaper() = main.post {
+        lastDrawing = null
+        closePaper()
     }
 
     private fun clearSaveChip() {
