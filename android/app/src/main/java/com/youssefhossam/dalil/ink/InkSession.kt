@@ -27,11 +27,13 @@ internal class InkSession private constructor(val view: InkView, private val lin
 
     fun cancel() = view.post { view.cancel() }
 
-    // PNG export touches MediaStore, so it runs off the main thread and reports back on this view.
-    fun save(context: Context, done: (Boolean) -> Unit) {
+    // PNG export touches storage, so it runs off the main thread and reports back on this view.
+    // Every finished drawing is kept inside the app; the gallery is only written when asked.
+    fun save(context: Context, gallery: Boolean, done: (Boolean) -> Unit) {
         val drawing = drawing() ?: return done(false)
         Thread {
-            val ok = context.saveDrawing(drawing) { true }
+            val ok = if (gallery) context.saveDrawing(drawing) { true }
+            else context.saveDrawingPrivate(drawing) != null
             view.post { done(ok) }
         }.start()
     }

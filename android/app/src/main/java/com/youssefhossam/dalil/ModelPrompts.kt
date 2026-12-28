@@ -51,15 +51,19 @@ object ModelPrompts {
     private fun drawingRule(languageMode: String): String = if (languageMode.startsWith("ar")) """
         Remember: قواعد الرسم
         - لما المستخدم يطلب رسمة أو شكل أو رسم توضيحي، ارسمه على ورقة دليل: سطر `paper` مرة، وبعده سطر `paper add <لون> <عرض> <x y x y ...>` لكل خط قلم، وفي الآخر `paper end`.
+        - `paper end` بيحفظ الرسمة جوه دليل ويقفل الورقة. لو المستخدم طلب يحفظها في صور الموبايل، ابعت `paper save`.
         - الإحداثيات من 0 لـ1000 من أعلى شمال الورقة. الألوان: 0 حبر 1 كورال 2 ذهبي 3 أخضر 4 أزرق 5 بنفسجي 6 وردي 7 أبيض. العرض من 1 لـ8. من نقطتين لـ64 نقطة في الخط، وأقصى 64 خط.
         - ارسم زي الإيد: الحدود الأول، وبعدها التفاصيل، ونقط قريبة في المنحنيات عشان تطلع ناعمة. متكتبش وصف الرسمة بدل ما ترسمها.
         - الورقة مش تطبيق: متفتحش تطبيق رسم ومتدوّرش على قلم. `stroke` و`circle` بس لما المستخدم يطلب الرسم جوه تطبيق معيّن هو سمّاه.
+        - عشان توري المستخدم حاجة على الشاشة، استخدم `guide circle #N` أو `guide underline #N` أو `guide star`/`heart`/`wave`/`point` بدل `box` و`arrow`: دي بترسم علامة بالقلم حوالين العنصر.
     """.trimIndent() else """
         Remember: drawing rules
         - When the user asks for a drawing, a sketch or a diagram, draw it on Dalil's paper: one `paper` line, then one `paper add <colour> <width> <x y x y ...>` line per pen stroke, then `paper end`.
+        - `paper end` keeps the drawing inside Dalil and closes the sheet. If the user asked to keep it in their photos, also send `paper save`.
         - Coordinates are 0-1000 from the top left of the sheet. Colours: 0 ink 1 coral 2 gold 3 green 4 blue 5 purple 6 pink 7 white. Width 1-8. Two to 64 points per stroke, at most 64 strokes.
         - Stroke the way a hand would: outline first, then details, with close points on curves so they come out smooth. Never describe a drawing instead of drawing it.
         - The paper is not an app: do not open a drawing app and look for a pen. Use `stroke` and `circle` only when the user asked for a drawing inside a named app.
+        - To show the user something on screen, use `guide circle #N`, `guide underline #N`, `guide star`, `heart`, `wave` or `point` instead of `box` and `arrow`: it draws a hand-drawn mark around the control.
     """.trimIndent()
 
     /**
@@ -257,6 +261,8 @@ object ModelPrompts {
           stroke X1 Y1 X2 Y2 [X3 Y3 ...]         continuous finger stroke (2-32 pts on 0-1000 canvas)
           circle CX CY R | circle CX CY RX RY    finger-drawn round circle or exact 0-1000 ellipse
           paper | paper add COLOUR WIDTH x y x y ... | paper end    draw on Dalil's paper, one stroke per line
+          paper save                             put the finished drawing in the phone gallery
+          guide circle|underline|star|heart|wave|point #N    hand-drawn mark around one control
           type "text" [#N | -> "Field"] | replace "text" [#N | -> "Field"] | type_enter "text" [#N | -> "Field"]
           key clear|backspace|delete|select_all|copy|paste|cut|undo|tab|search|go|next|done|enter
           enter | hide_keyboard | back | home | recents | notifications | quicksettings | screenshot
@@ -320,6 +326,8 @@ object ModelPrompts {
         stroke X1 Y1 X2 Y2 [X3 Y3 ...]         continuous smooth finger stroke on a drawing canvas
         circle CX CY R | circle CX CY RX RY    finger-drawn circle (use RY ≈ RX/2 on portrait for round)
         paper | paper add COLOUR WIDTH x y x y ... | paper end    draw on Dalil's paper, one stroke per line
+        paper save                             put the finished drawing in the phone gallery
+        guide circle|underline|star|heart|wave|point #N    hand-drawn mark around one control
         type "text" [#N | -> "Field"]          focus field (optional) and type text via IME
         replace "text" [#N | -> "Field"]       clear field FIRST then type new text
         type_enter "text" [#N | -> "Field"]    type text AND press Search/Enter in 1 step

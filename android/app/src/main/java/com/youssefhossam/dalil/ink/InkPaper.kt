@@ -12,6 +12,8 @@ import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.graphics.createBitmap
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.time.LocalDateTime
@@ -53,7 +55,27 @@ internal fun InkDrawing.writePng(output: OutputStream): Boolean {
     }
 }
 
-// Call off the main thread after the drawing is finished.
+/**
+ * Every finished drawing is kept inside the app, so a drawing the user asked for is never lost and
+ * never lands in their gallery unless they ask for it.
+ */
+internal fun Context.saveDrawingPrivate(drawing: InkDrawing): File? {
+    val dir = File(filesDir, "drawings").apply { mkdirs() }
+    val base = drawingName(LocalDateTime.now()).removeSuffix(".png")
+    var target = File(dir, "$base.png")
+    var n = 2
+    while (target.exists()) target = File(dir, "$base ($n).png").also { n++ }
+    return try {
+        FileOutputStream(target).use { if (!drawing.writePng(it)) return null }
+        target
+    } catch (_: IOException) {
+        null
+    } catch (_: RuntimeException) {
+        null
+    }
+}
+
+// Call off the main thread, and only when the user asked for the picture in their gallery.
 internal fun Context.saveDrawing(drawing: InkDrawing, current: () -> Boolean): Boolean {
     val resolver = contentResolver
     val images = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
