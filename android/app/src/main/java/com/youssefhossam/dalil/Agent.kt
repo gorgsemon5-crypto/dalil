@@ -1,9 +1,11 @@
 package com.youssefhossam.dalil
 
+import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -1010,7 +1012,16 @@ class Agent(private val svc: AgentService) {
         try {
             for (line in lines) {
                 val cmd = Grammar.parse(line)
-                if (cmd == null) { log("skip: $line"); continue }
+                if (cmd == null) {
+                    // A broken command stops the batch; only plain prose is skipped.
+                    if (Grammar.looksLikeCommand(line)) {
+                        log("stop: malformed command -> $line")
+                        task.log += "stopped at a malformed command: ${Observation.quote(line)}"
+                        break
+                    }
+                    log("skip: $line")
+                    continue
+                }
                 if (cmd.mutating) {
                     val health = svc.checkExecutionHealth(voiceRequired = voiceRequired)
                     if (health is ExecutionHealthVerdict.Paused) {
@@ -1194,6 +1205,46 @@ class Agent(private val svc: AgentService) {
                     svc.overlay.inkStroke(cmd.word ?: "blue", widthDp, px)
                 }
                 task.log += "draw -> stroked"
+                return null
+            }
+            // Drawing paper. The model streams one stroke per line, so a drawing appears as it is written.
+            "paper" -> {
+                svc.overlay.startPaper()
+                task.log += "paper -> sheet open"
+                return null
+            }
+            "paper_add" -> {
+                val ok = svc.overlay.paperStroke(cmd.nums)
+                task.log += if (ok) "paper add -> ${(cmd.nums.size - 2) / 2} pts" else "paper add -> rejected"
+                if (!ok) {
+                    svc.overlay.endPaper()
+                    return End.CONTINUE
+                }
+                return null
+            }
+            "paper_end" -> {
+                svc.overlay.finishPaper { saved -> log("paper kept: $saved") }
+                task.log += "paper end -> kept in Dalil"
+                return null
+            }
+            "paper_save" -> {
+                svc.overlay.saveDrawingToGallery { saved -> log("paper saved to gallery: $saved") }
+                task.log += "paper save -> gallery"
+                return null
+            }
+            // A hand-drawn mark around one control, so the user sees exactly where to look.
+            "guide" -> {
+                val bounds = when {
+                    cmd.ref != null -> obs.element(cmd.ref)?.bounds
+                    cmd.nums.size >= 4 -> Rect(
+                        obs.pxX(cmd.nums[0]).roundToInt(), obs.pxY(cmd.nums[1]).roundToInt(),
+                        obs.pxX(cmd.nums[2]).roundToInt(), obs.pxY(cmd.nums[3]).roundToInt()
+                    )
+                    cmd.text != null -> obs.findByLabel(cmd.text)?.bounds
+                    else -> null
+                }
+                if (bounds != null) svc.overlay.guideMark(cmd.word ?: "circle", bounds)
+                task.log += "guide ${cmd.word ?: "circle"} -> ${if (bounds != null) "shown" else "not found"}"
                 return null
             }
         }

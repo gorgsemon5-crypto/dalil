@@ -47,7 +47,7 @@ data class Cmd(
             "open", "settings", "default", "maps", "navigate", "yt", "playstore", "websearch",
             "whatsapp", "sms", "mail", "call", "set_clip", "volume", "timer", "alarm", "url"
         )
-        val DRAWING = setOf("stroke", "circle")
+        val DRAWING = setOf("stroke", "circle", "paper", "paper_add", "paper_end")
         val SCREEN_CHANGING = setOf(
             "tap", "long", "double", "drag", "swipe", "scroll", "scroll_until", "type_enter", "search", "appsearch",
             "enter", "hide_keyboard", "back", "home", "recents", "notifications", "quicksettings", "screenshot",
@@ -123,6 +123,29 @@ object Grammar {
     )
     private val strictSingleTokenVerbs = setOf("url", "settings", "default", "key", "call", "volume")
     private val freeTextMetaVerbs = setOf("ask", "confirm", "done", "note")
+
+    /**
+     * True when a line was clearly meant to be a command and failed to parse. Prose the model writes
+     * around its commands is skipped, but a broken command stops the batch instead of running on with
+     * a hole in the middle of it.
+     */
+    fun looksLikeCommand(input: String): Boolean {
+        val s = input.trim().trim('`').trim()
+        if (s.isEmpty() || s.startsWith("```")) return false
+        val first = s.substringBefore(' ').substringBefore(':').trim().lowercase()
+        if (first.isEmpty()) return false
+        return (aliases[first] ?: first) in known
+    }
+
+    private val known: Set<String> = Cmd.MUTATING + bare + stringVerbs + Cmd.DRAWING + setOf(
+        "paper", "paper_add", "paper_end", "paper_save", "guide", "answer", "ask", "confirm", "done",
+        "note", "look", "wait", "clear", "ignore", "draw", "read_notifs", "read_clip", "list_apps",
+        "device_info", "stroke", "circle", "tap", "long", "double", "drag", "swipe", "type", "replace",
+        "type_enter", "search", "appsearch", "key", "enter", "hide_keyboard", "back", "home", "recents",
+        "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps", "navigate",
+        "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call", "set_clip", "volume", "timer",
+        "alarm", "url", "scroll", "scroll_until", "wait_for", "point", "arrow", "box", "play",
+    )
 
     private fun hasProseConnector(tokens: List<Token>): Boolean =
         tokens.any { t ->
@@ -205,6 +228,30 @@ object Grammar {
                 ) {
                     Cmd("circle", nums = coords, raw = s)
                 } else null
+            }
+            // Drawing paper: `paper` opens a sheet, `paper add colour width x y ...` is one pen stroke,
+            // `paper end` finishes and saves it. Coordinates stay on the 0-1000 command grid.
+            "paper" -> when {
+                rest.isEmpty() -> Cmd("paper", raw = s)
+                rest.size == 1 && !rest[0].quoted && rest[0].text.equals("end", true) -> Cmd("paper_end", raw = s)
+                rest.size == 1 && !rest[0].quoted && rest[0].text.equals("save", true) -> Cmd("paper_save", raw = s)
+                rest.firstOrNull()?.text?.equals("add", true) == true -> {
+                    val coords = parseCoordNums(rest.drop(1))
+                    if (coords != null && coords.size in 6..130 && coords.size % 2 == 0) {
+                        Cmd("paper_add", nums = coords, raw = s)
+                    } else null
+                }
+                else -> null
+            }
+            // A hand-drawn mark that shows the user where to look, instead of a plain box.
+            "guide" -> {
+                val shape = words.firstOrNull()?.text?.lowercase()
+                when {
+                    ref != null -> Cmd("guide", ref = ref, word = shape, text = quoted, raw = s)
+                    nums.size >= 4 -> Cmd("guide", nums = nums.take(4), word = shape, raw = s)
+                    quoted != null -> Cmd("guide", text = quoted, word = shape, raw = s)
+                    else -> null
+                }
             }
             "draw" -> {
                 // Pure numeric `draw x1 y1 x2 y2 ...` executes as a real finger canvas stroke;
