@@ -791,7 +791,7 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
-        val access = AgentService.instance != null
+        val access = AccessibilityState.isEnabled(this)
         val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val on = AgentService.instance?.sessionOn == true
 
@@ -1903,7 +1903,7 @@ class MainActivity : Activity() {
     private fun renderPermissions() {
         permList.removeAllViews()
         optionalPermList.removeAllViews()
-        val access = AgentService.instance != null
+        val access = AccessibilityState.isEnabled(this)
         val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val battery = isBatteryUnrestricted()
         val assist = getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
