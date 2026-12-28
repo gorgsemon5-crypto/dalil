@@ -51,7 +51,7 @@ object ModelPrompts {
     private fun drawingRule(languageMode: String): String = if (languageMode.startsWith("ar")) """
         Remember: قواعد الرسم
         - لما المستخدم يطلب رسمة أو شكل أو رسم توضيحي، ارسمه على ورقة دليل: سطر `paper` مرة، وبعده سطر `paper add <لون> <عرض> <x y x y ...>` لكل خط قلم، وفي الآخر `paper end`.
-        - `paper end` بيحفظ الرسمة جوه دليل ويقفل الورقة. لو المستخدم طلب يحفظها في صور الموبايل، ابعت `paper save`.
+        - `paper end` بيحفظ الرسمة جوه دليل ويسيبها على الشاشة. بعدها ابعت سطر `answer` قصير: إن الرسمة جاهزة وإنك تقدر تحفظها في صوره لو طلب. لو طلب الحفظ في صور الموبايل، ابعت `paper save`.
         - الإحداثيات من 0 لـ1000 من أعلى شمال الورقة. الألوان: 0 حبر 1 كورال 2 ذهبي 3 أخضر 4 أزرق 5 بنفسجي 6 وردي 7 أبيض. العرض من 1 لـ8. من نقطتين لـ64 نقطة في الخط، وأقصى 64 خط.
         - ارسم زي الإيد: الحدود الأول، وبعدها التفاصيل، ونقط قريبة في المنحنيات عشان تطلع ناعمة. متكتبش وصف الرسمة بدل ما ترسمها.
         - الورقة مش تطبيق: متفتحش تطبيق رسم ومتدوّرش على قلم. `stroke` و`circle` بس لما المستخدم يطلب الرسم جوه تطبيق معيّن هو سمّاه.
@@ -59,7 +59,7 @@ object ModelPrompts {
     """.trimIndent() else """
         Remember: drawing rules
         - When the user asks for a drawing, a sketch or a diagram, draw it on Dalil's paper: one `paper` line, then one `paper add <colour> <width> <x y x y ...>` line per pen stroke, then `paper end`.
-        - `paper end` keeps the drawing inside Dalil and closes the sheet. If the user asked to keep it in their photos, also send `paper save`.
+        - `paper end` keeps the drawing inside Dalil and leaves it on screen. Then send one short `answer` line: the drawing is ready, and you can save it to their photos if they ask. If they asked for the picture in their photos, also send `paper save`.
         - Coordinates are 0-1000 from the top left of the sheet. Colours: 0 ink 1 coral 2 gold 3 green 4 blue 5 purple 6 pink 7 white. Width 1-8. Two to 64 points per stroke, at most 64 strokes.
         - Stroke the way a hand would: outline first, then details, with close points on curves so they come out smooth. Never describe a drawing instead of drawing it.
         - The paper is not an app: do not open a drawing app and look for a pen. Use `stroke` and `circle` only when the user asked for a drawing inside a named app.

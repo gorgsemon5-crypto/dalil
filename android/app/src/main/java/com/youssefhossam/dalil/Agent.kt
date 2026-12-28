@@ -1011,17 +1011,18 @@ class Agent(private val svc: AgentService) {
         val voiceRequired = prefs.micMode == "live" && svc.voice.listening
         try {
             for (line in lines) {
-                val cmd = Grammar.parse(line)
-                if (cmd == null) {
+                val (step, parsed) = Grammar.step(line)
+                if (step == Grammar.LineStep.STOP) {
                     // A broken command stops the batch; only plain prose is skipped.
-                    if (Grammar.looksLikeCommand(line)) {
-                        log("stop: malformed command -> $line")
-                        task.log += "stopped at a malformed command: ${Observation.quote(line)}"
-                        break
-                    }
+                    log("stop: malformed command -> $line")
+                    task.log += "stopped at a malformed command: ${Observation.quote(line)}"
+                    break
+                }
+                if (parsed == null) {
                     log("skip: $line")
                     continue
                 }
+                val cmd = parsed
                 if (cmd.mutating) {
                     val health = svc.checkExecutionHealth(voiceRequired = voiceRequired)
                     if (health is ExecutionHealthVerdict.Paused) {
@@ -1243,7 +1244,7 @@ class Agent(private val svc: AgentService) {
                     cmd.text != null -> obs.findByLabel(cmd.text)?.bounds
                     else -> null
                 }
-                if (bounds != null) svc.overlay.guideMark(cmd.word ?: "circle", bounds)
+                if (bounds != null) svc.overlay.guideMark(cmd.word ?: "circle", bounds, cmd.text)
                 task.log += "guide ${cmd.word ?: "circle"} -> ${if (bounds != null) "shown" else "not found"}"
                 return null
             }

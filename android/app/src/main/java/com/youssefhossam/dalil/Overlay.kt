@@ -313,6 +313,13 @@ class Overlay(private val svc: AgentService) {
             }
         }
         runCatching { wm.addView(box, params); answerCard = box }
+        // Keep the card and the paper from covering each other: the sheet moves to the free half.
+        if (ink != null) {
+            paperUpper = !placeAtTop
+            paperOccupied = if (placeAtTop) RectF(0f, 0f, sw.toFloat(), (params.y + dp(240f)).toFloat())
+            else RectF(0f, (params.y - dp(40f)).toFloat(), sw.toFloat(), sh.toFloat())
+            relayoutPaper()
+        }
         startAnswerDismiss(box, input)
     }
 
@@ -647,36 +654,79 @@ class Overlay(private val svc: AgentService) {
     // ---- Drawing paper (ported from Freedive's ink engine) ----
 
     private var ink: InkSession? = null
+    private var paperSheet: RectF? = null
+    private var paperUpper = true
+    private var paperOccupied: RectF? = null
+    private var saveChip: View? = null
+    private var saveChipParams: WindowManager.LayoutParams? = null
+    private var paperIdle: Runnable? = null
     /** The last finished drawing, so "save the drawing" still works after the sheet is gone. */
     private var lastDrawing: com.youssefhossam.dalil.ink.InkDrawing? = null
+
+    private fun paperFrame(): RectF? {
+        val (w, h) = svc.screen.size()
+        val inset = dp(16f)
+        val top = if (paperUpper) inset else h * 0.44f
+        val bottom = if (paperUpper) h * 0.60f else h - inset
+        val room = bottom - top
+        val side = minOf(w - inset * 2, room, dp(460f))
+        if (room < dp(140f) || side < dp(120f)) return null
+        val y = top + (room - side) / 2f
+        return RectF((w - side) / 2f, y, (w + side) / 2f, y + side)
+    }
 
     /** Opens a blank sheet. Strokes arrive one command line at a time, so the drawing appears as it is written. */
     fun startPaper() = main.post {
         closePaper()
-        val (w, h) = svc.screen.size()
-        val inset = dp(16f)
-        val side = minOf(w - inset * 2, h * 0.62f, dp(460f))
-        if (side < dp(120f)) return@post
-        val top = (h - side) / 2f - dp(40f)
-        val sheet = RectF((w - side) / 2f, top, (w + side) / 2f, top + side)
-        val session = InkSession.start(svc, sheet, pillBounds()) ?: return@post
+        paperUpper = true
+        paperOccupied = null
+        val sheet = paperFrame() ?: return@post
+        val session = InkSession.start(svc, sheet, paperOccupied ?: pillBounds()) ?: return@post
         if (runCatching { wm.addView(session.view, overlayParams("Dalil paper")) }.isFailure) return@post
         ink = session
+        paperSheet = sheet
+        resetPaperIdle()
     }
 
     /** One `paper add` line. False means the row was rejected and the turn should stop. */
-    fun paperStroke(values: List<Int>): Boolean = ink?.stroke(values) ?: false
+    fun paperStroke(values: List<Int>): Boolean {
+        val ok = ink?.stroke(values) ?: return false
+        if (ok) main.post { resetPaperIdle() }
+        return ok
+    }
+
+    private fun resetPaperIdle() {
+        cancelPaperIdle()
+        // A model that never sends `paper end` must not leave a sheet on screen forever.
+        val session = ink ?: return
+        val timeout = Runnable { if (ink === session) finishPaper(keep = false) }
+        paperIdle = timeout
+        main.postDelayed(timeout, 20_000L)
+    }
+
+    private fun cancelPaperIdle() {
+        paperIdle?.let { main.removeCallbacks(it) }
+        paperIdle = null
+    }
 
     /**
-     * Finishes the drawing, plays out what is queued, keeps it inside the app, then takes the sheet away.
-     * The phone's gallery is only written by [saveDrawingToGallery], which the user asks for.
+     * Finishes the drawing, plays out what is queued and keeps it inside the app. With [keep] the sheet
+     * stays on screen with a Save button until the next task, so the user can look at it and decide.
+     * The phone's gallery is only written by [saveDrawingToGallery].
      */
-    fun finishPaper(done: ((Boolean) -> Unit)? = null) = main.post {
+    fun finishPaper(keep: Boolean = true, done: ((Boolean) -> Unit)? = null) = main.post {
+        cancelPaperIdle()
         val session = ink ?: return@post
+        if (session.strokeCount == 0) {
+            closePaper()
+            return@post
+        }
         session.end {
             lastDrawing = session.drawing()
-            session.save(svc, gallery = false) { ok -> done?.invoke(ok) }
-            main.postDelayed({ if (ink === session) closePaper() }, 1_600L)
+            session.save(svc, gallery = false) { ok ->
+                done?.invoke(ok)
+                if (keep) showSaveChip() else main.postDelayed({ if (ink === session) closePaper() }, 600L)
+            }
         }
     }
 
@@ -697,10 +747,78 @@ class Overlay(private val svc: AgentService) {
     fun endPaper() = main.post { closePaper() }
 
     private fun closePaper() {
+        cancelPaperIdle()
+        clearSaveChip()
         val session = ink ?: return
         ink = null
+        paperSheet = null
+        paperOccupied = null
         session.cancel()
         runCatching { wm.removeView(session.view) }
+    }
+
+    // The finished drawing stays up, with one tap that keeps it in the phone's photos.
+    private fun showSaveChip() = main.post {
+        clearSaveChip()
+        val sheet = paperSheet ?: return@post
+        val uiRes = Strings.of(svc, svc.prefs)
+        val chip = TextView(svc).apply {
+            text = uiRes.getString(R.string.paper_save)
+            textSize = 13f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            setPadding(dp(16f).toInt(), dp(9f).toInt(), dp(16f).toInt(), dp(9f).toInt())
+            background = GradientDrawable().apply { setColor(0xFF3B82F6.toInt()); cornerRadius = dp(16f) }
+            setOnClickListener {
+                isEnabled = false
+                saveDrawingToGallery { ok ->
+                    text = uiRes.getString(if (ok) R.string.paper_saved else R.string.paper_failed)
+                    main.postDelayed({ clearSaveChip() }, 1_800L)
+                }
+            }
+        }
+        val (_, h) = svc.screen.size()
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = (sheet.bottom + dp(10f)).toInt().coerceAtMost(h - dp(64f).toInt())
+            title = "Dalil paper save"
+        }
+        if (runCatching { wm.addView(chip, params) }.isFailure) return@post
+        saveChip = chip
+        saveChipParams = params
+    }
+
+    private fun clearSaveChip() {
+        saveChip?.let { runCatching { wm.removeView(it) } }
+        saveChip = null
+        saveChipParams = null
+    }
+
+    /** Re-fit the sheet after a rotation, or move it clear of the answer card. */
+    private fun relayoutPaper() = main.post {
+        val session = ink ?: return@post
+        val sheet = paperFrame() ?: return@post
+        paperSheet = sheet
+        session.relayout(sheet, paperOccupied ?: pillBounds())
+        val chip = saveChip
+        val params = saveChipParams
+        if (chip != null && params != null) {
+            params.y = (sheet.bottom + dp(10f)).toInt()
+            runCatching { wm.updateViewLayout(chip, params) }
+        }
+    }
+
+    /** A rotation or a resize moves the sheet with the screen instead of leaving it behind. */
+    fun onConfigurationChanged() {
+        if (ink == null) return
+        paperUpper = true
+        paperOccupied = null
+        relayoutPaper()
     }
 
     // ---- Hand-drawn guidance marks (Freedive's GuideInk) ----
@@ -708,12 +826,12 @@ class Overlay(private val svc: AgentService) {
     private var guide: com.youssefhossam.dalil.ink.GuideMark? = null
 
     /** Draws a hand-drawn circle, underline, star, heart, wave or arrow around one control. */
-    fun guideMark(shape: String, target: Rect) = main.post {
+    fun guideMark(shape: String, target: Rect, label: String? = null) = main.post {
         clearGuide()
         val (w, h) = svc.screen.size()
         val view = com.youssefhossam.dalil.ink.GuideMark(svc)
         if (runCatching { wm.addView(view, overlayParams("Dalil guide")) }.isFailure) return@post
-        if (!view.drawMark(com.youssefhossam.dalil.ink.InkShape.from(shape), target, Rect(0, 0, w, h))) {
+        if (!view.drawMark(com.youssefhossam.dalil.ink.InkShape.from(shape), target, Rect(0, 0, w, h), label)) {
             runCatching { wm.removeView(view) }
             return@post
         }

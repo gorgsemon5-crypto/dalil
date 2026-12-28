@@ -259,6 +259,9 @@
     <string name="btn_copy">Copy</string>
     <string name="toast_copied">Copied</string>
     <string name="btn_speak">Speak</string>
+    <string name="paper_save">Save drawing</string>
+    <string name="paper_saved">Saved to your photos</string>
+    <string name="paper_failed">Could not save</string>
     <string name="hint_follow_up">Follow up…</string>
     <string name="btn_send">Send</string>
     <string name="overlay_mode_smart">Mode: Smart</string>

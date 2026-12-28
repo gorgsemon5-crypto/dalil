@@ -23,6 +23,9 @@ internal class InkSession private constructor(val view: InkView, private val lin
 
     fun end(finished: () -> Unit) = view.post { view.play(finished = finished) }
 
+    /** Re-fit the sheet after a rotation, or to move it clear of the answer card. */
+    fun relayout(frame: RectF, controls: RectF?) = view.post { view.avoid(controls) { frame } }
+
     fun drawing(): InkDrawing? = lines.drawing()
 
     fun cancel() = view.post { view.cancel() }

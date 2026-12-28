@@ -9,9 +9,11 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
+import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import android.text.TextPaint
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 
@@ -54,6 +56,14 @@ internal class GuideMark(context: Context) : View(context) {
     private val trace = Path()
     private val pen = InkPen(resources)
     private val tip = FloatArray(2)
+    private val labelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        textSize = 13f * dp
+        isFakeBoldText = true
+    }
+    private val labelBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xF5111827.toInt() }
+    private var labelText: String? = null
+    private val labelAt = PointF()
     private var penDown = false
     private var reveal: ValueAnimator? = null
 
@@ -64,7 +74,7 @@ internal class GuideMark(context: Context) : View(context) {
         importantForContentCapture = IMPORTANT_FOR_CONTENT_CAPTURE_NO
     }
 
-    fun drawMark(shape: InkShape, target: Rect?, safe: Rect): Boolean {
+    fun drawMark(shape: InkShape, target: Rect?, safe: Rect, label: String? = null): Boolean {
         clear()
         val room = RectF(safe).apply { inset(4f * dp, 4f * dp) }
         if (room.isEmpty || target != null && (target.isEmpty || !safe.contains(target))) return false
@@ -85,6 +95,12 @@ internal class GuideMark(context: Context) : View(context) {
         @Suppress("DEPRECATION") // The one-argument overload needs a newer SDK.
         mark.computeBounds(bounds, true)
         if (!room.contains(bounds)) return false
+        labelText = label?.trim()?.takeIf { it.isNotEmpty() }
+        labelText?.let {
+            val height = labelPaint.textSize + 8f * dp
+            val below = bounds.bottom + 6f * dp
+            labelAt.set(bounds.centerX(), if (below + height > room.bottom) bounds.top - 6f * dp - height else below)
+        }
         ink.shader = LinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom,
             Color.rgb(255, 179, 175), Color.rgb(198, 185, 255), Shader.TileMode.CLAMP)
         visibility = VISIBLE
@@ -206,12 +222,27 @@ internal class GuideMark(context: Context) : View(context) {
         canvas.drawPath(trace, halo)
         canvas.drawPath(trace, ink)
         if (penDown) pen.draw(canvas, tip[0], tip[1], 0.5f)
+        drawLabel(canvas)
+    }
+
+    // The same label the point command shows, so both ways of showing a control read the same.
+    private fun drawLabel(canvas: Canvas) {
+        val text = labelText ?: return
+        val padH = 9f * dp
+        val padV = 4f * dp
+        val w = labelPaint.measureText(text) + padH * 2
+        val h = labelPaint.textSize + padV * 2
+        val x = (labelAt.x - w / 2).coerceIn(4f * dp, (width - w - 4f * dp).coerceAtLeast(4f * dp))
+        val y = labelAt.y.coerceIn(4f * dp, (height - h - 4f * dp).coerceAtLeast(4f * dp))
+        canvas.drawRoundRect(RectF(x, y, x + w, y + h), h / 2, h / 2, labelBg)
+        canvas.drawText(text, x + padH, y + padV + labelPaint.textSize * 0.82f, labelPaint)
     }
 
     fun clear() {
         reveal?.cancel()
         reveal = null
         penDown = false
+        labelText = null
         trace.rewind()
         mark.rewind()
         ink.shader = null

@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
@@ -309,6 +310,12 @@ class AgentService : AccessibilityService(), Voice.Listener {
     }
 
     override fun onInterrupt() {}
+
+    // A rotation moves the drawing sheet with the screen instead of leaving it behind.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::overlay.isInitialized) runCatching { overlay.onConfigurationChanged() }
+    }
 
     override fun onDestroy() {
         instance = null

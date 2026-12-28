@@ -259,6 +259,9 @@
     <string name="btn_copy">نسخ</string>
     <string name="toast_copied">تم النسخ</string>
     <string name="btn_speak">نطق</string>
+    <string name="paper_save">احفظ الرسمة</string>
+    <string name="paper_saved">اتحفظت في صورك</string>
+    <string name="paper_failed">مقدرتش أحفظها</string>
     <string name="hint_follow_up">متابعة…</string>
     <string name="btn_send">إرسال</string>
     <string name="overlay_mode_smart">الوضع: ذكي</string>
