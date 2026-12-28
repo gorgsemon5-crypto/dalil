@@ -17,8 +17,8 @@ android {
         applicationId = "com.youssefhossam.dalil"
         minSdk = 30
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.0.17"
+        versionCode = 22
+        versionName = "1.0.18"
         // Phones only. The x86 libraries are for emulators and added more than 110 MB.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("dalil.gemini.key")}\"")

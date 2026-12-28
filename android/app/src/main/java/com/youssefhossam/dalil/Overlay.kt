@@ -310,9 +310,45 @@ class Overlay(private val svc: AgentService) {
             }
         }
         runCatching { wm.addView(box, params); answerCard = box }
+        startAnswerDismiss(box, input)
+    }
+
+    /**
+     * The answer card leaves on its own: two seconds after the voice stops, or a few seconds after it
+     * appears when nothing was spoken. Touching, dragging or typing in it postpones that.
+     */
+    private fun startAnswerDismiss(box: View, input: EditText) {
+        cancelAnswerDismiss()
+        val shownAt = SystemClock.uptimeMillis()
+        var spoke = false
+        var lastQuiet = shownAt
+        var lastTouch = 0L
+        box.setOnTouchListener { _, _ -> lastTouch = SystemClock.uptimeMillis(); false }
+        input.setOnFocusChangeListener { _, _ -> lastTouch = SystemClock.uptimeMillis() }
+        val tick = object : Runnable {
+            override fun run() {
+                if (answerCard !== box) return
+                val now = SystemClock.uptimeMillis()
+                val busy = now - lastTouch < 2500L || input.hasFocus() || svc.voice.listening
+                if (busy) { lastQuiet = now; main.postDelayed(this, 250); return }
+                if (speechActive()) { spoke = true; lastQuiet = now; main.postDelayed(this, 250); return }
+                val tail = if (spoke) ANSWER_TAIL_MS else ANSWER_IDLE_MS
+                if (now - lastQuiet >= tail) hideAnswer() else main.postDelayed(this, 200)
+            }
+        }
+        answerDismiss = tick
+        main.postDelayed(tick, 250)
+    }
+
+    private var answerDismiss: Runnable? = null
+
+    private fun cancelAnswerDismiss() {
+        answerDismiss?.let { main.removeCallbacks(it) }
+        answerDismiss = null
     }
 
     private fun hideAnswerNow() {
+        cancelAnswerDismiss()
         answerCard?.let { runCatching { wm.removeView(it) } }
         answerCard = null
     }
@@ -1213,5 +1249,9 @@ class Overlay(private val svc: AgentService) {
         const val CURSOR_IDLE_MS = 4500L
         /** How long the reply card stays after the voice stops talking. */
         const val REPLY_TAIL_MS = 2000L
+        /** The answer card leaves this long after the voice stops. */
+        const val ANSWER_TAIL_MS = 2000L
+        /** …and this long after it appears when nothing was spoken. */
+        const val ANSWER_IDLE_MS = 7000L
     }
 }

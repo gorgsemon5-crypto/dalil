@@ -1,6 +1,7 @@
 package com.youssefhossam.dalil
 
 import android.content.Context
+import android.os.SystemClock
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -194,9 +195,14 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         activeTrack = track
         track.write(pcm, offset, len)
         track.play()
-        // Wait for playback duration (~bytes / 48000 sec).
-        val ms = (len * 1000L) / (rate * 2L) + 120L
-        Thread.sleep(ms.coerceAtMost(30_000L))
+        // Let the buffer play out completely: a fixed sleep cut the last words of long replies.
+        val totalFrames = len / 2
+        val deadline = SystemClock.uptimeMillis() + (totalFrames * 1000L / rate) + 2_000L
+        while (SystemClock.uptimeMillis() < deadline) {
+            val head = runCatching { track.playbackHeadPosition }.getOrDefault(0)
+            if (head >= totalFrames) break
+            Thread.sleep(15)
+        }
         runCatching { track.stop(); track.release() }
         if (activeTrack === track) activeTrack = null
     }

@@ -45,6 +45,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
     lateinit var projectionStream: MediaProjectionStream
     private val uncaught = CoroutineExceptionHandler { _, e -> L.w(TAG, "uncaught service coroutine error: ${e.message ?: e.javaClass.simpleName}") }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + uncaught)
+    private var healthJob: kotlinx.coroutines.Job? = null
+    @Volatile private var lastActivityAt = SystemClock.uptimeMillis()
 
     @Volatile var lastEventAt = 0L
     @Volatile var windowSerial = 0
@@ -239,6 +241,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     }
 
     private fun handleEvent(event: AccessibilityEvent) {
+        lastActivityAt = SystemClock.uptimeMillis()
         val pkg = event.packageName?.toString().orEmpty()
         if (pkg == packageName) return
         lastEventAt = SystemClock.uptimeMillis()
@@ -332,6 +335,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
      * Skydive gets 30 FPS hardware WebRTC video and all other providers get ~5 ms GPU screenshots.
      */
     fun startSession(listenNow: Boolean = false, projectionIntent: Intent? = null) {
+        lastActivityAt = SystemClock.uptimeMillis()
+        startHealthCheck()
         if (!prefs.hasActiveCredentials || (prefs.provider == "skydive" && projectionIntent == null &&
             pendingProjectionIntent == null && !prefs.screenshotConsent)) {
             if (sessionOn) endSession("sharing permission needed")
@@ -454,6 +459,45 @@ class AgentService : AccessibilityService(), Voice.Listener {
         wake.stop()
     }
 
+    /**
+     * Every few seconds, look at the session and repair a state that has stopped moving. A stuck turn,
+     * a voice that never finishes or a microphone left open all end here instead of needing a restart.
+     */
+    private fun startHealthCheck() {
+        healthJob?.cancel()
+        healthJob = scope.launch {
+            while (isActive) {
+                kotlinx.coroutines.delay(5_000)
+                if (!sessionOn) continue
+                val snapshot = SessionHealth.Snapshot(
+                    busy = agent.busy || agent.waiting,
+                    listening = voice.listening,
+                    speaking = voice.tts.speaking,
+                    msSinceActivity = SystemClock.uptimeMillis() - lastActivityAt,
+                )
+                when (SessionHealth.actionFor(snapshot)) {
+                    SessionHealth.Action.NONE -> {}
+                    SessionHealth.Action.STOP_TTS -> {
+                        L.w(TAG, "health: stopping a voice that would not finish (${SessionHealth.describe(snapshot)})")
+                        voice.quiet(); lastActivityAt = SystemClock.uptimeMillis()
+                    }
+                    SessionHealth.Action.CLEAR_BUSY -> {
+                        L.w(TAG, "health: clearing a stuck task (${SessionHealth.describe(snapshot)})")
+                        agent.stopTask(spoken = false)
+                        overlay.agentText(getString(R.string.task_stalled), 6000)
+                        lastActivityAt = SystemClock.uptimeMillis()
+                    }
+                    SessionHealth.Action.RESET_VOICE -> {
+                        L.w(TAG, "health: resetting the microphone (${SessionHealth.describe(snapshot)})")
+                        voice.stop()
+                        if (prefs.micMode == "live") voice.start(oneShot = false) else armWakeIfEnabled()
+                        lastActivityAt = SystemClock.uptimeMillis()
+                    }
+                }
+            }
+        }
+    }
+
     private fun onWakeWordDetected() {
         if (!sessionOn || agent.busy || agent.waiting) return
         overlay.detail(getString(R.string.wake_reply))
@@ -488,6 +532,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     fun endSession(reason: String = "unknown", notice: String? = null) {
         if (reason != "service destroyed") prefs.resumeUntil = 0
         if (!sessionOn) return
+        healthJob?.cancel()
         sessionOn = false
         onStateChanged?.invoke()
         if (screenOffRegistered) {
