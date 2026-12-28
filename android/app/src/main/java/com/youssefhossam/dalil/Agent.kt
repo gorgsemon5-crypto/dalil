@@ -40,6 +40,9 @@ class Agent(private val svc: AgentService) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + uncaught)
     private val main = Handler(Looper.getMainLooper())
     private val prefs get() = svc.prefs
+
+    /** What the user asked Dalil to keep, or nothing at all while long memory is off in Settings. */
+    private fun remembered(): String = if (prefs.longMemory) LongMemory.of(svc).block() else ""
     private val chatGptAuth by lazy { ChatGptAuth(prefs) }
     private val skydiveAuth by lazy { SkydiveAuth(prefs) }
 
@@ -487,7 +490,9 @@ class Agent(private val svc: AgentService) {
 
     fun warm() {
         planner = makePlanner()
-        scope.launch(Dispatchers.IO) { planner?.warm(Prompt.systemPrompt(prefs.provider, prefs.languageMode, prefs.yoloMode)) }
+        scope.launch(Dispatchers.IO) {
+            planner?.warm(Prompt.systemPrompt(prefs.provider, prefs.languageMode, prefs.yoloMode, remembered()))
+        }
     }
 
     private fun restState(): AgentState = when {
@@ -997,7 +1002,7 @@ class Agent(private val svc: AgentService) {
         val producer = launch(Dispatchers.IO) {
             val splitter = LineSplitter()
             try {
-                p.stream(Turn(task.id, Prompt.systemPrompt(prefs.provider, prefs.languageMode, prefs.yoloMode), Prompt.turn(task, obs, n, appNote, conversation.promptBlock()), obs.image, thinking = useThinking)) { chunk ->
+                p.stream(Turn(task.id, Prompt.systemPrompt(prefs.provider, prefs.languageMode, prefs.yoloMode, remembered()), Prompt.turn(task, obs, n, appNote, conversation.promptBlock()), obs.image, thinking = useThinking)) { chunk ->
                     if (tFirstText == 0L) { tFirstText = SystemClock.uptimeMillis(); Timing.mark("first_text") }
                     splitter.feed(chunk).forEach { lines.trySend(it) }
                 }

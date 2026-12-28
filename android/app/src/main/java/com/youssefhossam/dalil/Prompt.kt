@@ -18,8 +18,14 @@ class Task(val id: String, var text: String) {
 }
 
 object Prompt {
-    fun systemPrompt(provider: String = "chatgpt", languageMode: String, yoloMode: Boolean = false): String =
-        ModelPrompts.systemPrompt(provider = provider, languageMode = languageMode, yoloMode = yoloMode)
+    fun systemPrompt(
+        provider: String = "chatgpt",
+        languageMode: String,
+        yoloMode: Boolean = false,
+        memory: String = "",
+    ): String = ModelPrompts.systemPrompt(
+        provider = provider, languageMode = languageMode, yoloMode = yoloMode, memory = memory,
+    )
 
     fun systemPrompt(languageMode: String): String =
         systemPrompt(provider = "chatgpt", languageMode = languageMode)

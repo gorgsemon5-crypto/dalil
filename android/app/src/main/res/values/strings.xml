@@ -474,4 +474,9 @@
     <string name="update_failed_broken">The file that arrived is not a usable Dalil build, so I stopped before installing it. Try again in a moment.</string>
     <string name="update_failed_generic">The update stopped. Try again in a moment.</string>
     <string name="update_failed_signature">The new version is signed with a different key, so it cannot replace the copy you have. Uninstall Dalil and install this build once; updates work normally after that.</string>
+    <string name="section_memory">Memory</string>
+    <string name="switch_long_memory">Remember me between sessions</string>
+    <string name="hint_long_memory">When it is on, Dalil keeps the few facts you tell it about yourself — your name, your work, what you like — so you never repeat them. Off means nothing is kept after a session ends.</string>
+    <string name="btn_forget_memory">Forget everything stored (%1$d)</string>
+    <string name="toast_memory_cleared">Memory cleared</string>
 </resources>

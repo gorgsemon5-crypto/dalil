@@ -328,7 +328,7 @@ class GeminiLiveClient(
 
     private fun buildSetupFrame(): String {
         val behavior = if (reasoning == "MINIMAL") "BLOCKING" else "NON_BLOCKING"
-        val sys = LivePrompt.systemInstruction(ModelPromptProfile.GEMINI_LIVE, svc.prefs.quietAfterActions, svc.prefs.languageMode, svc.prefs.yoloMode) +
+        val sys = LivePrompt.systemInstruction(ModelPromptProfile.GEMINI_LIVE, svc.prefs.quietAfterActions, svc.prefs.languageMode, svc.prefs.yoloMode, if (svc.prefs.longMemory) LongMemory.of(svc).block() else "") +
             conversationContext().let { if (it.isEmpty()) "" else "\n\n$it" }
 
         val tools = JSONArray().put(JSONObject().put("functionDeclarations", JSONArray()

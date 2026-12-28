@@ -99,6 +99,7 @@ class Executor(private val svc: AgentService) {
         }
         // The agent loop answers these itself. Reaching the executor means a live path sent one, and the
         // honest answer is that there is nothing to run, not that the command was unknown.
+        "remember", "recall", "forget" -> longMemory(cmd)
         "answer", "ask", "confirm", "done", "note", "look", "ignore", "play",
         -> Outcome(true, "nothing to execute for ${cmd.verb}; carry on with the next line")
         "scroll" -> scroll(cmd, obs)
@@ -175,6 +176,32 @@ class Executor(private val svc: AgentService) {
         if (bounds.isEmpty || !bounds.intersect(0, 0, obs.width, obs.height) || bounds != el.bounds) return null
         if (!svc.screen.stillMatches(el)) return null
         return bounds.exactCenterX() to bounds.exactCenterY()
+    }
+
+    /**
+     * The long memory: the assistant's own notes about the user, kept between sessions. It is off in
+     * Settings until they turn it on, so nothing is remembered without them asking for it.
+     */
+    private fun longMemory(cmd: Cmd): Outcome {
+        if (!svc.prefs.longMemory) return Outcome(false, "long memory is off in Dalil settings")
+        val store = LongMemory.of(svc)
+        val text = cmd.text?.trim().orEmpty()
+        return when (cmd.verb) {
+            "remember" -> when {
+                text.isEmpty() -> Outcome(false, "remember needs a fact in quotes")
+                store.remember(text) -> Outcome(true, "remembered: $text")
+                else -> Outcome(true, "already known: $text")
+            }
+            "forget" -> {
+                val n = store.forget(text)
+                Outcome(n > 0, if (n > 0) "forgot $n fact(s)" else "nothing matched \"$text\"")
+            }
+            else -> {
+                val facts = store.all()
+                if (facts.isEmpty()) Outcome(true, "long memory is empty")
+                else Outcome(true, "What Dalil remembers:\n" + facts.joinToString("\n") { "- ${it.text}" })
+            }
+        }
     }
 
     private suspend fun pointer(cmd: Cmd, obs: Observation): Outcome {
@@ -1028,7 +1055,7 @@ class Executor(private val svc: AgentService) {
             "navigate", "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call",
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
             "read_notifs", "read_clip", "answer", "ask", "confirm", "done", "note", "look",
-            "ignore", "play",
+            "ignore", "play", "remember", "recall", "forget",
         )
 
         /** Verbs the live command loops answer before a line ever reaches the executor. */

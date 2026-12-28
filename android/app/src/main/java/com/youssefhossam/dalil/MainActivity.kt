@@ -453,6 +453,21 @@ class MainActivity : Activity() {
         voiceCard.addView(mutedText(getString(R.string.hint_quiet_auto_end)), lp(bottom = 8))
         settingsPage.addView(voiceCard, lp(bottom = 18))
 
+        // ---- Section: what Dalil keeps between sessions ----
+        settingsPage.addView(sectionLabel(getString(R.string.section_memory)), lp(bottom = 8))
+        val memoryCard = card()
+        memoryCard.addView(switchRow(getString(R.string.switch_long_memory), prefs.longMemory) {
+            prefs.longMemory = it
+        })
+        memoryCard.addView(mutedText(getString(R.string.hint_long_memory)), lp(bottom = 8))
+        val remembered = LongMemory.of(this).all().size
+        memoryCard.addView(setupLink(getString(R.string.btn_forget_memory, remembered)) {
+            LongMemory.of(this).clear()
+            Toast.makeText(this, R.string.toast_memory_cleared, Toast.LENGTH_SHORT).show()
+            refresh()
+        }, lp(bottom = 4))
+        settingsPage.addView(memoryCard, lp(bottom = 14))
+
         // ---- Section 3: Access (Required + Keep Alive) ----
         settingsPage.addView(sectionLabel(getString(R.string.section_required_access)), lp(bottom = 8))
         val accessCard = card()

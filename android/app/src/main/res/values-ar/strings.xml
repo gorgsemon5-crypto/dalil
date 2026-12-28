@@ -474,4 +474,9 @@
     <string name="update_failed_broken">الملف اللي نزل مش نسخة دليل سليمة · فوقفت قبل التثبيت. جرّب تاني بعد لحظة.</string>
     <string name="update_failed_generic">التحديث وقف. جرّب تاني بعد لحظة.</string>
     <string name="update_failed_signature">النسخة الجديدة موقّعة بمفتاح مختلف · فمش ممكن تتركّب فوق النسخة اللي عندك. امسح دليل وثبّت النسخة دي مرة واحدة · وبعدها التحديثات هتشتغل عادي.</string>
+    <string name="section_memory">الذاكرة</string>
+    <string name="switch_long_memory">يفتكرني بين الجلسات</string>
+    <string name="hint_long_memory">لما يكون مفتوح، دليل بيحتفظ بالحاجات اللي بتقولها عن نفسك — اسمك وشغلك واللي بتحبه — عشان ما تعيدهاش تاني. ولما يكون مقفول مفيش حاجة بتتحفظ بعد ما الجلسة تخلص.</string>
+    <string name="btn_forget_memory">امسح كل المتخزّن (%1$d)</string>
+    <string name="toast_memory_cleared">الذاكرة اتمسحت</string>
 </resources>
