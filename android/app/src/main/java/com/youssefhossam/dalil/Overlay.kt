@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -1363,12 +1364,30 @@ class Overlay(private val svc: AgentService) {
         private val ease = DecelerateInterpolator(1.6f)
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val orbPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val gloss = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
         private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(2.4f); strokeCap = Paint.Cap.ROUND }
-        private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = dp(13.5f); isFakeBoldText = true; textAlign = Paint.Align.RIGHT }
+        private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = dp(14f); isFakeBoldText = true; textAlign = Paint.Align.RIGHT }
+
+        /**
+         * The pill takes its colours from the phone's own light or dark setting, re-read a few times a
+         * second, so it belongs on whatever screen it is floating over without a switch of its own.
+         */
+        private var nightStamp = 0L
+        private var night = false
+
+        private fun isNight(now: Long): Boolean {
+            if (now - nightStamp > 400L) {
+                nightStamp = now
+                night = (svc.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                        Configuration.UI_MODE_NIGHT_YES
+            }
+            return night
+        }
         private var downX = 0f; private var downY = 0f; private var startY = 0; private var downAt = 0L
         private var lastBreathFrame = 0L
         private var dragged = false; private var swipedLeft = false
@@ -1380,7 +1399,8 @@ class Overlay(private val svc: AgentService) {
             if (base.isEmpty()) return ""
             return d?.let { "$base · $it" } ?: base
         }
-        private fun widthOf(text: String) = if (text.isEmpty()) dp(PILL_H) else dp(PILL_H) + dp(8f) + label.measureText(text) + dp(16f)
+        // A circle when it has nothing to say, otherwise: 13dp of air, the text, 6dp, the orb, 5dp of air.
+        private fun widthOf(text: String) = if (text.isEmpty()) dp(PILL_H) else dp(PILL_H) + dp(15f) + label.measureText(text)
 
         fun show(st: AgentState, d: String?) {
             val newText = textOf(st, d)
@@ -1439,24 +1459,36 @@ class Overlay(private val svc: AgentService) {
             glowPaint.color = 0xFFFFFFFF.toInt()
             canvas.drawCircle(w - h / 2, h / 2, h * (1.15f + 0.10f * breath + 0.22f * level), glowPaint)
 
-            // Depth: a vertical body gradient instead of one flat slate, and a lit top edge.
+            // Depth with no outline anywhere: the capsule sits in its own soft shadow, the body is a
+            // gradient, and the light on top is a filled block rather than a line.
+            val dark = isNight(nowMs)
+            val bodyTop = if (dark) 0xFF22314E.toInt() else 0xFFFFFFFF.toInt()
+            val bodyMid = if (dark) 0xFF16223A.toInt() else 0xFFF7FAFF.toInt()
+            val bodyLow = if (dark) 0xFF0A1424.toInt() else 0xFFE8F1FC.toInt()
+
+            shadowPaint.color = bodyMid
+            shadowPaint.setShadowLayer(
+                dp(if (dark) 10f else 8f), 0f, dp(if (dark) 4f else 3f),
+                if (dark) 0xA6000000.toInt() else 0x4A223A5C,
+            )
+            canvas.drawRoundRect(body, h / 2, h / 2, shadowPaint)
+            shadowPaint.clearShadowLayer()
+
             bodyPaint.shader = LinearGradient(
                 left, 0f, left, h,
-                intArrayOf(0xF8243352.toInt(), 0xF814213B.toInt(), 0xF80A2B63.toInt()),
-                floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP,
+                intArrayOf(bodyTop, bodyMid, bodyLow),
+                floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP,
             )
             canvas.drawRoundRect(body, h / 2, h / 2, bodyPaint)
             bodyPaint.shader = null
-            gloss.strokeWidth = dp(1.1f)
-            gloss.color = 0x59FFFFFF
-            canvas.drawArc(RectF(left + dp(1.4f), dp(1.4f), w - dp(1.4f), h - dp(1.4f)), 190f, 150f, false, gloss)
-            // No ring in the state colour: the body is edged with light instead, a cool rim all the way
-            // round plus a brighter run across the top, which is what makes it read as a solid of glass.
-            gloss.strokeWidth = dp(1.0f)
-            gloss.color = 0xA59AC8FF.toInt()
-            canvas.drawRoundRect(RectF(left + dp(0.6f), dp(0.6f), w - dp(0.6f), h - dp(0.6f)), h / 2, h / 2, gloss)
-            gloss.color = 0x78FFFFFF
-            canvas.drawArc(RectF(left + dp(1.6f), dp(1.6f), w - dp(1.6f), h - dp(1.6f)), 195f, 135f, false, gloss)
+
+            sheenPaint.shader = LinearGradient(
+                left, dp(1.5f), left, h * 0.58f,
+                intArrayOf(if (dark) 0x1FFFFFFF else 0x8CFFFFFF.toInt(), 0x00FFFFFF),
+                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
+            )
+            canvas.drawRoundRect(RectF(left + dp(1.5f), dp(1.5f), w - dp(1.5f), h * 0.58f), h / 2, h / 2, sheenPaint)
+            sheenPaint.shader = null
 
             val cx = w - h / 2; val cy = h / 2
             val orbR = h / 2 - dp(5f)
@@ -1489,6 +1521,7 @@ class Overlay(private val svc: AgentService) {
             drawIcon(canvas, state, cx, cy, if (from == state) 255 else (im * 255).toInt())
 
             if (capW > h + dp(4f)) {
+                label.color = if (dark) Color.WHITE else 0xFF17263F.toInt()
                 val tx = w - h - dp(2f)
                 val fm = label.fontMetrics
                 val ty = cy - (fm.ascent + fm.descent) / 2
@@ -1544,12 +1577,14 @@ class Overlay(private val svc: AgentService) {
                 }
                 AgentState.IDLE -> {
                     // At rest the button is simply a microphone: no slash and no ring, so silence reads as
-                    // «ready to talk» rather than as a muted control. The bars take over the moment it works.
-                    canvas.drawRoundRect(RectF(cx - dp(3.3f), cy - dp(6.4f), cx + dp(3.3f), cy + dp(3.6f)), dp(3.3f), dp(3.3f), paint)
+                    // «ready to talk» rather than as a muted control. Its 14.6dp of glyph is centred on the
+                    // same point the sound bars are, so the cross-fade never makes the button jump.
+                    val top = cy - dp(7.3f)
+                    canvas.drawRoundRect(RectF(cx - dp(3.3f), top, cx + dp(3.3f), top + dp(10f)), dp(3.3f), dp(3.3f), paint)
                     ring.strokeWidth = dp(1.45f)
-                    canvas.drawArc(RectF(cx - dp(5.2f), cy - dp(4.2f), cx + dp(5.2f), cy + dp(5f)), 20f, 140f, false, ring)
-                    canvas.drawLine(cx, cy + dp(5.2f), cx, cy + dp(8.2f), ring)
-                    canvas.drawLine(cx - dp(3.2f), cy + dp(8.2f), cx + dp(3.2f), cy + dp(8.2f), ring)
+                    canvas.drawArc(RectF(cx - dp(5.2f), top + dp(2.2f), cx + dp(5.2f), top + dp(11.4f)), 20f, 140f, false, ring)
+                    canvas.drawLine(cx, top + dp(11.6f), cx, top + dp(14.6f), ring)
+                    canvas.drawLine(cx - dp(3.2f), top + dp(14.6f), cx + dp(3.2f), top + dp(14.6f), ring)
                 }
                 AgentState.FINISHING -> {
                     val step = (SystemClock.uptimeMillis() / 240) % 3
