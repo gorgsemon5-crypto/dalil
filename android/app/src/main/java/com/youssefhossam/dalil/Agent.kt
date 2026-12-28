@@ -960,6 +960,7 @@ class Agent(private val svc: AgentService) {
     private suspend fun runTurn(task: Task, n: Int): End = coroutineScope {
         val p = planner ?: return@coroutineScope End.STOPPED
         val t0 = SystemClock.uptimeMillis()
+        Timing.begin()
         svc.overlay.state(AgentState.THINKING)
         val ready = prefetch?.takeIf { n == 1 }
         prefetch = null
@@ -969,6 +970,14 @@ class Agent(private val svc: AgentService) {
             !Prompt.isVisualApp(obs.pkg, obs.app) &&
             !Prompt.drawing(task.text) && !Prompt.visual(task.text)) { obs.image = null; obs.somAnnotated = false }
         if (obs == null) obs = look(task, n)
+        // A screenshot older than the screen it describes is worse than none: drop it, keep the table.
+        val imageAge = SystemClock.uptimeMillis() - obs.takenAt
+        if (obs.image != null && !FrameAge.usable(obs.takenAt, SystemClock.uptimeMillis())) {
+            log("turn $n: screenshot dropped, ${imageAge} ms old")
+            task.log += "screenshot dropped: ${imageAge} ms old"
+            obs.image = null
+            obs.somAnnotated = false
+        }
         task.lookNext = false
         if (obs.app.isNotBlank()) task.lastApp = obs.app
         val appNote = svc.memory.noteFor(obs.pkg, obs.app)
@@ -980,6 +989,7 @@ class Agent(private val svc: AgentService) {
             lastLog = task.log.lastOrNull(),
         )
         val tLook = SystemClock.uptimeMillis()
+        Timing.mark("look")
         log("turn $n: looked in ${tLook - t0} ms (${obs.elements.size} elems, img=${obs.image != null}, som=${obs.somAnnotated}, thinking=$useThinking)")
 
         val lines = Channel<String>(Channel.UNLIMITED)
@@ -988,7 +998,7 @@ class Agent(private val svc: AgentService) {
             val splitter = LineSplitter()
             try {
                 p.stream(Turn(task.id, Prompt.systemPrompt(prefs.provider, prefs.languageMode, prefs.yoloMode), Prompt.turn(task, obs, n, appNote, conversation.promptBlock()), obs.image, thinking = useThinking)) { chunk ->
-                    if (tFirstText == 0L) tFirstText = SystemClock.uptimeMillis()
+                    if (tFirstText == 0L) { tFirstText = SystemClock.uptimeMillis(); Timing.mark("first_text") }
                     splitter.feed(chunk).forEach { lines.trySend(it) }
                 }
                 splitter.flush().forEach { lines.trySend(it) }
@@ -1003,6 +1013,7 @@ class Agent(private val svc: AgentService) {
         var end = End.CONTINUE
         var acted = 0
         var drewInTurn = false
+        var lastTap: Pair<Int, Rect>? = null
         var informed = false
         var tFirstAct = 0L
         val serial = svc.windowSerial
@@ -1057,7 +1068,10 @@ class Agent(private val svc: AgentService) {
                     task.lookNext = true
                     break
                 }
-                if (tFirstAct == 0L) tFirstAct = SystemClock.uptimeMillis()
+                if (tFirstAct == 0L) { tFirstAct = SystemClock.uptimeMillis(); Timing.mark("first_act") }
+                if (cmd.verb == "tap" && cmd.ref != null) {
+                    current.element(cmd.ref)?.let { lastTap = it.id to Rect(it.bounds) }
+                }
                 val result = execute(cmd, current, task)
                 if (result != null) { end = result; break }
                 if (cmd.mutating) {
@@ -1085,10 +1099,26 @@ class Agent(private val svc: AgentService) {
             val after = svc.screen.tree()
             val diff = Observation.diff(obs, after)
             task.log += "screen -> $diff"
-            task.stuck = if (!drewInTurn && svc.windowSerial == serial && after.fingerprint == obs.fingerprint) task.stuck + 1 else 0
+            val treeStill = !drewInTurn && svc.windowSerial == serial && after.fingerprint == obs.fingerprint
+            task.stuck = if (treeStill) task.stuck + 1 else 0
+            // An identical tree does not prove nothing happened: canvases, calculators and games keep
+            // their changes out of accessibility. Look at the pixels under the control that was tapped.
+            val tapped = lastTap
+            if (treeStill && obs.image != null && tapped != null) {
+                val fresh = svc.screen.captureClean(maxDim = 960, quality = 78)
+                val changed = ScreenPixels.regionChanged(obs.image, fresh, tapped.second, obs.width, obs.height)
+                if (changed == true) {
+                    task.log += "the tapped control #${tapped.first} changed on screen although the tree stayed the same"
+                    log("turn $n: pixels under #${tapped.first} changed with an identical tree")
+                } else if (changed == false) {
+                    task.log += "nothing changed under the tapped control #${tapped.first}"
+                }
+            }
         }
+        Timing.mark("done")
         log("turn $n: look ${tLook - t0} ms, first text ${if (tFirstText > 0) tFirstText - tLook else -1} ms, " +
-            "first act ${if (tFirstAct > 0) tFirstAct - t0 else -1} ms, total ${SystemClock.uptimeMillis() - t0} ms")
+            "first act ${if (tFirstAct > 0) tFirstAct - t0 else -1} ms, total ${SystemClock.uptimeMillis() - t0} ms" +
+            " | ${Timing.summary()}")
         end
     }
 

@@ -52,6 +52,9 @@ object Prompt {
             else -> "No screenshot this turn (write look if needed).\n"
         })
         append("Elements (#id role \"label\" = \"value\" (x,y) [state]):\n")
+        if (obs.elements.any { e -> e.flags.any { it.startsWith("covered by") } }) {
+            append("A state of \"covered by #N\" means another control is drawn on top of that one, so a tap aimed there reaches #N. Pick #N or another route.\n")
+        }
         append(obs.describe())
         append("\nRequest: ").append(task.text).append('\n')
         if (task.added.isNotEmpty()) {
