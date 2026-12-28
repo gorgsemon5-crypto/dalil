@@ -5,6 +5,8 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -12,6 +14,7 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -360,6 +363,19 @@ class DiveCloudView(context: Context) : View(context) {
     private var spinTurns = 0f
     private var animator: ValueAnimator? = null
 
+    /**
+     * The owner's artwork: the blue glass blob with the paper plane inside it, at
+     * res/drawable-nodpi/blob.png. When it is present the orb is drawn from it and the vector cloud
+     * below is only the fallback, so the same view keeps working if the file is ever removed.
+     */
+    private val artwork: Bitmap? by lazy {
+        // Decoded down to ~512px: the orb never draws larger than 184dp, so the full 1024 artwork
+        // would cost 4 MB of heap for pixels that are thrown away.
+        runCatching { decodeScaled(R.drawable.blob, 512) }.getOrNull()
+    }
+    private val artworkPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val artworkBox = RectF()
+
     private val cloudPath = Path()
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -426,6 +442,68 @@ class DiveCloudView(context: Context) : View(context) {
         super.onDetachedFromWindow()
     }
 
+    /** Decodes a drawable with inSampleSize so a big artwork does not land in memory at full size. */
+    private fun decodeScaled(id: Int, maxPx: Int): Bitmap? {
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeResource(resources, id, opts)
+        var sample = 1
+        while (maxOf(opts.outWidth, opts.outHeight) / (sample * 2) >= maxPx) sample *= 2
+        val real = BitmapFactory.Options().apply { inSampleSize = sample }
+        return BitmapFactory.decodeResource(resources, id, real)
+    }
+
+    /** Draws the artwork as the hero orb: contact shadow, a glow that breathes, and a slight parallax tilt. */
+    private fun drawArtwork(canvas: Canvas, cx: Float, cy: Float, side: Float, wave: Float) {
+        val art = artwork ?: return
+        // Contact shadow so the orb sits on the page instead of floating flat.
+        glowPaint.shader = RadialGradient(
+            cx, cy + side * 0.46f, side * 0.44f,
+            intArrayOf(0x2E123A6B, 0x00123A6B), null, Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy + side * 0.46f, side * 0.44f, glowPaint)
+
+        // The halo breathes with the session: idle blue, live teal, alert red.
+        val haloColor = when {
+            alert -> 0x55D93F41
+            live -> 0x550D9488
+            else -> 0x55218DFA
+        }
+        val haloR = side * (0.60f + 0.055f * wave)
+        glowPaint.shader = RadialGradient(
+            cx, cy, haloR,
+            intArrayOf(haloColor, 0x00218DFA), null, Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy, haloR, glowPaint)
+
+        // A whisper of parallax: the orb tilts as it bobs, which reads as depth.
+        val save = canvas.save()
+        canvas.rotate(2.4f * wave, cx, cy)
+        artworkBox.set(cx - side * 0.5f, cy - side * 0.5f, cx + side * 0.5f, cy + side * 0.5f)
+        canvas.drawBitmap(art, null, artworkBox, artworkPaint)
+        canvas.restoreToCount(save)
+    }
+
+    /** The live waveform and the alert mark sit on top of the artwork, so both states stay readable. */
+    private fun drawStateMark(canvas: Canvas, cx: Float, cy: Float, side: Float) {
+        if (alert) {
+            symbolPaint.strokeWidth = side * 0.075f
+            symbolPaint.style = Paint.Style.STROKE
+            canvas.drawLine(cx, cy - side * 0.17f, cx, cy + side * 0.05f, symbolPaint)
+            symbolPaint.style = Paint.Style.FILL
+            canvas.drawCircle(cx, cy + side * 0.165f, side * 0.044f, symbolPaint)
+        } else if (live) {
+            symbolPaint.style = Paint.Style.STROKE
+            symbolPaint.strokeWidth = side * 0.068f
+            val h1 = side * (0.11f + 0.04f * sin((phase * 2f).toDouble()).toFloat())
+            val h2 = side * (0.20f + 0.05f * cos((phase * 2.4f).toDouble()).toFloat())
+            val h3 = side * (0.12f - 0.04f * sin((phase * 1.8f).toDouble()).toFloat())
+            val dx = side * 0.13f
+            canvas.drawLine(cx - dx, cy - h1, cx - dx, cy + h1, symbolPaint)
+            canvas.drawLine(cx, cy - h2, cx, cy + h2, symbolPaint)
+            canvas.drawLine(cx + dx, cy - h3, cx + dx, cy + h3, symbolPaint)
+        }
+    }
+
     private fun buildCloudPath(cx: Float, cy: Float, side: Float) {
         cloudPath.reset()
         val turn = (Math.PI / 3.0)
@@ -466,6 +544,13 @@ class DiveCloudView(context: Context) : View(context) {
         canvas.scale(breathScale, breathScale, cx, cy)
         val left = cx - side / 2f
         val top = cy - side / 2f
+
+        if (artwork != null) {
+            drawArtwork(canvas, cx, cy, side, wave)
+            drawStateMark(canvas, cx, cy, side)
+            canvas.restoreToCount(rootSave)
+            return
+        }
 
         // Soft colored ambient halo beneath the cloud
         val haloColor = when {

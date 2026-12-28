@@ -47,7 +47,15 @@ class LogoOrb(context: Context) : View(context) {
      * is drawn inside the orb, and when it is missing the code path below draws the plane instead.
      */
     private val planeImage: Bitmap? by lazy {
-        runCatching { BitmapFactory.decodeResource(resources, R.drawable.logo_plane) }.getOrNull()
+        // The button is at most ~64dp wide, so a 256px copy of the artwork is plenty and keeps the
+        // 1024px original out of the heap.
+        runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeResource(resources, R.drawable.logo_plane, bounds)
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 256) sample *= 2
+            BitmapFactory.decodeResource(resources, R.drawable.logo_plane, BitmapFactory.Options().apply { inSampleSize = sample })
+        }.getOrNull()
     }
     private val planeMatrix = Matrix()
     private val planeBox = RectF()
