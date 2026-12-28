@@ -148,7 +148,7 @@ class OpenAIRealtimeClient(
         micStreaming = active
         lastActivityAt = SystemClock.uptimeMillis()
         if (active) {
-            svc.wake.stop()
+            svc.wakePhrase.stop()
             userSpeaking = false
             actionMode = false
             stopPlayback()

@@ -332,7 +332,7 @@ class Agent(private val svc: AgentService) {
         }
         // A task runs now: change it, or put the request in the queue.
         if (busy && addWhileBusy(trimmed)) return
-        svc.wake.stop()
+        svc.wakePhrase.stop()
 
         // 1. Zero-LLM 0ms Offline Phone Tools (math, conversions, world clock, battery, storage).
         LocalTools.answer(svc, trimmed)?.let { ans ->
@@ -400,7 +400,7 @@ class Agent(private val svc: AgentService) {
         }
         if (liveClient != null) {
             val next = !(liveClient!!.micStreaming)
-            if (next) svc.wake.stop()
+            if (next) svc.wakePhrase.stop()
             liveClient!!.setMicActive(next)
             if (!next && prefs.micMode == "wake") svc.armWakeIfEnabled()
             return
@@ -409,14 +409,14 @@ class Agent(private val svc: AgentService) {
             svc.voice.stop()
             if (prefs.micMode == "wake") svc.armWakeIfEnabled() else svc.overlay.state(AgentState.IDLE)
         } else {
-            svc.wake.stop()
+            svc.wakePhrase.stop()
             svc.voice.start(oneShot = prefs.micMode == "smart" || prefs.micMode == "wake")
             svc.overlay.state(AgentState.LISTENING)
         }
     }
 
     fun pttDown() {
-        svc.wake.stop()
+        svc.wakePhrase.stop()
         if (liveClient != null) {
             liveClient?.setMicActive(true, hold = true)
             return
@@ -492,7 +492,7 @@ class Agent(private val svc: AgentService) {
         svc.memory.isRecording -> AgentState.RECORDING
         liveClient?.micStreaming == true -> AgentState.LISTENING
         svc.voice.listening -> AgentState.LISTENING
-        svc.wake.active -> AgentState.WAKE
+        svc.wakePhrase.active -> AgentState.WAKE
         else -> AgentState.IDLE
     }
 
@@ -502,7 +502,7 @@ class Agent(private val svc: AgentService) {
             if (!svc.voice.listening) svc.voice.start(oneShot = false)
             svc.overlay.state(AgentState.LISTENING)
         } else if ((prefs.micMode == "smart" || prefs.micMode == "wake") && prefs.followUpSeconds > 0 && svc.sessionOn) {
-            svc.wake.stop()
+            svc.wakePhrase.stop()
             svc.voice.start(oneShot = true, followUpMs = prefs.followUpSeconds * 1000L)
         } else if (prefs.micMode == "wake" && svc.sessionOn) {
             svc.armWakeIfEnabled()
@@ -1271,7 +1271,7 @@ class Agent(private val svc: AgentService) {
         reply = box
         if (confirm) svc.overlay.showConfirm(question, Prompt.yes(svc, userArabic), Prompt.no(svc, userArabic), autoProceedSec = 0)
         else svc.overlay.agentText(question, 30000)
-        svc.wake.stop()
+        svc.wakePhrase.stop()
         try {
             svc.voice.say(question) {
                 if (reply === box && prefs.micMode != "type") svc.voice.start(oneShot = false)
