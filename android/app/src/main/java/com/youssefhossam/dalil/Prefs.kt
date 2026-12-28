@@ -155,6 +155,12 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: answering a notification, always after they confirm the words. */
     var notifReply: Boolean get() = bool("notif_reply", false); set(v) = put("notif_reply", v)
 
+    /** Off until the user turns it on: turning a spoken name into a number. */
+    var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
+
+    /** Off until the user turns it on: one location fix when they ask where they are. */
+    var placeEnabled: Boolean get() = bool("place_enabled", false); set(v) = put("place_enabled", v)
+
     /** Wall-clock time until which a session auto-resumes after vivo pauses Accessibility in Settings. */
     var resumeUntil: Long get() = long("resume_until", 0L); set(v) = put("resume_until", v)
     var verifiedTapMs: Long get() = sp.getLong("verified_tap_ms", -1L); set(v) = put("verified_tap_ms", v)

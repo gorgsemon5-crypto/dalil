@@ -507,6 +507,10 @@ class MainActivity : Activity() {
             refresh()
         })
         capCard.addView(mutedText(getString(R.string.hint_yolo_mode)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_contacts), prefs.contactsLookup) { prefs.contactsLookup = it })
+        capCard.addView(mutedText(getString(R.string.hint_contacts)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_place), prefs.placeEnabled) { prefs.placeEnabled = it })
+        capCard.addView(mutedText(getString(R.string.hint_place)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_reply), prefs.notifReply) { prefs.notifReply = it })
         capCard.addView(mutedText(getString(R.string.hint_reply)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { prefs.mediaKeys = it })
@@ -1962,6 +1966,16 @@ class MainActivity : Activity() {
             }
         })
         optionalPermList.addView(divider())
+        optionalPermList.addView(accessRow(
+            getString(R.string.perm_contacts),
+            checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED,
+        ) { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS) })
+        optionalPermList.addView(divider())
+        optionalPermList.addView(accessRow(
+            getString(R.string.perm_location),
+            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED,
+        ) { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_LOCATION) })
+        optionalPermList.addView(divider())
         optionalPermList.addView(accessRow(getString(R.string.perm_assistant), assist) {
             val rm = getSystemService(RoleManager::class.java)
             if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
@@ -2616,6 +2630,8 @@ class MainActivity : Activity() {
     private companion object {
         const val REQ_MIC_AND_START = 101
         const val REQ_SETUP_MIC = 102
+        const val REQ_CONTACTS = 103
+        const val REQ_LOCATION = 104
         const val REQ_MEDIA_PROJECTION = 103
         const val STATE_SHOWING_SETTINGS = "showing_settings"
     }

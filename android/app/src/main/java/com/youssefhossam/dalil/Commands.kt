@@ -106,12 +106,12 @@ object Grammar {
     )
     private val bare = setOf(
         "enter", "hide_keyboard", "back", "home", "recents", "notifications", "quicksettings", "screenshot",
-        "clear", "look", "ignore", "read_notifs", "read_clip", "device_info", "recall", "notif_list"
+        "clear", "look", "ignore", "read_notifs", "read_clip", "device_info", "recall", "notif_list", "where"
     )
     private val stringVerbs = setOf(
         "url", "settings", "default", "maps", "navigate", "yt", "playstore", "websearch",
         "search", "set_clip", "call", "volume", "ask", "confirm", "done", "note", "key",
-        "remember", "forget", "notif_reply"
+        "remember", "forget", "notif_reply", "contact"
     )
     private val bullet = Regex("^(?:[-*•]+|\\d+[.)])\\s+")
     private val call = Regex("^([a-zA-Z_]+)\\((.*)\\)$")
@@ -159,7 +159,7 @@ object Grammar {
         "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps", "navigate",
         "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call", "set_clip", "volume", "timer",
         "alarm", "url", "scroll", "scroll_until", "wait_for", "point", "arrow", "box", "play", "media",
-        "notif_list", "notif_reply",
+        "notif_list", "notif_reply", "contact", "where",
     )
 
     private fun hasProseConnector(tokens: List<Token>): Boolean =

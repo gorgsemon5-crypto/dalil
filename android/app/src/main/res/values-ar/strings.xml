@@ -485,4 +485,10 @@
     <string name="hint_reply">رد على الرسالة من الإشعار نفسه. كل رد بيتعرض عليك بنصه بالظبط قبل ما يتبعت، ومفيش حاجة بتخرج من غير موافقتك.</string>
     <string name="reply_confirm_fmt">هيتبعت لـ %1$s · %2$s\n\n%3$s</string>
     <string name="reply_send">ابعت</string>
+    <string name="cap_contacts">يلاقي جهة الاتصال بالاسم</string>
+    <string name="hint_contacts">بيحوّل الاسم اللي بتقوله للرقم المحفوظ على الموبايل، عشان «كلم ماما» تشتغل. الأسماء بتفضل على الجهاز ومفيش حاجة بتتبعت لحتة.</string>
+    <string name="cap_place">يعرف إنت فين</string>
+    <string name="hint_place">قراية موقع واحدة لما تسأل، وعنوان بالكلام. مفيش تتبع في الخلفية.</string>
+    <string name="perm_contacts">جهات الاتصال (عشان يلاقي اسم)</string>
+    <string name="perm_location">الموقع (عشان يجاوب «فين أنا»)</string>
 </resources>

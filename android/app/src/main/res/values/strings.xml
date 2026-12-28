@@ -485,4 +485,10 @@
     <string name="hint_reply">Answer a message straight from its notification. Every reply is shown to you with the exact words before it is sent, and nothing goes out without your yes.</string>
     <string name="reply_confirm_fmt">Send to %1$s · %2$s\n\n%3$s</string>
     <string name="reply_send">Send</string>
+    <string name="cap_contacts">Find a contact by name</string>
+    <string name="hint_contacts">Turns a name you say into the number saved on the phone, so «كلم ماما» works. The names stay on the device and nothing is sent anywhere.</string>
+    <string name="cap_place">Know where you are</string>
+    <string name="hint_place">One location fix when you ask, and an address in words. No tracking in the background.</string>
+    <string name="perm_contacts">Contacts (to find a name)</string>
+    <string name="perm_location">Location (to answer «فين أنا»)</string>
 </resources>
