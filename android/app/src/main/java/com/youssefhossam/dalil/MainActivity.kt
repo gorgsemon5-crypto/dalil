@@ -1223,7 +1223,12 @@ class MainActivity : Activity() {
                     })
                 }
                 UpdateInstaller.Phase.Failed -> {
-                    addView(setupDetail(state.note ?: getString(R.string.update_failed_net)), lp(bottom = 10))
+                    val message = when (state.note) {
+                        "signature" -> getString(R.string.update_failed_signature)
+                        null -> getString(R.string.update_failed_net)
+                        else -> state.note
+                    }
+                    addView(setupDetail(message), lp(bottom = 10))
                     addView(pillButton(getString(R.string.update_retry), accentBlue) {
                         prefs.latestVersion?.let { UpdateInstaller.start(this@MainActivity, it) }
                     })

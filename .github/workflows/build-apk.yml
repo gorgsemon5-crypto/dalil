@@ -92,6 +92,30 @@ jobs:
           sha256sum Dalil.apk > Dalil.apk.sha256
           ls -lh Dalil.apk Dalil.apk.sha256
 
+      - name: Verify the APK is signed with the project key
+        if: github.event_name != 'pull_request'
+        env:
+          EXPECTED: ${{ vars.SIGNING_CERT_SHA256 }}
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          if [ "$SIGNED" != "true" ]; then
+            echo "::error::No release keystore configured. A debug-signed build cannot update an installed Dalil."
+            exit 1
+          fi
+          if [ -z "$EXPECTED" ]; then
+            echo "::error::Repository variable SIGNING_CERT_SHA256 is not set, so the signer cannot be checked."
+            exit 1
+          fi
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          FP=$("$APKSIGNER" verify --print-certs Dalil.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr 'A-F' 'a-f')
+          echo "APK signer SHA-256: $FP"
+          echo "Expected:           $EXPECTED"
+          if [ "$FP" != "$EXPECTED" ]; then
+            echo "::error::The APK signer changed. Publishing this build would make every installed copy refuse the update."
+            exit 1
+          fi
+          echo "Signer matches the project key."
+
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
