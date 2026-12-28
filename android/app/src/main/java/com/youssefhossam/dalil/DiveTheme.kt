@@ -47,14 +47,16 @@ object DivePalette {
     const val FIELD_FILL = 0xEEFFFFFF.toInt()
 
     // App icon brand accents
-    const val SKY_BLUE = 0xFF218DFA.toInt()
-    const val SKY_START = 0xFF2693FC.toInt()
-    const val SKY_DEEP = 0xFF106CE2.toInt()
-    const val SKY_CYAN = 0xFF4CC2F9.toInt()
+    const val SKY_BLUE = 0xFF1D7DFA.toInt()
+    const val SKY_START = 0xFF2A8CFB.toInt()
+    const val SKY_DEEP = 0xFF0B4FE0.toInt()
+    const val SKY_CYAN = 0xFF45C4FB.toInt()
     const val SUN_GOLD = 0xFFF5AD3D.toInt()
     const val SUN_GLOW = 0xFFFFE4AD.toInt()
-    const val CORAL = 0xFFF0654A.toInt()
+    const val CORAL = 0xFFFF7A6B.toInt()
     const val CORAL_DEEP = 0xFFD93F41.toInt()
+    /** The warm bloom the icon carries in its lower corner. */
+    const val BLOOM = 0xFFFFB07A.toInt()
     const val SEA = 0xFF0D9488.toInt()
     const val SEA_LIGHT = 0xFF14B8A6.toInt()
 

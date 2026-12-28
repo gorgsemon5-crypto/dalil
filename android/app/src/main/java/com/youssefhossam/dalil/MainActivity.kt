@@ -330,11 +330,11 @@ class MainActivity : Activity() {
             background = null
             setPaddingRelative(0, dp(9f), dp(8f), dp(9f))
         }
-        val runBtn = iconView(R.drawable.ic_send, Color.WHITE).apply {
+        // The send button is Dalil's own logo, drawn in paths: the icon's orb, its warm bloom and its
+        // paper plane, with a breathing glow and a pulse when it sends.
+        val runBtn = LogoOrb(this).apply {
             contentDescription = getString(R.string.btn_run)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
-            background = diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP, 999f)
             alpha = 0.4f
             setOnClickListener {
                 val t = quickInput.text.toString().trim()
@@ -344,6 +344,7 @@ class MainActivity : Activity() {
                     return@setOnClickListener
                 }
                 quickInput.setText("")
+                pulse()
                 submitRequest(svc, t)
             }
         }
