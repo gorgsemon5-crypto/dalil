@@ -700,22 +700,50 @@ class Overlay(private val svc: AgentService) {
         val sheet = paperFrame()
         if (sheet == null) {
             L.w(AgentService.TAG, "paper: no room for a sheet on ${svc.screen.size()}")
+            paperFailed()
+            return false
+        }
+        val (screenW, screenH) = svc.screen.size()
+        if (sheet.left < 0f || sheet.top < 0f || sheet.right > screenW || sheet.bottom > screenH) {
+            // A sheet placed outside the display is in the window tree and invisible, which is the worst
+            // kind of failure: nothing on screen and nothing in the log.
+            L.w(AgentService.TAG, "paper: the sheet $sheet falls outside the ${screenW}x$screenH screen")
+            paperFailed()
             return false
         }
         val session = InkSession.start(svc, sheet, paperOccupied ?: pillBounds())
         if (session == null) {
             L.w(AgentService.TAG, "paper: the ink session refused a ${sheet.width()}x${sheet.height()} sheet")
+            paperFailed()
             return false
         }
         val failure = runCatching { wm.addView(session.view, overlayParams("Dalil paper")) }.exceptionOrNull()
         if (failure != null) {
             L.w(AgentService.TAG, "paper: the window manager rejected the sheet: ${failure.message}")
+            paperFailed()
             return false
         }
         ink = session
         paperSheet = sheet
         resetPaperIdle()
+        // Attached is not the same as visible: a window can land with no size at all.
+        session.view.post {
+            if (ink === session && (session.view.width == 0 || session.view.height == 0)) {
+                L.w(AgentService.TAG, "paper: the sheet window is attached but has no size")
+                paperFailed()
+            }
+        }
+        paperToast(R.string.paper_open)
         return true
+    }
+
+    /** The user has to see that the sheet did not open: a note to the model is not a signal they can see. */
+    private fun paperFailed() = paperToast(R.string.paper_not_opened)
+
+    private fun paperToast(id: Int) {
+        runCatching {
+            Toast.makeText(svc, Strings.of(svc, svc.agent.userArabic).getString(id), Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** One `paper add` line. False means the row was rejected and the turn should stop. */

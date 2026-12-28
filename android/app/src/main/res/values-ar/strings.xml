@@ -258,6 +258,8 @@
     <string name="state_done">تم</string>
     <string name="btn_copy">نسخ</string>
     <string name="toast_copied">تم النسخ</string>
+    <string name="paper_open">ورقة الرسم جاهزة</string>
+    <string name="paper_not_opened">ورقة الرسم مش بتفتح</string>
     <string name="btn_speak">نطق</string>
     <string name="paper_save">احفظ الرسمة</string>
     <string name="paper_saved">اتحفظت في صورك</string>

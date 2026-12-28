@@ -679,7 +679,12 @@ class OpenAIRealtimeClient(
                 parsed += cmd
             }
         }
-        if (parsed.isEmpty() || log.isNotEmpty()) {
+        if (parsed.isEmpty()) {
+            return "Nothing ran (invalid command syntax):\n${log.joinToString("\n")}"
+        }
+        // A drawing arrives as dozens of `paper add` lines in one call. One malformed row must not throw
+        // the whole sheet away, so a drawing batch runs its valid lines and reports the rejected ones.
+        if (log.isNotEmpty() && parsed.none { it.verb in Cmd.DRAWING }) {
             return "Nothing ran (invalid command syntax):\n${log.joinToString("\n")}"
         }
 
