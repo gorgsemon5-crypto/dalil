@@ -215,9 +215,6 @@ class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
             bloomPaint.shader = shader
             canvas.drawRect(bf, tf, rf, btm, bloomPaint)
         }
-
-        // The sheet is not a plain white page: it carries the quiet identity motif under the cards.
-        DiveBackdropPainter.draw(canvas, b.width().toFloat(), b.height().toFloat(), DiveBackdrop.ACTIVE, calm)
     }
 
     override fun setAlpha(alpha: Int) {

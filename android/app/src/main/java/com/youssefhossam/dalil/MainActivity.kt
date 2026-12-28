@@ -2034,9 +2034,15 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
     }
 
-    private fun sectionLabel(s: String): LinearLayout = sectionRow(markedLabel(s))
+    private var sectionGlyphSeed = 0
 
-    /** The interface language decides the digits: Arabic-Indic for Arabic, Latin for English. */
+    private fun sectionLabel(s: String): LinearLayout =
+        sectionRow(markedLabel(s)).apply {
+            // A faint pair of line-art glyphs in the free half of the title row, a different pair per section.
+            background = DiveIconField(sectionGlyphSeed++)
+        }
+
+    /** Numbers stay Latin 0-9 in both interfaces, per the project owner. */
     private fun num(text: String): String = Num.localize(text, prefs.appLanguage == Strings.LANG_AR)
 
     /** Adaptive reasoning selector for turn-based models. */
