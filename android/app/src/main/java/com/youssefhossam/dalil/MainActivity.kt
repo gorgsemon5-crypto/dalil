@@ -391,13 +391,20 @@ class MainActivity : Activity() {
         appLangCard.addView(appLangHint)
         settingsPage.addView(appLangCard, lp(bottom = 18))
 
-        // The model picker lives on the main screen, so settings no longer repeats it. The two containers
-        // stay alive but detached: the provider list still renders into them when the main screen asks.
+        // ---- Section 1: Models ----
+        // The main screen keeps its one-tap shortcut; the full picture (every provider, its state and its
+        // key or account) lives here. Same rows and same logic as before 1.0.27, grouped under one heading.
+        settingsPage.addView(sectionLabel(getString(R.string.section_models)), lp(bottom = 4))
+        settingsPage.addView(mutedText(getString(R.string.hint_models_section)), lp(bottom = 8))
         providerChips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         providerConfig = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(10f), 0, 0)
         }
+        val modelCard = card()
+        modelCard.addView(providerChips)
+        modelCard.addView(providerConfig)
+        settingsPage.addView(modelCard, lp(bottom = 18))
 
         // ---- Section 2: Voice & Input ----
         settingsPage.addView(sectionLabel(getString(R.string.section_voice)), lp(bottom = 8))

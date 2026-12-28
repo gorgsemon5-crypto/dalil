@@ -87,6 +87,8 @@
     <string name="lang_arabic">العربية</string>
     <string name="lang_auto">Auto</string>
     <string name="section_model">MODEL</string>
+    <string name="section_models">MODELS</string>
+    <string name="hint_models_section">The model Dalil thinks with. Pick one here, then set up its key or account underneath.</string>
     <string name="section_voice">VOICE</string>
     <string name="section_required_access">Permissions and access</string>
     <string name="section_optional_shortcuts">OPTIONAL SHORTCUTS</string>

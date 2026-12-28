@@ -87,6 +87,8 @@
     <string name="lang_arabic">العربية</string>
     <string name="lang_auto">تلقائي</string>
     <string name="section_model">النموذج</string>
+    <string name="section_models">النماذج</string>
+    <string name="hint_models_section">الموديل اللي دليل بيفكر بيه. اختار واحد، وبعدها ظبط مفتاحه أو حسابه تحت.</string>
     <string name="section_voice">الصوت</string>
     <string name="section_required_access">الأذونات والصلاحيات</string>
     <string name="section_optional_shortcuts">اختصارات اختيارية</string>
