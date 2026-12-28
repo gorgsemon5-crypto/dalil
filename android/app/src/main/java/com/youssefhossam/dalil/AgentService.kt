@@ -40,6 +40,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     lateinit var overlay: Overlay
     lateinit var voice: Voice
     lateinit var wake: WakeWord
+    lateinit var wakePhrase: WakeListener
     lateinit var agent: Agent
     lateinit var apps: Apps
     lateinit var projectionStream: MediaProjectionStream
@@ -124,6 +125,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         projectionStream = MediaProjectionStream(this)
         voice = Voice(this, prefs, this)
         wake = WakeWord(this) { onWakeWordDetected() }
+        wakePhrase = WakeListener(this, prefs) { onWakePhraseDetected() }
         agent = Agent(this)
         instance = this
         onStateChanged?.invoke()
@@ -297,7 +299,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            endSession("service destroyed"); agent.shutdown(); voice.release(); wake.release()
+            endSession("service destroyed"); agent.shutdown(); voice.release(); wake.release(); wakePhrase.release()
         }
         scope.cancel()
         super.onDestroy()
@@ -378,18 +380,18 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
         when {
             prefs.micMode == "live" -> {
-                wake.stop()
+                stopWake()
                 voice.start(oneShot = false)
                 overlay.state(AgentState.LISTENING)
             }
             prefs.micMode == "type" -> {
-                wake.stop()
+                stopWake()
                 voice.stop()
                 overlay.state(AgentState.IDLE)
                 if (listenNow) overlay.showCommandBar()
             }
             listenNow -> {
-                wake.stop()
+                stopWake()
                 voice.start(oneShot = true)
                 overlay.state(AgentState.LISTENING)
             }
@@ -398,7 +400,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
                 armWakeIfEnabled()
             }
             else -> {
-                wake.stop()
+                stopWake()
                 voice.stop()
                 overlay.state(AgentState.IDLE)
             }
@@ -413,7 +415,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
         agent.stopLive()
         voice.stop()
-        wake.stop()
+        stopWake()
         agent.warm()
         startSession(listenNow = false)
         L.i(TAG, "settings applied (provider=${prefs.provider}, micMode=${prefs.micMode}, live model=${prefs.geminiLiveModel})")
@@ -423,8 +425,24 @@ class AgentService : AccessibilityService(), Voice.Listener {
     fun armWakeIfEnabled() {
         if (!sessionOn || prefs.micMode != "wake" || agent.busy || agent.waiting || memory.isRecording || voice.listening) return
         if (agent.liveClient?.micStreaming == true) return
+        // Both wake paths stay armed: the offline ONNX model and the «دليل» phrase matcher.
         wake.start()
+        wakePhrase.start()
         overlay.state(AgentState.WAKE)
+    }
+
+    private fun stopWake() {
+        wake.stop()
+        wakePhrase.stop()
+    }
+
+    /** «دليل» heard: answer with «شغال» once, then open the microphone for the command. */
+    private fun onWakePhraseDetected() {
+        if (!sessionOn || agent.busy || agent.waiting) return
+        stopWake()
+        overlay.state(AgentState.LISTENING)
+        overlay.detail(getString(R.string.wake_reply))
+        voice.say(getString(R.string.wake_reply), force = true) { onWakeWordDetected() }
     }
 
     private fun onWakeWordDetected() {
@@ -440,7 +458,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     fun startRecordingMacro(name: String) {
         if (!sessionOn) startSession(listenNow = false)
-        wake.stop()
+        stopWake()
         voice.stop()
         memory.startRecording(name)
         overlay.state(AgentState.RECORDING)
@@ -466,7 +484,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         memory.stopRecording(save = false)
         agent.stopLive()
         agent.stopTask(spoken = false)
-        wake.stop()
+        stopWake()
         voice.stop()
         val showPill = reason == "screen locked" || reason.contains("timed out", ignoreCase = true)
         if (notice != null) {
@@ -576,11 +594,11 @@ class AgentService : AccessibilityService(), Voice.Listener {
             intent.getStringExtra("task")?.let { if (!sessionOn) startSession(listenNow = false); agent.handle(it) }
             if (intent.getBooleanExtra("stop", false)) agent.stopTask(spoken = false)
             // Speech-to-text test without a voice. "stt_pcm" logs the text only. "stt_pcm_run" also runs the request.
-            intent.getStringExtra("stt_pcm")?.let { path -> wake.stop(); voice.testPcm(java.io.File(path), dry = true) }
+            intent.getStringExtra("stt_pcm")?.let { path -> stopWake(); voice.testPcm(java.io.File(path), dry = true) }
             intent.getStringExtra("stt_pcm_next")?.let { path -> voice.testPcmNext(java.io.File(path)) }
             intent.getStringExtra("stt_pcm_run")?.let { path ->
                 if (!sessionOn) startSession(listenNow = false)
-                wake.stop()
+                stopWake()
                 voice.testPcm(java.io.File(path), dry = false)
             }
             intent.getStringExtra("wake_pcm")?.let { path ->
