@@ -808,6 +808,7 @@ class Agent(private val svc: AgentService) {
             var noProgressTurns = 0
             var finished = false
             var ignored = false
+            var stalled = false
             try {
                 if (openFirst != null) {
                     svc.overlay.state(AgentState.ACTING)
@@ -827,15 +828,28 @@ class Agent(private val svc: AgentService) {
                     val prevLogSize = task.log.size
                     val prevAddedSize = task.added.size
                     val prevExtra = task.extraContext
+                    var timedOut = false
                     val end = supervisorScope {
                         val job = async { runTurn(task, turn) }
                         turnJob = job
-                        try { job.await() } catch (e: CancellationException) {
+                        try {
+                            // A provider that stops sending must not leave the assistant busy forever.
+                            withTimeoutOrNull(Watchdog.TURN_TIMEOUT_MS) { job.await() } ?: run {
+                                job.cancel()
+                                timedOut = true
+                                log("turn $turn timed out after ${Watchdog.TURN_TIMEOUT_MS} ms")
+                                End.CONTINUE
+                            }
+                        } catch (e: CancellationException) {
                             if (!isActive) throw e
                             End.CONTINUE
                         } finally {
                             if (turnJob === job) turnJob = null
                         }
+                    }
+                    if (timedOut) {
+                        stalled = true
+                        break
                     }
                     if (end == End.IGNORED) { ignored = true; break }
                     if (end == End.DONE) finished = true
@@ -849,7 +863,7 @@ class Agent(private val svc: AgentService) {
                     } else {
                         noProgressTurns = 0
                     }
-                    if (SystemClock.uptimeMillis() - started > MAX_TASK_MS) break
+                    if (Watchdog.taskExpired(started, SystemClock.uptimeMillis())) break
                     svc.awaitIdle(quietMs = 200, maxMs = 1300)
                 }
             } catch (e: CancellationException) {
@@ -861,6 +875,9 @@ class Agent(private val svc: AgentService) {
                 svc.overlay.agentText(Prompt.problem(svc, userArabic, msg), 8000)
             } finally {
                 // Mark NOT busy BEFORE updating pill or re-arming WakeWord (fixes pill stuck on WAITING & WakeWord not re-arming!).
+                if (stalled) {
+                    svc.overlay.agentText(svc.getString(R.string.task_stalled), 7000)
+                }
                 if (current === task) current = null
                 taskRunning = false
                 svc.overlay.hideConfirm()

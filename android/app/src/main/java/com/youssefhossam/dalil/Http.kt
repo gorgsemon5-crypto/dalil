@@ -16,7 +16,7 @@ object Http {
     val cloud: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(0, TimeUnit.MILLISECONDS) // Streaming SSE / WebSockets manage their own deadlines.
+            .readTimeout(120, TimeUnit.SECONDS) // A stalled stream must fail instead of hanging the turn.
             .writeTimeout(15, TimeUnit.SECONDS)
             .pingInterval(20, TimeUnit.SECONDS)
             .connectionPool(ConnectionPool(6, 5, TimeUnit.MINUTES))
@@ -28,7 +28,7 @@ object Http {
     val local: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(4, TimeUnit.SECONDS)
-            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)
             .proxy(Proxy.NO_PROXY)
             .connectionPool(ConnectionPool(2, 10, TimeUnit.SECONDS))
             .retryOnConnectionFailure(false)

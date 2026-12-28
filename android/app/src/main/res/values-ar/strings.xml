@@ -192,6 +192,7 @@
     <string name="mic_wake">دليل</string>
     <string name="wake_reply">موجود</string>
     <string name="wake_unavailable">كلمة «دليل» محتاجة باك تعرّف كلام عربي أوفلاين على الجهاز. ضيفه من إعدادات الكلام في أندرويد، أو دوس على الأورب واتكلم.</string>
+    <string name="task_stalled">الطلب ده اتعلّق فوقفته. جرّبه تاني، أو قسّمه لخطوات أصغر.</string>
     <string name="mic_live">مباشر</string>
     <string name="mic_live_full">استماع مستمر</string>
     <string name="mic_type">كتابة</string>
