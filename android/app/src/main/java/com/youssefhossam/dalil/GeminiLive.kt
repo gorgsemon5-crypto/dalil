@@ -708,6 +708,14 @@ class GeminiLiveClient(
         return if (refs.all { live.sameTarget(it, old) }) null else "missing or changed target"
     }
 
+    /** One different route for a step that missed: the same label, re-resolved on the fresh screen. */
+    private fun retryStep(cmd: Cmd, fresh: Observation): Cmd? {
+        if (cmd.verb !in setOf("tap", "long", "double")) return null
+        val label = cmd.text ?: return null
+        val element = fresh.findByLabel(label) ?: return null
+        return Cmd(cmd.verb, ref = element.id, text = label, raw = "${cmd.verb} #${element.id}")
+    }
+
     private suspend fun runCommands(raw: String, callId: String = ""): String {
         val t0 = SystemClock.uptimeMillis()
         val revision = intentRevision.get()
@@ -747,6 +755,7 @@ class GeminiLiveClient(
         }
 
         var currentObs = initialObs
+        var misses = 0
         for ((idx, cmd) in parsed.withIndex()) {
             if (interrupted() || (cmd.verb !in Cmd.DRAWING && svc.windowSerial != currentObs.windowSerial)) {
                 log += "stopped: interrupted or window changed"
@@ -781,10 +790,24 @@ class GeminiLiveClient(
                         break
                     }
                     if (interrupted()) break
-                    val out = svc.executor.run(cmd, currentObs, allowSensitive = yolo || risk != null)
+                    var out = svc.executor.run(cmd, currentObs, allowSensitive = yolo || risk != null)
+                    if (!out.ok && !interrupted()) {
+                        // A long command is a chain of steps. A step that missed its target gets one more
+                        // route on a fresh screen instead of throwing the rest of the chain away.
+                        currentObs = svc.screen.tree(forceFresh = true)
+                        retryStep(cmd, currentObs)?.let { retry ->
+                            out = svc.executor.run(retry, currentObs, allowSensitive = yolo || retry.mutating)
+                            log += "retry ${retry.raw} -> ${out.note}"
+                        }
+                    }
                     if (out.ok && !interrupted()) recorder.did(cmd.raw)
                     log += "${cmd.raw} -> ${out.note}"
-                    if (!out.ok || interrupted()) break
+                    if (interrupted()) break
+                    misses = if (out.ok) 0 else misses + 1
+                    if (misses >= MAX_MISSES) {
+                        log += "stopped after $misses steps in a row failed; tell the user what is stuck"
+                        break
+                    }
                 }
             }
             if (idx + 1 < parsed.size && (cmd.verb in Cmd.SCREEN_CHANGING || cmd.verb in Cmd.DRAWING)) {
@@ -921,7 +944,12 @@ class GeminiLiveClient(
                 delay(150)
             }
             if (rec == null) {
-                main.post { setMicActive(false, false); onError("Could not open microphone for Live mode") }
+                main.post {
+                    setMicActive(false, false)
+                    onError("Could not open microphone for Live mode")
+                    // Without this the session sat awake with no microphone and no wake word armed.
+                    svc.armWakeIfEnabled()
+                }
                 return@launch
             }
             val aec = if (comm && AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(rec.audioSessionId)?.apply { enabled = true } else null
@@ -951,8 +979,11 @@ class GeminiLiveClient(
                         peak = 0.0
                         lastLogAt = now
                     }
-                    // With no echo cancellation, the model must not hear its own voice from the speaker.
+                    // With no echo cancellation, the model must not hear its own voice from the speaker:
+                    // neither the audio it streams back nor the replies spoken by the phone's own
+                    // text-to-speech, which is how the «موجود» wake reply comes out.
                     if (!comm && now < playbackEndsAt + 350) continue
+                    if (!comm && svc.voice.tts.speaking) continue
                     val b64 = Base64.encodeToString(buf, 0, n, Base64.NO_WRAP)
                     send("{\"realtimeInput\":{\"audio\":{\"mimeType\":\"audio/pcm;rate=16000\",\"data\":\"$b64\"}}}")
                 }
@@ -966,6 +997,7 @@ class GeminiLiveClient(
     }
 
     companion object {
+        private const val MAX_MISSES = 3
         private const val TAG = "DalilLive"
         private const val DISCONNECT_IDLE_MS = 10 * 60_000L
         private const val HANDLE_MAX_AGE_MS = 30 * 60_000L

@@ -459,6 +459,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
     fun armWakeIfEnabled() {
         if (!sessionOn || prefs.micMode != "wake" || agent.busy || agent.waiting || memory.isRecording || voice.listening) return
         if (agent.liveClient?.micStreaming == true) return
+        // Never arm the wake model while Dalil is talking: it would hear the speaker and fire on itself.
+        if (voice.tts.speaking) return
         wake.start()
         overlay.state(AgentState.WAKE)
     }
@@ -508,13 +510,24 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     private fun onWakeWordDetected() {
         if (!sessionOn || agent.busy || agent.waiting) return
+        // The wake model must not be listening while the reply plays, or it hears «موجود» as a new wake.
+        stopWake()
         overlay.detail(getString(R.string.wake_reply))
         voice.say(getString(R.string.wake_reply), force = true) { startListeningAfterWake() }
     }
 
     /** Opens the microphone for the command after the «موجود» reply has finished. */
-    private fun startListeningAfterWake() {
+    private fun startListeningAfterWake(attempt: Int = 0) {
         if (!sessionOn || agent.busy || agent.waiting) return
+        // The reply has to be over in the air, not just queued: opening the microphone on the completion
+        // callback alone let it hear «موجود» itself and answer its own voice.
+        if (voice.tts.speaking && attempt < 25) {
+            scope.launch {
+                delay(120)
+                startListeningAfterWake(attempt + 1)
+            }
+            return
+        }
         if (agent.liveClient != null) {
             agent.liveClient?.setMicActive(true)
             overlay.state(AgentState.LISTENING)
