@@ -58,7 +58,17 @@ class AgentService : AccessibilityService(), Voice.Listener {
     private var screenOffRegistered = false
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (sessionOn) endSession("screen locked")
+            // The screen timing out used to end the whole session and take the microphone with it.
+            // Now it only parks the wake model; the service, the orb and the session stay alive.
+            wake.stop()
+            if (sessionOn && !agent.busy) overlay.state(AgentState.IDLE)
+        }
+    }
+    private val screenOnReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (!sessionOn) return
+            if (prefs.micMode == "wake") armWakeIfEnabled()
+            else if (prefs.micMode == "live" && !voice.listening && !agent.busy) voice.start(oneShot = false)
         }
     }
     private var sessionId = 0L
@@ -219,6 +229,16 @@ class AgentService : AccessibilityService(), Voice.Listener {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        // Android unbinds (and often disables) an accessibility service whose callback throws, so the
+        // whole handler is fenced: a bad event costs one event, never the service.
+        try {
+            handleEvent(event)
+        } catch (t: Throwable) {
+            L.w(TAG, "accessibility event dropped: ${t.message ?: t.javaClass.simpleName}")
+        }
+    }
+
+    private fun handleEvent(event: AccessibilityEvent) {
         val pkg = event.packageName?.toString().orEmpty()
         if (pkg == packageName) return
         lastEventAt = SystemClock.uptimeMillis()
@@ -333,6 +353,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
             if (!screenOffRegistered) {
                 runCatching {
                     registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+                    runCatching { registerReceiver(screenOnReceiver, IntentFilter(Intent.ACTION_SCREEN_ON), Context.RECEIVER_NOT_EXPORTED) }
                     screenOffRegistered = true
                 }
             }
@@ -471,6 +492,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         onStateChanged?.invoke()
         if (screenOffRegistered) {
             runCatching { unregisterReceiver(screenOffReceiver) }
+            runCatching { unregisterReceiver(screenOnReceiver) }
             screenOffRegistered = false
         }
         editorBinding = null
