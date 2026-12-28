@@ -387,7 +387,7 @@
     <string name="share_stopped">توقفت مشاركة الشاشة فانتهت الجلسة.</string>
     <string name="quiet_ended">انتهت الجلسة بعد دقيقتين من الهدوء.</string>
     <string name="allow_screens">استخدام لقطات شاشة متقطعة</string>
-    <string name="allow_screens_hint">عند البدء من اختصار دون مشاركة مباشرة، يمكن للتطبيق إرسال لقطات شاشة إلى Skydive باستخدام تسهيلات الاستخدام. هل تسمح بذلك لجلسات الاختصار القادمة؟</string>
+    <string name="allow_screens_hint">عند البدء من اختصار دون مشاركة مباشرة، يقدر دليل يبعت لقطات شاشة للموديل اللي اخترته باستخدام تسهيلات الاستخدام. هل تسمح بذلك لجلسات الاختصار القادمة؟</string>
     <string name="help_preview">معاينة تفاصيل الدعم</string>
     <string name="help_copy">نسخ التفاصيل</string>
     <string name="test_repeat">اختبار النقر</string>

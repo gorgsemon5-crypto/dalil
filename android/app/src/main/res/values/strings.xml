@@ -387,7 +387,7 @@
     <string name="share_stopped">Screen sharing stopped, so the session ended.</string>
     <string name="quiet_ended">Session ended after 2 quiet minutes.</string>
     <string name="allow_screens">Use occasional screenshots</string>
-    <string name="allow_screens_hint">When you start from a shortcut without live sharing, Dalil can send screenshots to Skydive using accessibility controls. Allow this for future shortcut sessions?</string>
+    <string name="allow_screens_hint">When you start from a shortcut without live sharing, Dalil can send screenshots of the screen to the AI model you chose, using accessibility controls. Allow this for future shortcut sessions?</string>
     <string name="help_preview">Preview support details</string>
     <string name="help_copy">Copy details</string>
     <string name="test_repeat">Test tap control</string>
