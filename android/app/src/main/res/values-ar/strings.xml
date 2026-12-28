@@ -42,27 +42,27 @@
     <string name="setup_access_desc">١. اضغط على «تحكم دليل» وفعّل المفتاح.\n٢. اضغط «سماح». سيفتح دليل تلقائيًا.</string>
     <string name="btn_open_accessibility">فتح إعدادات إمكانية الوصول</string>
     <string name="setup_step_block">أزل التقييد</string>
-    <string name="setup_block_desc">يقيّد أندرويد التحكم بالهاتف لأن دليل ليس من Google Play. افعل هذا أولًا، ولمرة واحدة فقط.</string>
+    <string name="setup_block_desc">يقيّد أندرويد التحكم بالهاتف لأن دليل ليس من Google Play. افعل هذا أولًا · ولمرة واحدة فقط.</string>
     <string name="setup_block_steps">1. اضغط على «تحكم دليل».\n2. أغلق الرسالة وارجع إلى هنا.\n3. يفتح دليل معلومات التطبيق. اضغط القائمة ⋮ في الأعلى.\n4. اضغط «%1$s». قد يطلب هاتفك بصمتك أو رمز PIN.</string>
     <string name="setup_block_menu">السماح بالإعدادات المحظورة</string>
-    <string name="setup_block_toast_tap">اضغط «تحكم دليل»، وأغلق الرسالة، ثم ارجع.</string>
-    <string name="setup_block_toast_menu">اضغط القائمة ⋮ في الأعلى، ثم «%1$s».</string>
+    <string name="setup_block_toast_tap">اضغط «تحكم دليل» · وأغلق الرسالة · ثم ارجع.</string>
+    <string name="setup_block_toast_menu">اضغط القائمة ⋮ في الأعلى · ثم «%1$s».</string>
     <string name="setup_block_skip_tap">أنهيت ١ و٢؟ افتح معلومات التطبيق</string>
     <string name="setup_block_again">ما زال مقيّدًا؟ أزل التقييد مرة أخرى</string>
     <string name="setup_picture_note">قد يختلف شكل هاتفك قليلًا.</string>
     <string name="update_title">دليل %1$s جاهز</string>
-    <string name="update_desc">اضغط «تحديث»، ثم افتح الملف بعد تنزيله واضغط «تحديث» مرة أخرى. تبقى إعداداتك.</string>
+    <string name="update_desc">اضغط «تحديث» · ثم افتح الملف بعد تنزيله واضغط «تحديث» مرة أخرى. تبقى إعداداتك.</string>
     <string name="update_button">تحديث</string>
     <string name="update_none">لديك أحدث نسخة.</string>
     <string name="update_no_answer">تعذّر التحقق الآن. حاول لاحقًا.</string>
-    <string name="update_check">النسخة %1$s، تحقق من التحديثات</string>
-    <string name="setup_samsung_hint">على هاتف سامسونج، افتح «التطبيقات المثبتة» أولًا.</string>
-    <string name="setup_ai_chatgpt_about">يتحدث معك ويرى شاشتك. سجّل الدخول بخطة ChatGPT تتضمن Skydive، مثل Pro.</string>
+    <string name="update_check">النسخة %1$s · تحقق من التحديثات</string>
+    <string name="setup_samsung_hint">على هاتف سامسونج · افتح «التطبيقات المثبتة» أولًا.</string>
+    <string name="setup_ai_chatgpt_about">يتحدث معك ويرى شاشتك. سجّل الدخول بخطة ChatGPT تتضمن Skydive · مثل Pro.</string>
     <string name="setup_ai_free">مجاني</string>
     <string name="setup_ai_gemini_about">يتحدث معك ويرى شاشتك. يحتاج إلى مفتاح مجاني من Google دون بطاقة بنكية.</string>
     <string name="setup_key_refused">لا تقبل Google هذا المفتاح. انسخ المفتاح كاملًا مرة أخرى.</string>
     <string name="setup_ai_more">خيارات أخرى</string>
-    <string name="setup_ai_single">ChatGPT، طلب واحد في كل مرة</string>
+    <string name="setup_ai_single">ChatGPT · طلب واحد في كل مرة</string>
     <string name="setup_ai_single_about">يعمل دون Skydive. تنطبق حدود خطتك.</string>
 
     <!-- Battery & Shortcut Tips -->
@@ -94,7 +94,7 @@
     <string name="advanced_toggle_open">إخفاء الروتينات والملاحظات والخيارات</string>
 
     <!-- Providers -->
-    <string name="provider_tag_free_voice_vision">مجاني، صوت ورؤية</string>
+    <string name="provider_tag_free_voice_vision">مجاني · صوت ورؤية</string>
     <string name="provider_tag_voice_vision">صوت ورؤية</string>
     <string name="provider_tag_api_key">مفتاح API</string>
     <string name="provider_tag_connected">متصل</string>
@@ -102,14 +102,14 @@
     <string name="provider_tag_ready">جاهز</string>
     <string name="provider_tag_free_api">API مجاني</string>
     <string name="provider_tag_local_bridge">جسر محلي</string>
-    <string name="openai_rt_desc">واجهة OpenAI Realtime الرسمية، صوت فوري ٢٤ kHz + شاشة حية + أدوات</string>
-    <string name="hint_key_saved_update">تم حفظ المفتاح، الصق للتحديث</string>
+    <string name="openai_rt_desc">واجهة OpenAI Realtime الرسمية · صوت فوري ٢٤ kHz + شاشة حية + أدوات</string>
+    <string name="hint_key_saved_update">تم حفظ المفتاح · الصق للتحديث</string>
     <string name="hint_key_saved">تم حفظ المفتاح</string>
     <string name="hint_openai_key">مفتاح OpenAI API (sk-…)</string>
     <string name="hint_gemini_key">مفتاح AI Studio (AIza…)</string>
     <string name="hint_deepseek_key">مفتاح DeepSeek (sk-…)</string>
     <string name="hint_openrouter_key">مفتاح OpenRouter API (sk-or-v١-…)</string>
-    <string name="hint_key_saved_last4_fmt">محفوظ (••••%1$s)، الصق للتحديث</string>
+    <string name="hint_key_saved_last4_fmt">محفوظ (••••%1$s) · الصق للتحديث</string>
     <string name="toast_openai_key_saved">تم حفظ مفتاح OpenAI</string>
     <string name="toast_gemini_key_saved">تم حفظ مفتاح Gemini</string>
     <string name="toast_deepseek_key_saved">تم حفظ مفتاح DeepSeek</string>
@@ -122,7 +122,7 @@
     <string name="label_backup_model">النموذج الاحتياطي</string>
     <string name="option_none">بدون</string>
     <string name="dialog_openrouter_model_title">اختر نموذج OpenRouter</string>
-    <string name="hint_search_models">ابحث عن نموذج (مثل flash، gpt، claude، qwen)…</string>
+    <string name="hint_search_models">ابحث عن نموذج (مثل flash · gpt · claude · qwen)…</string>
     <string name="filter_vision_only">يدعم الصور فقط</string>
     <string name="filter_all_models">كل النماذج</string>
     <string name="badge_vision">رؤية</string>
@@ -131,7 +131,7 @@
     <string name="backup_auto">تلقائي (المزوّد التالي الجاهز)</string>
     <string name="backup_off">إيقاف</string>
     <string name="dialog_backup_provider_title">المزوّد الاحتياطي</string>
-    <string name="hint_backup_provider">إذا تعثّر النموذج الرئيسي قبل التنفيذ، يحوّل دليل تلقائياً للاحتياطي.</string>
+    <string name="hint_backup_provider">إذا تعثّر النموذج الرئيسي قبل التنفيذ · يحوّل دليل تلقائياً للاحتياطي.</string>
     <string name="switch_native_aec">إلغاء الصدى العتادي (AEC)</string>
     <string name="hint_native_aec">أندرويد ١٣+: تحدث أثناء تشغيل الفيديو أو الردود الصوتية بدون سماعات.</string>
     <string name="err_add_openrouter_key">أضف مفتاح OpenRouter في الإعدادات.</string>
@@ -161,7 +161,7 @@
     <string name="thinking_low">منخفض دائماً</string>
     <string name="thinking_hint_off">التفكير معطّل دائماً لأقل زمن استجابة في كل خطوة.</string>
     <string name="thinking_hint_low">تفكير خفيف في كل خطوة (أبطأ قليلاً وأذكى على الشاشات المعقدة).</string>
-    <string name="thinking_hint_auto">سرعة فورية للنقرات العادية، ويفعّل التفكير تلقائياً عند التعثر أو تعدد الخطوات.</string>
+    <string name="thinking_hint_auto">سرعة فورية للنقرات العادية · ويفعّل التفكير تلقائياً عند التعثر أو تعدد الخطوات.</string>
     <string name="label_model">النموذج</string>
     <string name="option_other_model">نموذج آخر…</string>
     <string name="dialog_chatgpt_model_title">نموذج ChatGPT</string>
@@ -176,7 +176,7 @@
     <string name="btn_refreshing">جاري التحديث…</string>
     <string name="toast_models_count">%1$d نموذج</string>
     <string name="dialog_other_model_title">نموذج آخر</string>
-    <string name="hint_custom_model_id">معرّف النموذج، مثلاً gpt-٦.١-terra</string>
+    <string name="hint_custom_model_id">معرّف النموذج · مثلاً gpt-٦.١-terra</string>
     <string name="btn_use">استخدام</string>
     <string name="effort_xhigh">عالي جداً</string>
     <string name="effort_high">عالي</string>
@@ -191,17 +191,17 @@
     <string name="mic_smart_full">ضغط ذكي</string>
     <string name="mic_wake">دليل</string>
     <string name="wake_reply">موجود</string>
-    <string name="task_stalled">الطلب ده اتعلّق فوقفته. جرّبه تاني، أو قسّمه لخطوات أصغر.</string>
+    <string name="task_stalled">الطلب ده اتعلّق فوقفته. جرّبه تاني · أو قسّمه لخطوات أصغر.</string>
     <string name="mic_live">مباشر</string>
     <string name="mic_live_full">استماع مستمر</string>
     <string name="mic_type">كتابة</string>
     <string name="mic_type_full">كتابة فقط</string>
-    <string name="mic_hint_wake">كلمة التنبيه «دليل»، موديل محلي، بدون إنترنت وبدون صوت</string>
+    <string name="mic_hint_wake">كلمة التنبيه «دليل» · موديل محلي · بدون إنترنت وبدون صوت</string>
     <string name="mic_hint_live">استماع مستمر مع عزل الضوضاء</string>
-    <string name="mic_hint_type">الميكروفون مكتوم، اضغط الكرة للكتابة</string>
-    <string name="mic_hint_smart">الميكروفون متوقف عند الراحة، اضغط الكرة أو استمر بزر خفض الصوت</string>
+    <string name="mic_hint_type">الميكروفون مكتوم · اضغط الكرة للكتابة</string>
+    <string name="mic_hint_smart">الميكروفون متوقف عند الراحة · اضغط الكرة أو استمر بزر خفض الصوت</string>
     <string name="label_voice_language">لغة الصوت والذكاء الاصطناعي</string>
-    <string name="lang_hint_locked_fmt">%1$s فقط، تبقى الردود بلغة %1$s حتى عند ذكر أسماء تطبيقات بلغة أخرى</string>
+    <string name="lang_hint_locked_fmt">%1$s فقط · تبقى الردود بلغة %1$s حتى عند ذكر أسماء تطبيقات بلغة أخرى</string>
     <string name="lang_hint_auto">يكتشف أي لغة تلقائياً لكل جملة بدون خلط اللغات في نفس الرد</string>
     <string name="dialog_voice_language_title">لغة الصوت والذكاء الاصطناعي</string>
     <string name="option_other_language">لغة أخرى…</string>
@@ -211,7 +211,7 @@
     <string name="pause_seconds_fmt">%1$.1f ث</string>
     <string name="pause_hint_no_key">يُستخدم التعرف الصوتي للنظام. أضف مفتاح Gemini لدعم متعدد اللغات وتخصيص مدة الصمت.</string>
     <string name="pause_hint_android_fallback">صوت Gemini غير متاح حالياً. يُستخدم صوت النظام.</string>
-    <string name="pause_hint_gemini">صوت Gemini، متعدد اللغات، المدة الأطول تتيح لك التوقف للتفكير</string>
+    <string name="pause_hint_gemini">صوت Gemini · متعدد اللغات · المدة الأطول تتيح لك التوقف للتفكير</string>
     <string name="label_spoken_replies">الردود الصوتية</string>
     <string name="tts_off">إيقاف</string>
     <string name="tts_gemini">Gemini</string>
@@ -279,7 +279,7 @@
     <string name="confirm_say_yes_no">قل «نعم» أو «لا»</string>
     <string name="confirm_countdown_fmt">المتابعة خلال %1$d ث — اضغط إلغاء أو قل «لا» للإيقاف</string>
     <string name="confirm_proceed_now">متابعة الآن</string>
-    <string name="confirm_cue_countdown_fmt">%1$s. المتابعة خلال %2$d ثوانٍ، قل إلغاء للإيقاف.</string>
+    <string name="confirm_cue_countdown_fmt">%1$s. المتابعة خلال %2$d ثوانٍ · قل إلغاء للإيقاف.</string>
 
     <!-- Prompts, Confirmations & Runtime Alerts -->
     <string name="prompt_yes">نعم</string>
@@ -357,9 +357,9 @@
     <string name="busy_steer">توجيه</string>
     <string name="busy_queue">انتظار الدور</string>
     <string name="busy_steer_hint">كلامك الجديد يعدّل المهمة الحالية. قل «بعدين …» لتنفيذ شيء بعدها. نماذج الصوت المباشر تقرر بنفسها.</string>
-    <string name="busy_queue_hint">الطلبات الجديدة تنتظر حتى تنتهي المهمة الحالية. قل «لا، …» لتعديل المهمة الحالية. نماذج الصوت المباشر تقرر بنفسها.</string>
+    <string name="busy_queue_hint">الطلبات الجديدة تنتظر حتى تنتهي المهمة الحالية. قل «لا · …» لتعديل المهمة الحالية. نماذج الصوت المباشر تقرر بنفسها.</string>
     <string name="busy_queued">التالي (%1$d): %2$s</string>
-    <string name="busy_cleared">توقفت المهمة، وأُفرغت قائمة الانتظار.</string>
+    <string name="busy_cleared">توقفت المهمة · وأُفرغت قائمة الانتظار.</string>
     <string name="live_reasoning">التفكير في Gemini Live</string>
     <string name="live_minimal">سريع</string>
     <string name="live_low">خفيف</string>
@@ -388,12 +388,12 @@
     <string name="test_passed">تم التحقق من النقرة</string>
     <string name="share_cancelled">أُلغيت المشاركة. لم تبدأ جلسة.</string>
     <string name="share_failed">تعذرت مشاركة الشاشة. أوقف أي مشاركة أخرى وحاول مجددًا.</string>
-    <string name="hidden_closed">أندرويد يخفي هذه اللوحة أثناء مشاركة الشاشة، فأغلقتها.</string>
-    <string name="hidden_stays">أندرويد يخفي هذه الشاشة أثناء المشاركة. أغلقها أو أكملها بنفسك، ثم أستطيع المتابعة.</string>
+    <string name="hidden_closed">أندرويد يخفي هذه اللوحة أثناء مشاركة الشاشة · فأغلقتها.</string>
+    <string name="hidden_stays">أندرويد يخفي هذه الشاشة أثناء المشاركة. أغلقها أو أكملها بنفسك · ثم أستطيع المتابعة.</string>
     <string name="share_stopped">توقفت مشاركة الشاشة فانتهت الجلسة.</string>
     <string name="quiet_ended">انتهت الجلسة بعد دقيقتين من الهدوء.</string>
     <string name="allow_screens">استخدام لقطات شاشة متقطعة</string>
-    <string name="allow_screens_hint">عند البدء من اختصار دون مشاركة مباشرة، يقدر دليل يبعت لقطات شاشة للموديل اللي اخترته باستخدام تسهيلات الاستخدام. هل تسمح بذلك لجلسات الاختصار القادمة؟</string>
+    <string name="allow_screens_hint">عند البدء من اختصار دون مشاركة مباشرة · يقدر دليل يبعت لقطات شاشة للموديل اللي اخترته باستخدام تسهيلات الاستخدام. هل تسمح بذلك لجلسات الاختصار القادمة؟</string>
     <string name="help_preview">معاينة تفاصيل الدعم</string>
     <string name="help_copy">نسخ التفاصيل</string>
     <string name="test_repeat">اختبار النقر</string>
@@ -408,10 +408,10 @@
     <string name="openrouter_preset_balanced">متوازن</string>
     <string name="openrouter_preset_careful">الأدق</string>
     <string name="openrouter_preset_custom">اختيار مخصص</string>
-    <string name="openrouter_session_tally">الجلسة: %1$d خطوة، %2$s/خطوة، $%3$.4f</string>
+    <string name="openrouter_session_tally">الجلسة: %1$d خطوة · %2$s/خطوة · $%3$.4f</string>
     <string name="openrouter_credit_remaining">رصيد OpenRouter المتبقي: $%1$.2f</string>
     <string name="fault_pd60_title">حساب %1$s يحتاج مراجعة</string>
-    <string name="fault_pd60_steps">راجع خطتك أو مفتاح API، أو بدّل إلى مساعد آخر الآن.</string>
+    <string name="fault_pd60_steps">راجع خطتك أو مفتاح API · أو بدّل إلى مساعد آخر الآن.</string>
     <string name="fault_pd61_title">توقفت مشاركة الشاشة</string>
     <string name="fault_pd61_steps">أنهِ أي مشاركة شاشة أخرى وافتح القفل وحاول مجددًا.</string>
     <string name="fault_pd62_title">الميكروفون غير متاح</string>
@@ -460,16 +460,16 @@
     <string name="about_developer">المطور: يوسف حسام عزالدين</string>
     <string name="update_preparing">بنجهّز التحديث…</string>
     <string name="update_install_now">ثبّت التحديث</string>
-    <string name="update_allow_install">اسمح لدليل بتثبيت التطبيقات، وبعدين اضغط ثبّت التحديث.</string>
-    <string name="update_fallback">مش قادر أجهّز التحديث جوه التطبيق، فتحتلك التحميل الكامل.</string>
-    <string name="update_progress">%1$s من %2$s، %3$d%%</string>
+    <string name="update_allow_install">اسمح لدليل بتثبيت التطبيقات · وبعدين اضغط ثبّت التحديث.</string>
+    <string name="update_fallback">مش قادر أجهّز التحديث جوه التطبيق · فتحتلك التحميل الكامل.</string>
+    <string name="update_progress">%1$s من %2$s · %3$d%%</string>
     <string name="update_verifying">بنتحقق من التحميل…</string>
     <string name="update_ready">جاهز للتثبيت.</string>
     <string name="update_cancel">إلغاء</string>
     <string name="update_retry">جرّب تاني</string>
     <string name="update_open_link">افتح صفحة التحميل</string>
     <string name="update_failed_net">التحميل مكملش. اتأكد من النت وجرّب تاني.</string>
-    <string name="update_failed_broken">الملف اللي نزل مش نسخة دليل سليمة، فوقفت قبل التثبيت. جرّب تاني بعد لحظة.</string>
+    <string name="update_failed_broken">الملف اللي نزل مش نسخة دليل سليمة · فوقفت قبل التثبيت. جرّب تاني بعد لحظة.</string>
     <string name="update_failed_generic">التحديث وقف. جرّب تاني بعد لحظة.</string>
-    <string name="update_failed_signature">النسخة الجديدة موقّعة بمفتاح مختلف، فمش ممكن تتركّب فوق النسخة اللي عندك. امسح دليل وثبّت النسخة دي مرة واحدة، وبعدها التحديثات هتشتغل عادي.</string>
+    <string name="update_failed_signature">النسخة الجديدة موقّعة بمفتاح مختلف · فمش ممكن تتركّب فوق النسخة اللي عندك. امسح دليل وثبّت النسخة دي مرة واحدة · وبعدها التحديثات هتشتغل عادي.</string>
 </resources>
