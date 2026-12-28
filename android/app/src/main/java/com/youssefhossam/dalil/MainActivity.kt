@@ -378,6 +378,9 @@ class MainActivity : Activity() {
             clipChildren = false
             clipToPadding = false
         }
+        // The engraved glyph sheet behind the settings: measured against the real children, so it only
+        // ever draws in the margins, the free half of a title row, and the gaps between cards.
+        root.background = DivePageGlyphs(root, settingsPage)
         // ---- Section 0: App Language ----
         settingsPage.addView(sectionLabel(getString(R.string.section_app_language)), lp(bottom = 8))
         val appLangCard = card()
@@ -2034,13 +2037,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
     }
 
-    private var sectionGlyphSeed = 0
-
-    private fun sectionLabel(s: String): LinearLayout =
-        sectionRow(markedLabel(s)).apply {
-            // A faint pair of line-art glyphs in the free half of the title row, a different pair per section.
-            background = DiveIconField(sectionGlyphSeed++)
-        }
+    private fun sectionLabel(s: String): LinearLayout = sectionRow(markedLabel(s))
 
     /** Numbers stay Latin 0-9 in both interfaces, per the project owner. */
     private fun num(text: String): String = Num.localize(text, prefs.appLanguage == Strings.LANG_AR)

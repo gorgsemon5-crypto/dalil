@@ -1,21 +1,31 @@
 package com.youssefhossam.dalil
 
 import android.graphics.Canvas
+import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.drawable.Drawable
-import android.graphics.ColorFilter
 import android.graphics.PixelFormat
+import android.graphics.drawable.Drawable
+import android.view.View
+import android.view.ViewGroup
 import kotlin.math.max
 
 /**
- * The engraving beside each settings section title: two thin line-art glyphs for the things Dalil
- * actually drives - cursor, keyboard, mic, terminal, wifi, bluetooth, battery, app grid, screenshot,
- * send, the Android robot and a notification. One stroke weight, one ink, different sizes and
- * angles per section, always in the free half of the row so no glyph ever sits under a word.
- * Drawn with Canvas paths: no bitmaps, nothing to decode, nothing that scales with the screen.
+ * The settings page reads as an engraved sheet: thin line-art glyphs of the things Dalil drives -
+ * cursor, keyboard, mic, terminal, wifi, bluetooth, battery, app grid, screenshot, send, the Android
+ * robot and a notification - scattered down the page on both sides, in the side margins, in the free
+ * half of each section title, and in the gaps between cards.
+ *
+ * Placement is measured against the real layout, never guessed: the drawable walks the page's
+ * children, treats every laid-out child as occupied, and only draws where nothing sits. So no glyph
+ * ever lands under a word or behind a card, and the pattern follows the content as it changes with
+ * language, font size or new settings. One stroke weight, one ink, sizes 16-28dp, varied angles.
  */
-class DiveIconField(private val seed: Int = 0) : Drawable() {
+class DivePageGlyphs(
+    private val host: ViewGroup,
+    private val content: ViewGroup,
+) : Drawable() {
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -25,37 +35,88 @@ class DiveIconField(private val seed: Int = 0) : Drawable() {
     private val path = Path()
 
     override fun draw(canvas: Canvas) {
-        val b = bounds
-        val w = b.width().toFloat()
-        val h = b.height().toFloat()
-        if (w <= 0f || h <= 0f) return
-        val dp = w / 390f
-        // Two glyphs per section title, in the free half of the row, never under the words.
-        for (k in 0 until 2) {
-            val icon = ICONS[(seed * 3 + k * 5 + 4).mod(ICONS.size)]
-            val cx = w * (0.13f + 0.17f * k)
-            val cy = h * 0.5f
-            val size = dp * (17f + 3f * k)
-            paint.strokeWidth = max(1f, size * 0.055f)
-            paint.alpha = 56 - 10 * k
-            val save = canvas.save()
-            canvas.rotate((((seed * 7 + k * 11) % 30) - 15).toFloat(), cx, cy)
-            for (s in icon) {
-                path.reset()
-                var i = 0
-                while (i + 1 < s.size) {
-                    val x = cx + s[i] * size
-                    val y = cy + s[i + 1] * size
-                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                    i += 2
-                }
-                canvas.drawPath(path, paint)
-            }
-            for (c in CIRCLES[(seed * 3 + k * 5 + 4).mod(ICONS.size)]) {
-                canvas.drawCircle(cx + c[0] * size, cy + c[1] * size, c[2] * size, paint)
-            }
-            canvas.restoreToCount(save)
+        if (content.visibility != View.VISIBLE || content.height <= 0 || host.width <= 0) return
+        val hostW = host.width.toFloat()
+        val left = content.left.toFloat()
+        val top = content.top.toFloat()
+        val pageW = content.width.toFloat()
+        val pageH = content.height.toFloat()
+        if (pageW <= 0f || pageH <= 0f) return
+        val dp = hostW / 390f
+
+        val occupied = ArrayList<FloatArray>()
+        val labelRows = ArrayList<FloatArray>()
+        for (i in 0 until content.childCount) {
+            val c = content.getChildAt(i)
+            if (c.visibility != View.VISIBLE || c.height <= 0) continue
+            val band = floatArrayOf(top + c.top, top + c.bottom)
+            occupied.add(band)
+            // A short full-width row is a section title: its words sit at the end, the start half is free.
+            if (c.height <= 44f * dp) labelRows.add(band)
         }
+        occupied.sortBy { it[0] }
+
+        // 1. The side margins, alternating left and right, all the way down the page.
+        var n = 0
+        var y = top + pageH * 0.012f
+        val step = pageH * 0.062f
+        while (y < top + pageH * 0.99f) {
+            val cx = if (n % 2 == 0) hostW - left * 0.5f else left * 0.5f
+            glyph(canvas, (n * 5 + 3).mod(ICONS.size), cx, y, MARGIN_SIZES[n % 3] * dp, ANGLES[n % ANGLES.size], 56 - (n % 3) * 6)
+            n++
+            y += step
+        }
+
+        // 2. One glyph in the free half of each section title.
+        for (li in labelRows.indices) {
+            val b = labelRows[li]
+            glyph(canvas, (li * 7 + 1).mod(ICONS.size), left + pageW * 0.26f, (b[0] + b[1]) * 0.5f,
+                20f * dp, ANGLES[(li + 3) % ANGLES.size], 52)
+        }
+
+        // 3. The gaps between cards: one glyph, or two when the gap is tall enough.
+        var cursor = top
+        var gi = 0
+        for (b in occupied) {
+            if (b[0] - cursor >= 26f * dp) {
+                place(canvas, cursor, b[0], left, pageW, dp, gi)
+                gi++
+            }
+            cursor = max(cursor, b[1])
+        }
+        if (top + pageH - cursor >= 26f * dp) place(canvas, cursor, top + pageH, left, pageW, dp, gi)
+    }
+
+    private fun place(canvas: Canvas, y0: Float, y1: Float, left: Float, pageW: Float, dp: Float, gi: Int) {
+        val cy = (y0 + y1) * 0.5f
+        if (y1 - y0 >= 40f * dp) {
+            glyph(canvas, (gi * 7 + 1).mod(ICONS.size), left + pageW * 0.34f, cy, 24f * dp, ANGLES[(gi + 2) % ANGLES.size], 54)
+            glyph(canvas, (gi * 7 + 6).mod(ICONS.size), left + pageW * 0.64f, cy, 21f * dp, ANGLES[(gi + 4) % ANGLES.size], 46)
+        } else {
+            glyph(canvas, (gi * 7 + 3).mod(ICONS.size), left + pageW * 0.5f, cy, 19f * dp, ANGLES[(gi + 1) % ANGLES.size], 50)
+        }
+    }
+
+    private fun glyph(canvas: Canvas, index: Int, cx: Float, cy: Float, size: Float, angle: Float, alpha: Int) {
+        paint.strokeWidth = max(1f, size * 0.055f)
+        paint.alpha = alpha.coerceIn(0, 255)
+        val save = canvas.save()
+        canvas.rotate(angle, cx, cy)
+        for (s in ICONS[index]) {
+            path.reset()
+            var i = 0
+            while (i + 1 < s.size) {
+                val x = cx + s[i] * size
+                val y = cy + s[i + 1] * size
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                i += 2
+            }
+            canvas.drawPath(path, paint)
+        }
+        for (c in CIRCLES[index]) {
+            canvas.drawCircle(cx + c[0] * size, cy + c[1] * size, c[2] * size, paint)
+        }
+        canvas.restoreToCount(save)
     }
 
     override fun setAlpha(alpha: Int) { paint.alpha = alpha }
@@ -64,44 +125,47 @@ class DiveIconField(private val seed: Int = 0) : Drawable() {
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     private companion object {
+        private val MARGIN_SIZES = floatArrayOf(17f, 16f, 18f)
+        private val ANGLES = floatArrayOf(-14f, 11f, -6f, 16f, -19f, 8f)
+
         private val ICONS: Array<Array<FloatArray>> = arrayOf(
             // cursor
-            arrayOf(floatArrayOf(-0.3000f, -0.4400f, 0.3200f, -0.0200f, 0.0200f, 0.0400f, -0.0800f, 0.4400f, -0.3000f, -0.4400f)),
+            arrayOf(floatArrayOf(-0.2600f, -0.4600f, 0.3000f, -0.0600f, 0.0500f, -0.0200f, 0.1500f, 0.2000f, 0.0300f, 0.2600f, -0.0600f, 0.0400f, -0.2600f, -0.0600f, -0.2600f, -0.4600f)),
             // keyboard
-            arrayOf(floatArrayOf(-0.4400f, -0.2200f, 0.4400f, -0.2200f, 0.4400f, 0.1400f, -0.4400f, 0.1400f, -0.4400f, -0.2200f)),
+            arrayOf(floatArrayOf(0.3900f, -0.2400f, 0.4116f, -0.2366f, 0.4311f, -0.2266f, 0.4466f, -0.2111f, 0.4566f, -0.1916f, 0.4600f, -0.1700f, 0.4600f, 0.1300f, 0.4566f, 0.1516f, 0.4466f, 0.1711f, 0.4311f, 0.1866f, 0.4116f, 0.1966f, 0.3900f, 0.2000f, -0.3900f, 0.2000f, -0.4116f, 0.1966f, -0.4311f, 0.1866f, -0.4466f, 0.1711f, -0.4566f, 0.1516f, -0.4600f, 0.1300f, -0.4600f, -0.1700f, -0.4566f, -0.1916f, -0.4466f, -0.2111f, -0.4311f, -0.2266f, -0.4116f, -0.2366f, -0.3900f, -0.2400f, 0.3900f, -0.2400f), floatArrayOf(-0.3000f, -0.1000f, -0.2000f, -0.1000f), floatArrayOf(-0.1000f, -0.1000f, 0.0000f, -0.1000f), floatArrayOf(0.1000f, -0.1000f, 0.2000f, -0.1000f), floatArrayOf(0.2800f, -0.1000f, 0.3600f, -0.1000f), floatArrayOf(-0.3000f, 0.0200f, -0.2000f, 0.0200f), floatArrayOf(-0.1000f, 0.0200f, 0.0000f, 0.0200f), floatArrayOf(0.1000f, 0.0200f, 0.2000f, 0.0200f), floatArrayOf(0.2800f, 0.0200f, 0.3600f, 0.0200f), floatArrayOf(-0.1600f, 0.1300f, 0.1600f, 0.1300f)),
             // mic
-            arrayOf(floatArrayOf(-0.1600f, -0.4000f, 0.1600f, -0.4000f, 0.1600f, -0.1000f, -0.1600f, -0.1000f, -0.1600f, -0.4000f), floatArrayOf(0.3000f, -0.1000f, 0.2853f, -0.0073f, 0.2427f, 0.0763f, 0.1763f, 0.1427f, 0.0927f, 0.1853f, 0.0000f, 0.2000f, -0.0927f, 0.1853f, -0.1763f, 0.1427f, -0.2427f, 0.0763f, -0.2853f, -0.0073f, -0.3000f, -0.1000f), floatArrayOf(0.0000f, 0.2000f, 0.0000f, 0.4000f), floatArrayOf(-0.1600f, 0.4000f, 0.1600f, 0.4000f)),
+            arrayOf(floatArrayOf(0.0400f, -0.4600f, 0.0709f, -0.4551f, 0.0988f, -0.4409f, 0.1209f, -0.4188f, 0.1351f, -0.3909f, 0.1400f, -0.3600f, 0.1400f, -0.2000f, 0.1351f, -0.1691f, 0.1209f, -0.1412f, 0.0988f, -0.1191f, 0.0709f, -0.1049f, 0.0400f, -0.1000f, -0.0400f, -0.1000f, -0.0709f, -0.1049f, -0.0988f, -0.1191f, -0.1209f, -0.1412f, -0.1351f, -0.1691f, -0.1400f, -0.2000f, -0.1400f, -0.3600f, -0.1351f, -0.3909f, -0.1209f, -0.4188f, -0.0988f, -0.4409f, -0.0709f, -0.4551f, -0.0400f, -0.4600f, 0.0400f, -0.4600f), floatArrayOf(0.2954f, -0.0479f, 0.2793f, 0.0096f, 0.2520f, 0.0628f, 0.2148f, 0.1095f, 0.1690f, 0.1479f, 0.1165f, 0.1764f, 0.0594f, 0.1941f, 0.0000f, 0.2000f, -0.0594f, 0.1941f, -0.1165f, 0.1764f, -0.1690f, 0.1479f, -0.2148f, 0.1095f, -0.2520f, 0.0628f, -0.2793f, 0.0096f, -0.2954f, -0.0479f), floatArrayOf(0.0000f, 0.2000f, 0.0000f, 0.3600f), floatArrayOf(-0.1500f, 0.3600f, 0.1500f, 0.3600f)),
             // terminal
-            arrayOf(floatArrayOf(-0.4600f, -0.3200f, 0.4600f, -0.3200f, 0.4600f, 0.3200f, -0.4600f, 0.3200f, -0.4600f, -0.3200f), floatArrayOf(-0.3000f, -0.1400f, -0.1400f, 0.0200f, -0.3000f, 0.1800f), floatArrayOf(0.0200f, 0.1800f, 0.2800f, 0.1800f)),
+            arrayOf(floatArrayOf(0.3800f, -0.3400f, 0.4047f, -0.3361f, 0.4270f, -0.3247f, 0.4447f, -0.3070f, 0.4561f, -0.2847f, 0.4600f, -0.2600f, 0.4600f, 0.2600f, 0.4561f, 0.2847f, 0.4447f, 0.3070f, 0.4270f, 0.3247f, 0.4047f, 0.3361f, 0.3800f, 0.3400f, -0.3800f, 0.3400f, -0.4047f, 0.3361f, -0.4270f, 0.3247f, -0.4447f, 0.3070f, -0.4561f, 0.2847f, -0.4600f, 0.2600f, -0.4600f, -0.2600f, -0.4561f, -0.2847f, -0.4447f, -0.3070f, -0.4270f, -0.3247f, -0.4047f, -0.3361f, -0.3800f, -0.3400f, 0.3800f, -0.3400f), floatArrayOf(-0.4600f, -0.1800f, 0.4600f, -0.1800f), floatArrayOf(-0.3000f, -0.0200f, -0.1600f, 0.1000f, -0.3000f, 0.2200f), floatArrayOf(0.0400f, 0.2200f, 0.2800f, 0.2200f)),
             // wifi
-            arrayOf(floatArrayOf(-0.3988f, 0.0340f, -0.3635f, -0.0279f, -0.3188f, -0.0833f, -0.2657f, -0.1307f, -0.2056f, -0.1690f, -0.1401f, -0.1971f, -0.0710f, -0.2142f, -0.0000f, -0.2200f, 0.0710f, -0.2142f, 0.1401f, -0.1971f, 0.2056f, -0.1690f, 0.2657f, -0.1307f, 0.3188f, -0.0833f, 0.3635f, -0.0279f, 0.3988f, 0.0340f), floatArrayOf(-0.2561f, 0.0839f, -0.2275f, 0.0401f, -0.1915f, 0.0022f, -0.1494f, -0.0286f, -0.1023f, -0.0513f, -0.0520f, -0.0653f, -0.0000f, -0.0700f, 0.0520f, -0.0653f, 0.1023f, -0.0513f, 0.1494f, -0.0286f, 0.1915f, 0.0022f, 0.2275f, 0.0401f, 0.2561f, 0.0839f), floatArrayOf(-0.1187f, 0.1458f, -0.1014f, 0.1235f, -0.0799f, 0.1050f, -0.0552f, 0.0913f, -0.0282f, 0.0829f, -0.0000f, 0.0800f, 0.0282f, 0.0829f, 0.0552f, 0.0913f, 0.0799f, 0.1050f, 0.1014f, 0.1235f, 0.1187f, 0.1458f)),
+            arrayOf(floatArrayOf(-0.3988f, 0.0540f, -0.3722f, 0.0054f, -0.3398f, -0.0395f, -0.3019f, -0.0800f, -0.2593f, -0.1155f, -0.2126f, -0.1452f, -0.1625f, -0.1689f, -0.1098f, -0.1861f, -0.0553f, -0.1965f, -0.0000f, -0.2000f, 0.0553f, -0.1965f, 0.1098f, -0.1861f, 0.1625f, -0.1689f, 0.2126f, -0.1452f, 0.2593f, -0.1155f, 0.3019f, -0.0800f, 0.3398f, -0.0395f, 0.3722f, 0.0054f, 0.3988f, 0.0540f), floatArrayOf(-0.2649f, 0.0992f, -0.2400f, 0.0601f, -0.2095f, 0.0252f, -0.1739f, -0.0045f, -0.1342f, -0.0283f, -0.0913f, -0.0458f, -0.0462f, -0.0564f, -0.0000f, -0.0600f, 0.0462f, -0.0564f, 0.0913f, -0.0458f, 0.1342f, -0.0283f, 0.1739f, -0.0045f, 0.2095f, 0.0252f, 0.2400f, 0.0601f, 0.2649f, 0.0992f), floatArrayOf(-0.1357f, 0.1552f, -0.1159f, 0.1297f, -0.0913f, 0.1086f, -0.0630f, 0.0929f, -0.0322f, 0.0833f, -0.0000f, 0.0800f, 0.0322f, 0.0833f, 0.0630f, 0.0929f, 0.0913f, 0.1086f, 0.1159f, 0.1297f, 0.1357f, 0.1552f)),
             // bluetooth
-            arrayOf(floatArrayOf(0.0000f, -0.4400f, 0.2800f, -0.1600f, -0.2600f, 0.1400f, 0.2800f, 0.4400f, 0.0000f, 0.1800f, 0.0000f, -0.4400f)),
+            arrayOf(floatArrayOf(0.0000f, -0.4600f, 0.3000f, -0.1600f, -0.2800f, 0.1400f, 0.3000f, 0.4400f, 0.0000f, 0.1600f, 0.0000f, -0.4600f)),
             // battery
-            arrayOf(floatArrayOf(-0.4600f, -0.1800f, 0.2800f, -0.1800f, 0.2800f, 0.1800f, -0.4600f, 0.1800f, -0.4600f, -0.1800f), floatArrayOf(0.3400f, -0.0700f, 0.4600f, -0.0700f, 0.4600f, 0.0700f, 0.3400f, 0.0700f), floatArrayOf(-0.3600f, -0.0800f, -0.2000f, -0.0800f, -0.2000f, 0.0800f, -0.3600f, 0.0800f, -0.3600f, -0.0800f)),
+            arrayOf(floatArrayOf(0.2100f, -0.2000f, 0.2316f, -0.1966f, 0.2511f, -0.1866f, 0.2666f, -0.1711f, 0.2766f, -0.1516f, 0.2800f, -0.1300f, 0.2800f, 0.1300f, 0.2766f, 0.1516f, 0.2666f, 0.1711f, 0.2511f, 0.1866f, 0.2316f, 0.1966f, 0.2100f, 0.2000f, -0.3900f, 0.2000f, -0.4116f, 0.1966f, -0.4311f, 0.1866f, -0.4466f, 0.1711f, -0.4566f, 0.1516f, -0.4600f, 0.1300f, -0.4600f, -0.1300f, -0.4566f, -0.1516f, -0.4466f, -0.1711f, -0.4311f, -0.1866f, -0.4116f, -0.1966f, -0.3900f, -0.2000f, 0.2100f, -0.2000f), floatArrayOf(0.3400f, -0.0800f, 0.4600f, -0.0800f, 0.4600f, 0.0800f, 0.3400f, 0.0800f), floatArrayOf(-0.1900f, -0.0800f, -0.1807f, -0.0785f, -0.1724f, -0.0743f, -0.1657f, -0.0676f, -0.1615f, -0.0593f, -0.1600f, -0.0500f, -0.1600f, 0.0500f, -0.1615f, 0.0593f, -0.1657f, 0.0676f, -0.1724f, 0.0743f, -0.1807f, 0.0785f, -0.1900f, 0.0800f, -0.3500f, 0.0800f, -0.3593f, 0.0785f, -0.3676f, 0.0743f, -0.3743f, 0.0676f, -0.3785f, 0.0593f, -0.3800f, 0.0500f, -0.3800f, -0.0500f, -0.3785f, -0.0593f, -0.3743f, -0.0676f, -0.3676f, -0.0743f, -0.3593f, -0.0785f, -0.3500f, -0.0800f, -0.1900f, -0.0800f)),
             // grid
-            arrayOf(floatArrayOf(-0.4400f, -0.4400f, -0.0600f, -0.4400f, -0.0600f, -0.0600f, -0.4400f, -0.0600f, -0.4400f, -0.4400f), floatArrayOf(0.0600f, -0.4400f, 0.4400f, -0.4400f, 0.4400f, -0.0600f, 0.0600f, -0.0600f, 0.0600f, -0.4400f), floatArrayOf(-0.4400f, 0.0600f, -0.0600f, 0.0600f, -0.0600f, 0.4400f, -0.4400f, 0.4400f, -0.4400f, 0.0600f), floatArrayOf(0.0600f, 0.0600f, 0.4400f, 0.0600f, 0.4400f, 0.4400f, 0.0600f, 0.4400f, 0.0600f, 0.0600f)),
+            arrayOf(floatArrayOf(-0.1600f, -0.4400f, -0.1291f, -0.4351f, -0.1012f, -0.4209f, -0.0791f, -0.3988f, -0.0649f, -0.3709f, -0.0600f, -0.3400f, -0.0600f, -0.1600f, -0.0649f, -0.1291f, -0.0791f, -0.1012f, -0.1012f, -0.0791f, -0.1291f, -0.0649f, -0.1600f, -0.0600f, -0.3400f, -0.0600f, -0.3709f, -0.0649f, -0.3988f, -0.0791f, -0.4209f, -0.1012f, -0.4351f, -0.1291f, -0.4400f, -0.1600f, -0.4400f, -0.3400f, -0.4351f, -0.3709f, -0.4209f, -0.3988f, -0.3988f, -0.4209f, -0.3709f, -0.4351f, -0.3400f, -0.4400f, -0.1600f, -0.4400f), floatArrayOf(0.3400f, -0.4400f, 0.3709f, -0.4351f, 0.3988f, -0.4209f, 0.4209f, -0.3988f, 0.4351f, -0.3709f, 0.4400f, -0.3400f, 0.4400f, -0.1600f, 0.4351f, -0.1291f, 0.4209f, -0.1012f, 0.3988f, -0.0791f, 0.3709f, -0.0649f, 0.3400f, -0.0600f, 0.1600f, -0.0600f, 0.1291f, -0.0649f, 0.1012f, -0.0791f, 0.0791f, -0.1012f, 0.0649f, -0.1291f, 0.0600f, -0.1600f, 0.0600f, -0.3400f, 0.0649f, -0.3709f, 0.0791f, -0.3988f, 0.1012f, -0.4209f, 0.1291f, -0.4351f, 0.1600f, -0.4400f, 0.3400f, -0.4400f), floatArrayOf(-0.1600f, 0.0600f, -0.1291f, 0.0649f, -0.1012f, 0.0791f, -0.0791f, 0.1012f, -0.0649f, 0.1291f, -0.0600f, 0.1600f, -0.0600f, 0.3400f, -0.0649f, 0.3709f, -0.0791f, 0.3988f, -0.1012f, 0.4209f, -0.1291f, 0.4351f, -0.1600f, 0.4400f, -0.3400f, 0.4400f, -0.3709f, 0.4351f, -0.3988f, 0.4209f, -0.4209f, 0.3988f, -0.4351f, 0.3709f, -0.4400f, 0.3400f, -0.4400f, 0.1600f, -0.4351f, 0.1291f, -0.4209f, 0.1012f, -0.3988f, 0.0791f, -0.3709f, 0.0649f, -0.3400f, 0.0600f, -0.1600f, 0.0600f), floatArrayOf(0.3400f, 0.0600f, 0.3709f, 0.0649f, 0.3988f, 0.0791f, 0.4209f, 0.1012f, 0.4351f, 0.1291f, 0.4400f, 0.1600f, 0.4400f, 0.3400f, 0.4351f, 0.3709f, 0.4209f, 0.3988f, 0.3988f, 0.4209f, 0.3709f, 0.4351f, 0.3400f, 0.4400f, 0.1600f, 0.4400f, 0.1291f, 0.4351f, 0.1012f, 0.4209f, 0.0791f, 0.3988f, 0.0649f, 0.3709f, 0.0600f, 0.3400f, 0.0600f, 0.1600f, 0.0649f, 0.1291f, 0.0791f, 0.1012f, 0.1012f, 0.0791f, 0.1291f, 0.0649f, 0.1600f, 0.0600f, 0.3400f, 0.0600f)),
             // screenshot
-            arrayOf(floatArrayOf(-0.4400f, -0.1800f, -0.4400f, -0.4400f, -0.1800f, -0.4400f), floatArrayOf(0.1800f, -0.4400f, 0.4400f, -0.4400f, 0.4400f, -0.1800f), floatArrayOf(0.4400f, 0.1800f, 0.4400f, 0.4400f, 0.1800f, 0.4400f), floatArrayOf(-0.1800f, 0.4400f, -0.4400f, 0.4400f, -0.4400f, 0.1800f)),
+            arrayOf(floatArrayOf(-0.4400f, -0.1600f, -0.4400f, -0.4400f, -0.1600f, -0.4400f), floatArrayOf(0.1600f, -0.4400f, 0.4400f, -0.4400f, 0.4400f, -0.1600f), floatArrayOf(0.4400f, 0.1600f, 0.4400f, 0.4400f, 0.1600f, 0.4400f), floatArrayOf(-0.1600f, 0.4400f, -0.4400f, 0.4400f, -0.4400f, 0.1600f), floatArrayOf(-0.1200f, -0.1200f, 0.1200f, -0.1200f, 0.1200f, 0.1200f, -0.1200f, 0.1200f, -0.1200f, -0.1200f)),
             // send
-            arrayOf(floatArrayOf(-0.4400f, -0.3400f, 0.4400f, 0.0000f, -0.4400f, 0.3400f, -0.2400f, 0.0000f, -0.4400f, -0.3400f), floatArrayOf(-0.2400f, 0.0000f, 0.4400f, 0.0000f)),
+            arrayOf(floatArrayOf(-0.4600f, -0.3200f, 0.4600f, 0.0000f, -0.4600f, 0.3200f, -0.2200f, 0.0000f, -0.4600f, -0.3200f), floatArrayOf(-0.2200f, 0.0000f, 0.4600f, 0.0000f)),
             // android
-            arrayOf(floatArrayOf(-0.3400f, -0.1600f, -0.3284f, -0.2480f, -0.2944f, -0.3300f, -0.2404f, -0.4004f, -0.1700f, -0.4544f, -0.0880f, -0.4884f, -0.0000f, -0.5000f, 0.0880f, -0.4884f, 0.1700f, -0.4544f, 0.2404f, -0.4004f, 0.2944f, -0.3300f, 0.3284f, -0.2480f, 0.3400f, -0.1600f), floatArrayOf(-0.3400f, -0.1600f, -0.3400f, 0.3000f, 0.3400f, 0.3000f, 0.3400f, -0.1600f), floatArrayOf(-0.2400f, -0.3600f, -0.3400f, -0.4800f), floatArrayOf(0.2400f, -0.3600f, 0.3400f, -0.4800f)),
+            arrayOf(floatArrayOf(-0.3200f, -0.1000f, -0.3139f, -0.1624f, -0.2956f, -0.2225f, -0.2661f, -0.2778f, -0.2263f, -0.3263f, -0.1778f, -0.3661f, -0.1225f, -0.3956f, -0.0624f, -0.4139f, -0.0000f, -0.4200f, 0.0624f, -0.4139f, 0.1225f, -0.3956f, 0.1778f, -0.3661f, 0.2263f, -0.3263f, 0.2661f, -0.2778f, 0.2956f, -0.2225f, 0.3139f, -0.1624f, 0.3200f, -0.1000f), floatArrayOf(-0.3200f, -0.1000f, -0.3200f, 0.1600f), floatArrayOf(0.3200f, -0.1000f, 0.3200f, 0.1600f), floatArrayOf(-0.2000f, -0.3200f, -0.3000f, -0.4400f), floatArrayOf(0.2000f, -0.3200f, 0.3000f, -0.4400f), floatArrayOf(0.2200f, 0.1600f, 0.2447f, 0.1639f, 0.2670f, 0.1753f, 0.2847f, 0.1930f, 0.2961f, 0.2153f, 0.3000f, 0.2400f, 0.3000f, 0.3600f, 0.2961f, 0.3847f, 0.2847f, 0.4070f, 0.2670f, 0.4247f, 0.2447f, 0.4361f, 0.2200f, 0.4400f, -0.2200f, 0.4400f, -0.2447f, 0.4361f, -0.2670f, 0.4247f, -0.2847f, 0.4070f, -0.2961f, 0.3847f, -0.3000f, 0.3600f, -0.3000f, 0.2400f, -0.2961f, 0.2153f, -0.2847f, 0.1930f, -0.2670f, 0.1753f, -0.2447f, 0.1639f, -0.2200f, 0.1600f, 0.2200f, 0.1600f)),
             // bell
-            arrayOf(floatArrayOf(-0.3200f, -0.0600f, -0.3091f, -0.1428f, -0.2771f, -0.2200f, -0.2263f, -0.2863f, -0.1600f, -0.3371f, -0.0828f, -0.3691f, -0.0000f, -0.3800f, 0.0828f, -0.3691f, 0.1600f, -0.3371f, 0.2263f, -0.2863f, 0.2771f, -0.2200f, 0.3091f, -0.1428f, 0.3200f, -0.0600f), floatArrayOf(-0.3200f, -0.0600f, -0.3200f, 0.1600f, 0.3200f, 0.1600f, 0.3200f, -0.0600f), floatArrayOf(-0.1000f, 0.1600f, -0.1000f, 0.2800f, 0.1000f, 0.2800f, 0.1000f, 0.1600f), floatArrayOf(0.0000f, -0.3800f, 0.0000f, -0.4200f)),
+            arrayOf(floatArrayOf(-0.3000f, -0.0400f, -0.2942f, -0.0985f, -0.2772f, -0.1548f, -0.2494f, -0.2067f, -0.2121f, -0.2521f, -0.1667f, -0.2894f, -0.1148f, -0.3172f, -0.0585f, -0.3342f, -0.0000f, -0.3400f, 0.0585f, -0.3342f, 0.1148f, -0.3172f, 0.1667f, -0.2894f, 0.2121f, -0.2521f, 0.2494f, -0.2067f, 0.2772f, -0.1548f, 0.2942f, -0.0985f, 0.3000f, -0.0400f), floatArrayOf(-0.3000f, -0.0400f, -0.3000f, 0.1800f, 0.3000f, 0.1800f, 0.3000f, -0.0400f), floatArrayOf(-0.3600f, 0.1800f, 0.3600f, 0.1800f), floatArrayOf(0.0000f, -0.3400f, 0.0000f, -0.4200f)),
         )
 
         private val CIRCLES: Array<Array<FloatArray>> = arrayOf(
             // cursor
             arrayOf(),
             // keyboard
-            arrayOf(floatArrayOf(-0.2600f, -0.0500f, 0.0350f), floatArrayOf(-0.0600f, -0.0500f, 0.0350f), floatArrayOf(0.1400f, -0.0500f, 0.0350f), floatArrayOf(-0.1600f, 0.0700f, 0.0300f), floatArrayOf(0.0600f, 0.0700f, 0.0300f)),
+            arrayOf(),
             // mic
             arrayOf(),
             // terminal
-            arrayOf(),
+            arrayOf(floatArrayOf(-0.3400f, -0.2600f, 0.0350f), floatArrayOf(-0.2200f, -0.2600f, 0.0350f)),
             // wifi
-            arrayOf(floatArrayOf(0.0000f, 0.3400f, 0.0550f)),
+            arrayOf(floatArrayOf(0.0000f, 0.3600f, 0.0550f)),
             // bluetooth
             arrayOf(),
             // battery
@@ -113,47 +177,9 @@ class DiveIconField(private val seed: Int = 0) : Drawable() {
             // send
             arrayOf(),
             // android
-            arrayOf(floatArrayOf(-0.1400f, -0.0400f, 0.0500f), floatArrayOf(0.1400f, -0.0400f, 0.0500f)),
+            arrayOf(floatArrayOf(-0.1200f, 0.0000f, 0.0420f), floatArrayOf(0.1200f, 0.0000f, 0.0420f)),
             // bell
-            arrayOf(floatArrayOf(0.0000f, 0.3000f, 0.0500f)),
-        )
-
-        // x fraction of width, y fraction of page height, size in dp, angle, icon, alpha
-        private val PLACEMENTS: Array<FloatArray> = arrayOf(
-            floatArrayOf(0.367f, 0.012f, 16f, 17.5f, 0f, 64f),
-            floatArrayOf(0.91f, 0.011f, 27f, 15.1f, 8f, 53f),
-            floatArrayOf(0.629f, 0.057f, 16f, 18.2f, 2f, 46f),
-            floatArrayOf(0.593f, 0.095f, 22f, -1.6f, 9f, 57f),
-            floatArrayOf(0.083f, 0.14f, 16f, 12.9f, 4f, 53f),
-            floatArrayOf(0.814f, 0.179f, 27f, 20.8f, 11f, 45f),
-            floatArrayOf(0.623f, 0.183f, 22f, -21.6f, 7f, 59f),
-            floatArrayOf(0.236f, 0.224f, 24f, 2.8f, 1f, 46f),
-            floatArrayOf(0.221f, 0.234f, 15f, 8.9f, 9f, 49f),
-            floatArrayOf(0.514f, 0.276f, 24f, -5.0f, 3f, 56f),
-            floatArrayOf(0.26f, 0.311f, 17f, -7.7f, 10f, 57f),
-            floatArrayOf(0.224f, 0.337f, 17f, -6.3f, 5f, 47f),
-            floatArrayOf(0.582f, 0.333f, 30f, 16.0f, 1f, 63f),
-            floatArrayOf(0.298f, 0.374f, 24f, -9.9f, 7f, 64f),
-            floatArrayOf(0.793f, 0.419f, 18f, 8.5f, 2f, 43f),
-            floatArrayOf(0.264f, 0.421f, 14f, -21.0f, 10f, 51f),
-            floatArrayOf(0.403f, 0.466f, 14f, -6.5f, 4f, 52f),
-            floatArrayOf(0.239f, 0.514f, 18f, 2.5f, 11f, 53f),
-            floatArrayOf(0.143f, 0.561f, 27f, -1.3f, 6f, 43f),
-            floatArrayOf(0.164f, 0.598f, 15f, -21.2f, 1f, 56f),
-            floatArrayOf(0.502f, 0.6f, 24f, 19.7f, 9f, 55f),
-            floatArrayOf(0.225f, 0.639f, 30f, 4.6f, 3f, 45f),
-            floatArrayOf(0.169f, 0.677f, 22f, 14.8f, 10f, 62f),
-            floatArrayOf(0.565f, 0.679f, 30f, 12.8f, 6f, 61f),
-            floatArrayOf(0.541f, 0.718f, 14f, -3.6f, 0f, 49f),
-            floatArrayOf(0.174f, 0.713f, 30f, -13.8f, 8f, 64f),
-            floatArrayOf(0.194f, 0.757f, 24f, 6.2f, 2f, 61f),
-            floatArrayOf(0.582f, 0.8f, 16f, -7.1f, 9f, 58f),
-            floatArrayOf(0.523f, 0.795f, 14f, -2.6f, 5f, 57f),
-            floatArrayOf(0.614f, 0.826f, 18f, 19.5f, 11f, 54f),
-            floatArrayOf(0.459f, 0.877f, 24f, 6.3f, 6f, 59f),
-            floatArrayOf(0.111f, 0.932f, 30f, -18.7f, 1f, 42f),
-            floatArrayOf(0.092f, 0.926f, 30f, -0.9f, 9f, 62f),
-            floatArrayOf(0.231f, 0.974f, 22f, 8.9f, 3f, 58f),
+            arrayOf(floatArrayOf(0.0000f, 0.3000f, 0.0550f)),
         )
     }
 }
