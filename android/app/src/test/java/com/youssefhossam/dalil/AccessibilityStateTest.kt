@@ -36,7 +36,7 @@ class AccessibilityStateTest {
 
     @Test
     fun aDifferentPackageIsNotOurs() {
-        assertFalse(AccessibilityState.matches("app.phonedive/app.phonedive.AgentService", full))
+        assertFalse(AccessibilityState.matches("com.other.app/com.other.app.AgentService", full))
         assertFalse(AccessibilityState.matches("$pkg/$pkg.OtherService", full))
     }
 
