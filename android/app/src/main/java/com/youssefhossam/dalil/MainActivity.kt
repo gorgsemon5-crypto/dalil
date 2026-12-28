@@ -388,17 +388,13 @@ class MainActivity : Activity() {
         appLangCard.addView(appLangHint)
         settingsPage.addView(appLangCard, lp(bottom = 18))
 
-        // ---- Section 1: Model ----
-        settingsPage.addView(sectionLabel(getString(R.string.section_model)), lp(bottom = 8))
-        val modelCard = card()
+        // The model picker lives on the main screen, so settings no longer repeats it. The two containers
+        // stay alive but detached: the provider list still renders into them when the main screen asks.
         providerChips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         providerConfig = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(10f), 0, 0)
         }
-        modelCard.addView(providerChips)
-        modelCard.addView(providerConfig)
-        settingsPage.addView(modelCard, lp(bottom = 18))
 
         // ---- Section 2: Voice & Input ----
         settingsPage.addView(sectionLabel(getString(R.string.section_voice)), lp(bottom = 8))
@@ -445,12 +441,6 @@ class MainActivity : Activity() {
         }
         voiceCard.addView(switchRow(getString(R.string.switch_quiet_auto_end), prefs.quietAutoEnd) { prefs.quietAutoEnd = it })
         voiceCard.addView(mutedText(getString(R.string.hint_quiet_auto_end)), lp(bottom = 8))
-        voiceCard.addView(switchRow(getString(R.string.switch_yolo_mode), prefs.yoloMode) {
-            prefs.yoloMode = it
-            AgentService.instance?.applySettings()
-            refresh()
-        })
-        voiceCard.addView(mutedText(getString(R.string.hint_yolo_mode)), lp(bottom = 6))
         settingsPage.addView(voiceCard, lp(bottom = 18))
 
         // ---- Section 3: Access (Required + Keep Alive) ----
@@ -460,7 +450,7 @@ class MainActivity : Activity() {
         accessCard.addView(permList)
         settingsPage.addView(accessCard, lp(bottom = 14))
 
-        settingsPage.addView(sectionLabel(getString(R.string.section_optional_shortcuts)), lp(bottom = 8))
+        settingsPage.addView(mutedText(getString(R.string.section_optional_shortcuts)), lp(top = 2, bottom = 8))
         val optAccessCard = card()
         optionalPermList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         optAccessCard.addView(optionalPermList)
@@ -491,6 +481,12 @@ class MainActivity : Activity() {
         capCard.addView(switchRow(getString(R.string.cap_som), prefs.setOfMarks) { prefs.setOfMarks = it })
         capCard.addView(switchRow(getString(R.string.cap_macro), prefs.macroReplayEnabled) { prefs.macroReplayEnabled = it })
         capCard.addView(switchRow(getString(R.string.cap_brain), prefs.phoneBrainEnabled) { prefs.phoneBrainEnabled = it })
+        capCard.addView(switchRow(getString(R.string.switch_yolo_mode), prefs.yoloMode) {
+            prefs.yoloMode = it
+            AgentService.instance?.applySettings()
+            refresh()
+        })
+        capCard.addView(mutedText(getString(R.string.hint_yolo_mode)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_fast_capture), prefs.fastScreenCapture) { prefs.fastScreenCapture = it })
         capCard.addView(mutedText(getString(R.string.hint_fast_capture)), lp(bottom = 8))
         capCard.addView(setupLink(getString(R.string.test_repeat)) {
@@ -562,8 +558,9 @@ class MainActivity : Activity() {
         advancedBody.addView(noteCard)
 
         settingsPage.addView(advancedBody)
-        settingsPage.addView(setupLink(getString(R.string.update_check, BuildConfig.VERSION_NAME)) { checkForUpdate(asked = true) }, lp(top = 14))
-        settingsPage.addView(aboutCard(), lp(top = 14))
+        settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(top = 6, bottom = 8))
+        settingsPage.addView(setupLink(getString(R.string.update_check, BuildConfig.VERSION_NAME)) { checkForUpdate(asked = true) }, lp(bottom = 12))
+        settingsPage.addView(aboutCard())
         root.addView(settingsPage)
 
         pageScroll = ScrollView(this).apply {
@@ -2004,7 +2001,6 @@ class MainActivity : Activity() {
 
     /** The app name, who made it and the version. The notices of the original project live in NOTICE.md. */
     private fun aboutCard() = card().apply {
-        addView(rowLabel(getString(R.string.about_title)))
         addView(TextView(this@MainActivity).apply {
             text = getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME
             textSize = 13f

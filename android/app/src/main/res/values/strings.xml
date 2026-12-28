@@ -88,7 +88,7 @@
     <string name="lang_auto">Auto</string>
     <string name="section_model">MODEL</string>
     <string name="section_voice">VOICE</string>
-    <string name="section_required_access">REQUIRED ACCESS &amp; KEEP-ALIVE</string>
+    <string name="section_required_access">Permissions and access</string>
     <string name="section_optional_shortcuts">OPTIONAL SHORTCUTS</string>
     <string name="advanced_toggle_closed">Routines, Notes &amp; Options ▾</string>
     <string name="advanced_toggle_open">Routines, Notes &amp; Options ▴</string>

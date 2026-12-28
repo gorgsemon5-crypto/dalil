@@ -88,7 +88,7 @@
     <string name="lang_auto">تلقائي</string>
     <string name="section_model">النموذج</string>
     <string name="section_voice">الصوت</string>
-    <string name="section_required_access">الصلاحيات الأساسية والاستمرارية</string>
+    <string name="section_required_access">الأذونات والصلاحيات</string>
     <string name="section_optional_shortcuts">اختصارات اختيارية</string>
     <string name="advanced_toggle_closed">الروتينات والملاحظات والخيارات ▾</string>
     <string name="advanced_toggle_open">الروتينات والملاحظات والخيارات ▴</string>
