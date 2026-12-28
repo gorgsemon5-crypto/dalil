@@ -1,0 +1,94 @@
+name: Instrumented journeys
+
+# The journeys in android/app/src/androidTest drive the real accessibility service on an emulator and
+# judge the result from the pixels on the screen. They are the tests that would have caught the drawing
+# bug that shipped in 1.0.19 and 1.0.20.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-instrumented.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    name: Journeys on an emulator (API 34)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the journeys
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: |
+            cd android
+            ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest || exit 1
+            adb install -r -t app/build/outputs/apk/debug/app-debug.apk
+            adb shell appops set com.youssefhossam.dalil SYSTEM_ALERT_WINDOW allow
+            adb shell pm grant com.youssefhossam.dalil android.permission.RECORD_AUDIO || true
+            adb shell pm grant com.youssefhossam.dalil android.permission.POST_NOTIFICATIONS || true
+            adb shell settings put secure enabled_accessibility_services \
+              com.youssefhossam.dalil/com.youssefhossam.dalil.AgentService
+            adb shell settings put secure accessibility_enabled 1
+            sleep 3
+            adb shell dumpsys accessibility | grep -i dalil || true
+            ./gradlew :app:connectedDebugAndroidTest
+            status=$?
+            mkdir -p build
+            adb logcat -d > build/logcat.txt || true
+            adb shell run-as com.youssefhossam.dalil cat files/dalil.log > build/dalil.log || true
+            adb exec-out screencap -p > build/last-screen.png || true
+            exit $status
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instrumented-reports
+          if-no-files-found: ignore
+          path: |
+            android/app/build/reports/androidTests/**
+            android/app/build/outputs/androidTest-results/**
+
+      - name: Upload the device log and the last screen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-log
+          if-no-files-found: ignore
+          path: |
+            android/build/logcat.txt
+            android/build/dalil.log
+            android/build/last-screen.png
