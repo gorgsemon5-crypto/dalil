@@ -6,7 +6,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
 import android.view.View
 import android.view.animation.LinearInterpolator
@@ -38,6 +42,15 @@ class LogoOrb(context: Context) : View(context) {
     private val plane = Path()
     private val fold = Path()
     private val disc = Path()
+    /**
+     * The plane artwork. A model-drawn PNG lives at res/drawable-nodpi/logo_plane.png; when it is there it
+     * is drawn inside the orb, and when it is missing the code path below draws the plane instead.
+     */
+    private val planeImage: Bitmap? by lazy {
+        runCatching { BitmapFactory.decodeResource(resources, R.drawable.logo_plane) }.getOrNull()
+    }
+    private val planeMatrix = Matrix()
+    private val planeBox = RectF()
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
     /** 0 while idle, 1 at the peak of a send pulse. */
@@ -132,11 +145,25 @@ class LogoOrb(context: Context) : View(context) {
         canvas.translate(cx, cy)
         canvas.rotate(-12f)
         val s = r * 0.66f
-        buildPlane(s)
-        planePaint.setShadowLayer(r * 0.10f, 0f, r * 0.05f, 0x33003366)
-        canvas.drawPath(plane, planePaint)
-        planePaint.clearShadowLayer()
-        canvas.drawPath(fold, foldPaint)
+        val art = planeImage
+        if (art != null && !art.isRecycled) {
+            // The model's own plane, fitted to the same box the code path uses.
+            planeBox.set(-s * 0.55f, -s * 0.55f, s * 0.55f, s * 0.55f)
+            planeMatrix.setRectToRect(
+                RectF(0f, 0f, art.width.toFloat(), art.height.toFloat()),
+                planeBox,
+                Matrix.ScaleToFit.CENTER,
+            )
+            planePaint.setShadowLayer(r * 0.10f, 0f, r * 0.05f, 0x33003366)
+            canvas.drawBitmap(art, planeMatrix, planePaint)
+            planePaint.clearShadowLayer()
+        } else {
+            buildPlane(s)
+            planePaint.setShadowLayer(r * 0.10f, 0f, r * 0.05f, 0x33003366)
+            canvas.drawPath(plane, planePaint)
+            planePaint.clearShadowLayer()
+            canvas.drawPath(fold, foldPaint)
+        }
         canvas.restore()
 
         // The pulse ring, only while a send is in flight.
