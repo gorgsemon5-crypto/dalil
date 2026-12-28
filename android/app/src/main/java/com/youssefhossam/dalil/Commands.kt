@@ -149,7 +149,8 @@ object Grammar {
         }
     }
 
-    private val known: Set<String> = Cmd.MUTATING + bare + stringVerbs + Cmd.DRAWING + setOf(
+    /** Every verb the grammar recognises; the executor and its test keep this list answered. */
+    internal val known: Set<String> = Cmd.MUTATING + bare + stringVerbs + Cmd.DRAWING + setOf(
         "paper", "paper_add", "paper_end", "paper_save", "guide", "answer", "ask", "confirm", "done",
         "note", "look", "wait", "clear", "ignore", "draw", "read_notifs", "read_clip", "list_apps",
         "device_info", "stroke", "circle", "tap", "long", "double", "drag", "swipe", "type", "replace",

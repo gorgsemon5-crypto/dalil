@@ -675,17 +675,47 @@ class Overlay(private val svc: AgentService) {
         return RectF((w - side) / 2f, y, (w + side) / 2f, y + side)
     }
 
-    /** Opens a blank sheet. Strokes arrive one command line at a time, so the drawing appears as it is written. */
-    fun startPaper() = main.post {
+    /**
+     * Opens a blank sheet and answers whether it really reached the screen. Strokes arrive one command
+     * line at a time, so the drawing appears as it is written. Every dead end here is logged and returned
+     * false: a silent failure reads to the user as "the model says it is drawing and nothing happens".
+     */
+    fun startPaper(): Boolean {
+        if (Looper.myLooper() == Looper.getMainLooper()) return openPaperOnScreen()
+        val result = java.util.concurrent.atomic.AtomicBoolean(false)
+        val done = java.util.concurrent.CountDownLatch(1)
+        main.post {
+            result.set(openPaperOnScreen())
+            done.countDown()
+        }
+        return runCatching { done.await(900, java.util.concurrent.TimeUnit.MILLISECONDS) && result.get() }
+            .getOrDefault(false)
+    }
+
+    /** The body of [startPaper]. Main thread only. */
+    private fun openPaperOnScreen(): Boolean {
         closePaper()
         paperUpper = true
         paperOccupied = null
-        val sheet = paperFrame() ?: return@post
-        val session = InkSession.start(svc, sheet, paperOccupied ?: pillBounds()) ?: return@post
-        if (runCatching { wm.addView(session.view, overlayParams("Dalil paper")) }.isFailure) return@post
+        val sheet = paperFrame()
+        if (sheet == null) {
+            L.w(AgentService.TAG, "paper: no room for a sheet on ${svc.screen.size()}")
+            return false
+        }
+        val session = InkSession.start(svc, sheet, paperOccupied ?: pillBounds())
+        if (session == null) {
+            L.w(AgentService.TAG, "paper: the ink session refused a ${sheet.width()}x${sheet.height()} sheet")
+            return false
+        }
+        val failure = runCatching { wm.addView(session.view, overlayParams("Dalil paper")) }.exceptionOrNull()
+        if (failure != null) {
+            L.w(AgentService.TAG, "paper: the window manager rejected the sheet: ${failure.message}")
+            return false
+        }
         ink = session
         paperSheet = sheet
         resetPaperIdle()
+        return true
     }
 
     /** One `paper add` line. False means the row was rejected and the turn should stop. */

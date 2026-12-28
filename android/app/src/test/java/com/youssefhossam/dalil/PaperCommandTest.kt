@@ -64,4 +64,21 @@ class PaperCommandTest {
         assertEquals(false, Grammar.parse("paper")?.mutating)
         assertEquals(false, Grammar.parse("paper end")?.mutating)
     }
+
+    @Test fun everyVerbTheGrammarTeachesIsAnswered() {
+        // A verb the grammar teaches but nobody answers dies as "unknown command" and stops the rest of
+        // the model's batch. That is exactly how a drawing turn once ended with no paper on screen.
+        assertEquals(emptySet<String>(), Grammar.known - Executor.VERBS - Executor.HANDLED_UPSTREAM)
+    }
+
+    @Test fun theExecutorAnswersThePaperVerbs() {
+        // The live voice providers hand every verb they do not handle inline to the executor, so these
+        // four have to be answered there and not only in the agent loop.
+        for (verb in listOf("paper", "paper_add", "paper_end", "paper_save")) {
+            assertEquals("$verb must be answered by the executor", true, verb in Executor.VERBS)
+        }
+        for (verb in listOf("guide", "draw", "wait", "read_notifs", "read_clip")) {
+            assertEquals("$verb must be answered by the executor", true, verb in Executor.VERBS)
+        }
+    }
 }

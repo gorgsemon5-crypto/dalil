@@ -55,6 +55,52 @@ class Executor(private val svc: AgentService) {
         }
         "stroke" -> drawStroke(cmd, obs)
         "circle" -> drawCircle(cmd, obs)
+        // The paper is the only way Dalil draws for the user, and the live voice providers hand every verb
+        // they do not handle inline to this executor. Without these branches a drawing turn dies on its
+        // first line as "unknown command" and nothing ever reaches the screen.
+        "paper" -> if (svc.overlay.startPaper()) {
+            Outcome(true, "blank paper is open on screen. Send paper add lines next.")
+        } else {
+            Outcome(false, "the paper could not open on this screen; say so instead of drawing")
+        }
+        "paper_add" -> if (svc.overlay.paperStroke(cmd.nums)) {
+            Outcome(true, "stroke added (${(cmd.nums.size - 2) / 2} points)")
+        } else {
+            Outcome(false, "paper add rejected: send paper first, then at least two points in 0..1000")
+        }
+        "paper_end" -> {
+            svc.overlay.finishPaper()
+            Outcome(true, "drawing finished and kept in Dalil")
+        }
+        "paper_save" -> {
+            svc.overlay.saveDrawingToGallery()
+            Outcome(true, "drawing saved to the gallery")
+        }
+        // The older spelling carries a pen width first; the sheet picks its own pen, so drop it.
+        "draw" -> if (cmd.nums.size < 5) {
+            Outcome(false, "draw needs a width and at least two points")
+        } else {
+            drawStroke(cmd.copy(nums = cmd.nums.drop(1)), obs)
+        }
+        "guide" -> guide(cmd, obs)
+        "read_notifs" -> Outcome(
+            true,
+            "Recent notifications:\n" + if (svc.prefs.phoneBrainEnabled) PhoneBrain.formatNotifications(12)
+            else "(Phone Brain is off in Dalil settings)",
+        )
+        "read_clip" -> Outcome(
+            true,
+            "Clipboard:\n" + if (svc.prefs.phoneBrainEnabled) PhoneBrain.readClipboard(svc)
+            else "(Phone Brain is off in Dalil settings)",
+        )
+        "wait" -> {
+            delay((cmd.nums.firstOrNull() ?: 0).toLong().coerceIn(0, 3000))
+            Outcome(true, "waited")
+        }
+        // The agent loop answers these itself. Reaching the executor means a live path sent one, and the
+        // honest answer is that there is nothing to run, not that the command was unknown.
+        "answer", "ask", "confirm", "done", "note", "look", "ignore", "play",
+        -> Outcome(true, "nothing to execute for ${cmd.verb}; carry on with the next line")
         "scroll" -> scroll(cmd, obs)
         "scroll_until" -> scrollUntil(cmd.text ?: "", cmd.word ?: "down", obs)
         "wait_for" -> waitFor(cmd.text ?: "", (cmd.nums.firstOrNull() ?: 6000).toLong().coerceIn(500, 10_000))
@@ -92,7 +138,12 @@ class Executor(private val svc: AgentService) {
             svc.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(cmd.text)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             Outcome(true, "opened link")
         }.getOrElse { Outcome(false, "could not open the link") }
-        else -> Outcome(false, "unknown command")
+        else -> {
+            // A verb the grammar teaches but this executor never learned stops the model's whole batch
+            // here, so it is worth a log line rather than a quiet "unknown".
+            L.w(AgentService.TAG, "executor has no branch for verb '${cmd.verb}': ${cmd.raw}")
+            Outcome(false, "unknown command")
+        }
     }
 
     /** Screen point for a command: element #N, 0-1000 grid point, or named label ("Search", "Send"). */
@@ -867,6 +918,22 @@ class Executor(private val svc: AgentService) {
         }
     }
 
+    /** A labelled guide mark over a control: by element ref, by 0..1000 box, or by visible label. */
+    private fun guide(cmd: Cmd, obs: Observation): Outcome {
+        val bounds = when {
+            cmd.ref != null -> obs.element(cmd.ref)?.bounds
+            cmd.nums.size >= 4 -> Rect(
+                obs.pxX(cmd.nums[0]).roundToInt(), obs.pxY(cmd.nums[1]).roundToInt(),
+                obs.pxX(cmd.nums[2]).roundToInt(), obs.pxY(cmd.nums[3]).roundToInt(),
+            )
+            cmd.text != null -> obs.findByLabel(cmd.text)?.bounds
+            else -> null
+        }
+        if (bounds == null) return Outcome(false, "guide: nothing on screen matched ${cmd.text ?: cmd.raw}")
+        svc.overlay.guideMark(cmd.word ?: "circle", bounds, cmd.text)
+        return Outcome(true, "guide ${cmd.word ?: "circle"} shown")
+    }
+
     private suspend fun drawStroke(cmd: Cmd, obs: Observation): Outcome {
         if (obs.sensitiveSystemDialog) return Outcome(false, "blocked over system permission/install dialog")
         val (w, h) = svc.screen.size()
@@ -943,8 +1010,28 @@ class Executor(private val svc: AgentService) {
         if (!sent && cont.isActive) cont.resume(false)
     }
 
-    private companion object {
+    companion object {
         const val MIN_TAP_GAP_MS = 45L
         const val MIN_DRAW_GAP_MS = 35L
+
+        /**
+         * Every verb [run] answers. The grammar teaches a verb the moment it is added to [Grammar.known],
+         * and a verb the grammar teaches but the executor does not answer stops the model's whole batch as
+         * "unknown command", so the test suite keeps this list and the grammar's list in step.
+         */
+        val VERBS: Set<String> = setOf(
+            "tap", "long", "double", "drag", "swipe", "stroke", "circle", "draw", "guide",
+            "paper", "paper_add", "paper_end", "paper_save",
+            "scroll", "scroll_until", "wait_for", "wait", "type", "replace", "type_enter",
+            "search", "appsearch", "key", "enter", "hide_keyboard", "back", "home", "recents",
+            "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps",
+            "navigate", "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call",
+            "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
+            "read_notifs", "read_clip", "answer", "ask", "confirm", "done", "note", "look",
+            "ignore", "play",
+        )
+
+        /** Verbs the live command loops answer before a line ever reaches the executor. */
+        val HANDLED_UPSTREAM: Set<String> = setOf("point", "arrow", "box", "clear")
     }
 }
