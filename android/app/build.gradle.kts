@@ -23,6 +23,8 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("dalil.gemini.key")}\"")
         buildConfigField("String", "SEED_DEEPSEEK_KEY", "\"${localStr("dalil.deepseek.key")}\"")
+        // The journeys in src/androidTest drive the real service on an emulator.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // People download the APK directly, so compress the libraries and the code inside it.
     packaging {
@@ -45,6 +47,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // The phone ABIs stay, and x86_64 joins them so the debug build runs on a CI emulator.
+            // Release is untouched: this only grows the debug APK.
+            ndk { abiFilters.clear(); abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+        }
         release {
             // Never package developer credentials in a distributable build.
             buildConfigField("String", "SEED_GEMINI_KEY", "\"\"")
@@ -69,4 +76,7 @@ dependencies {
     testImplementation("org.json:json:20240303")
     // The wake model runs on the JVM in unit tests too, so the pipeline is checked, not just shipped.
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
 }

@@ -663,7 +663,8 @@ class Overlay(private val svc: AgentService) {
     /** The last finished drawing, so "save the drawing" still works after the sheet is gone. */
     private var lastDrawing: com.youssefhossam.dalil.ink.InkDrawing? = null
 
-    private fun paperFrame(): RectF? {
+    /** Where the sheet sits on this screen. Internal so the instrumented journeys can prove its pixels. */
+    internal fun paperFrame(): RectF? {
         val (w, h) = svc.screen.size()
         val inset = dp(16f)
         val top = if (paperUpper) inset else h * 0.44f
