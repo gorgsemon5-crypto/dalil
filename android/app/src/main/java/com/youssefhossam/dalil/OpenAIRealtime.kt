@@ -662,6 +662,14 @@ class OpenAIRealtimeClient(
         return if (refs.all { live.sameTarget(it, old) }) null else "missing or changed target"
     }
 
+    /** One different route for a step that missed: the same label, re-resolved on the fresh screen. */
+    private fun retryStep(cmd: Cmd, fresh: Observation): Cmd? {
+        if (cmd.verb !in setOf("tap", "long", "double")) return null
+        val label = cmd.text ?: return null
+        val element = fresh.findByLabel(label) ?: return null
+        return Cmd(cmd.verb, ref = element.id, text = label, raw = "${cmd.verb} #${element.id}")
+    }
+
     private suspend fun runCommands(raw: String): String {
         val t0 = SystemClock.uptimeMillis()
         val revision = intentRevision.get()
@@ -701,6 +709,7 @@ class OpenAIRealtimeClient(
         }
 
         var currentObs = initialObs
+        var misses = 0
         for ((idx, cmd) in parsed.withIndex()) {
             if (interrupted() || (cmd.verb !in Cmd.DRAWING && svc.windowSerial != currentObs.windowSerial)) {
                 log += "stopped: interrupted or window changed"
@@ -729,10 +738,24 @@ class OpenAIRealtimeClient(
                         break
                     }
                     if (interrupted()) break
-                    val out = svc.executor.run(cmd, currentObs, allowSensitive = yolo || risk != null)
+                    var out = svc.executor.run(cmd, currentObs, allowSensitive = yolo || risk != null)
+                    if (!out.ok && !interrupted()) {
+                        // A long command is a chain of steps. A step that missed its target gets one more
+                        // route on a fresh screen instead of throwing the rest of the chain away.
+                        currentObs = svc.screen.tree(forceFresh = true)
+                        retryStep(cmd, currentObs)?.let { retry ->
+                            out = svc.executor.run(retry, currentObs, allowSensitive = yolo || retry.mutating)
+                            log += "retry ${retry.raw} -> ${out.note}"
+                        }
+                    }
                     if (out.ok && !interrupted()) recorder.did(cmd.raw)
                     log += "${cmd.raw} -> ${out.note}"
-                    if (!out.ok || interrupted()) break
+                    if (interrupted()) break
+                    misses = if (out.ok) 0 else misses + 1
+                    if (misses >= MAX_MISSES) {
+                        log += "stopped after $misses steps in a row failed; tell the user what is stuck"
+                        break
+                    }
                 }
             }
             if (idx + 1 < parsed.size && (cmd.verb in Cmd.SCREEN_CHANGING || cmd.verb in Cmd.DRAWING)) {
@@ -894,6 +917,7 @@ class OpenAIRealtimeClient(
     }
 
     companion object {
+        private const val MAX_MISSES = 3
         private const val TAG = "DalilOaiRT"
         private const val DISCONNECT_IDLE_MS = 60_000L
         private const val CONFIRM_TIMEOUT_MS = 30_000L
