@@ -10,3 +10,10 @@ Bundled models & SDKs:
 
 - [Silero VAD](https://github.com/snakers4/silero-vad) (MIT): `assets/vad/silero_vad.onnx` finds speech in the microphone audio on the phone.
 - [WebRTC](https://webrtc.org/) (BSD-3-Clause, via `stasel/WebRTC` on iOS and `io.getstream:stream-webrtc-android` on Android): peer connection transport for the optional Skydive provider.
+
+## Drawing
+
+The drawing engine in `android/app/src/main/java/com/youssefhossam/dalil/ink` (stroke format, smoothing,
+pressure ribbon renderer, paper and PNG export) is adapted from
+[Freedive](https://github.com/LarryWg/freedive), MIT licence, Copyright (c) 2026 Larry Wang.
+The nib, the 0-1000 to 0-100 page grid conversion and the line-grammar streaming were written for Dalil.

@@ -30,6 +30,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import com.youssefhossam.dalil.ink.InkSession
 import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
@@ -127,6 +128,7 @@ class Overlay(private val svc: AgentService) {
     fun hide() {
         if (!shown) return
         shown = false
+        closePaper()
         runCatching { wm.removeView(canvasView) }
         runCatching { wm.removeView(pill) }
         hideConfirm()
@@ -640,6 +642,66 @@ class Overlay(private val svc: AgentService) {
     fun arrow(x1: Float, y1: Float, x2: Float, y2: Float, label: String?) = main.post { canvasView.arrow(x1, y1, x2, y2, label) }
     fun inkStroke(colorName: String, widthDp: Float, pts: FloatArray) = main.post { canvasView.ink(colorName, widthDp, pts) }
     fun clearMarks() = main.post { canvasView.clearMarks() }
+
+    // ---- Drawing paper (ported from Freedive's ink engine) ----
+
+    private var ink: InkSession? = null
+
+    /** Opens a blank sheet. Strokes arrive one command line at a time, so the drawing appears as it is written. */
+    fun startPaper() = main.post {
+        closePaper()
+        val (w, h) = svc.screen.size()
+        val inset = dp(16f)
+        val side = minOf(w - inset * 2, h * 0.62f, dp(460f))
+        if (side < dp(120f)) return@post
+        val top = (h - side) / 2f - dp(40f)
+        val sheet = RectF((w - side) / 2f, top, (w + side) / 2f, top + side)
+        val session = InkSession.start(svc, sheet, pillBounds()) ?: return@post
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            setFitInsetsTypes(0)
+            title = "Dalil paper"
+        }
+        if (runCatching { wm.addView(session.view, params) }.isFailure) return@post
+        ink = session
+    }
+
+    /** One `paper add` line. False means the row was rejected and the turn should stop. */
+    fun paperStroke(values: List<Int>): Boolean = ink?.stroke(values) ?: false
+
+    /** Finishes the drawing, plays out what is queued, saves it, then takes the sheet away. */
+    fun finishPaper(save: Boolean, done: ((Boolean) -> Unit)? = null) = main.post {
+        val session = ink ?: return@post
+        session.end {
+            if (save) session.save(svc) { ok -> done?.invoke(ok) }
+            main.postDelayed({ if (ink === session) closePaper() }, if (save) 1_600L else 400L)
+        }
+    }
+
+    fun endPaper() = main.post { closePaper() }
+
+    private fun closePaper() {
+        val session = ink ?: return
+        ink = null
+        session.cancel()
+        runCatching { wm.removeView(session.view) }
+    }
+
+    // The pill stays clear of the sheet: the paper is clipped around it.
+    private fun pillBounds(): RectF? = runCatching {
+        if (pill.width == 0 || pill.height == 0) null else {
+            val at = IntArray(2)
+            pill.getLocationOnScreen(at)
+            RectF(at[0].toFloat(), at[1].toFloat(), (at[0] + pill.width).toFloat(), (at[1] + pill.height).toFloat())
+        }
+    }.getOrNull()
     /** True while the assistant's own voice is playing, so the reply card never leaves mid-sentence. */
     var speechActive: () -> Boolean = { false }
 

@@ -47,7 +47,7 @@ data class Cmd(
             "open", "settings", "default", "maps", "navigate", "yt", "playstore", "websearch",
             "whatsapp", "sms", "mail", "call", "set_clip", "volume", "timer", "alarm", "url"
         )
-        val DRAWING = setOf("stroke", "circle")
+        val DRAWING = setOf("stroke", "circle", "paper", "paper_add", "paper_end")
         val SCREEN_CHANGING = setOf(
             "tap", "long", "double", "drag", "swipe", "scroll", "scroll_until", "type_enter", "search", "appsearch",
             "enter", "hide_keyboard", "back", "home", "recents", "notifications", "quicksettings", "screenshot",
@@ -205,6 +205,19 @@ object Grammar {
                 ) {
                     Cmd("circle", nums = coords, raw = s)
                 } else null
+            }
+            // Drawing paper: `paper` opens a sheet, `paper add colour width x y ...` is one pen stroke,
+            // `paper end` finishes and saves it. Coordinates stay on the 0-1000 command grid.
+            "paper" -> when {
+                rest.isEmpty() -> Cmd("paper", raw = s)
+                rest.size == 1 && !rest[0].quoted && rest[0].text.equals("end", true) -> Cmd("paper_end", raw = s)
+                rest.firstOrNull()?.text?.equals("add", true) == true -> {
+                    val coords = parseCoordNums(rest.drop(1))
+                    if (coords != null && coords.size in 6..130 && coords.size % 2 == 0) {
+                        Cmd("paper_add", nums = coords, raw = s)
+                    } else null
+                }
+                else -> null
             }
             "draw" -> {
                 // Pure numeric `draw x1 y1 x2 y2 ...` executes as a real finger canvas stroke;

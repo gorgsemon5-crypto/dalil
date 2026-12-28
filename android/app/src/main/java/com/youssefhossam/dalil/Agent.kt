@@ -1196,6 +1196,26 @@ class Agent(private val svc: AgentService) {
                 task.log += "draw -> stroked"
                 return null
             }
+            // Drawing paper. The model streams one stroke per line, so a drawing appears as it is written.
+            "paper" -> {
+                svc.overlay.startPaper()
+                task.log += "paper -> sheet open"
+                return null
+            }
+            "paper_add" -> {
+                val ok = svc.overlay.paperStroke(cmd.nums)
+                task.log += if (ok) "paper add -> ${(cmd.nums.size - 2) / 2} pts" else "paper add -> rejected"
+                if (!ok) {
+                    svc.overlay.endPaper()
+                    return End.CONTINUE
+                }
+                return null
+            }
+            "paper_end" -> {
+                svc.overlay.finishPaper(save = true) { saved -> log("paper saved: $saved") }
+                task.log += "paper end -> saved"
+                return null
+            }
         }
 
         // Device action: run safety check first unless YOLO mode is active.
