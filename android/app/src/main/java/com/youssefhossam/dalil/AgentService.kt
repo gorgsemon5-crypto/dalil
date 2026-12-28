@@ -123,6 +123,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
         apps = Apps(this)
         projectionStream = MediaProjectionStream(this)
         voice = Voice(this, prefs, this)
+        overlay.speechActive = { voice.tts.speaking }
+        overlay.userTalking = { voice.listening }
         wakePhrase = WakeListener(this, { onWakePhraseDetected() }) { reason ->
             L.w(TAG, "wake word unavailable (reason $reason)")
             overlay.state(AgentState.WAKE)

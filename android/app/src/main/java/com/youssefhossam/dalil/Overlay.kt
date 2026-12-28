@@ -604,6 +604,12 @@ class Overlay(private val svc: AgentService) {
     fun arrow(x1: Float, y1: Float, x2: Float, y2: Float, label: String?) = main.post { canvasView.arrow(x1, y1, x2, y2, label) }
     fun inkStroke(colorName: String, widthDp: Float, pts: FloatArray) = main.post { canvasView.ink(colorName, widthDp, pts) }
     fun clearMarks() = main.post { canvasView.clearMarks() }
+    /** True while the assistant's own voice is playing, so the reply card never leaves mid-sentence. */
+    var speechActive: () -> Boolean = { false }
+
+    /** True while the microphone is open on the user, which clears the reply card at once. */
+    var userTalking: () -> Boolean = { false }
+
     fun userText(text: String) = main.post { canvasView.bubble(text, user = true, holdMs = 3600) }
     fun agentText(text: String, holdMs: Long = 5500) = main.post { canvasView.bubble(text, user = false, holdMs = holdMs) }
 
@@ -648,6 +654,7 @@ class Overlay(private val svc: AgentService) {
         private var bubbleText: String? = null
         private var bubbleUser = false
         private var bubbleUntil = 0L
+        private var bubbleHeldForSpeech = false
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(15f); color = Color.WHITE }
@@ -931,6 +938,18 @@ class Overlay(private val svc: AgentService) {
 
             // 7. Live Transcript / Status Bubble
             val b = bubbleText
+            if (b != null) {
+                if (userTalking()) {
+                    bubbleText = null; bubbleHeldForSpeech = false
+                } else if (speechActive()) {
+                    // Keep the card while the voice is still talking, however long the answer is.
+                    bubbleHeldForSpeech = true
+                    bubbleUntil = now + 250L
+                } else if (bubbleHeldForSpeech) {
+                    bubbleHeldForSpeech = false
+                    bubbleUntil = now + REPLY_TAIL_MS
+                }
+            }
             if (b != null && now < bubbleUntil) {
                 val maxW = (width * 0.86f).toInt()
                 text.color = if (bubbleUser) 0xFFE2E8F0.toInt() else Color.WHITE
@@ -1192,5 +1211,7 @@ class Overlay(private val svc: AgentService) {
         const val CURSOR_TIP_X = 0.0436f
         const val CURSOR_TIP_Y = 0.0489f
         const val CURSOR_IDLE_MS = 4500L
+        /** How long the reply card stays after the voice stops talking. */
+        const val REPLY_TAIL_MS = 2000L
     }
 }
