@@ -1100,20 +1100,22 @@ class Agent(private val svc: AgentService) {
             val diff = Observation.diff(obs, after)
             task.log += "screen -> $diff"
             val treeStill = !drewInTurn && svc.windowSerial == serial && after.fingerprint == obs.fingerprint
-            task.stuck = if (treeStill) task.stuck + 1 else 0
             // An identical tree does not prove nothing happened: canvases, calculators and games keep
             // their changes out of accessibility. Look at the pixels under the control that was tapped.
+            var silentChange = false
             val tapped = lastTap
             if (treeStill && obs.image != null && tapped != null) {
                 val fresh = svc.screen.captureClean(maxDim = 960, quality = 78)
                 val changed = ScreenPixels.regionChanged(obs.image, fresh, tapped.second, obs.width, obs.height)
                 if (changed == true) {
+                    silentChange = true
                     task.log += "the tapped control #${tapped.first} changed on screen although the tree stayed the same"
                     log("turn $n: pixels under #${tapped.first} changed with an identical tree")
                 } else if (changed == false) {
                     task.log += "nothing changed under the tapped control #${tapped.first}"
                 }
             }
+            task.stuck = StuckRule.next(task.stuck, treeStill, silentChange)
         }
         Timing.mark("done")
         log("turn $n: look ${tLook - t0} ms, first text ${if (tFirstText > 0) tFirstText - tLook else -1} ms, " +
