@@ -1356,6 +1356,8 @@ class Overlay(private val svc: AgentService) {
         private var toW = 0f
         private var t0 = 0L
         private var tState = 0L
+        /** When the glyph inside the orb started its own fade, which is shorter than the body's. */
+        private var tIcon = 0L
         private var fromColor = AgentState.IDLE.color
         private val evaluator = ArgbEvaluator()
         private val ease = DecelerateInterpolator(1.6f)
@@ -1388,6 +1390,7 @@ class Overlay(private val svc: AgentService) {
                 fromColor = evaluator.evaluate(ease.getInterpolation(progress(tState)), fromColor, state.color) as Int
                 from = state
                 tState = now
+                tIcon = now
             }
             fromW = if (toW == 0f) widthOf(newText) else fromW + (toW - fromW) * ease.getInterpolation(progress(t0))
             fromText = textOf(state, detail)
@@ -1403,6 +1406,12 @@ class Overlay(private val svc: AgentService) {
         }
 
         private fun progress(start: Long = t0) = if (start == 0L) 1f else ((SystemClock.uptimeMillis() - start) / ANIM_MS.toFloat()).coerceIn(0f, 1f)
+
+        /**
+         * The glyph swap runs on its own, shorter clock: the mic and the sound bars are the two faces of
+         * the same button, so they cross-fade quickly instead of travelling with the body's resize.
+         */
+        private fun iconProgress() = if (tIcon == 0L) 1f else ((SystemClock.uptimeMillis() - tIcon) / ICON_FADE_MS.toFloat()).coerceIn(0f, 1f)
 
         fun drawInto(canvas: Canvas, right: Float, top: Float) {
             if (toW == 0f) { toW = widthOf(textOf(state, detail)); fromW = toW }
@@ -1433,17 +1442,21 @@ class Overlay(private val svc: AgentService) {
             // Depth: a vertical body gradient instead of one flat slate, and a lit top edge.
             bodyPaint.shader = LinearGradient(
                 left, 0f, left, h,
-                intArrayOf(0xF21E2A44.toInt(), 0xF20E1526.toInt(), 0xF2080D18.toInt()),
-                floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP,
+                intArrayOf(0xF8243352.toInt(), 0xF814213B.toInt(), 0xF80A2B63.toInt()),
+                floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP,
             )
             canvas.drawRoundRect(body, h / 2, h / 2, bodyPaint)
             bodyPaint.shader = null
             gloss.strokeWidth = dp(1.1f)
             gloss.color = 0x59FFFFFF
             canvas.drawArc(RectF(left + dp(1.4f), dp(1.4f), w - dp(1.4f), h - dp(1.4f)), 190f, 150f, false, gloss)
-            ring.color = color; ring.alpha = 120
-            canvas.drawRoundRect(RectF(left + dp(1f), dp(1f), w - dp(1f), h - dp(1f)), h / 2, h / 2, ring)
-            ring.alpha = 255
+            // No ring in the state colour: the body is edged with light instead, a cool rim all the way
+            // round plus a brighter run across the top, which is what makes it read as a solid of glass.
+            gloss.strokeWidth = dp(1.0f)
+            gloss.color = 0xA59AC8FF.toInt()
+            canvas.drawRoundRect(RectF(left + dp(0.6f), dp(0.6f), w - dp(0.6f), h - dp(0.6f)), h / 2, h / 2, gloss)
+            gloss.color = 0x78FFFFFF
+            canvas.drawArc(RectF(left + dp(1.6f), dp(1.6f), w - dp(1.6f), h - dp(1.6f)), 195f, 135f, false, gloss)
 
             val cx = w - h / 2; val cy = h / 2
             val orbR = h / 2 - dp(5f)
@@ -1471,8 +1484,9 @@ class Overlay(private val svc: AgentService) {
                     canvas.drawCircle(cx, cy, orbR + dp(3f) + phase * (orbR * 1.5f), wavePaint)
                 }
             }
-            if (es < 1f && from != state) drawIcon(canvas, from, cx, cy, ((1f - es) * 255).toInt())
-            drawIcon(canvas, state, cx, cy, if (from == state) 255 else (es * 255).toInt())
+            val im = ease.getInterpolation(iconProgress())
+            if (im < 1f && from != state) drawIcon(canvas, from, cx, cy, ((1f - im) * 255).toInt())
+            drawIcon(canvas, state, cx, cy, if (from == state) 255 else (im * 255).toInt())
 
             if (capW > h + dp(4f)) {
                 val tx = w - h - dp(2f)
@@ -1494,7 +1508,7 @@ class Overlay(private val svc: AgentService) {
             }
 
             canvas.restore()
-            if (raw < 1f || progress(tState) < 1f || (state != AgentState.IDLE && state != AgentState.DONE)) {
+            if (raw < 1f || progress(tState) < 1f || iconProgress() < 1f || (state != AgentState.IDLE && state != AgentState.DONE)) {
                 canvasView.postInvalidateOnAnimation()
             } else if (nowMs - lastBreathFrame > 90) {
                 // The idle glow still breathes, at about 11 fps: smooth for a slow glow and cheap to draw.
@@ -1529,8 +1543,13 @@ class Overlay(private val svc: AgentService) {
                     }
                 }
                 AgentState.IDLE -> {
-                    canvas.drawRoundRect(RectF(cx - dp(3.8f), cy - dp(8.5f), cx + dp(3.8f), cy + dp(2.5f)), dp(3.8f), dp(3.8f), paint)
-                    canvas.drawLine(cx - dp(8.5f), cy - dp(8.5f), cx + dp(8.5f), cy + dp(8.5f), ring)
+                    // At rest the button is simply a microphone: no slash and no ring, so silence reads as
+                    // «ready to talk» rather than as a muted control. The bars take over the moment it works.
+                    canvas.drawRoundRect(RectF(cx - dp(3.3f), cy - dp(6.4f), cx + dp(3.3f), cy + dp(3.6f)), dp(3.3f), dp(3.3f), paint)
+                    ring.strokeWidth = dp(1.45f)
+                    canvas.drawArc(RectF(cx - dp(5.2f), cy - dp(4.2f), cx + dp(5.2f), cy + dp(5f)), 20f, 140f, false, ring)
+                    canvas.drawLine(cx, cy + dp(5.2f), cx, cy + dp(8.2f), ring)
+                    canvas.drawLine(cx - dp(3.2f), cy + dp(8.2f), cx + dp(3.2f), cy + dp(8.2f), ring)
                 }
                 AgentState.FINISHING -> {
                     val step = (SystemClock.uptimeMillis() / 240) % 3
@@ -1568,7 +1587,7 @@ class Overlay(private val svc: AgentService) {
                     canvas.drawCircle(cx, cy, r, paint)
                 }
             }
-            paint.alpha = 255; ring.alpha = 255
+            paint.alpha = 255; ring.alpha = 255; ring.strokeWidth = dp(2.4f)
         }
 
         @SuppressLint("ClickableViewAccessibility")
@@ -1613,6 +1632,8 @@ class Overlay(private val svc: AgentService) {
     private companion object {
         const val PILL_H = 44f
         const val ANIM_MS = 240L
+        /** The mic and the sound bars cross-fade over this, quicker than the body resize. */
+        const val ICON_FADE_MS = 180L
         const val MIN_DWELL_MS = 280L
         const val CURSOR_W_DP = 40f
         const val CURSOR_ASPECT = 228f / 256f
