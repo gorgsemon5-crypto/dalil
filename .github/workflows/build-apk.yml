@@ -109,7 +109,7 @@ jobs:
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           OUT=$("$APKSIGNER" verify --print-certs Dalil.apk 2>&1)
           echo "$OUT" | head -20
-          FP=$(echo "$OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f' | tr -d ' ')
+          FP=$(echo "$OUT" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr -d ':' | tr -d ' ' | tr 'A-F' 'a-f')
           echo "APK signer SHA-256: $FP"
           echo "Expected:           $EXPECTED"
           if [ "$FP" != "$EXPECTED" ]; then
