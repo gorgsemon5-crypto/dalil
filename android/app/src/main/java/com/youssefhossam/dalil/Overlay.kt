@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -78,6 +79,19 @@ class Overlay(private val svc: AgentService) {
     private val main = Handler(Looper.getMainLooper())
     private val density = svc.resources.displayMetrics.density
     private fun dp(v: Float) = v * density
+
+    /** A lighter or deeper version of a state colour, for the orb's own shading. */
+    private fun lighten(color: Int, by: Float): Int = Color.rgb(
+        (Color.red(color) + (255 - Color.red(color)) * by).toInt().coerceIn(0, 255),
+        (Color.green(color) + (255 - Color.green(color)) * by).toInt().coerceIn(0, 255),
+        (Color.blue(color) + (255 - Color.blue(color)) * by).toInt().coerceIn(0, 255),
+    )
+
+    private fun darken(color: Int, by: Float): Int = Color.rgb(
+        (Color.red(color) * (1f - by)).toInt().coerceIn(0, 255),
+        (Color.green(color) * (1f - by)).toInt().coerceIn(0, 255),
+        (Color.blue(color) * (1f - by)).toInt().coerceIn(0, 255),
+    )
 
     private val canvasView = CanvasView(svc)
     private val pill = PillView(svc)
@@ -1327,9 +1341,15 @@ class Overlay(private val svc: AgentService) {
         private val evaluator = ArgbEvaluator()
         private val ease = DecelerateInterpolator(1.6f)
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val orbPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val gloss = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+        private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(2.4f); strokeCap = Paint.Cap.ROUND }
         private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = dp(13.5f); isFakeBoldText = true; textAlign = Paint.Align.RIGHT }
         private var downX = 0f; private var downY = 0f; private var startY = 0; private var downAt = 0L
+        private var lastBreathFrame = 0L
         private var dragged = false; private var swipedLeft = false
         private val longPress = Runnable { if (!dragged && !swipedLeft) svc.endSession("pill long press") }
 
@@ -1378,15 +1398,60 @@ class Overlay(private val svc: AgentService) {
             val color = evaluator.evaluate(es, fromColor, state.color) as Int
             level += (target - level) * 0.25f
 
-            paint.color = 0xED0F172A.toInt()
-            canvas.drawRoundRect(RectF(left, 0f, w, h), h / 2, h / 2, paint)
+            val body = RectF(left, 0f, w, h)
+            val nowMs = SystemClock.uptimeMillis()
+            val breath = 0.5f + 0.5f * sin(nowMs / 1400.0).toFloat() // slow, always-on breathing
+
+            // A clean glow in the state colour, breathing with the pill.
+            glowPaint.shader = RadialGradient(
+                w - h / 2, h / 2, h * (1.15f + 0.10f * breath + 0.22f * level),
+                intArrayOf((0x33 + (0x22 * level).toInt()) shl 24 or (color and 0x00FFFFFF), 0x00FFFFFF),
+                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
+            )
+            glowPaint.color = 0xFFFFFFFF.toInt()
+            canvas.drawCircle(w - h / 2, h / 2, h * (1.15f + 0.10f * breath + 0.22f * level), glowPaint)
+
+            // Depth: a vertical body gradient instead of one flat slate, and a lit top edge.
+            bodyPaint.shader = LinearGradient(
+                left, 0f, left, h,
+                intArrayOf(0xF21E2A44.toInt(), 0xF20E1526.toInt(), 0xF2080D18.toInt()),
+                floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP,
+            )
+            canvas.drawRoundRect(body, h / 2, h / 2, bodyPaint)
+            bodyPaint.shader = null
+            gloss.strokeWidth = dp(1.1f)
+            gloss.color = 0x59FFFFFF
+            canvas.drawArc(RectF(left + dp(1.4f), dp(1.4f), w - dp(1.4f), h - dp(1.4f)), 190f, 150f, false, gloss)
             ring.color = color; ring.alpha = 120
             canvas.drawRoundRect(RectF(left + dp(1f), dp(1f), w - dp(1f), h - dp(1f)), h / 2, h / 2, ring)
             ring.alpha = 255
 
             val cx = w - h / 2; val cy = h / 2
-            paint.color = color
-            canvas.drawCircle(cx, cy, h / 2 - dp(5f), paint)
+            val orbR = h / 2 - dp(5f)
+            // The orb itself: lit from the top left, deeper at the bottom right, with a soft inner rim.
+            orbPaint.shader = RadialGradient(
+                cx - orbR * 0.35f, cy - orbR * 0.42f, orbR * 1.9f,
+                intArrayOf(lighten(color, 0.42f), color, darken(color, 0.42f)),
+                floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP,
+            )
+            canvas.drawCircle(cx, cy, orbR, orbPaint)
+            orbPaint.shader = null
+            gloss.strokeWidth = dp(1.2f)
+            gloss.color = 0x66FFFFFF
+            canvas.drawArc(
+                RectF(cx - orbR + dp(1.2f), cy - orbR + dp(1.2f), cx + orbR - dp(1.2f), cy + orbR - dp(1.2f)),
+                195f, 150f, false, gloss,
+            )
+
+            // While it is listening, sound waves leave the orb, sized by the live level.
+            if (state == AgentState.LISTENING || state == AgentState.HEARING) {
+                for (i in 0 until 3) {
+                    val phase = ((nowMs / 900f) + i / 3f) % 1f
+                    wavePaint.strokeWidth = dp(1.6f)
+                    wavePaint.color = (color and 0x00FFFFFF) or ((((1f - phase) * 0.45f * 255).toInt()) shl 24)
+                    canvas.drawCircle(cx, cy, orbR + dp(3f) + phase * (orbR * 1.5f), wavePaint)
+                }
+            }
             if (es < 1f && from != state) drawIcon(canvas, from, cx, cy, ((1f - es) * 255).toInt())
             drawIcon(canvas, state, cx, cy, if (from == state) 255 else (es * 255).toInt())
 
@@ -1410,8 +1475,13 @@ class Overlay(private val svc: AgentService) {
             }
 
             canvas.restore()
-            if (raw < 1f || progress(tState) < 1f || (state != AgentState.IDLE && state != AgentState.DONE))
+            if (raw < 1f || progress(tState) < 1f || (state != AgentState.IDLE && state != AgentState.DONE)) {
                 canvasView.postInvalidateOnAnimation()
+            } else if (nowMs - lastBreathFrame > 90) {
+                // The idle glow still breathes, at about 11 fps: smooth for a slow glow and cheap to draw.
+                lastBreathFrame = nowMs
+                canvasView.postInvalidateOnAnimation()
+            }
         }
 
         private fun drawIcon(canvas: Canvas, st: AgentState, cx: Float, cy: Float, alpha: Int) {
