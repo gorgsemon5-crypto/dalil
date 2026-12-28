@@ -309,7 +309,7 @@ class Screen(private val svc: AgentService) {
         val candidate = Observation(
             pkg = pkg,
             app = appLabel(pkg),
-            elements = out,
+            elements = covered(out),
             width = w,
             height = h,
             keyboard = keyboard,
@@ -330,6 +330,33 @@ class Screen(private val svc: AgentService) {
         candidate.screenRevision = rev
         cachedTree = candidate
         return candidate
+    }
+
+    /**
+     * Flags a control that another control is drawn on top of. Android reports the sibling drawing
+     * order, so a tap the model aims here reaches the one named in the flag. Advisory only: the tap
+     * still runs, and the outcome says which control it landed on.
+     */
+    private fun covered(elements: List<Element>): List<Element> {
+        if (elements.size < 2) return elements
+        val all = elements.map { e ->
+            Occluder(
+                id = e.id,
+                bounds = Bounds(e.bounds.left, e.bounds.top, e.bounds.right, e.bounds.bottom),
+                order = runCatching { e.node.drawingOrder }.getOrDefault(0),
+                actionable = e.role != "text",
+            )
+        }
+        val covers = HashMap<Int, Int>()
+        for (o in all) Occlusion.covering(o, all)?.let { covers[o.id] = it }
+        if (covers.isEmpty()) return elements
+        return elements.map { e ->
+            val cover = covers[e.id] ?: return@map e
+            Element(
+                e.id, e.node, e.bounds, e.role, e.label, e.value, e.viewId,
+                e.editable, e.scrollable, e.password, e.flags + "covered by #$cover",
+            )
+        }
     }
 
     private suspend fun captureRawBitmap(allowSplit: Boolean, timeoutMs: Long, retryOnNull: Boolean): Bitmap? {
