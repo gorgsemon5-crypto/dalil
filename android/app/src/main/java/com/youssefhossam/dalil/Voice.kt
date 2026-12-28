@@ -360,10 +360,22 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
     }
 
     /** One final text from one of the two engines. */
+    private var lastWakeReplyAt = 0L
+
     private fun deliver(t: String) {
         if (t.isNotEmpty() && isSelfEcho(t)) {
             L.i(TAG, "ignored self-speech echo: $t")
             if (wanted && !singleShot && engine == ENGINE_ANDROID) restart()
+            return
+        }
+        // «دليل» spoken while the microphone is already open: answer «شغال» once and keep listening.
+        if (!singleShot && WakePhrase.matches(t)) {
+            val now = SystemClock.elapsedRealtime()
+            if (WakePhrase.fireAllowed(lastWakeReplyAt, now)) {
+                lastWakeReplyAt = now
+                L.i(TAG, "«دليل» heard in continuous listening")
+                say(context.getString(R.string.wake_reply), force = true)
+            }
             return
         }
         val near = pttHeld || singleShot || peakRms >= NEAR_FIELD_RMS

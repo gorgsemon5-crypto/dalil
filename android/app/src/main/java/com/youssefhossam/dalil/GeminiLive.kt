@@ -52,7 +52,7 @@ class GeminiLiveClient(
     private val apiKey: String,
     private val model: String,
     private val voiceName: String,
-    /** true in Smart and Hey Jarvis modes. false in Live mode: the microphone stays open. */
+    /** true in Smart and wake-word modes. false in Live mode: the microphone stays open. */
     private val autoSleep: Boolean,
     private val sleepAfterMs: Long,
     private val onState: (AgentState, String?) -> Unit,

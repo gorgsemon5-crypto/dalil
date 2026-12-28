@@ -3,8 +3,8 @@ package com.youssefhossam.dalil
 /**
  * Recognises the Arabic wake word «دليل» in whatever text a speech recogniser hands back.
  *
- * There is no trained openWakeWord model for an Arabic keyword, so the «دليل» wake path listens with
- * the platform recogniser and matches its text here. The match is deliberately loose about spelling
+ * There is no trained keyword model for Arabic, so the «دليل» wake path listens with the platform
+ * recogniser and matches its text here. The match is deliberately loose about spelling
  * (diacritics, tatweel, alef/ya/ta-marbuta forms, the recogniser splitting «دل يل») and deliberately
  * strict about position: the phrase has to open the utterance (optionally after «يا»), so ordinary
  * talk that merely contains the word «دليل» does not wake the assistant.

@@ -1082,7 +1082,7 @@ class Overlay(private val svc: AgentService) {
             ring.color = Color.WHITE; ring.alpha = alpha
             when (st) {
                 AgentState.WAKE -> {
-                    // Subtle breathing indigo mic icon — signals "Hey Jarvis" is armed offline.
+                    // Subtle breathing indigo mic icon — signals the «دليل» wake word is armed.
                     val pulse = 0.65f + 0.35f * sin(SystemClock.uptimeMillis() / 550.0).toFloat()
                     paint.alpha = (alpha * pulse).toInt()
                     canvas.drawRoundRect(RectF(cx - dp(3.6f), cy - dp(8f), cx + dp(3.6f), cy + dp(2f)), dp(3.6f), dp(3.6f), paint)

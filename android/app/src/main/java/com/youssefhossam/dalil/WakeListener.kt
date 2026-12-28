@@ -14,12 +14,10 @@ import android.speech.SpeechRecognizer
 /**
  * The «دليل» wake path.
  *
- * openWakeWord ships a trained English model ("hey_jarvis_v0.1.onnx") and there is no trained Arabic
- * keyword model, so this path listens with the platform speech recogniser in a loop and matches the
- * returned text with [WakePhrase]. It is heavier than the offline ONNX detector: the recogniser runs
- * through the speech service, so it needs an installed Arabic recognition pack (offline is preferred)
- * and it costs more battery than the 1%-CPU ONNX model. It is only armed while the wake mode is on and
- * the microphone is otherwise idle.
+ * There is no trained Arabic keyword model, so this path listens with the platform speech recogniser
+ * in a loop and matches the returned text with [WakePhrase]. It needs an installed Arabic recognition
+ * pack (offline is preferred, the network recogniser is the fallback) and is only armed while the wake
+ * mode is on and the microphone is otherwise idle.
  */
 class WakeListener(
     private val context: Context,

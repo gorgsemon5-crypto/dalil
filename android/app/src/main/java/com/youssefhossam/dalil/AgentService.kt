@@ -39,7 +39,6 @@ class AgentService : AccessibilityService(), Voice.Listener {
     lateinit var executor: Executor
     lateinit var overlay: Overlay
     lateinit var voice: Voice
-    lateinit var wake: WakeWord
     lateinit var wakePhrase: WakeListener
     lateinit var agent: Agent
     lateinit var apps: Apps
@@ -124,7 +123,6 @@ class AgentService : AccessibilityService(), Voice.Listener {
         apps = Apps(this)
         projectionStream = MediaProjectionStream(this)
         voice = Voice(this, prefs, this)
-        wake = WakeWord(this) { onWakeWordDetected() }
         wakePhrase = WakeListener(this, prefs) { onWakePhraseDetected() }
         agent = Agent(this)
         instance = this
@@ -299,7 +297,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            endSession("service destroyed"); agent.shutdown(); voice.release(); wake.release(); wakePhrase.release()
+            endSession("service destroyed"); agent.shutdown(); voice.release(); wakePhrase.release()
         }
         scope.cancel()
         super.onDestroy()
@@ -421,18 +419,15 @@ class AgentService : AccessibilityService(), Voice.Listener {
         L.i(TAG, "settings applied (provider=${prefs.provider}, micMode=${prefs.micMode}, live model=${prefs.geminiLiveModel})")
     }
 
-    /** Arms the offline "Hey Jarvis" detector when micMode == "wake" and the mic is otherwise idle. */
+    /** Listens for «دليل» when micMode == "wake" and the microphone is otherwise idle. */
     fun armWakeIfEnabled() {
         if (!sessionOn || prefs.micMode != "wake" || agent.busy || agent.waiting || memory.isRecording || voice.listening) return
         if (agent.liveClient?.micStreaming == true) return
-        // Both wake paths stay armed: the offline ONNX model and the «دليل» phrase matcher.
-        wake.start()
         wakePhrase.start()
         overlay.state(AgentState.WAKE)
     }
 
     private fun stopWake() {
-        wake.stop()
         wakePhrase.stop()
     }
 
@@ -600,9 +595,6 @@ class AgentService : AccessibilityService(), Voice.Listener {
                 if (!sessionOn) startSession(listenNow = false)
                 stopWake()
                 voice.testPcm(java.io.File(path), dry = false)
-            }
-            intent.getStringExtra("wake_pcm")?.let { path ->
-                scope.launch(Dispatchers.IO) { L.i(TAG, "WakeWord PCM test: ${wake.testPcmFile(path)}") }
             }
         }
     }

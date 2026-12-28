@@ -76,6 +76,6 @@ tools/     Developer scripts
 
 ## Credits and license
 
-Dalil is built on the original **PhoneDive** project (<https://github.com/tamtom/phonedive>). Copyright in the original work stays with its authors, and the original project published no separate license file; the notices it shipped are kept unchanged in [NOTICE.md](NOTICE.md), including the MIT and Apache-2.0 attributions for the projects and models that shaped it (Freefall, Joyride, Mobile Dive, skydive-ios, Silero VAD, openWakeWord, WebRTC).
+Dalil is built on the original **PhoneDive** project (<https://github.com/tamtom/phonedive>). Copyright in the original work stays with its authors, and the original project published no separate license file; the notices it shipped are kept unchanged in [NOTICE.md](NOTICE.md), including the MIT and Apache-2.0 attributions for the projects and models that shaped it (Freefall, Joyride, Mobile Dive, skydive-ios, Silero VAD, WebRTC).
 
 Keep `NOTICE.md` with any copy or fork of this app.
