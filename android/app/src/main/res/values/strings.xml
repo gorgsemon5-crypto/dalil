@@ -191,6 +191,7 @@
     <string name="mic_smart_full">Smart PTT</string>
     <string name="mic_wake">دليل</string>
     <string name="wake_reply">موجود</string>
+    <string name="wake_unavailable">The «دليل» wake word needs an offline Arabic speech pack on this phone. Add one in Android speech settings, or tap the orb to talk.</string>
     <string name="mic_live">Live</string>
     <string name="mic_live_full">Hands-Free</string>
     <string name="mic_type">Type</string>
