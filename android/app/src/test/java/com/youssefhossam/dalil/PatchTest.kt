@@ -78,10 +78,11 @@ class PatchTest {
         val manifest = UpdateManifestParser.parse(json)
         assertNotNull(manifest)
         assertEquals("1.0.9", manifest!!.version)
-        assertTrue(UpdateManifestParser.patchFits(manifest, "1.0.8"))
-        assertFalse("a patch from another version must fall back to the full download",
-            UpdateManifestParser.patchFits(manifest, "1.0.7"))
-        assertFalse(UpdateManifestParser.patchFits(manifest, ""))
+        assertNotNull("a patch from the installed version is used",
+            UpdateManifestParser.patchFor(manifest, "1.0.8"))
+        assertNull("a patch from another version must fall back to the full download",
+            UpdateManifestParser.patchFor(manifest, "1.0.7"))
+        assertNull(UpdateManifestParser.patchFor(manifest, ""))
     }
 
     @Test
@@ -89,7 +90,7 @@ class PatchTest {
         val json = """{"version":"1.0.9","apk":"Dalil.apk","sha256":"${"c".repeat(64)}"}"""
         val manifest = UpdateManifestParser.parse(json)
         assertNotNull(manifest)
-        assertFalse(UpdateManifestParser.patchFits(manifest!!, "1.0.8"))
+        assertNull(UpdateManifestParser.patchFor(manifest!!, "1.0.8"))
 
         assertNull("a release with no usable digest is ignored",
             UpdateManifestParser.parse("""{"version":"1.0.9","apk":"Dalil.apk","sha256":"short"}"""))
