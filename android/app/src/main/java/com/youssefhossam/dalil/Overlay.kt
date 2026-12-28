@@ -12,8 +12,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
@@ -980,31 +978,9 @@ class Overlay(private val svc: AgentService) {
         private var cursorScale = 1f
         private var cursorTilt = 0f
         private var lastMove = 0L
-        /**
-         * The pointer is the owner's paper plane (plane-cut), cropped to its own edges so the nose is the
-         * exact hotspot: the tip of the plane is where the touch lands, not the middle of the image.
-         */
         private val cursorBitmap: Bitmap? = runCatching {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeResource(context.resources, R.drawable.logo_plane, bounds)
-            var sample = 1
-            while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 256) sample *= 2
-            val full = BitmapFactory.decodeResource(
-                context.resources,
-                R.drawable.logo_plane,
-                BitmapFactory.Options().apply { inSampleSize = sample },
-            ) ?: return@runCatching null
-            val x0 = (full.width * 0.0498f).toInt()
-            val y0 = (full.height * 0.2432f).toInt()
-            val x1 = (full.width * 0.9502f).toInt().coerceAtMost(full.width)
-            val y1 = (full.height * 0.7568f).toInt().coerceAtMost(full.height)
-            Bitmap.createBitmap(full, x0, y0, (x1 - x0).coerceAtLeast(1), (y1 - y0).coerceAtLeast(1))
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_cursor_glider_blue)
         }.getOrNull()
-        /** A thin dark edge behind the plane, so white wings stay visible on a white screen. */
-        private val cursorEdgePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            colorFilter = PorterDuffColorFilter(0x8C0E1626.toInt(), PorterDuff.Mode.SRC_IN)
-        }
-        private val cursorEdgeBox = RectF()
         private val cursorW = dp(CURSOR_W_DP)
         private val cursorH = dp(CURSOR_W_DP * CURSOR_ASPECT)
         private val cursorPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -1279,23 +1255,13 @@ class Overlay(private val svc: AgentService) {
                     canvas.scale(flipX * cursorScale, cursorScale)
                     canvas.rotate(bottomDive + cursorTilt * flipX)
                     cursorShadowPaint.alpha = a
-                    canvas.drawCircle(cursorW * 0.44f, cursorH * 0.52f, cursorW * 0.44f, cursorShadowPaint)
+                    canvas.drawCircle(cursorW * 0.46f, cursorH * 0.56f, cursorW * 0.42f, cursorShadowPaint)
                     cursorDest.set(
                         -cursorW * CURSOR_TIP_X,
                         -cursorH * CURSOR_TIP_Y,
                         cursorW * (1f - CURSOR_TIP_X),
                         cursorH * (1f - CURSOR_TIP_Y),
                     )
-                    // The outline is the same shape grown by a hair, drawn behind the artwork.
-                    val edge = dp(1.3f)
-                    cursorEdgeBox.set(
-                        cursorDest.left - edge,
-                        cursorDest.top - edge,
-                        cursorDest.right + edge,
-                        cursorDest.bottom + edge,
-                    )
-                    cursorEdgePaint.alpha = a
-                    canvas.drawBitmap(bmp, null, cursorEdgeBox, cursorEdgePaint)
                     cursorPaint.alpha = a
                     canvas.drawBitmap(bmp, null, cursorDest, cursorPaint)
                 } else {
@@ -1648,12 +1614,10 @@ class Overlay(private val svc: AgentService) {
         const val PILL_H = 44f
         const val ANIM_MS = 240L
         const val MIN_DWELL_MS = 280L
-        const val CURSOR_W_DP = 36f
-        /** The cropped plane artwork is 922x526, so the cursor box follows that shape. */
-        const val CURSOR_ASPECT = 526f / 922f
-        /** The hotspot is the nose of the plane: the far right of the cropped artwork, on its centre line. */
-        const val CURSOR_TIP_X = 0.998f
-        const val CURSOR_TIP_Y = 0.006f
+        const val CURSOR_W_DP = 40f
+        const val CURSOR_ASPECT = 228f / 256f
+        const val CURSOR_TIP_X = 0.0436f
+        const val CURSOR_TIP_Y = 0.0489f
         const val CURSOR_IDLE_MS = 4500L
         /** How long the reply card stays after the voice stops talking. */
         const val REPLY_TAIL_MS = 2000L
