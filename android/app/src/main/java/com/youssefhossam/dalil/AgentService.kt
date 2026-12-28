@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -466,7 +467,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     private fun startHealthCheck() {
         healthJob?.cancel()
         healthJob = scope.launch {
-            while (isActive) {
+            while (coroutineContext.isActive) {
                 kotlinx.coroutines.delay(5_000)
                 if (!sessionOn) continue
                 val snapshot = SessionHealth.Snapshot(
