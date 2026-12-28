@@ -22,6 +22,8 @@ import sys
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# How many published versions get a delta. Two keeps recent users on a small download.
+MAX_PATCH_BASES = 2
 GRADLE = os.path.join(HERE, "..", "android", "app", "build.gradle.kts")
 
 
@@ -51,57 +53,69 @@ def main():
     apk_sha = hashlib.sha256(open(apk_path, "rb").read()).hexdigest()
     manifest = {"version": version, "apk": os.path.basename(apk_path), "sha256": apk_sha}
 
-    patch_name = None
+    patches = []
     if token and repo:
         try:
             releases = api("https://api.github.com/repos/%s/releases?per_page=20" % repo, token)
-            previous = None
+            bases = []
             for rel in releases:
                 if rel.get("draft") or rel.get("tag_name", "").lstrip("v") == version:
                     continue
                 assets = {a["name"]: a for a in rel.get("assets", [])}
                 if "Dalil.apk" in assets:
-                    previous = (rel, assets["Dalil.apk"])
+                    bases.append((rel, assets["Dalil.apk"]))
+                if len(bases) >= MAX_PATCH_BASES:
                     break
-            if previous is not None:
-                rel, asset = previous
-                old_apk = os.path.join(out_dir, "previous.apk")
+            for rel, asset in bases:
+                from_tag = rel["tag_name"].lstrip("v")
+                old_apk = os.path.join(out_dir, "previous-%s.apk" % from_tag)
                 data = api(asset["url"], token, raw=True)
                 open(old_apk, "wb").write(data)
-                from_tag = rel["tag_name"].lstrip("v")
                 patch_name = "patch-%s-to-%s.bin" % (from_tag, version)
                 patch_path = os.path.join(out_dir, patch_name)
-                subprocess.run([sys.executable, os.path.join(HERE, "make_patch.py"),
-                                old_apk, apk_path, patch_path], check=True)
-                # Prove the patch rebuilds this APK before publishing it.
-                check_path = os.path.join(out_dir, "rebuilt-check.apk")
-                digest = subprocess.run([sys.executable, "-c",
-                                         "import sys;sys.path.insert(0,%r);import make_patch;"
-                                         "print(make_patch.apply_patch(*sys.argv[1:4]))" % HERE,
-                                         old_apk, patch_path, check_path],
-                                        check=True, capture_output=True, text=True).stdout.strip()
-                if digest != apk_sha:
-                    raise RuntimeError("patch rebuilt %s, expected %s" % (digest, apk_sha))
-                os.remove(check_path)
-                os.remove(old_apk)
-                patch_sha = hashlib.sha256(open(patch_path, "rb").read()).hexdigest()
-                # A patch that saves nothing is not worth the extra step: ship the full APK instead.
-                if os.path.getsize(patch_path) > 0.6 * os.path.getsize(apk_path):
-                    raise RuntimeError("patch is %.0f%% of the APK, publishing the full download instead" % (
-                        100.0 * os.path.getsize(patch_path) / os.path.getsize(apk_path)))
-                open(patch_path + ".sha256", "w").write("%s  %s\n" % (patch_sha, patch_name))
-                manifest["patch"] = {
-                    "from": from_tag,
-                    "asset": patch_name,
-                    "sha256": patch_sha,
-                    "size": os.path.getsize(patch_path),
-                }
-                print("patch: %s %d bytes (%.1f%% of the %d byte APK)" % (
-                    patch_name, os.path.getsize(patch_path),
-                    100.0 * os.path.getsize(patch_path) / os.path.getsize(apk_path),
-                    os.path.getsize(apk_path)))
+                try:
+                    subprocess.run([sys.executable, os.path.join(HERE, "make_patch.py"),
+                                    old_apk, apk_path, patch_path], check=True)
+                    # Prove the patch rebuilds this APK before publishing it.
+                    check_path = os.path.join(out_dir, "rebuilt-check-%s.apk" % from_tag)
+                    digest = subprocess.run([sys.executable, "-c",
+                                             "import sys;sys.path.insert(0,%r);import make_patch;"
+                                             "print(make_patch.apply_patch(*sys.argv[1:4]))" % HERE,
+                                             old_apk, patch_path, check_path],
+                                            check=True, capture_output=True, text=True).stdout.strip()
+                    if digest != apk_sha:
+                        raise RuntimeError("patch from %s rebuilt %s, expected %s" % (from_tag, digest, apk_sha))
+                    os.remove(check_path)
+                    # A patch that saves nothing is not worth the extra step.
+                    if os.path.getsize(patch_path) > 0.6 * os.path.getsize(apk_path):
+                        raise RuntimeError("patch from %s is %.0f%% of the APK" % (
+                            from_tag, 100.0 * os.path.getsize(patch_path) / os.path.getsize(apk_path)))
+                    patch_sha = hashlib.sha256(open(patch_path, "rb").read()).hexdigest()
+                    open(patch_path + ".sha256", "w").write("%s  %s\n" % (patch_sha, patch_name))
+                    patches.append({
+                        "from": from_tag,
+                        "asset": patch_name,
+                        "sha256": patch_sha,
+                        "size": os.path.getsize(patch_path),
+                    })
+                    print("patch: %s %d bytes (%.1f%% of the %d byte APK)" % (
+                        patch_name, os.path.getsize(patch_path),
+                        100.0 * os.path.getsize(patch_path) / os.path.getsize(apk_path),
+                        os.path.getsize(apk_path)))
+                except Exception as exc:  # one bad base must not lose the others
+                    print("patch from %s skipped: %s" % (from_tag, exc))
+                    if os.path.exists(patch_path):
+                        os.remove(patch_path)
+                finally:
+                    if os.path.exists(old_apk):
+                        os.remove(old_apk)
         except Exception as exc:  # a missing patch must never break the release
-            print("patch skipped: %s" % exc)
+            print("patches skipped: %s" % exc)
+
+    if patches:
+        manifest["patches"] = patches
+        # Older app versions only understand the single newest patch entry.
+        manifest["patch"] = patches[0]
 
     open(os.path.join(out_dir, "update.json"), "w").write(json.dumps(manifest, indent=2) + "\n")
     print("update.json:", json.dumps(manifest))

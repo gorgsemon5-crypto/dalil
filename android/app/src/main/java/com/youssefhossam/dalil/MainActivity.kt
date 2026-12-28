@@ -1223,10 +1223,12 @@ class MainActivity : Activity() {
                     })
                 }
                 UpdateInstaller.Phase.Failed -> {
+                    // Plain language only: an HTTP code or a check name means nothing to the person reading it.
                     val message = when (state.note) {
                         "signature" -> getString(R.string.update_failed_signature)
-                        null -> getString(R.string.update_failed_net)
-                        else -> state.note
+                        "not an apk", "wrong package", "download digest", "patch digest" ->
+                            getString(R.string.update_failed_broken)
+                        else -> getString(R.string.update_failed_net)
                     }
                     addView(setupDetail(message), lp(bottom = 10))
                     addView(pillButton(getString(R.string.update_retry), accentBlue) {

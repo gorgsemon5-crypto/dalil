@@ -463,5 +463,7 @@
     <string name="update_retry">Try again</string>
     <string name="update_open_link">Open the download page</string>
     <string name="update_failed_net">The download did not finish. Check the connection and try again.</string>
+    <string name="update_failed_broken">The file that arrived is not a usable Dalil build, so I stopped before installing it. Try again in a moment.</string>
+    <string name="update_failed_generic">The update stopped. Try again in a moment.</string>
     <string name="update_failed_signature">The new version is signed with a different key, so it cannot replace the copy you have. Uninstall Dalil and install this build once; updates work normally after that.</string>
 </resources>

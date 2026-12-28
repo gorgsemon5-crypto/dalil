@@ -463,5 +463,7 @@
     <string name="update_retry">جرّب تاني</string>
     <string name="update_open_link">افتح صفحة التحميل</string>
     <string name="update_failed_net">التحميل مكملش. اتأكد من النت وجرّب تاني.</string>
+    <string name="update_failed_broken">الملف اللي نزل مش نسخة دليل سليمة، فوقفت قبل التثبيت. جرّب تاني بعد لحظة.</string>
+    <string name="update_failed_generic">التحديث وقف. جرّب تاني بعد لحظة.</string>
     <string name="update_failed_signature">النسخة الجديدة موقّعة بمفتاح مختلف، فمش ممكن تتركّب فوق النسخة اللي عندك. امسح دليل وثبّت النسخة دي مرة واحدة، وبعدها التحديثات هتشتغل عادي.</string>
 </resources>

@@ -46,6 +46,22 @@ object Http {
             .build()
     }
 
+    /**
+     * For the updater. GitHub answers a release asset with a 302 to objects.githubusercontent.com, so this
+     * client follows redirects (the auth client deliberately does not) and gives a big file room to arrive.
+     */
+    val download: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .retryOnConnectionFailure(true)
+            .connectionPool(ConnectionPool(2, 5, TimeUnit.MINUTES))
+            .build()
+    }
+
     /** True only when Google says that the key is wrong. No connection or another error gives false. */
     suspend fun geminiRefuses(key: String): Boolean = withContext(Dispatchers.IO) {
         if (key.any { it !in '!'..'~' }) return@withContext true

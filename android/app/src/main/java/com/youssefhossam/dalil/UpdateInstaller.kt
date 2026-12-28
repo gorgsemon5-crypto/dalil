@@ -84,14 +84,14 @@ object UpdateInstaller {
         val manifest = runCatching { fetchText("${Updates.RELEASE_BASE}/$MANIFEST") }
             .getOrNull()?.let(UpdateManifestParser::parse)
 
-        if (manifest != null && manifest.version == latest &&
-            UpdateManifestParser.patchFits(manifest, BuildConfig.VERSION_NAME)
-        ) {
+        val entry = manifest?.takeIf { it.version == latest }
+            ?.let { UpdateManifestParser.patchFor(it, BuildConfig.VERSION_NAME) }
+        if (entry != null) {
             val built = runCatching {
-                val patch = File(work, manifest.patchAsset!!)
-                download("${Updates.RELEASE_BASE}/${manifest.patchAsset}", patch)
+                val patch = File(work, entry.asset)
+                download("${Updates.RELEASE_BASE}/${entry.asset}", patch)
                 publish(State(Phase.Verifying, total = 1, done = 1))
-                check(Patch.hex(Patch.sha256(patch)) == manifest.patchSha256) { "patch digest" }
+                check(Patch.hex(Patch.sha256(patch)) == entry.sha256) { "patch digest" }
                 val rebuilt = File(work, "Dalil-${manifest.version}.apk")
                 val digest = Patch.apply(File(app.applicationInfo.sourceDir), patch, rebuilt)
                     ?: error("patch does not fit this build")
@@ -112,6 +112,8 @@ object UpdateInstaller {
         publish(State(Phase.Verifying, total = 1, done = 1))
         val expected = manifest?.takeIf { it.version == latest }?.sha256
         if (expected != null) check(Patch.hex(Patch.sha256(apk)) == expected) { "download digest" }
+        check(looksLikeApk(apk)) { "not an apk" }
+        check(isOurPackage(app, apk, latest)) { "wrong package" }
         check(sameSignature(app, apk)) { "signature" }
         ready(app, apk)
     }
@@ -153,15 +155,22 @@ object UpdateInstaller {
     }
 
     private fun fetchText(url: String): String =
-        Http.auth.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            if (!response.isSuccessful) error("HTTP ${response.code}")
+        Http.download.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) {
+                L.w(TAG, "update metadata failed: HTTP ${response.code}")
+                error("network")
+            }
             response.body.string()
         }
 
     private suspend fun download(url: String, into: File) {
-        val response = Http.auth.newCall(Request.Builder().url(url).build()).execute()
+        // GitHub answers a release asset with a 302 to its object store, so this client follows redirects.
+        val response = Http.download.newCall(Request.Builder().url(url).build()).execute()
         response.use {
-            if (!it.isSuccessful) error("HTTP ${it.code}")
+            if (!it.isSuccessful) {
+                L.w(TAG, "update download failed: HTTP ${it.code} for $url")
+                error("network")
+            }
             val total = it.body.contentLength().takeIf { n -> n > 0 } ?: 0L
             var done = 0L
             var lastPublish = 0L
@@ -188,6 +197,23 @@ object UpdateInstaller {
             publish(State(Phase.Downloading, done = done, total = if (total > 0) total else done))
         }
     }
+
+    /** A download that is really a zip starts with PK\u0003\u0004; an HTML error page does not. */
+    private fun looksLikeApk(apk: File): Boolean = runCatching {
+        apk.inputStream().use { input ->
+            val head = ByteArray(4)
+            if (input.read(head) != 4) return@runCatching false
+            head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte() &&
+                head[2] == 3.toByte() && head[3] == 4.toByte()
+        }
+    }.getOrDefault(false)
+
+    /** The archive must declare Dalil's package name and the version this release claims. */
+    @Suppress("DEPRECATION")
+    private fun isOurPackage(context: Context, apk: File, version: String): Boolean = runCatching {
+        val info = context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0) ?: return false
+        info.packageName == context.packageName && info.versionName == version
+    }.getOrDefault(false)
 
     /** The downloaded APK must be signed by the same key as the copy already on the phone. */
     @Suppress("DEPRECATION")
