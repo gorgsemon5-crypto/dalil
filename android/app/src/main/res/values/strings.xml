@@ -479,4 +479,6 @@
     <string name="hint_long_memory">When it is on, Dalil keeps the few facts you tell it about yourself — your name, your work, what you like — so you never repeat them. Off means nothing is kept after a session ends.</string>
     <string name="btn_forget_memory">Forget everything stored (%1$d)</string>
     <string name="toast_memory_cleared">Memory cleared</string>
+    <string name="cap_media">Control what is playing</string>
+    <string name="hint_media">Play, pause, next and previous on any app, through the notification access you already gave. It reads nothing else.</string>
 </resources>

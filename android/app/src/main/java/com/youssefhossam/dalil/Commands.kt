@@ -122,7 +122,7 @@ object Grammar {
         "to", "for", "from", "say", "send", "click", "tap", "open", "type", "write", "delete",
         "scroll", "search", "message", "msg", "call", "button", "icon"
     )
-    private val strictSingleTokenVerbs = setOf("url", "settings", "default", "key", "call", "volume")
+    private val strictSingleTokenVerbs = setOf("url", "settings", "default", "key", "call", "volume", "media")
     private val freeTextMetaVerbs = setOf("ask", "confirm", "done", "note")
 
     /**
@@ -158,7 +158,7 @@ object Grammar {
         "type_enter", "search", "appsearch", "key", "enter", "hide_keyboard", "back", "home", "recents",
         "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps", "navigate",
         "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call", "set_clip", "volume", "timer",
-        "alarm", "url", "scroll", "scroll_until", "wait_for", "point", "arrow", "box", "play",
+        "alarm", "url", "scroll", "scroll_until", "wait_for", "point", "arrow", "box", "play", "media",
     )
 
     private fun hasProseConnector(tokens: List<Token>): Boolean =

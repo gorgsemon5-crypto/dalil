@@ -100,6 +100,7 @@ class Executor(private val svc: AgentService) {
         // The agent loop answers these itself. Reaching the executor means a live path sent one, and the
         // honest answer is that there is nothing to run, not that the command was unknown.
         "remember", "recall", "forget" -> longMemory(cmd)
+        "media" -> MediaKeys(svc).run(cmd)
         "answer", "ask", "confirm", "done", "note", "look", "ignore", "play",
         -> Outcome(true, "nothing to execute for ${cmd.verb}; carry on with the next line")
         "scroll" -> scroll(cmd, obs)
@@ -1055,7 +1056,7 @@ class Executor(private val svc: AgentService) {
             "navigate", "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call",
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
             "read_notifs", "read_clip", "answer", "ask", "confirm", "done", "note", "look",
-            "ignore", "play", "remember", "recall", "forget",
+            "ignore", "play", "remember", "recall", "forget", "media",
         )
 
         /** Verbs the live command loops answer before a line ever reaches the executor. */

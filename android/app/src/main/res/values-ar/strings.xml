@@ -479,4 +479,6 @@
     <string name="hint_long_memory">لما يكون مفتوح، دليل بيحتفظ بالحاجات اللي بتقولها عن نفسك — اسمك وشغلك واللي بتحبه — عشان ما تعيدهاش تاني. ولما يكون مقفول مفيش حاجة بتتحفظ بعد ما الجلسة تخلص.</string>
     <string name="btn_forget_memory">امسح كل المتخزّن (%1$d)</string>
     <string name="toast_memory_cleared">الذاكرة اتمسحت</string>
+    <string name="cap_media">التحكم في اللي شغال</string>
+    <string name="hint_media">شغّل ووقف واللي بعده واللي قبله على أي تطبيق، عن طريق صلاحية الإشعارات اللي أنت مدّيها بالفعل. مفيش أي حاجة تانية بتتقرا.</string>
 </resources>

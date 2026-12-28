@@ -149,6 +149,9 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: what Dalil keeps about them from one session to the next. */
     var longMemory: Boolean get() = bool("long_memory", false); set(v) = put("long_memory", v)
 
+    /** Off until the user turns it on: play/pause/skip on whatever is making sound. */
+    var mediaKeys: Boolean get() = bool("media_keys", false); set(v) = put("media_keys", v)
+
     /** Wall-clock time until which a session auto-resumes after vivo pauses Accessibility in Settings. */
     var resumeUntil: Long get() = long("resume_until", 0L); set(v) = put("resume_until", v)
     var verifiedTapMs: Long get() = sp.getLong("verified_tap_ms", -1L); set(v) = put("verified_tap_ms", v)
