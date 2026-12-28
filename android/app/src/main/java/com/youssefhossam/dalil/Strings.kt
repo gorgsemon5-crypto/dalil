@@ -23,7 +23,9 @@ object Strings {
 
     fun localizedContext(base: Context, lang: String): Context {
         val code = normalize(lang)
-        val locale = Locale.forLanguageTag(code)
+        // `-u-nu-latn` keeps the numbers 0-9 even in Arabic: the owner asked for English numerals in both
+        // interfaces, and this is the one place that decides it for every string and every %d.
+        val locale = if (code == LANG_AR) Locale.forLanguageTag("ar-u-nu-latn") else Locale.forLanguageTag(code)
         val cfg = Configuration(base.resources.configuration)
         cfg.setLocale(locale)
         cfg.setLayoutDirection(locale)

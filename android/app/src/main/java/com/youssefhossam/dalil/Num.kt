@@ -1,27 +1,19 @@
 package com.youssefhossam.dalil
 
 /**
- * One number system for the whole app.
+ * One number system for the whole app: Latin digits, 0-9, in both languages.
  *
- * The Arabic interface writes its numbers in Arabic-Indic digits, the English one in Latin digits, and
- * nothing mixes the two on a screen. Every place that shows a number goes through here.
+ * The owner asked for English numerals in the Arabic interface too, so nothing converts to Arabic-Indic
+ * digits any more. The helpers stay as the single place a number is formatted, so a future change lands
+ * here instead of in a hundred call sites.
  */
 object Num {
-    private const val ARABIC = "٠١٢٣٤٥٦٧٨٩"
 
-    /** Latin digits to Arabic-Indic, leaving every other character exactly as it was. */
-    fun arabic(text: String): String {
-        var needed = false
-        for (c in text) if (c in '0'..'9') { needed = true; break }
-        if (!needed) return text
-        val out = StringBuilder(text.length)
-        for (c in text) out.append(if (c in '0'..'9') ARABIC[c - '0'] else c)
-        return out.toString()
-    }
+    /** Kept for callers that still name the Arabic form: the answer is the same text. */
+    fun arabic(text: String): String = text
 
-    /** The digit style of the interface language. */
-    fun localize(text: String, arabicUi: Boolean): String = if (arabicUi) arabic(text) else text
+    /** The digits of the interface: Latin, whatever the language. */
+    fun localize(text: String, arabicUi: Boolean): String = text
 
-    /** A version like `1.0.27` written the way the interface writes numbers. */
-    fun version(name: String, arabicUi: Boolean): String = localize(name, arabicUi)
+    fun version(name: String, arabicUi: Boolean): String = name
 }
