@@ -24,6 +24,7 @@ import java.io.File
  */
 object UpdateInstaller {
     private const val MANIFEST = "update.json"
+    private const val TAG = "DalilUpdate"
 
     enum class Phase { Idle, Downloading, Verifying, Ready, NeedsPermission, Failed }
 
