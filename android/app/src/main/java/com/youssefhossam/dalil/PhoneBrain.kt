@@ -25,7 +25,20 @@ data class NotifItem(
  * Keeps a small rolling ring buffer of recent notifications in RAM only (never written to disk).
  */
 class DalilNotificationService : NotificationListenerService() {
+
+    companion object {
+        /** The live listener, so a reply can read the actions the app itself published. */
+        @Volatile var instance: DalilNotificationService? = null
+            private set
+    }
+
+    /** The notifications on screen right now, newest first. */
+    fun live(): List<StatusBarNotification> =
+        runCatching { activeNotifications?.sortedByDescending { it.postTime } ?: emptyList() }
+            .getOrDefault(emptyList())
+
     override fun onListenerConnected() {
+        instance = this
         PhoneBrain.connected = true
         runCatching {
             activeNotifications?.forEach { record(it) }
@@ -34,6 +47,12 @@ class DalilNotificationService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         PhoneBrain.connected = false
+        if (instance === this) instance = null
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        super.onDestroy()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {

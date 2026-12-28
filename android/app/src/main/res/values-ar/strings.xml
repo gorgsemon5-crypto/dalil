@@ -481,4 +481,8 @@
     <string name="toast_memory_cleared">الذاكرة اتمسحت</string>
     <string name="cap_media">التحكم في اللي شغال</string>
     <string name="hint_media">شغّل ووقف واللي بعده واللي قبله على أي تطبيق، عن طريق صلاحية الإشعارات اللي أنت مدّيها بالفعل. مفيش أي حاجة تانية بتتقرا.</string>
+    <string name="cap_reply">الرد على الإشعارات</string>
+    <string name="hint_reply">رد على الرسالة من الإشعار نفسه. كل رد بيتعرض عليك بنصه بالظبط قبل ما يتبعت، ومفيش حاجة بتخرج من غير موافقتك.</string>
+    <string name="reply_confirm_fmt">هيتبعت لـ %1$s · %2$s\n\n%3$s</string>
+    <string name="reply_send">ابعت</string>
 </resources>

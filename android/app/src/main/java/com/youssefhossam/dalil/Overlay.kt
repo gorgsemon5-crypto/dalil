@@ -502,7 +502,13 @@ class Overlay(private val svc: AgentService) {
 
     // ---- Confirm Card (Skydive-style 6s auto-proceed countdown or manual explicit confirm for passwords) ----
 
-    fun showConfirm(question: String, yes: String, no: String, autoProceedSec: Int = 6) = main.post {
+    fun showConfirm(
+        question: String,
+        yes: String,
+        no: String,
+        autoProceedSec: Int = 6,
+        onAnswer: ((Boolean) -> Unit)? = null,
+    ) = main.post {
         hideConfirmNow()
         val uiRes = Strings.of(svc, svc.prefs)
         val rtl = Words.hasArabic(question) || Strings.isRtl(svc.prefs.appLanguage)
@@ -551,7 +557,12 @@ class Overlay(private val svc: AgentService) {
         fun button(label: String, color: Int, answer: Boolean) = Button(svc).apply {
             text = label; isAllCaps = false; textSize = 14.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             background = GradientDrawable().apply { setColor(color); cornerRadius = dp(14f) }
-            setOnClickListener { hideConfirm(); svc.agent.confirmTapped(answer) }
+            setOnClickListener {
+                hideConfirm()
+                // A card opened by a capability answers to its own caller; the agent's confirm state
+                // belongs to a session that is waiting for it, and must not be touched from here.
+                if (onAnswer != null) onAnswer.invoke(answer) else svc.agent.confirmTapped(answer)
+            }
         }
         val cancelLabel = if (isAuto) uiRes.getString(R.string.btn_cancel) else no
         val proceedLabel = if (isAuto) uiRes.getString(R.string.confirm_proceed_now) else yes

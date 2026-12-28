@@ -481,4 +481,8 @@
     <string name="toast_memory_cleared">Memory cleared</string>
     <string name="cap_media">Control what is playing</string>
     <string name="hint_media">Play, pause, next and previous on any app, through the notification access you already gave. It reads nothing else.</string>
+    <string name="cap_reply">Reply to notifications</string>
+    <string name="hint_reply">Answer a message straight from its notification. Every reply is shown to you with the exact words before it is sent, and nothing goes out without your yes.</string>
+    <string name="reply_confirm_fmt">Send to %1$s · %2$s\n\n%3$s</string>
+    <string name="reply_send">Send</string>
 </resources>

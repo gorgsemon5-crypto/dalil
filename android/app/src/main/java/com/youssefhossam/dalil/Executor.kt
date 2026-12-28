@@ -101,6 +101,8 @@ class Executor(private val svc: AgentService) {
         // honest answer is that there is nothing to run, not that the command was unknown.
         "remember", "recall", "forget" -> longMemory(cmd)
         "media" -> MediaKeys(svc).run(cmd)
+        "notif_list" -> Outcome(true, NotifReply(svc).describe())
+        "notif_reply" -> NotifReply(svc).reply(cmd.text.orEmpty())
         "answer", "ask", "confirm", "done", "note", "look", "ignore", "play",
         -> Outcome(true, "nothing to execute for ${cmd.verb}; carry on with the next line")
         "scroll" -> scroll(cmd, obs)
@@ -1056,7 +1058,7 @@ class Executor(private val svc: AgentService) {
             "navigate", "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call",
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
             "read_notifs", "read_clip", "answer", "ask", "confirm", "done", "note", "look",
-            "ignore", "play", "remember", "recall", "forget", "media",
+            "ignore", "play", "remember", "recall", "forget", "media", "notif_list", "notif_reply",
         )
 
         /** Verbs the live command loops answer before a line ever reaches the executor. */
