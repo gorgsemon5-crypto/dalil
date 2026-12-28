@@ -137,6 +137,18 @@ object Grammar {
         return (aliases[first] ?: first) in known
     }
 
+    enum class LineStep { COMMAND, SKIP, STOP }
+
+    /** How one line of a model batch should be handled: run it, ignore prose, or stop the batch. */
+    fun step(line: String): Pair<LineStep, Cmd?> {
+        val cmd = parse(line)
+        return when {
+            cmd != null -> LineStep.COMMAND to cmd
+            looksLikeCommand(line) -> LineStep.STOP to null
+            else -> LineStep.SKIP to null
+        }
+    }
+
     private val known: Set<String> = Cmd.MUTATING + bare + stringVerbs + Cmd.DRAWING + setOf(
         "paper", "paper_add", "paper_end", "paper_save", "guide", "answer", "ask", "confirm", "done",
         "note", "look", "wait", "clear", "ignore", "draw", "read_notifs", "read_clip", "list_apps",
