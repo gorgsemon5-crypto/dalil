@@ -450,20 +450,15 @@ class MainActivity : Activity() {
         accessCard.addView(permList)
         settingsPage.addView(accessCard, lp(bottom = 14))
 
-        settingsPage.addView(mutedText(getString(R.string.section_optional_shortcuts)), lp(top = 2, bottom = 8))
+        settingsPage.addView(sectionLabel(getString(R.string.section_optional_shortcuts)), lp(top = 2, bottom = 8))
         val optAccessCard = card()
         optionalPermList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         optAccessCard.addView(optionalPermList)
         settingsPage.addView(optAccessCard, lp(bottom = 18))
 
         // ---- Section 4: Routines & More ----
-        advancedToggle = TextView(this).apply {
-            text = getString(R.string.advanced_toggle_closed)
-            textSize = 13.5f
-            setTextColor(textMuted)
-            setPadding(dp(4f), dp(6f), dp(4f), dp(10f))
-        }
-        settingsPage.addView(advancedToggle)
+        advancedToggle = markedLabel(getString(R.string.advanced_toggle_closed))
+        settingsPage.addView(sectionRow(advancedToggle), lp(top = 6, bottom = 10))
 
         advancedBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -2020,25 +2015,26 @@ class MainActivity : Activity() {
         applySkyElevation(4f)
     }
 
-    /** A section heading with the marker pen behind it. The label hugs its words, so the ink is a stroke
-     *  over the text and never a full-width bar. */
-    private fun sectionLabel(s: String): LinearLayout {
-        val label = TextView(this).apply {
-            text = s
-            textSize = 13f
-            letterSpacing = 0.03f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(DivePalette.INK)
-            background = MarkerHighlight()
-            setPadding(dp(10f), dp(4f), dp(12f), dp(4f))
-        }
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            addView(label, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        }
+    /** One heading style for the whole screen: the marker pen behind the words, hugging the text. */
+    private fun markedLabel(s: String) = TextView(this).apply {
+        text = s
+        textSize = 13f
+        letterSpacing = 0.03f
+        setTypeface(typeface, Typeface.BOLD)
+        setTextColor(DivePalette.INK)
+        background = MarkerHighlight()
+        setPadding(dp(10f), dp(4f), dp(12f), dp(4f))
     }
+
+    /** A heading that hugs its words, so the ink is a stroke over the text and never a full-width bar. */
+    private fun sectionRow(label: TextView): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        addView(label, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+    }
+
+    private fun sectionLabel(s: String): LinearLayout = sectionRow(markedLabel(s))
 
     /** The interface language decides the digits: Arabic-Indic for Arabic, Latin for English. */
     private fun num(text: String): String = Num.localize(text, prefs.appLanguage == Strings.LANG_AR)

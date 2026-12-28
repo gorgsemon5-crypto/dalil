@@ -55,7 +55,7 @@
     <string name="update_button">تحديث</string>
     <string name="update_none">لديك أحدث نسخة.</string>
     <string name="update_no_answer">تعذّر التحقق الآن. حاول لاحقًا.</string>
-    <string name="update_check">النسخة %1$s · تحقق من التحديثات</string>
+    <string name="update_check">النسخة %1$s، تحقق من التحديثات</string>
     <string name="setup_samsung_hint">على هاتف سامسونج، افتح «التطبيقات المثبتة» أولًا.</string>
     <string name="setup_ai_chatgpt_about">يتحدث معك ويرى شاشتك. سجّل الدخول بخطة ChatGPT تتضمن Skydive، مثل Pro.</string>
     <string name="setup_ai_free">مجاني</string>
@@ -90,11 +90,11 @@
     <string name="section_voice">الصوت</string>
     <string name="section_required_access">الأذونات والصلاحيات</string>
     <string name="section_optional_shortcuts">اختصارات اختيارية</string>
-    <string name="advanced_toggle_closed">الروتينات والملاحظات والخيارات ▾</string>
-    <string name="advanced_toggle_open">الروتينات والملاحظات والخيارات ▴</string>
+    <string name="advanced_toggle_closed">الروتينات والملاحظات والخيارات</string>
+    <string name="advanced_toggle_open">إخفاء الروتينات والملاحظات والخيارات</string>
 
     <!-- Providers -->
-    <string name="provider_tag_free_voice_vision">مجاني · صوت ورؤية</string>
+    <string name="provider_tag_free_voice_vision">مجاني، صوت ورؤية</string>
     <string name="provider_tag_voice_vision">صوت ورؤية</string>
     <string name="provider_tag_api_key">مفتاح API</string>
     <string name="provider_tag_connected">متصل</string>
@@ -102,14 +102,14 @@
     <string name="provider_tag_ready">جاهز</string>
     <string name="provider_tag_free_api">API مجاني</string>
     <string name="provider_tag_local_bridge">جسر محلي</string>
-    <string name="openai_rt_desc">واجهة OpenAI Realtime الرسمية · صوت فوري ٢٤ kHz + شاشة حية + أدوات</string>
-    <string name="hint_key_saved_update">تم حفظ المفتاح · الصق للتحديث</string>
+    <string name="openai_rt_desc">واجهة OpenAI Realtime الرسمية، صوت فوري ٢٤ kHz + شاشة حية + أدوات</string>
+    <string name="hint_key_saved_update">تم حفظ المفتاح، الصق للتحديث</string>
     <string name="hint_key_saved">تم حفظ المفتاح</string>
     <string name="hint_openai_key">مفتاح OpenAI API (sk-…)</string>
     <string name="hint_gemini_key">مفتاح AI Studio (AIza…)</string>
     <string name="hint_deepseek_key">مفتاح DeepSeek (sk-…)</string>
     <string name="hint_openrouter_key">مفتاح OpenRouter API (sk-or-v١-…)</string>
-    <string name="hint_key_saved_last4_fmt">محفوظ (••••%1$s) · الصق للتحديث</string>
+    <string name="hint_key_saved_last4_fmt">محفوظ (••••%1$s)، الصق للتحديث</string>
     <string name="toast_openai_key_saved">تم حفظ مفتاح OpenAI</string>
     <string name="toast_gemini_key_saved">تم حفظ مفتاح Gemini</string>
     <string name="toast_deepseek_key_saved">تم حفظ مفتاح DeepSeek</string>
@@ -196,12 +196,12 @@
     <string name="mic_live_full">استماع مستمر</string>
     <string name="mic_type">كتابة</string>
     <string name="mic_type_full">كتابة فقط</string>
-    <string name="mic_hint_wake">كلمة التنبيه «دليل» · موديل محلي، بدون إنترنت وبدون صوت</string>
+    <string name="mic_hint_wake">كلمة التنبيه «دليل»، موديل محلي، بدون إنترنت وبدون صوت</string>
     <string name="mic_hint_live">استماع مستمر مع عزل الضوضاء</string>
-    <string name="mic_hint_type">الميكروفون مكتوم · اضغط الكرة للكتابة</string>
-    <string name="mic_hint_smart">الميكروفون متوقف عند الراحة · اضغط الكرة أو استمر بزر خفض الصوت</string>
+    <string name="mic_hint_type">الميكروفون مكتوم، اضغط الكرة للكتابة</string>
+    <string name="mic_hint_smart">الميكروفون متوقف عند الراحة، اضغط الكرة أو استمر بزر خفض الصوت</string>
     <string name="label_voice_language">لغة الصوت والذكاء الاصطناعي</string>
-    <string name="lang_hint_locked_fmt">%1$s فقط · تبقى الردود بلغة %1$s حتى عند ذكر أسماء تطبيقات بلغة أخرى</string>
+    <string name="lang_hint_locked_fmt">%1$s فقط، تبقى الردود بلغة %1$s حتى عند ذكر أسماء تطبيقات بلغة أخرى</string>
     <string name="lang_hint_auto">يكتشف أي لغة تلقائياً لكل جملة بدون خلط اللغات في نفس الرد</string>
     <string name="dialog_voice_language_title">لغة الصوت والذكاء الاصطناعي</string>
     <string name="option_other_language">لغة أخرى…</string>
@@ -211,7 +211,7 @@
     <string name="pause_seconds_fmt">%1$.1f ث</string>
     <string name="pause_hint_no_key">يُستخدم التعرف الصوتي للنظام. أضف مفتاح Gemini لدعم متعدد اللغات وتخصيص مدة الصمت.</string>
     <string name="pause_hint_android_fallback">صوت Gemini غير متاح حالياً. يُستخدم صوت النظام.</string>
-    <string name="pause_hint_gemini">صوت Gemini · متعدد اللغات · المدة الأطول تتيح لك التوقف للتفكير</string>
+    <string name="pause_hint_gemini">صوت Gemini، متعدد اللغات، المدة الأطول تتيح لك التوقف للتفكير</string>
     <string name="label_spoken_replies">الردود الصوتية</string>
     <string name="tts_off">إيقاف</string>
     <string name="tts_gemini">Gemini</string>
@@ -408,7 +408,7 @@
     <string name="openrouter_preset_balanced">متوازن</string>
     <string name="openrouter_preset_careful">الأدق</string>
     <string name="openrouter_preset_custom">اختيار مخصص</string>
-    <string name="openrouter_session_tally">الجلسة: %1$d خطوة · %2$s/خطوة · $%3$.4f</string>
+    <string name="openrouter_session_tally">الجلسة: %1$d خطوة، %2$s/خطوة، $%3$.4f</string>
     <string name="openrouter_credit_remaining">رصيد OpenRouter المتبقي: $%1$.2f</string>
     <string name="fault_pd60_title">حساب %1$s يحتاج مراجعة</string>
     <string name="fault_pd60_steps">راجع خطتك أو مفتاح API، أو بدّل إلى مساعد آخر الآن.</string>
@@ -462,7 +462,7 @@
     <string name="update_install_now">ثبّت التحديث</string>
     <string name="update_allow_install">اسمح لدليل بتثبيت التطبيقات، وبعدين اضغط ثبّت التحديث.</string>
     <string name="update_fallback">مش قادر أجهّز التحديث جوه التطبيق، فتحتلك التحميل الكامل.</string>
-    <string name="update_progress">%1$s من %2$s · %3$d%%</string>
+    <string name="update_progress">%1$s من %2$s، %3$d%%</string>
     <string name="update_verifying">بنتحقق من التحميل…</string>
     <string name="update_ready">جاهز للتثبيت.</string>
     <string name="update_cancel">إلغاء</string>

@@ -90,8 +90,8 @@
     <string name="section_voice">VOICE</string>
     <string name="section_required_access">Permissions and access</string>
     <string name="section_optional_shortcuts">OPTIONAL SHORTCUTS</string>
-    <string name="advanced_toggle_closed">Routines, Notes &amp; Options ▾</string>
-    <string name="advanced_toggle_open">Routines, Notes &amp; Options ▴</string>
+    <string name="advanced_toggle_closed">Routines, notes and options</string>
+    <string name="advanced_toggle_open">Hide routines, notes and options</string>
 
     <!-- Providers -->
     <string name="provider_tag_free_voice_vision">Free · Voice + Vision</string>
