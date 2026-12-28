@@ -510,10 +510,10 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     private fun onWakeWordDetected() {
         if (!sessionOn || agent.busy || agent.waiting) return
-        // The wake model must not be listening while the reply plays, or it hears «موجود» as a new wake.
+        // The wake model must not be listening while the cue plays, or it hears the speaker as a new wake.
         stopWake()
-        overlay.detail(getString(R.string.wake_reply))
-        voice.say(getString(R.string.wake_reply), force = true) { startListeningAfterWake() }
+        // No spoken reply at all: a short chime, then the microphone. «موجود» is gone.
+        WakeChime.play { scope.launch { startListeningAfterWake() } }
     }
 
     /** Opens the microphone for the command after the «موجود» reply has finished. */

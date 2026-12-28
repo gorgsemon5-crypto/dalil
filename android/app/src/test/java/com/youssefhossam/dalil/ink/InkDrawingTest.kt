@@ -39,18 +39,18 @@ class InkDrawingTest {
         val edited = requireNotNull(first.append(detail))
         assertEquals(first.strokes + detail.strokes, edited.strokes)
         assertEquals(1, first.strokeCount)
-        assertNull(requireNotNull(InkDrawing.from(List(64) { line })).append(detail))
+        assertNull(requireNotNull(InkDrawing.from(List(200) { line })).append(detail))
         val long = listOf(0, 2) + List(128) { it % 100 }
-        assertNull(requireNotNull(InkDrawing.from(List(12) { long })).append(detail))
+        assertNull(InkDrawing.from(List(63) { long }))          // 4032 points, past the 4000 limit
     }
 
     @Test fun boundsCostPerLineAndAcrossThePage() {
         val full = listOf(2, 3) + List(128) { it % 100 }
         assertNotNull(InkDrawing.from(List(12) { full }))
-        assertNull(InkDrawing.from(List(12) { full } + listOf(line)))
+        assertNull(InkDrawing.from(List(63) { full }))          // 4032 points, past the 4000 limit
         assertNull(InkDrawing.from(listOf(full + listOf(8, 8))))
-        assertNotNull(InkDrawing.from(List(64) { line }))
-        assertNull(InkDrawing.from(List(65) { line }))
+        assertNotNull(InkDrawing.from(List(200) { line }))
+        assertNull(InkDrawing.from(List(201) { line }))
     }
 
     @Test fun curvesGoThroughAnchorsAndTheirControlHullStaysOnThePage() {
