@@ -17,8 +17,8 @@ android {
         applicationId = "com.youssefhossam.dalil"
         minSdk = 30
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.0.15"
+        versionCode = 18
+        versionName = "1.0.16"
         // Phones only. The x86 libraries are for emulators and added more than 110 MB.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         buildConfigField("String", "SEED_GEMINI_KEY", "\"${localStr("dalil.gemini.key")}\"")
@@ -67,4 +67,6 @@ dependencies {
     implementation("io.getstream:stream-webrtc-android:1.3.10")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    // The wake model runs on the JVM in unit tests too, so the pipeline is checked, not just shipped.
+    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
 }

@@ -39,7 +39,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     lateinit var executor: Executor
     lateinit var overlay: Overlay
     lateinit var voice: Voice
-    lateinit var wakePhrase: WakeListener
+    lateinit var wake: WakeWord
     lateinit var agent: Agent
     lateinit var apps: Apps
     lateinit var projectionStream: MediaProjectionStream
@@ -125,11 +125,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         voice = Voice(this, prefs, this)
         overlay.speechActive = { voice.tts.speaking }
         overlay.userTalking = { voice.listening }
-        wakePhrase = WakeListener(this, { onWakePhraseDetected() }) { reason ->
-            L.w(TAG, "wake word unavailable (reason $reason)")
-            overlay.state(AgentState.WAKE)
-            overlay.detail(getString(R.string.wake_unavailable))
-        }
+        wake = WakeWord(this) { onWakeWordDetected() }
         agent = Agent(this)
         instance = this
         onStateChanged?.invoke()
@@ -303,7 +299,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            endSession("service destroyed"); agent.shutdown(); voice.release(); wakePhrase.release()
+            endSession("service destroyed"); agent.shutdown(); voice.release(); wake.release()
         }
         scope.cancel()
         super.onDestroy()
@@ -425,28 +421,26 @@ class AgentService : AccessibilityService(), Voice.Listener {
         L.i(TAG, "settings applied (provider=${prefs.provider}, micMode=${prefs.micMode}, live model=${prefs.geminiLiveModel})")
     }
 
-    /** Listens for «دليل» when micMode == "wake" and the microphone is otherwise idle. */
+    /** Arms the offline «دليل» model when micMode == "wake" and the microphone is otherwise idle. */
     fun armWakeIfEnabled() {
         if (!sessionOn || prefs.micMode != "wake" || agent.busy || agent.waiting || memory.isRecording || voice.listening) return
         if (agent.liveClient?.micStreaming == true) return
-        wakePhrase.start()
+        wake.start()
         overlay.state(AgentState.WAKE)
     }
 
     private fun stopWake() {
-        wakePhrase.stop()
-    }
-
-    /** «دليل» heard: answer with «شغال» once, then open the microphone for the command. */
-    private fun onWakePhraseDetected() {
-        if (!sessionOn || agent.busy || agent.waiting) return
-        stopWake()
-        overlay.state(AgentState.LISTENING)
-        overlay.detail(getString(R.string.wake_reply))
-        voice.say(getString(R.string.wake_reply), force = true) { onWakeWordDetected() }
+        wake.stop()
     }
 
     private fun onWakeWordDetected() {
+        if (!sessionOn || agent.busy || agent.waiting) return
+        overlay.detail(getString(R.string.wake_reply))
+        voice.say(getString(R.string.wake_reply), force = true) { startListeningAfterWake() }
+    }
+
+    /** Opens the microphone for the command after the «موجود» reply has finished. */
+    private fun startListeningAfterWake() {
         if (!sessionOn || agent.busy || agent.waiting) return
         if (agent.liveClient != null) {
             agent.liveClient?.setMicActive(true)

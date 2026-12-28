@@ -191,13 +191,12 @@
     <string name="mic_smart_full">Smart PTT</string>
     <string name="mic_wake">دليل</string>
     <string name="wake_reply">موجود</string>
-    <string name="wake_unavailable">The «دليل» wake word needs an offline Arabic speech pack on this phone. Add one in Android speech settings, or tap the orb to talk.</string>
     <string name="task_stalled">That request stalled, so I stopped it. Try it again, or split it into smaller steps.</string>
     <string name="mic_live">Live</string>
     <string name="mic_live_full">Hands-Free</string>
     <string name="mic_type">Type</string>
     <string name="mic_type_full">Type Only</string>
-    <string name="mic_hint_wake">Wake word «دليل» · offline model + speech matching</string>
+    <string name="mic_hint_wake">Wake word «دليل» · offline model, no network, no beep</string>
     <string name="mic_hint_live">Always listening with noise gate</string>
     <string name="mic_hint_type">Mic muted · tap orb to type</string>
     <string name="mic_hint_smart">Mic off at rest · tap orb or hold Vol−</string>

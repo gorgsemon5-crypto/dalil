@@ -132,7 +132,7 @@ class GeminiLiveClient(
         micStreaming = active
         lastActivityAt = SystemClock.uptimeMillis()
         if (active) {
-            svc.wakePhrase.stop() // The wake word must release the microphone first.
+            svc.wake.stop() // The wake word must release the microphone first.
             userSpeaking = false
             actionMode = false
             stopPlayback()
