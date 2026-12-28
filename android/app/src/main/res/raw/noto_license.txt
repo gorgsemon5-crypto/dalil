@@ -1,0 +1,4 @@
+Noto Naskh Arabic
+Copyright 2010-2020 Google Inc., 2015-2020 Google LLC.
+Licensed under the SIL Open Font License 1.1: https://openfontlicense.org
+Bundled at res/font/noto_naskh_arabic.ttf and noto_naskh_arabic_bold.ttf

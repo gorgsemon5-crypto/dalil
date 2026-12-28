@@ -559,7 +559,7 @@ class MainActivity : Activity() {
 
         settingsPage.addView(advancedBody)
         settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(top = 6, bottom = 8))
-        settingsPage.addView(setupLink(getString(R.string.update_check, BuildConfig.VERSION_NAME)) { checkForUpdate(asked = true) }, lp(bottom = 12))
+        settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 12))
         settingsPage.addView(aboutCard())
         root.addView(settingsPage)
 
@@ -1330,7 +1330,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this, dialogTheme).setTitle(R.string.setup_help).setMessage(R.string.setup_help_body)
             .setPositiveButton(R.string.btn_open_app_settings) { _, _ -> openAppInfo() }
             .setNeutralButton(R.string.help_preview) { _, _ ->
-                val report = "Dalil " + BuildConfig.VERSION_NAME + " · Android API " + android.os.Build.VERSION.SDK_INT +
+                val report = "Dalil " + num(BuildConfig.VERSION_NAME) + " · Android API " + Num.localize(android.os.Build.VERSION.SDK_INT.toString(), prefs.appLanguage == Strings.LANG_AR) +
                     "\nControls: " + (AgentService.instance != null) +
                     "\nMicrophone permission: " + (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) +
                     "\nType only: " + (prefs.micMode == "type") + "\nTap verified: " + prefs.tapChecked +
@@ -2002,7 +2002,7 @@ class MainActivity : Activity() {
     /** The app name, who made it and the version. The notices of the original project live in NOTICE.md. */
     private fun aboutCard() = card().apply {
         addView(TextView(this@MainActivity).apply {
-            text = getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME
+            text = getString(R.string.app_name) + " " + num(BuildConfig.VERSION_NAME)
             textSize = 13f
             setTextColor(textMuted)
         }, lp(top = 6))
@@ -2020,10 +2020,28 @@ class MainActivity : Activity() {
         applySkyElevation(4f)
     }
 
-    private fun sectionLabel(s: String) = TextView(this).apply {
-        text = s; textSize = 12.5f; letterSpacing = 0.03f; setTextColor(textMuted)
-        setTypeface(typeface, Typeface.BOLD); setPaddingRelative(dp(6f), 0, 0, 0)
+    /** A section heading with the marker pen behind it. The label hugs its words, so the ink is a stroke
+     *  over the text and never a full-width bar. */
+    private fun sectionLabel(s: String): LinearLayout {
+        val label = TextView(this).apply {
+            text = s
+            textSize = 13f
+            letterSpacing = 0.03f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(DivePalette.INK)
+            background = MarkerHighlight()
+            setPadding(dp(10f), dp(4f), dp(12f), dp(4f))
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            addView(label, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
     }
+
+    /** The interface language decides the digits: Arabic-Indic for Arabic, Latin for English. */
+    private fun num(text: String): String = Num.localize(text, prefs.appLanguage == Strings.LANG_AR)
 
     /** Adaptive reasoning selector for turn-based models. */
     private fun addThinkingPicker() {
