@@ -172,6 +172,26 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         }.getOrDefault(false)
     }
 
+    /** Short linear fades so the buffer never starts or stops on a non-zero sample. */
+    private fun fade(pcm: ByteArray, offset: Int, len: Int): ByteArray {
+        val out = pcm.copyOfRange(offset, offset + len)
+        val total = out.size / 2
+        if (total < 8) return out
+        val inN = minOf(total, FADE_IN_SAMPLES)
+        val outN = minOf(total, FADE_OUT_SAMPLES)
+        fun scale(i: Int, gain: Float) {
+            val lo = out[i * 2].toInt() and 0xFF
+            val hi = out[i * 2 + 1].toInt()
+            val v = ((hi shl 8) or lo)
+            val s = (v * gain).toInt().coerceIn(-32768, 32767)
+            out[i * 2] = (s and 0xFF).toByte()
+            out[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
+        }
+        for (i in 0 until inN) scale(i, i.toFloat() / inN)
+        for (i in 0 until outN) scale(total - 1 - i, i.toFloat() / outN)
+        return out
+    }
+
     private fun playPcm24k(pcm: ByteArray) {
         // Strip 44-byte WAV header if present.
         val offset = if (pcm.size > 44 && pcm[0] == 'R'.code.toByte() && pcm[1] == 'I'.code.toByte()) 44 else 0
@@ -193,7 +213,16 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
             .setTransferMode(AudioTrack.MODE_STATIC)
             .build()
         activeTrack = track
-        track.write(pcm, offset, len)
+        // A hard cut at the end of the buffer is the click people hear. Fade the last 10 ms into silence,
+        // and the first 5 ms in, so the waveform starts and ends at zero.
+        val samples = fade(pcm, offset, len)
+        var written = 0
+        while (written < samples.size) {
+            val n = track.write(samples, written, samples.size - written)
+            if (n <= 0) break
+            written += n
+        }
+        if (written < samples.size) L.w(TAG, "audio buffer short: wrote $written of ${samples.size} bytes")
         track.play()
         // Let the buffer play out completely: a fixed sleep cut the last words of long replies.
         val totalFrames = len / 2
@@ -205,5 +234,11 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         }
         runCatching { track.stop(); track.release() }
         if (activeTrack === track) activeTrack = null
+    }
+
+    private companion object {
+        private const val FADE_IN_SAMPLES = 240   // 5 ms at 24 kHz
+        private const val FADE_OUT_SAMPLES = 480  // 10 ms at 24 kHz
+        private const val TAG = "DalilTts"
     }
 }
