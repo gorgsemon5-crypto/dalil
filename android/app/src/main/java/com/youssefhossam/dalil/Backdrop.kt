@@ -29,7 +29,7 @@ enum class DiveBackdrop(val labelAr: String) {
 
     companion object {
         /** The motif the owner picked for the app. Change this one line to switch the whole sheet. */
-        val ACTIVE = RIPPLES
+        val ACTIVE = LATTICE
     }
 }
 
