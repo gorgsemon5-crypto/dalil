@@ -176,7 +176,8 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         // links are read as noise. Empty after cleaning means there was nothing to say, so stay quiet.
         val spoken = SpeechText.forVoice(text)
         if (spoken.isEmpty()) {
-            then?.invoke()
+            // Nothing to say: still answer on the main thread, so a caller's follow-up runs where it expects to.
+            onMain { then?.invoke() }
             return
         }
         onMain {
