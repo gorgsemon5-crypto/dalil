@@ -328,6 +328,31 @@ class Agent(private val svc: AgentService) {
         svc.overlay.hideAnswer()
         svc.overlay.hideCommandBar()
 
+        // «ده» / «اللي فوق» / «التاني»: point at what is already on the screen instead of naming it.
+        if (trimmed.split(' ').size <= 4) {
+            val obs0 = runCatching { svc.screen.tree() }.getOrNull()
+            val snap0 = obs0?.let { o ->
+                Snap(
+                    o.pkg,
+                    o.elements.map {
+                        SnapItem(
+                            it.label.ifBlank { it.value }, it.value, it.viewId, it.role,
+                            it.bounds.left.toString() + "," + it.bounds.top.toString(), it.editable,
+                        )
+                    },
+                )
+            }
+            val target = snap0?.let { Deixis.resolve(trimmed, it) }
+            if (snap0 != null && obs0 != null && target != null) {
+                val el = obs0.elements.getOrNull(snap0.items.indexOf(target))
+                if (el != null) {
+                    runInstant(listOf("tap #" + el.id))
+                    conversation.record(ConversationTurn(trimmed, "", "tap #" + el.id))
+                    return
+                }
+            }
+        }
+
         // 0. Zero-LLM 0ms Instant Voice Control Commands (pause, resume, quiet, talk, status, close app, split screen).
         QuickCommandMatcher.match(trimmed)?.let { qc ->
             if (handleQuickCommand(qc)) return
