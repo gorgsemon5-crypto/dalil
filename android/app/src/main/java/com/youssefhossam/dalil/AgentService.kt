@@ -339,7 +339,11 @@ class AgentService : AccessibilityService(), Voice.Listener {
         val messages = PhoneBrain.recent(20).map {
             DayMessage(app = it.pkg, who = it.title, text = it.text, at = it.postedAt)
         }
-        val text = DailyBrief.build(DayInput(messages = messages), now = now)
+        // A pile of notifications becomes three lines before it becomes a paragraph.
+        val summary = if (messages.size > 4) NotifSummary.text(messages, now) else ""
+        val day = if (summary.isNotBlank()) summary else DailyBrief.build(DayInput(messages = messages), now = now)
+        val appointments = if (prefs.calendarRead) CalendarRead.text(CalendarRead.today(this, now), now) else ""
+        val text = listOf(day, appointments).filter { it.isNotBlank() }.joinToString(" و")
         return text.ifBlank { "مفيش حاجة مستاهلة النهاردة" }
     }
 

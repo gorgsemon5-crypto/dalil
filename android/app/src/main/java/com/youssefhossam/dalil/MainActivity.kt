@@ -1984,6 +1984,11 @@ class MainActivity : Activity() {
             checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED,
         ) { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_LOCATION) })
         optionalPermList.addView(divider())
+        optionalPermList.addView(accessRow(
+            getString(R.string.perm_calendar),
+            checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED,
+        ) { requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), REQ_CALENDAR) })
+        optionalPermList.addView(divider())
         optionalPermList.addView(accessRow(getString(R.string.perm_assistant), assist) {
             val rm = getSystemService(RoleManager::class.java)
             if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
@@ -2639,6 +2644,7 @@ class MainActivity : Activity() {
         const val REQ_MIC_AND_START = 101
         const val REQ_SETUP_MIC = 102
         const val REQ_CONTACTS = 103
+        const val REQ_CALENDAR = 104
         const val REQ_LOCATION = 104
         const val REQ_MEDIA_PROJECTION = 103
         const val STATE_SHOWING_SETTINGS = "showing_settings"
