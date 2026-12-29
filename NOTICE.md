@@ -1,5 +1,7 @@
 # Notices
 
+Dalil © 2026 يوسف حسام عزالدين (Youssef Hossam Ezzeldin). All rights reserved.
+
 Dalil's code was written for this project. Two open-source projects shaped its design:
 
 - [Freefall](https://github.com/walidboulanouar/freefall) (MIT): the line-command grammar that runs each line as it streams, instant commands that need no model, and the 0–1000 coordinate grid for DeepSeek.
