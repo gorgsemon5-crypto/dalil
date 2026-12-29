@@ -77,11 +77,37 @@ class DalilNotificationService : NotificationListenerService() {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
         }.getOrDefault(pkg)
         PhoneBrain.add(NotifItem(sbn.key, pkg, app, title.take(80), body.take(260), sbn.postTime))
+        // Off by default: a card that suggests an answer, never one that sends it.
+        val importance = runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                val nm = getSystemService(android.app.NotificationManager::class.java)
+                n.channelId?.let { nm?.getNotificationChannel(it)?.importance } ?: 0
+            } else 0
+        }.getOrDefault(0)
+        if (Prefs(this).proactiveNudges && NotificationScorer.worthNudging(pkg, title, body, importance)) {
+            PhoneBrain.maybeNudge(Nudge(NudgeKind.NOTIF, "$app: " + title.take(40) + " — " + body.take(90)))
+        }
     }
 }
 
 object PhoneBrain {
     @Volatile var connected = false
+
+    /** Set while the agent service runs: the only way a nudge reaches the screen. */
+    @Volatile var onNudge: ((String) -> Unit)? = null
+
+    private val proactive = ProactiveEngine()
+
+    /** True when a card was actually shown; the limits live in [ProactiveEngine], not here. */
+    @Synchronized fun maybeNudge(nudge: Nudge): Boolean {
+        val decision = proactive.offer(nudge)
+        if (!decision.show) return false
+        val show = onNudge ?: return false
+        runCatching { show(nudge.text) }
+        return true
+    }
+
+    fun refusedNudge(kind: NudgeKind) { proactive.refused(kind) }
     private val items = ArrayDeque<NotifItem>()
     private val otpRegex = Regex("""(?<!\d)(\d{4,8})(?!\d)""")
     private val otpHint = Regex("""(?i)\b(code|otp|pin|verify|verification|passcode)\b|رمز|كود|تحقق|تفعيل""")

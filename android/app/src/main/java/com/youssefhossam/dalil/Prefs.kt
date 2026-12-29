@@ -158,6 +158,9 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: turning a spoken name into a number. */
     var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
 
+    /** Off until the user turns it on: Dalil may speak first about a message that needs an answer. */
+    var proactiveNudges: Boolean get() = bool("proactive_nudges", false); set(v) = put("proactive_nudges", v)
+
     /** Off until the user turns it on: replaying a routine by a control's shape when its id changed. */
     var teachRoutines: Boolean get() = bool("teach_routines", false); set(v) = put("teach_routines", v)
 

@@ -493,4 +493,6 @@
     <string name="perm_location">Location (to answer «فين أنا»)</string>
     <string name="switch_teach_routines">Learn my routines</string>
     <string name="hint_teach_routines">When it is on, Dalil can still find a button you taught it after the app moves or renames it, instead of asking the model again. Off means a routine only replays when the screen looks exactly as it did.</string>
+    <string name="switch_proactive_nudges">Speak first when a message needs an answer</string>
+    <string name="hint_proactive_nudges">When it is on, Dalil may show one small card when an important message asks you something — at most three a day, never during quiet hours, and never doing anything by itself. Turn a kind down three times and it stops.</string>
 </resources>

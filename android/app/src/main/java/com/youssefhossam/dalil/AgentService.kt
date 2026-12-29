@@ -142,6 +142,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         wake = WakeWord(this) { onWakeWordDetected() }
         agent = Agent(this)
         instance = this
+        PhoneBrain.onNudge = { text -> if (::overlay.isInitialized) overlay.agentText(text, 7000) }
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
             registerReceiver(debug, IntentFilter(DEBUG_ACTION), "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
@@ -330,6 +331,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     override fun onDestroy() {
         instance = null
+        PhoneBrain.onNudge = null
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) runCatching { unregisterReceiver(debug) }
         if (::agent.isInitialized) {
