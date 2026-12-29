@@ -550,6 +550,10 @@ class MainActivity : Activity() {
             if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         })
         capCard.addView(mutedText(getString(R.string.hint_standing_tasks)), lp(bottom = 8))
+        LocalSpeech.probe(this, prefs.language)
+        val speechStatus = mutedText(LocalSpeech.line(LocalSpeech.status(), LocalSpeech.lastFallback, prefs.language.startsWith("ar")))
+        speechStatus.setOnClickListener { LocalSpeech.probe(this, prefs.language); refresh() }
+        capCard.addView(speechStatus, lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.gate_message), prefs.confirmMessage) { prefs.confirmMessage = it })
         capCard.addView(switchRow(getString(R.string.gate_delete), prefs.confirmDelete) { prefs.confirmDelete = it })
         capCard.addView(switchRow(getString(R.string.gate_money), prefs.confirmMoney) { prefs.confirmMoney = it })

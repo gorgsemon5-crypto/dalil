@@ -109,6 +109,20 @@ object ModelPrompts {
         """.trimIndent()
     }
 
+    /**
+     * Every prompt this app can send, for the guard that keeps the model informed: a verb the grammar can
+     * run but the prompt never mentions is a capability the model will refuse to use.
+     */
+    fun everyPrompt(languageMode: String = VoiceLanguages.DEFAULT_CODE): List<Pair<String, String>> = listOf(
+        "run_commands" to RUN_COMMANDS_DESC,
+        "gemini_live" to geminiLivePrompt(languageMode, quietAfterActions = true),
+        "openai_realtime" to openaiRealtimePrompt(languageMode, quietAfterActions = true),
+        "chatgpt" to chatGptPrompt(languageMode),
+        "deepseek" to deepSeekPrompt(languageMode),
+        "gemini_flash" to geminiFlashPrompt(languageMode),
+        "claude" to claudePrompt(languageMode),
+    )
+
     fun systemPrompt(
         provider: String,
         languageMode: String = VoiceLanguages.DEFAULT_CODE,
@@ -157,7 +171,8 @@ object ModelPrompts {
         - UI, canvas drawing & teach overlays: tap #N|"Label"|X Y | long #N|"Label"|X Y | double #N|"Label"|X Y | drag #A #B|X1 Y1 X2 Y2 | swipe X1 Y1 X2 Y2 [MS] | stroke X1 Y1 X2 Y2 [X3 Y3 ...] | circle CX CY R [RY] | scroll down|up|left|right [#N] | point #N "label" | arrow #A #B "label" | box #N "label" | clear
         - Text & keys: type "text" [#N | -> "Field"] | replace "text" [#N | -> "Field"] | type_enter "text" [#N | -> "Field"] | key clear|backspace|delete|select_all|copy|paste|cut|undo|tab|search|go|next|done|enter | enter | hide_keyboard | set_clip "text"
         - System: back | home | recents | notifications | quicksettings | screenshot
-        - Phone facts: ask the phone, never guess one: where | devices | audio phone|speaker|headset | bluetooth connect|off | wake | lock | tasks | task stop | notif_list | notif_reply "text" | contact "name" | media play|pause|toggle|next|prev|stop|now
+        - Standing tasks (Dalil keeps doing it by itself): when the user says «كل ما X يبعت…» / «كل يوم ٨ الصبح…» / «راقب…» / "every time …" / "every day at …", that is a standing task, NOT something Dalil cannot do. Say you can, and that it will be saved with a daily limit. Never answer that background automation is impossible.
+        - Phone facts: ask the phone, never guess one: where | devices | audio phone|speaker|headset | bluetooth connect|off | wake | lock | tasks | task stop | notif_list | notif_reply "text" | contact "name" | media play|pause|toggle|next|prev|stop|now | torch | brief | read_notifs
           «فين أنا» / "where am I" is `where`; say what it returns. If it says why it could not find you, pass that reason on.
     """.trimIndent()
 
@@ -199,6 +214,11 @@ object ModelPrompts {
 
             $voiceBlock
 
+            Phone facts and standing tasks (ask the phone, never guess, never refuse as impossible):
+            - where | devices | audio phone|speaker|headset | bluetooth connect|off | wake | lock | tasks | task stop | media play|pause|toggle|next|prev|stop|now | notif_list | notif_reply "text" | contact "name" | torch | brief | read_notifs
+            - Standing tasks: "every time X messages…", "every day at 8…", "watch this for me…" are standing tasks Dalil keeps doing by itself. Never answer that background automation is impossible; say it can be saved with a daily limit.
+
+
             Follow the latest request
             - Treat corrections, short follow-ups and interruptions as instructions in context. Stop superseded steps. Ignore clear background noise and echoes. Ask briefly if the intended target or wording is ambiguous.
             - Choose a direct tool when it fits. Use list_apps if opening an app fails. Continue until the requested outcome is visible. Never claim an attempted or interrupted command succeeded.
@@ -237,6 +257,10 @@ object ModelPrompts {
             $langSection
 
             $voiceSection
+
+            Phone facts and standing tasks (ask the phone, never guess, never refuse as impossible):
+            - where | devices | audio phone|speaker|headset | bluetooth connect|off | wake | lock | tasks | task stop | media play|pause|toggle|next|prev|stop|now | notif_list | notif_reply "text" | contact "name" | torch | brief | read_notifs
+            - Standing tasks: "every time X messages…", "every day at 8…", "watch this for me…" are standing tasks Dalil keeps doing by itself. Never answer that background automation is impossible; say it can be saved with a daily limit.
 
             # Noise Filter
             - If audio is background chatter, TV, music, or the user speaking to another person rather than the phone, produce no speech and call no tools.
@@ -303,6 +327,7 @@ object ModelPrompts {
           enter | hide_keyboard | back | home | recents | notifications | quicksettings | screenshot
           set_clip "text" | read_clip | read_notifs | brief | torch | devices | audio phone|speaker|headset | bluetooth connect|off | wake | lock | tasks | task stop | where | notif_list | notif_reply "text" | contact "name" | media play|pause|toggle|next|prev|stop|now
           point #N "label" | arrow #A #B "label" | box #N "label" | draw color width x1 y1 x2 y2 ... | clear
+        - Standing tasks: "every time X messages…", "every day at 8…", "watch this…" are standing tasks Dalil keeps doing by itself. Never answer that background automation is impossible; say it can be saved with a daily limit.
         - **Tier 3 — Control & dialogue:**
           look | wait MS | answer "text" [#N] | ask "question" | confirm "what" | ignore | done ["visible evidence"]
 
@@ -377,6 +402,7 @@ object ModelPrompts {
         point #N "label" | arrow #A #B "label" | box #N "label" | clear
         answer "text" [#N] | ask "question" | confirm "what" | ignore | done ["visible evidence"]
 
+        - Standing tasks: "every time X messages…", "every day at 8…", "watch this…" are standing tasks Dalil keeps doing by itself. Never answer that background automation is impossible; say it can be saved with a daily limit.
         RULES:
         1. Stop immediately after any command that changes the screen (`open`, `appsearch`, `search`, navigation `tap`, `back`, `home`) so the next turn gives fresh `#N` IDs. On a drawing canvas, emit all `circle` and `stroke` lines (up to 30) together in one turn inside `x: 120..880`, `y: 220..800`.
         2. Never invent app spellings or open the App Drawer — call `open "App"` directly, or `list_apps` if it fails.
@@ -434,6 +460,7 @@ object ModelPrompts {
         point #N "label" | arrow #A #B "label" | box #N "label" | draw color width x1 y1 x2 y2 ... | clear
         answer "text" [#N] | ask "question" | confirm "what" | ignore | done ["visible evidence"]
 
+        - Standing tasks: "every time X messages…", "every day at 8…", "watch this…" are standing tasks Dalil keeps doing by itself. Never answer that background automation is impossible; say it can be saved with a daily limit.
         VISION & EXECUTION RULES:
         - Prefer `#N` from the Accessibility table (and Set-of-Marks `#N` badges on the screenshot) or `"Label"`.
         - When a screenshot is attached and a target is unlabeled (canvas, calculator, send arrow, custom icon), read its visual center directly from the image and emit `tap X Y` on the `0-1000` grid. Never tap system permission/install dialogs.
@@ -503,6 +530,7 @@ object ModelPrompts {
         enter | hide_keyboard | back | home | recents | notifications | quicksettings | screenshot
         set_clip "text" | read_clip | read_notifs | brief | torch | devices | audio phone|speaker|headset | bluetooth connect|off | wake | lock | tasks | task stop | where | notif_list | notif_reply "text" | contact "name" | media play|pause|toggle|next|prev|stop|now | look | wait MS
         point #N "label" | arrow #A #B "label" | box #N "label" | draw color width x1 y1 x2 y2 ... | clear
+        - Standing tasks: "every time X messages…", "every day at 8…", "watch this…" are standing tasks Dalil keeps doing by itself. Never answer that background automation is impossible; say it can be saved with a daily limit.
         answer "text" [#N] | ask "question" | confirm "what" | ignore | done ["visible evidence"]
         </ui_and_text>
         </commands>
@@ -584,3 +612,4 @@ internal object LiveReasoning {
     fun finished(level: String, status: String?, turnComplete: Boolean) =
         if (level == "MINIMAL") turnComplete else status == "IDLE"
 }
+        

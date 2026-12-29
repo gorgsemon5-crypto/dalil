@@ -116,7 +116,8 @@ class Prefs(context: Context) {
     /** Android 13+ hardware AEC pipe for SpeechRecognizer so voice works while videos/TTS play out loud. */
     var nativeAecEnabled: Boolean get() = bool("native_aec_enabled", true); set(v) = put("native_aec_enabled", v)
     /** Speech-to-text: "gemini" (Arabic + English; falls back to Android with no key or no network) | "android". */
-    var sttEngine: String get() = str("stt_engine", "gemini"); set(v) = put("stt_engine", v)
+    // The phone's own recogniser by default: a sentence spoken on a bad connection must not be lost.
+    var sttEngine: String get() = str("stt_engine", "android"); set(v) = put("stt_engine", v)
     var sttModel: String get() = str("stt_model", "gemini-transcribe-live-1"); set(v) = put("stt_model", v)
     /** Silence that ends an utterance, in milliseconds. Used by the Gemini speech-to-text. */
     var pauseMs: Int get() = int("pause_ms", 800); set(v) = put("pause_ms", v.coerceIn(400, 5000))

@@ -208,9 +208,13 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
 
     private fun create() {
         runCatching { recognizer?.destroy() }
-        recognizer = if (onDevice && Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context))
-            SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
-        else SpeechRecognizer.createSpeechRecognizer(context)
+        // Local first: the owner's sentences were being lost on a bad connection, so speech stays on the
+        // phone whenever the phone can do it, and every fallback is written down instead of happening quietly.
+        val local = if (onDevice) LocalSpeech.recognizer(context) else null
+        recognizer = local ?: run {
+            if (onDevice) LocalSpeech.noteFallback("fell back to the network recogniser")
+            SpeechRecognizer.createSpeechRecognizer(context)
+        }
         recognizer!!.setRecognitionListener(recognition)
     }
 
@@ -455,7 +459,8 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
                 SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> {
                     if (onDevice) {
-                        if (Build.VERSION.SDK_INT >= 33) runCatching { recognizer?.triggerModelDownload(intent()) }
+                        LocalSpeech.requestDownload(recognizer, intent())
+                        LocalSpeech.noteFallback("the on-device model for this language is not installed")
                         onDevice = false
                         if (wanted) restart(100, recreate = true)
                     } else if (singleShot) stop() else if (wanted) restart(900, recreate = true)

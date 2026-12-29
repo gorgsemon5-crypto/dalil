@@ -549,9 +549,15 @@ class Agent(private val svc: AgentService) {
         }
 
         // «كل ما محمد يبعت رُد عليه إني مشغول» / «كل يوم ٨ الصبح ابعتلي ملخص»: a standing task.
-        if (prefs.standingTasks) {
-            StandingGoal.parse(trimmed, System.currentTimeMillis())?.let { task ->
-                scope.launch {
+        // Parsed whatever the switch says: a capability that is off must say so, never look like a refusal.
+        StandingGoal.parse(trimmed, System.currentTimeMillis())?.let { task ->
+            if (!prefs.standingTasks) {
+                val line = "أقدر أعملها مهمة دائمة، بس فعّل «مهام دائمة» من إعدادات دليل الأول"
+                svc.overlay.agentText(line, 5000)
+                svc.voice.say(line)
+                return
+            }
+            scope.launch {
                     val yes = confirmWithUser("أخليها مهمة دائمة؟ ${StandingGoal.describe(listOf(task), System.currentTimeMillis())}")
                     if (yes == ConfirmOutcome.APPROVED) {
                         val saved = svc.standingTasks.save(task)
@@ -560,13 +566,18 @@ class Agent(private val svc: AgentService) {
                         svc.voice.say(line)
                     }
                 }
-                return
-            }
+            return
         }
 
         // «كل ما محمد يبعت، رُد عليه: مشغول هكلمك»: a rule, shown with its exact words before it is saved.
-        if (prefs.autoReply) {
-            AutoReplyRules.parse(trimmed)?.let { rule ->
+        AutoReplyRules.parse(trimmed)?.let { rule ->
+            if (!prefs.autoReply && !prefs.standingTasks) {
+                val line = "أقدر أرد تلقائيًا، بس فعّل «رد تلقائي» أو «مهام دائمة» من إعدادات دليل الأول"
+                svc.overlay.agentText(line, 5000)
+                svc.voice.say(line)
+                return
+            }
+            if (prefs.autoReply) {
                 scope.launch {
                     val yes = confirmWithUser(
                         "أرد على «${rule.who}» بـ«${rule.text}» كل مرة تجيله رسالة؟",
@@ -578,8 +589,8 @@ class Agent(private val svc: AgentService) {
                         svc.voice.say(line)
                     }
                 }
-                return
             }
+            return
         }
 
         // «قوللي لما السماعة تفصل»: a watch on the phone's own connect/disconnect broadcast.

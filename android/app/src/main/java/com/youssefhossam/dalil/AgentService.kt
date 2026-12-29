@@ -164,6 +164,10 @@ class AgentService : AccessibilityService(), Voice.Listener {
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         dayTicker.postDelayed(studyTick, STUDY_TICK_MS)
         dayTicker.postDelayed(tasksTick, TASKS_TICK_MS)
+        runCatching {
+            LocalSpeech.probe(this, prefs.language)
+            L.i(TAG, "speech: " + LocalSpeech.line(LocalSpeech.status(), LocalSpeech.lastFallback, prefs.language.startsWith("ar")))
+        }
         if (prefs.deviceWatches) registerDeviceWatches()
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
