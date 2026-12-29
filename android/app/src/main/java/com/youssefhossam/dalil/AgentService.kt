@@ -329,6 +329,20 @@ class AgentService : AccessibilityService(), Voice.Listener {
         if (::overlay.isInitialized) runCatching { overlay.onConfigurationChanged() }
     }
 
+    /**
+     * The one paragraph about today, built from what the phone already told us: messages that look like
+     * they want an answer, and nothing else. Empty string when there is nothing worth saying.
+     */
+    fun dailyBrief(): String {
+        if (!prefs.phoneBrainEnabled) return "Phone Brain is off in Dalil settings"
+        val now = System.currentTimeMillis()
+        val messages = PhoneBrain.recent(20).map {
+            DayMessage(app = it.pkg, who = it.title, text = it.text, at = it.postedAt)
+        }
+        val text = DailyBrief.build(DayInput(messages = messages), now = now)
+        return text.ifBlank { "مفيش حاجة مستاهلة النهاردة" }
+    }
+
     override fun onDestroy() {
         instance = null
         PhoneBrain.onNudge = null

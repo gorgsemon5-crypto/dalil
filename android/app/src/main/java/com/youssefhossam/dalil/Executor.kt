@@ -88,6 +88,7 @@ class Executor(private val svc: AgentService) {
             "Recent notifications:\n" + if (svc.prefs.phoneBrainEnabled) PhoneBrain.formatNotifications(12)
             else "(Phone Brain is off in Dalil settings)",
         )
+        "brief" -> Outcome(true, svc.dailyBrief())
         "read_clip" -> Outcome(
             true,
             "Clipboard:\n" + if (svc.prefs.phoneBrainEnabled) PhoneBrain.readClipboard(svc)
@@ -1059,7 +1060,7 @@ class Executor(private val svc: AgentService) {
             "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps",
             "navigate", "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call",
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
-            "read_notifs", "read_clip", "answer", "ask", "confirm", "done", "note", "look",
+            "read_notifs", "read_clip", "brief", "answer", "ask", "confirm", "done", "note", "look",
             "ignore", "play", "remember", "recall", "forget", "media", "notif_list", "notif_reply", "contact", "where",
         )
 

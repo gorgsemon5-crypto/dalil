@@ -299,7 +299,7 @@ object ModelPrompts {
           type "text" [#N | -> "Field"] | replace "text" [#N | -> "Field"] | type_enter "text" [#N | -> "Field"]
           key clear|backspace|delete|select_all|copy|paste|cut|undo|tab|search|go|next|done|enter
           enter | hide_keyboard | back | home | recents | notifications | quicksettings | screenshot
-          set_clip "text" | read_clip | read_notifs
+          set_clip "text" | read_clip | read_notifs | brief
           point #N "label" | arrow #A #B "label" | box #N "label" | draw color width x1 y1 x2 y2 ... | clear
         - **Tier 3 — Control & dialogue:**
           look | wait MS | answer "text" [#N] | ask "question" | confirm "what" | ignore | done ["visible evidence"]
@@ -371,7 +371,7 @@ object ModelPrompts {
         maps "query" | navigate "place" | yt "query" | playstore "query" | websearch "query"
         whatsapp "phone_or_name" ["msg"] | sms "num" ["body"] | mail "to" ["subj"] ["body"] | call "num"
         volume up|down|mute | timer SECONDS ["label"] | alarm HOUR MIN ["label"] | url "https://..."
-        set_clip "text" | read_clip | read_notifs | wait MS
+        set_clip "text" | read_clip | read_notifs | brief | wait MS
         point #N "label" | arrow #A #B "label" | box #N "label" | clear
         answer "text" [#N] | ask "question" | confirm "what" | ignore | done ["visible evidence"]
 
@@ -428,7 +428,7 @@ object ModelPrompts {
         tap #N|"Label"|X Y | long #N|"Label"|X Y | double #N|"Label"|X Y | drag #A #B|X1 Y1 X2 Y2 | swipe X1 Y1 X2 Y2 [MS] | stroke X1 Y1 X2 Y2 [X3 Y3 ...] | circle CX CY R [RY] | scroll down|up|left|right [#N]
         type "text" [#N | -> "Field"] | replace "text" [#N | -> "Field"] | type_enter "text" [#N | -> "Field"]
         key clear|backspace|delete|select_all|copy|paste|cut|undo|tab|search|go|next|done|enter | enter | hide_keyboard
-        back | home | recents | notifications | quicksettings | screenshot | set_clip "text" | read_clip | read_notifs | look | wait MS
+        back | home | recents | notifications | quicksettings | screenshot | set_clip "text" | read_clip | read_notifs | brief | look | wait MS
         point #N "label" | arrow #A #B "label" | box #N "label" | draw color width x1 y1 x2 y2 ... | clear
         answer "text" [#N] | ask "question" | confirm "what" | ignore | done ["visible evidence"]
 
@@ -499,7 +499,7 @@ object ModelPrompts {
         type "text" [#N | -> "Field"] | replace "text" [#N | -> "Field"] | type_enter "text" [#N | -> "Field"]
         key clear|backspace|delete|select_all|copy|paste|cut|undo|tab|search|go|next|done|enter
         enter | hide_keyboard | back | home | recents | notifications | quicksettings | screenshot
-        set_clip "text" | read_clip | read_notifs | look | wait MS
+        set_clip "text" | read_clip | read_notifs | brief | look | wait MS
         point #N "label" | arrow #A #B "label" | box #N "label" | draw color width x1 y1 x2 y2 ... | clear
         answer "text" [#N] | ask "question" | confirm "what" | ignore | done ["visible evidence"]
         </ui_and_text>
