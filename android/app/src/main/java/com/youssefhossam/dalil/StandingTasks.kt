@@ -116,11 +116,12 @@ object StandingGoal {
                 // from the folded form used for matching (which drops the hamza).
                 var raw = spoken.substringAfter("رد عليه", "").trim()
                 if (raw.startsWith(":")) raw = raw.removePrefix(":").trim()
+                val words = if (AutoReplyRules.filler(raw)) "" else raw.ifBlank { message.second }
                 StandingTask(
                     id = "t$now",
                     goal = spoken.trim(),
                     trigger = "message:${message.first}",
-                    action = "reply:" + raw.ifBlank { message.second },
+                    action = "reply:$words",
                     perDay = 5,
                 )
             }
@@ -144,21 +145,20 @@ object StandingGoal {
 
     /** «كل ما محمد يبعت رُد عليه إني مشغول» → (name, reply words). */
     private fun messageOf(t: String): Pair<String, String>? {
-        val watched = listOf("كل ما", "كل مرة", "لما", "whenever", "every time").any { t.contains(it) }
+        val words = t.split(" ").toSet()
+        val watched = listOf("كل ما", "كل مره", "لما", "whenever", "every time").any { t.contains(it) } ||
+            "لو" in words || "اذا" in words
         if (!watched) return null
         val wantsReply = listOf("رد", "رُد", "قول", "reply", "answer").any { t.contains(it) }
         if (!wantsReply) return null
-        val text = t.substringAfter("رد عليه").ifBlank { t.substringAfter("قول").ifBlank { return null } }
-            .substringAfter(":").trim().ifBlank { return null }
+        val after = t.substringAfter("رد عليه", "").ifBlank { t.substringAfter("قول", "") }
+        val text = if (after.contains(':')) after.substringAfter(':').trim() else after.trim()
+        if (text.isBlank()) return null
         if (text.length > 200) return null
-        val start = listOf("كل ما", "كل مره", "لما", "whenever", "every time")
+        val start = listOf("كل ما", "كل مره", "لما", "لو", "اذا", "whenever", "every time")
             .mapNotNull { k -> t.indexOf(k).takeIf { it >= 0 }?.let { it + k.length } }
             .minOrNull() ?: return null
-        val tail = t.substring(start).trim()
-        val stop = listOf("يبعت", "تبعت", "يكتب", "يكلمك", "تكلمك", "sends", "texts", "calls")
-            .mapNotNull { k -> tail.indexOf(k).takeIf { it >= 0 } }
-            .minOrNull() ?: return null
-        val who = tail.substring(0, stop).trim().trim('،', ',', '.').ifBlank { return null }
+        val who = PersonName.from(t.substring(start)) ?: return null
         return who to text
     }
 

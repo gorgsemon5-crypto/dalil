@@ -58,6 +58,45 @@ class AutoReplyStore(private val file: File) {
     }
 }
 
+/**
+ * «محمد بعت على الواتساب» → «محمد».
+ *
+ * The verb that ends the name comes in either tense, and the app a message arrived on is never part of
+ * who sent it. Getting this wrong is silent: the rule is saved, matches nothing, and never fires.
+ */
+object PersonName {
+
+    /** The verb that ends the name: «يبعت» and «بعت» both do. */
+    private val STOP = listOf(
+        "يبعت", "تبعت", "بعت", "بعتت", "بعته", "بعتلي", "يبعتلي",
+        "يكتب", "كتب", "كتبت", "يكلمك", "تكلمك", "كلمك", "كلمتك",
+        "ترد", "يرد", "راسلك", "يراسلك", "تراسلك",
+        "sends", "texts", "calls", "messaged", "wrote",
+    )
+
+    /** Where it arrived, never who sent it. */
+    private val CHANNELS = listOf(
+        "علي واتساب", "علي واتس", "في الواتساب", "واتساب", "واتس",
+        "تلجرام", "تليجرام", "ماسنجر", "فيسبوك", "انستجرام", "sms",
+    )
+
+    private val CHANNEL_WORDS = setOf(
+        "علي", "على", "في", "من", "on", "via", "whatsapp", "واتساب", "واتس", "تلجرام", "ال",
+    )
+
+    fun from(head: String): String? {
+        var name = head.trim()
+        STOP.mapNotNull { k -> name.indexOf(k).takeIf { it >= 0 } }.minOrNull()?.let { name = name.substring(0, it) }
+        CHANNELS.forEach { c -> name = name.substringBefore(c) }
+        name = name.split(" ").filter { it.isNotBlank() }
+            .dropLastWhile { it in CHANNEL_WORDS }
+            .joinToString(" ")
+            .trim()
+            .trim('،', ',', '.')
+        return name.ifBlank { null }
+    }
+}
+
 object AutoReplyRules {
 
     /**
@@ -70,9 +109,11 @@ object AutoReplyRules {
         if (!trigger) return null
         val wantsReply = listOf("رد", "رُد", "قول", "قولها", "قوليله", "reply", "answer").any { t.contains(it) }
         if (!wantsReply) return null
-        val cut = t.substringAfter(':').ifBlank { t.substringAfter("رد عليه").ifBlank { return null } }
-        val text = cut.trim()
-        if (text.isEmpty() || text.length > 200) return null
+        // substringAfter returns the whole sentence when the delimiter is missing, so ask first.
+        val cut = if (t.contains(':')) t.substringAfter(':') else t.substringAfter("رد عليه", "")
+        if (cut.isBlank()) return null
+        val text = if (filler(cut)) "" else cut.trim()
+        if (text.length > 200) return null
         val who = who(t.substringBefore(':').ifBlank { t.substringBefore("رد") }) ?: return null
         return AutoReplyRule(who, text)
     }
@@ -82,13 +123,13 @@ object AutoReplyRules {
         val start = listOf("كل ما", "كل مره", "لما", "لو", "whenever", "every time")
             .mapNotNull { k -> head.indexOf(k).takeIf { it >= 0 }?.let { it + k.length } }
             .minOrNull() ?: return null
-        val tail = head.substring(start).trim()
-        val stop = listOf("يبعت", "تبعت", "يكلمك", "تكلمك", "يكتب", "ترد", "يرد", "sends", "texts", "calls")
-            .mapNotNull { k -> tail.indexOf(k).takeIf { it >= 0 } }
-            .minOrNull() ?: tail.length
-        val name = tail.substring(0, stop).trim().trim('،', ',', '.')
-        return name.ifBlank { null }
+        return PersonName.from(head.substring(start))
     }
+
+    /** «تلقائي» is how they asked for the behaviour, not the words to send. */
+    fun filler(text: String): Boolean = Words.norm(text).split(" ").all { it in FILLER || it.isBlank() }
+
+    private val FILLER = setOf("تلقايي", "تلقائي", "اوتوماتيك", "auto", "automatically", "لوحده", "بنفسك", "")
 
     /** True when this notification is from the person the rule is about. */
     fun matches(rule: AutoReplyRule, title: String, body: String): Boolean {

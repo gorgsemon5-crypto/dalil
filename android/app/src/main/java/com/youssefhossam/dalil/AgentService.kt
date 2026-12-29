@@ -558,9 +558,16 @@ class AgentService : AccessibilityService(), Voice.Listener {
         if (task != null) {
             val now = System.currentTimeMillis()
             if (!StandingGoal.allowed(task, now)) return
-            if (!autoReplySeen.first(key)) return
+            if (!autoReplySeen.first(once(key, body))) return
             val reply = task.action.removePrefix("reply:")
-            val out = runCatching { NotifReply(this).replyTo(key, reply) }.getOrNull() ?: return
+            if (reply.isBlank()) {
+                if (::ledger.isInitialized) {
+                    ledger.add(LogEntry(now, "task", "${task.goal.take(60)}: no reply words saved", false))
+                }
+                return
+            }
+            val out = runCatching { NotifReply(this).replyTo(key, reply, requireAutoSwitch = false) }
+                .getOrNull() ?: return
             standingTasks.save(StandingGoal.afterRun(task, now))
             if (::ledger.isInitialized) ledger.add(LogEntry(now, "task", "${task.goal.take(60)}: ${out.note.take(70)}", out.ok))
             if (::overlay.isInitialized) overlay.agentText(if (out.ok) "رديت على ${title.take(20)}" else out.note.take(90), 4000)
@@ -569,12 +576,18 @@ class AgentService : AccessibilityService(), Voice.Listener {
         if (!prefs.autoReply) return
         val rule = autoReplies.forSender(title) ?: autoReplies.forSender(body) ?: return
         if (!AutoReplyRules.matches(rule, title, body)) return
-        if (!autoReplySeen.first(key)) return
+        if (!autoReplySeen.first(once(key, body))) return
         val out = runCatching { NotifReply(this).replyTo(key, rule.text) }.getOrNull() ?: return
         val now = System.currentTimeMillis()
         if (::ledger.isInitialized) ledger.add(LogEntry(now, "autoreply", "${rule.who}: ${out.note.take(80)}", out.ok))
         if (::overlay.isInitialized) overlay.agentText(if (out.ok) "رديت على ${rule.who}" else out.note.take(90), 4000)
     }
+
+    /**
+     * One reply per message. WhatsApp keeps a single notification per chat and rewrites it, so the
+     * notification key stays the same across messages; the words are what tell them apart.
+     */
+    private fun once(key: String, body: String): String = key + "|" + Words.norm(body).take(80)
 
     /** The standing task about this place, if there is one. */
     private fun standingTaskForPlace(label: String): StandingTask? {

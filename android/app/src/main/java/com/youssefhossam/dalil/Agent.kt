@@ -581,6 +581,13 @@ class Agent(private val svc: AgentService) {
                 svc.voice.say(line)
                 return
             }
+            if (task.action.startsWith("reply:") && task.action.removePrefix("reply:").isBlank()) {
+                val who = task.trigger.removePrefix("message:")
+                val line = "أرد على «$who» بإيه؟ قولي النص وأنا أحفظ المهمة"
+                svc.overlay.agentText(line, 6000)
+                svc.voice.say(line)
+                return
+            }
             scope.launch {
                     val yes = confirmWithUser("أخليها مهمة دائمة؟ ${StandingGoal.describe(listOf(task), System.currentTimeMillis())}")
                     if (yes == ConfirmOutcome.APPROVED) {
@@ -595,6 +602,13 @@ class Agent(private val svc: AgentService) {
 
         // «كل ما محمد يبعت، رُد عليه: مشغول هكلمك»: a rule, shown with its exact words before it is saved.
         AutoReplyRules.parse(trimmed)?.let { rule ->
+            if (rule.text.isBlank()) {
+                // «رد عليه تلقائي» says how, not what. The words are the user's, so ask for them.
+                val line = "أرد على «${rule.who}» بإيه؟ قولي النص وأنا أحفظها"
+                svc.overlay.agentText(line, 6000)
+                svc.voice.say(line)
+                return
+            }
             if (!prefs.autoReply && !prefs.standingTasks) {
                 val line = "أقدر أرد تلقائيًا، بس فعّل «رد تلقائي» أو «مهام دائمة» من إعدادات دليل الأول"
                 svc.overlay.agentText(line, 5000)

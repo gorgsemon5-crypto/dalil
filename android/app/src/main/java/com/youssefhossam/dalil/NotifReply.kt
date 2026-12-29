@@ -71,8 +71,10 @@ class NotifReply(private val svc: AgentService) {
      * Sends [text] to the notification with this key, with no question asked: the user already approved
      * these exact words when they made the rule. Returns a sentence either way.
      */
-    fun replyTo(key: String, text: String): Outcome {
-        if (!svc.prefs.autoReply) return Outcome(false, "automatic replies are off in Dalil settings")
+    fun replyTo(key: String, text: String, requireAutoSwitch: Boolean = true): Outcome {
+        if (requireAutoSwitch && !svc.prefs.autoReply) {
+            return Outcome(false, "automatic replies are off in Dalil settings")
+        }
         val clean = text.trim()
         if (clean.isEmpty()) return Outcome(false, "a reply needs some words")
         val target = repliable().firstOrNull { it.key == key }
