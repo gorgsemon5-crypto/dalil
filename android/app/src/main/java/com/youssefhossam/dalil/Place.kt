@@ -36,6 +36,13 @@ class Place(private val svc: AgentService) {
     }
 
     private suspend fun fix(): Location? = suspendCancellableCoroutine { cont ->
+        // The permission is checked here as well as by the caller: lint and a real revoke both matter.
+        val fine = svc.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarse = svc.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (!fine && !coarse) {
+            cont.resume(null)
+            return@suspendCancellableCoroutine
+        }
         val lm = svc.getSystemService(LocationManager::class.java)
         if (lm == null) {
             cont.resume(null)
@@ -51,6 +58,7 @@ class Place(private val svc: AgentService) {
             return@suspendCancellableCoroutine
         }
         runCatching {
+            @Suppress("MissingPermission")
             lm.getCurrentLocation(provider, null, svc.mainExecutor) { loc -> cont.resume(loc) }
         }.onFailure { cont.resume(null) }
     }
