@@ -197,6 +197,12 @@ object Instant {
         for (p in listOf("clear", "clear drawings", "امسح الرسم", "شيل الرسم")) put(p, "clear")
     }
     private val repeat = setOf("again", "more", "a little more", "keep going", "كمان", "كمان مره", "زيد", "كمان شوي", "بعد")
+
+    /** The two sites the owner built: opening them is a fixed address, not a search. */
+    private val sites = listOf(
+        listOf("فههمني", "فهمني", "fehhemni") to "https://fehhemni.vercel.app",
+        listOf("ثري ث لاب", "3ث لاب", "٣ث لاب", "3thlab") to "https://3thlab.pages.dev",
+    )
     private val openPrefix = Regex("^(?:open|launch|start|افتح|افتحلي|افتح لي|شغل|شغللي|فوت على|روح على|ادخل على)\\s+(.+)$")
 
     private val leading = Regex("^(?:open|launch|go to|افتح|افتحلي|شغل|فوت على|روح على|ادخل على)\\s+(.+?)\\s+(?:and then|and|then|و بعدين|وبعدين|بعدين|و)\\s+.+$")
@@ -216,8 +222,21 @@ object Instant {
     /** Set while the service runs: the phrases the user taught themselves. */
     @Volatile var userCommands: UserCommands? = null
 
+    /** The address of one of the owner's own sites, when the request is to open it. */
+    fun siteFor(text: String): String? {
+        val t = Words.norm(text)
+        val wantsOpen = listOf("افتح", "فتح", "روح", "open").any { t.contains(it) }
+        if (!wantsOpen) return null
+        for ((names, url) in sites) {
+            if (names.any { t.contains(Words.norm(it)) }) return url
+        }
+        return null
+    }
+
     /** Returns command lines, or null when the request needs the model. */
     fun match(text: String, lastScroll: String?, apps: Apps): List<String>? {
+        // «افتح فهّمني» / «افتح ٣ث لاب»: the owner's own sites, by address.
+        siteFor(text)?.let { url -> return listOf("url " + Observation.quote(url)) }
         // A phrase the user taught comes first: it is their own word, and it runs a fixed command line.
         UserCommands.parse(text)?.let { taught ->
             val saved = userCommands?.save(taught) == true
