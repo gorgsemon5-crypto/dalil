@@ -504,4 +504,6 @@
     <string name="hint_place_triggers">When it is on, «سجّل المكان ده اسمه البيت» remembers where you are, and «لما أوصل البيت شغّل الكشاف» runs that action when you get there — once a day at most.</string>
     <string name="switch_smart_watch">Watch for something: tell me when</string>
     <string name="hint_smart_watch">When it is on, «قوللي لما محمد يبعت» waits for that notification and tells you once. A watch with no stated end stops after a day.</string>
+    <string name="switch_result_notify">Tell me when a task finishes</string>
+    <string name="hint_result_notify">When it is on, a task that finishes while the screen is off also arrives as a notification, so the result is not lost.</string>
 </resources>

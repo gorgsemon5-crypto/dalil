@@ -378,6 +378,23 @@ class AgentService : AccessibilityService(), Voice.Listener {
     lateinit var smartWatches: SmartWatches
 
     /** «قوللي لما محمد يبعت»: one notification, one line, and the watch is spent. */
+    /**
+     * The result of a finished task, posted when the user is not looking at the screen.
+     * Called from the agent when a task ends with something to say.
+     */
+    fun reportIfAway(text: String) {
+        if (!::prefs.isInitialized || !prefs.resultNotify) return
+        if (text.isBlank()) return
+        val km = getSystemService(android.app.KeyguardManager::class.java)
+        val locked = km?.isKeyguardLocked == true
+        val power = getSystemService(android.os.PowerManager::class.java)
+        val screenOn = power?.isInteractive != false
+        val inFront = !locked && screenOn
+        if (!ResultNotifier.shouldNotify(screenOn && !locked, inFront)) return
+        ResultNotifier.show(this, "دليل", text)
+        if (::ledger.isInitialized) ledger.add(LogEntry(System.currentTimeMillis(), "notify", text.take(120), true))
+    }
+
     private fun checkWatch(pkg: String, title: String, body: String) {
         if (!::prefs.isInitialized || !prefs.smartWatch) return
         val now = System.currentTimeMillis()

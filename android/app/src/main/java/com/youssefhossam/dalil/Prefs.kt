@@ -158,6 +158,9 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: turning a spoken name into a number. */
     var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
 
+    /** Off until the user turns it on: a notification when a task finishes while the screen is off. */
+    var resultNotify: Boolean get() = bool("result_notify", false); set(v) = put("result_notify", v)
+
     /** Off until the user turns it on: «لما أوصل البيت…» — a place, a condition, an action. */
     var placeTriggers: Boolean get() = bool("place_triggers", false); set(v) = put("place_triggers", v)
 

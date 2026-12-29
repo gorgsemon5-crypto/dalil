@@ -504,4 +504,6 @@
     <string name="hint_place_triggers">لما يكون مفتوح، «سجّل المكان ده اسمه البيت» بيحفظ مكانك، و«لما أوصل البيت شغّل الكشاف» بينفّذ الأمر ده لما توصل — مرة واحدة في اليوم بالكتير.</string>
     <string name="switch_smart_watch">راقب حاجة: قوللي لما</string>
     <string name="hint_smart_watch">لما يكون مفتوح، «قوللي لما محمد يبعت» بيستنى الإشعار ده ويقولك مرة واحدة. والمراقبة اللي من غير مدة بتقف بعد يوم.</string>
+    <string name="switch_result_notify">قوللي لما المهمة تخلص</string>
+    <string name="hint_result_notify">لما يكون مفتوح، المهمة اللي تخلص والشاشة مقفولة بتوصلك كإشعار كمان، فالنتيجة مش بتضيع.</string>
 </resources>

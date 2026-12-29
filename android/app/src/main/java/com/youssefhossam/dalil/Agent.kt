@@ -1260,6 +1260,8 @@ class Agent(private val svc: AgentService) {
                 task.lastAgentMessage = s
                 svc.overlay.showAnswer(s, anchorBounds = anchorBounds, onFollowUp = { sendFollowUp(it) })
                 svc.voice.say(s)
+                // If the user is not looking at the screen, the answer also lands as a notification.
+                runCatching { svc.reportIfAway(s) }
                 task.log += "answered"
                 return null
             }
