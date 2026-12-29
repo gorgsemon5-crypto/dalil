@@ -489,6 +489,11 @@ class Agent(private val svc: AgentService) {
     }
 
     fun stopTask(spoken: Boolean) {
+        // A stop is worth remembering: the next attempt at the same request reads this reason.
+        runCatching {
+            val last = current?.log?.lastOrNull { it.isNotBlank() }
+            if (last != null) svc.ledger.add(LogEntry(System.currentTimeMillis(), "task", last, false))
+        }
         val wasBusy = busy || reply != null
         clearQueue()
         taskRunning = false
@@ -833,7 +838,11 @@ class Agent(private val svc: AgentService) {
         }
         taskJob?.cancel()
         planner = p
-        val task = Task(UUID.randomUUID().toString(), text)
+        // Off by default: the same request that stopped before is told why, and asked for another way.
+        val lesson = if (prefs.learnFromMistakes) {
+            RetryAdvice.prompt(svc.ledger.recentFailures(8), text)
+        } else ""
+        val task = Task(UUID.randomUUID().toString(), if (lesson.isBlank()) text else "$text\n\n$lesson")
         current = task
         taskRunning = true
         log("task ${task.id.take(8)} via ${p.name}: $text")

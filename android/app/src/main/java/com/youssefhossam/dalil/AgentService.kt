@@ -350,7 +350,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         return text.ifBlank { "مفيش حاجة مستاهلة النهاردة" }
     }
 
-    private lateinit var ledger: ActionLog
+    lateinit var ledger: ActionLog
     private val dayTicker = android.os.Handler(android.os.Looper.getMainLooper())
 
     /** Every half hour while the service runs: is the morning, night or weekly line due? */

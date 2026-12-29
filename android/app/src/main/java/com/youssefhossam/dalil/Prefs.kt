@@ -158,6 +158,9 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: turning a spoken name into a number. */
     var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
 
+    /** Off until the user turns it on: a failed request is told why, and asked to try another way. */
+    var learnFromMistakes: Boolean get() = bool("learn_from_mistakes", false); set(v) = put("learn_from_mistakes", v)
+
     /** Off until the user turns it on: a morning line and a night line, once each per day. */
     var dayRoutines: Boolean get() = bool("day_routines", false); set(v) = put("day_routines", v)
 
