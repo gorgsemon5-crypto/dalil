@@ -90,7 +90,7 @@ class CameraService : Service() {
             Notification.Builder(this)
         }.setContentTitle(getString(R.string.camera_notice_title))
             .setContentText(getString(R.string.camera_notice_text))
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .build()
         startForeground(NOTIFICATION_ID, notification)
     }

@@ -41,7 +41,7 @@ object ResultNotifier {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val notification = Notification.Builder(context, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_chat)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setContentTitle(title.take(60))
             .setContentText(text.take(160))
             .setStyle(Notification.BigTextStyle().bigText(text.take(400)))

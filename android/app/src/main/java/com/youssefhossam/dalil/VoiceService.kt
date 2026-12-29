@@ -35,7 +35,7 @@ class VoiceService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val end = PendingIntent.getService(this, 1, Intent(this, VoiceService::class.java).setAction(ACTION_END), PendingIntent.FLAG_IMMUTABLE)
         val notification = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification_plane)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setContentTitle(res.getString(R.string.notif_listening_title))
             .setContentText(res.getString(R.string.notif_listening_text))
             .setContentIntent(open)
