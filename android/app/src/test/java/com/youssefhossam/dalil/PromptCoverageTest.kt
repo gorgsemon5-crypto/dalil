@@ -18,6 +18,7 @@ class PromptCoverageTest {
     private val capabilityVerbs = listOf(
         "where", "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task",
         "media", "notif_list", "notif_reply", "contact", "torch", "brief", "read_notifs",
+        "remember", "recall", "forget",
     )
 
     @Test fun everyCapabilityVerbIsInEveryPrompt() {

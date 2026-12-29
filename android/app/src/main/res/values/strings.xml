@@ -481,6 +481,16 @@
     <string name="toast_memory_cleared">Memory cleared</string>
     <string name="cap_device_watches">Tell me when a device connects or drops</string>
     <string name="hint_device_watches">«قوللي لما السماعة تفصل» - the phone already announces every connect and disconnect, so this follows the phone signal, not a guess. One watch, said once, and it stops after it fires.</string>
+    <string name="cap_camera">Take a photo</string>
+    <string name="hint_camera">«صوّر» takes one picture with the phone in your pocket. Android requires a visible notification while the camera runs, so you will see one for a second; it closes by itself.</string>
+    <string name="camera_channel">Camera</string>
+    <string name="camera_notice_title">Dalil is taking a photo</string>
+    <string name="camera_notice_text">One picture, then the camera closes.</string>
+    <string name="wipe_row">Erase everything Dalil knows about me</string>
+    <string name="wipe_title">Erase everything?</string>
+    <string name="wipe_message">Dalil will forget what it learned about your phone, the screens it remembered, how you write, your routines, your standing tasks, the promises it is watching and the log of what it did. Your own apps and files are not touched.</string>
+    <string name="wipe_yes">Erase</string>
+    <string name="wipe_done_fmt">Erased %1$d things</string>
     <string name="gate_message">Ask before sending a message</string>
     <string name="gate_delete">Ask before deleting</string>
     <string name="gate_call">Ask before calling</string>

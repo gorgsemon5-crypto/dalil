@@ -546,7 +546,9 @@ class AgentService : AccessibilityService(), Voice.Listener {
      * published, and only while the switch is on.
      */
     private fun checkAutoReply(key: String, pkg: String, title: String, body: String) {
-        if (!::prefs.isInitialized || !prefs.autoReply) return
+        if (!::prefs.isInitialized) return
+        // Two capabilities share this hook: a standing task answers even when only that switch is on.
+        if (!prefs.autoReply && !prefs.standingTasks) return
         if (studying()) return
         if (pkg == packageName) return
         // A standing task about this person answers first: it is the promise the user made.
@@ -562,6 +564,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
             if (::overlay.isInitialized) overlay.agentText(if (out.ok) "رديت على ${title.take(20)}" else out.note.take(90), 4000)
             return
         }
+        if (!prefs.autoReply) return
         val rule = autoReplies.forSender(title) ?: autoReplies.forSender(body) ?: return
         if (!AutoReplyRules.matches(rule, title, body)) return
         if (!autoReplySeen.first(key)) return

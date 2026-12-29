@@ -146,6 +146,11 @@ class WiringTest {
         assertTrue(!ScreenWake.ready(interactive = true, locked = true))
     }
 
+    @Test fun aFactSaidOutLoudIsKeptWithoutTheModel() {
+        assertEquals("أختي اسمها نور", LongMemory.saidFact("افتكر إن أختي اسمها نور"))
+        assertNull(LongMemory.saidFact("افتح واتساب"))
+    }
+
     // ---- the model has to be told the verbs exist, or it never emits them ----
 
     @Test fun thePromptTellsTheModelTheNewVerbs() {

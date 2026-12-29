@@ -125,6 +125,7 @@ class Executor(private val svc: AgentService) {
                 else Outcome(true, "stopped: ${stopped.goal.take(80)}")
             }
         }
+        "photo" -> photo()
         "wake" -> ScreenWake(svc).on()
         "lock" -> ScreenWake(svc).off()
         "audio" -> Devices(svc).route(cmd.word ?: cmd.text ?: "")
@@ -772,6 +773,30 @@ class Executor(private val svc: AgentService) {
 
     /** Direct WhatsApp chat by number (wa.me draft) or by contact name (open WhatsApp + search + draft without sending). */
     /**
+     * «صوّر»: one picture from the phone's own camera, through a visible foreground service — Android does
+     * not allow a background camera without one, and this says so instead of failing quietly.
+     */
+    private suspend fun photo(): Outcome {
+        if (!svc.prefs.cameraCapture) return Outcome(false, Failure.say(Failure.Why.SETTING_OFF, "camera capture"))
+        if (svc.checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return Outcome(false, Failure.say(Failure.Why.PERMISSION, "camera"))
+        }
+        CameraCapture.clear()
+        val started = runCatching {
+            svc.startForegroundService(android.content.Intent(svc, CameraService::class.java))
+            true
+        }.getOrDefault(false)
+        if (!started) return Outcome(false, Failure.say(Failure.Why.UNSUPPORTED, "the camera service did not start"))
+        val until = System.currentTimeMillis() + 8_000L
+        while (System.currentTimeMillis() < until) {
+            CameraCapture.lastPath?.let { return Outcome(true, "photo saved: $it") }
+            CameraCapture.lastError?.let { return Outcome(false, Failure.say(Failure.Why.NOT_READY, it)) }
+            kotlinx.coroutines.delay(120)
+        }
+        return Outcome(false, Failure.say(Failure.Why.NOT_READY, "the camera did not answer in time"))
+    }
+
+    /**
      * «كلم ماما» / «ابعت لمحمد»: a spoken name becomes the number the phone already has. When the phone
      * cannot say which person was meant, the answer names the candidates instead of dialling one.
      */
@@ -1108,7 +1133,7 @@ class Executor(private val svc: AgentService) {
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
             "read_notifs", "read_clip", "brief", "torch", "answer", "ask", "confirm", "done", "note", "look",
             "ignore", "play", "remember", "recall", "forget", "media", "notif_list", "notif_reply", "contact", "where",
-            "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task",
+            "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task", "photo",
         )
 
         /** Verbs the live command loops answer before a line ever reaches the executor. */

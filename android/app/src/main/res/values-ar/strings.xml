@@ -481,6 +481,16 @@
     <string name="toast_memory_cleared">الذاكرة اتمسحت</string>
     <string name="cap_device_watches">قوللي لما جهاز يتوصل أو يفصل</string>
     <string name="hint_device_watches">«قوللي لما السماعة تفصل» - الموبايل بيعلن كل وصل وفصل بنفسه، فالوعد ده على إشارة الموبايل مش تخمين. وعد واحد، بيتقال مرة، وبيقف بعدها.</string>
+    <string name="cap_camera">صوّر</string>
+    <string name="hint_camera">«صوّر» بياخد صورة واحدة والموبايل في جيبك. أندرويد بيلزم إشعار ظاهر وقت ما الكاميرا شغالة، فهتلاقي إشعار لثانية؛ وبعدها بتقفل لوحدها.</string>
+    <string name="camera_channel">الكاميرا</string>
+    <string name="camera_notice_title">دليل بيصوّر</string>
+    <string name="camera_notice_text">صورة واحدة والكاميرا تقفل.</string>
+    <string name="wipe_row">امسح كل حاجة دليل يعرفها عني</string>
+    <string name="wipe_title">أمسح كل حاجة؟</string>
+    <string name="wipe_message">دليل هينسى اللي اتعلمه عن موبايلك، والشاشات اللي فاكرها، وطريقتك في الكتابة، والروتينات، والمهام الدائمة، والوعود اللي بيراقبها، وسجل اللي عملها. تطبيقاتك وملفاتك مش هتتلمس.</string>
+    <string name="wipe_yes">امسح</string>
+    <string name="wipe_done_fmt">اتمسح %1$d حاجة</string>
     <string name="gate_message">اسألني قبل ما تبعت رسالة</string>
     <string name="gate_delete">اسألني قبل أي حذف</string>
     <string name="gate_call">اسألني قبل أي اتصال</string>

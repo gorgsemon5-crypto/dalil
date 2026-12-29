@@ -73,6 +73,25 @@ class LongMemory(private val file: File) {
     }
 
     companion object {
+            private val said = Regex(
+                "^(?:افتكر|افتكرى|خد بالك|خليك فاكر|remember|note that)\\s+(?:ان|إن|that)?\\s*(.{3,140})$",
+            )
+
+            /**
+             * «افتكر إن أختي اسمها نور»: a fact the user says about themselves, kept without a model call.
+             * This is the path that makes memory work on a phone with no network at all.
+             */
+            fun saidFact(spoken: String): String? {
+                val t = Words.norm(spoken).trim()
+                val m = said.matchEntire(t) ?: return null
+                val fact = m.groupValues[1].trim()
+                if (fact.isEmpty()) return null
+                // Words.norm folds one character for one, so the same length at the end of the raw sentence
+                // is the user's own spelling: «أختي» keeps its hamza instead of being stored as «اختي».
+                val raw = spoken.trim().takeLast(fact.length)
+                return raw.ifBlank { fact }
+            }
+    
         /** Enough for a person's life without the file, or the prompt, ever growing without a ceiling. */
         const val MAX_FACTS = 60
         const val MAX_FACT_CHARS = 200

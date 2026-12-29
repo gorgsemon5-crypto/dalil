@@ -68,8 +68,8 @@ object LocalSpeech {
             if (arabic) "مفيش سمع محلي على الجهاز ده، فالسمع بيحصل على السحاب. لو النت وحش، الأمر ممكن يضيع."
             else "no on-device speech on this phone, so speech goes to the cloud; a poor connection can lose a sentence."
         !status.checked ->
-            if (arabic) "السمع المحلي متاح — بجيب اللغات المثبتة."
-            else "on-device speech is available; checking which languages are installed."
+            if (arabic) "السمع المحلي متاح على الجهاز ده (اللغة بتتأكد أول استخدام)."
+            else "on-device speech is available on this phone (the language is confirmed on first use)."
         status.installed.any { it.startsWith("ar", true) } -> {
             val used = fallback?.let { if (arabic) " · آخر مرة رجع للسحاب: $it" else " · last fallback: $it" }.orEmpty()
             if (arabic) "السمع محلي بالعربي ✓$used" else "speech is local, Arabic ✓$used"

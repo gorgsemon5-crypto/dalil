@@ -410,8 +410,13 @@ class Agent(private val svc: AgentService) {
             if (handleQuickCommand(qc)) return
         }
 
-        // If a Live session (Skydive / Gemini Live / OpenAI Realtime) is running and user typed a request, route straight into it.
-        if (liveClient != null && (prefs.provider == "skydive" || prefs.provider == "gemini_live" || prefs.provider == "openai_realtime")) {
+        // A fact or a standing task is handled here and now, even while a Live session runs: the model must
+        // never answer "saved" for something only this code can actually save.
+        val localFirst = LongMemory.saidFact(trimmed) != null ||
+            StandingGoal.parse(trimmed, System.currentTimeMillis()) != null
+        if (!localFirst && liveClient != null &&
+            (prefs.provider == "skydive" || prefs.provider == "gemini_live" || prefs.provider == "openai_realtime")
+        ) {
             liveClient?.sendText(trimmed)
             return
         }
@@ -423,6 +428,21 @@ class Agent(private val svc: AgentService) {
         LocalTools.answer(svc, trimmed)?.let { ans ->
             log("local tool answered in 0ms: $ans")
             showLocalAnswer(ans)
+            return
+        }
+
+        // 1a. «افتكر إن…»: a fact about the user, kept on the phone with no model and no network.
+        LongMemory.saidFact(trimmed)?.let { fact ->
+            if (!prefs.longMemory) {
+                val line = "أقدر أحفظها، بس فعّل «الذاكرة الطويلة» من إعدادات دليل الأول"
+                svc.overlay.agentText(line, 4500)
+                svc.voice.say(line)
+                return
+            }
+            val kept = LongMemory.of(svc).remember(fact)
+            val line = if (kept) "حفظتها: $fact" else "فاكرها أصلاً"
+            svc.overlay.agentText(line, 4000)
+            svc.voice.say(line)
             return
         }
 

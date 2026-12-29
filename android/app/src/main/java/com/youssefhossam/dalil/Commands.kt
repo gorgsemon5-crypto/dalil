@@ -108,7 +108,7 @@ object Grammar {
     private val bare = setOf(
         "enter", "hide_keyboard", "back", "home", "recents", "notifications", "quicksettings", "screenshot",
         "clear", "look", "ignore", "read_notifs", "read_clip", "device_info", "recall", "notif_list", "where",
-        "devices", "wake", "lock", "tasks",
+        "devices", "wake", "lock", "tasks", "photo",
         "brief", "torch"
     )
     private val stringVerbs = setOf(
@@ -162,7 +162,7 @@ object Grammar {
         "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps", "navigate",
         "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call", "set_clip", "volume", "timer",
         "alarm", "url", "scroll", "scroll_until", "wait_for", "point", "arrow", "box", "play", "media",
-        "notif_list", "notif_reply", "contact", "where", "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task",
+        "notif_list", "notif_reply", "contact", "where", "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task", "photo",
     )
 
     private fun hasProseConnector(tokens: List<Token>): Boolean =

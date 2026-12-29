@@ -460,7 +460,11 @@ class MainActivity : Activity() {
             prefs.longMemory = it
         })
         memoryCard.addView(mutedText(getString(R.string.hint_long_memory)), lp(bottom = 8))
-        val remembered = LongMemory.of(this).all().size
+        // The number is everything Dalil keeps, not only the facts: screens it remembered and standing
+        // tasks are the same promise, and a row that says 0 while three things are stored is a lie.
+        val remembered = LongMemory.of(this).all().size +
+            runCatching { VisualMemory.of(this).all().size }.getOrDefault(0) +
+            runCatching { StandingTaskStore.of(this).all().size }.getOrDefault(0)
         memoryCard.addView(setupLink(getString(R.string.btn_forget_memory, remembered)) {
             LongMemory.of(this).clear()
             Toast.makeText(this, R.string.toast_memory_cleared, Toast.LENGTH_SHORT).show()
@@ -550,10 +554,20 @@ class MainActivity : Activity() {
             if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         })
         capCard.addView(mutedText(getString(R.string.hint_standing_tasks)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_camera), prefs.cameraCapture) { on ->
+            prefs.cameraCapture = on
+            if (on && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA)
+            }
+        })
+        capCard.addView(mutedText(getString(R.string.hint_camera)), lp(bottom = 8))
         LocalSpeech.probe(this, prefs.language)
         val speechStatus = mutedText(LocalSpeech.line(LocalSpeech.status(), LocalSpeech.lastFallback, prefs.language.startsWith("ar")))
         speechStatus.setOnClickListener { LocalSpeech.probe(this, prefs.language); refresh() }
         capCard.addView(speechStatus, lp(bottom = 8))
+        capCard.addView(mutedText(getString(R.string.wipe_row)).apply {
+            setOnClickListener { wipeEverything() }
+        }, lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.gate_message), prefs.confirmMessage) { prefs.confirmMessage = it })
         capCard.addView(switchRow(getString(R.string.gate_delete), prefs.confirmDelete) { prefs.confirmDelete = it })
         capCard.addView(switchRow(getString(R.string.gate_money), prefs.confirmMoney) { prefs.confirmMoney = it })
@@ -2709,6 +2723,21 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(if (enabled) accentGreen else accentBlueDeep)
         })
+    }
+
+    /** «امسح كل حاجة»: one confirmation, then Dalil forgets everything it wrote about the user. */
+    private fun wipeEverything() {
+        AlertDialog.Builder(this, dialogTheme)
+            .setTitle(R.string.wipe_title)
+            .setMessage(R.string.wipe_message)
+            .setPositiveButton(R.string.wipe_yes) { _, _ ->
+                val removed = Wipe.all(this)
+                AgentService.instance?.applySettings()
+                refresh()
+                Toast.makeText(this, getString(R.string.wipe_done_fmt, removed), Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun switchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) = LinearLayout(this).apply {
