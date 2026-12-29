@@ -515,6 +515,10 @@ class MainActivity : Activity() {
         capCard.addView(mutedText(getString(R.string.hint_reply)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { prefs.mediaKeys = it })
         capCard.addView(mutedText(getString(R.string.hint_media)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.switch_screen_explain), prefs.screenExplain) {
+            prefs.screenExplain = it
+        })
+        capCard.addView(mutedText(getString(R.string.hint_screen_explain)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.switch_day_routines), prefs.dayRoutines) {
             prefs.dayRoutines = it
         })

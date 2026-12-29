@@ -498,4 +498,6 @@
     <string name="perm_calendar">Calendar (read only)</string>
     <string name="switch_day_routines">A short line in the morning about today, and one at night about what got done — once each, and only when you turn this on.</string>
     <string name="switch_weekly_report">One short report a week: what got done, what kept stopping, and the routine you use most.</string>
+    <string name="switch_screen_explain">Explain or translate what is on screen</string>
+    <string name="hint_screen_explain">When it is on, «اشرح ده» and «ترجم ده» read the screen as text instead of sending a picture, which is cheaper and faster.</string>
 </resources>

@@ -498,4 +498,6 @@
     <string name="perm_calendar">التقويم (قراية بس)</string>
     <string name="switch_day_routines">سطر قصير الصبح عن النهاردة، وسطر بالليل عن اللي خلص — مرة واحدة لكل واحد، وبس لما تفتح ده.</string>
     <string name="switch_weekly_report">تقرير قصير كل أسبوع: اللي خلص، واللي كان بيقف، وأكتر روتين بتستخدمه.</string>
+    <string name="switch_screen_explain">اشرح أو ترجم اللي على الشاشة</string>
+    <string name="hint_screen_explain">لما يكون مفتوح، «اشرح ده» و«ترجم ده» بيقروا الشاشة كنص بدل ما يبعتوا صورة، وده أرخص وأسرع.</string>
 </resources>

@@ -158,6 +158,9 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: turning a spoken name into a number. */
     var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
 
+    /** Off until the user turns it on: «اشرح ده» / «ترجم ده» reading the screen as text, not as an image. */
+    var screenExplain: Boolean get() = bool("screen_explain", false); set(v) = put("screen_explain", v)
+
     /** Off until the user turns it on: a failed request is told why, and asked to try another way. */
     var learnFromMistakes: Boolean get() = bool("learn_from_mistakes", false); set(v) = put("learn_from_mistakes", v)
 

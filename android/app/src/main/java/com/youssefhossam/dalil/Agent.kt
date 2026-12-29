@@ -313,6 +313,17 @@ class Agent(private val svc: AgentService) {
     fun onHiddenFromShare() { liveClient?.onHiddenFromShare() }
 
     /** Main entry point for spoken, typed, assistant, widget, and text-selection requests. */
+    /** One look at the screen, in the small comparable form the pure helpers take. */
+    private fun snapOf(o: Observation): Snap = Snap(
+        o.pkg,
+        o.elements.map {
+            SnapItem(
+                it.label.ifBlank { it.value }, it.value, it.viewId, it.role,
+                it.bounds.left.toString() + "," + it.bounds.top.toString(), it.editable,
+            )
+        },
+    )
+
     fun handle(text: String) {
         if (!svc.sessionOn) return
         userArabic = when (prefs.languageMode) {
@@ -331,17 +342,7 @@ class Agent(private val svc: AgentService) {
         // «ده» / «اللي فوق» / «التاني»: point at what is already on the screen instead of naming it.
         if (trimmed.split(' ').size <= 4) {
             val obs0 = runCatching { svc.screen.tree() }.getOrNull()
-            val snap0 = obs0?.let { o ->
-                Snap(
-                    o.pkg,
-                    o.elements.map {
-                        SnapItem(
-                            it.label.ifBlank { it.value }, it.value, it.viewId, it.role,
-                            it.bounds.left.toString() + "," + it.bounds.top.toString(), it.editable,
-                        )
-                    },
-                )
-            }
+            val snap0 = obs0?.let { snapOf(it) }
             val target = snap0?.let { Deixis.resolve(trimmed, it) }
             if (snap0 != null && obs0 != null && target != null) {
                 val el = obs0.elements.getOrNull(snap0.items.indexOf(target))
@@ -398,6 +399,17 @@ class Agent(private val svc: AgentService) {
             svc.memory.matchMacro(trimmed)?.let { macro ->
                 runMacro(macro, trimmed)
                 conversation.record(ConversationTurn(trimmed, "", "replayed the saved routine \"${macro.name}\""))
+                return
+            }
+        }
+
+        // «اشرح ده» / «ترجم ده»: the words on the screen, as text, instead of paying for the whole image.
+        if (prefs.screenExplain && ScreenText.isScreenRequest(trimmed)) {
+            val obs = runCatching { svc.screen.tree() }.getOrNull()
+            val digest = obs?.let { ScreenText.digest(snapOf(it)) }.orEmpty()
+            if (digest.isNotBlank()) {
+                val prompt = ScreenText.prompt(ScreenText.mode(trimmed), userArabic) + "\n\n" + digest
+                startTask(prompt, null)
                 return
             }
         }
