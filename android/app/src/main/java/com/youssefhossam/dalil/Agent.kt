@@ -793,7 +793,7 @@ class Agent(private val svc: AgentService) {
         reply?.cancel(); reply = null
         taskJob?.cancel(CancellationException("stop"))
         liveClient?.stopPlayback()
-        svc.voice.quiet()
+        svc.voice.quiet(if (spoken) "the user stopped it by voice" else "the task was stopped")
         svc.overlay.hideConfirm()
         svc.overlay.clearMarks()
         if (prefs.micMode == "wake" && svc.sessionOn) {
@@ -904,7 +904,7 @@ class Agent(private val svc: AgentService) {
         reply?.cancel(); reply = null
         taskJob?.cancel(CancellationException("pause"))
         liveClient?.stopPlayback()
-        svc.voice.quiet()
+        svc.voice.quiet("the task was paused")
         svc.overlay.hideConfirm()
         svc.overlay.agentText(uiRes.getString(R.string.quick_paused_say_continue), 3500)
         svc.overlay.state(restState())

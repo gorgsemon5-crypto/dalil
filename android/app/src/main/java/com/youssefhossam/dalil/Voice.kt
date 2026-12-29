@@ -97,7 +97,7 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
             pttHeld = true
             main.removeCallbacks(sleepTimer)
             cancelPendingRestart()
-            tts.stop()
+            tts.stop("push-to-talk took the microphone")
             wanted = true
             singleShot = true
             inFollowUp = false
@@ -204,7 +204,8 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         }
     }
 
-    fun quiet() { onMain { tts.stop() } }
+    /** Silences the voice now. [reason] is what the log says when a reply was cut in the middle. */
+    fun quiet(reason: String = "asked to be quiet") { onMain { tts.stop(reason) } }
 
     private fun create() {
         runCatching { recognizer?.destroy() }

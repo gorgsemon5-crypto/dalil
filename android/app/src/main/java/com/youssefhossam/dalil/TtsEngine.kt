@@ -3,7 +3,9 @@ package com.youssefhossam.dalil
 import android.content.Context
 import android.os.SystemClock
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
@@ -43,6 +45,47 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         private set
     private var onDone: (() -> Unit)? = null
 
+    private val audio by lazy { context.getSystemService(AudioManager::class.java) }
+    private var focusRequest: AudioFocusRequest? = null
+
+    /**
+     * Speech holds audio focus for as long as it lasts. Losing it to a call or another app is the main
+     * reason a reply gets cut in the middle, so the cut is logged with its reason instead of just happening.
+     */
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                L.w(TAG, "audio focus lost (change=$change) while speaking=$speaking; the voice stops here")
+                stop()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK ->
+                L.i(TAG, "another app asked to duck; Dalil keeps speaking at full volume")
+        }
+    }
+
+    private fun takeFocus(): Boolean = runCatching {
+        if (focusRequest != null) return@runCatching true
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+            .setWillPauseWhenDucked(false)
+            .setOnAudioFocusChangeListener(focusListener, main)
+            .build()
+        val granted = audio?.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (granted) focusRequest = request else L.w(TAG, "audio focus refused; speaking anyway")
+        granted
+    }.getOrDefault(false)
+
+    private fun dropFocus() {
+        runCatching { focusRequest?.let { audio?.abandonAudioFocusRequest(it) } }
+        focusRequest = null
+    }
+
     init { initSystemTts() }
 
     fun initSystemTts() {
@@ -76,6 +119,7 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         }
         main.post {
             stop()
+            takeFocus()
             speaking = true
             onDone = after
             speakSystem(text)
@@ -89,6 +133,7 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
             return
         }
         stop()
+        takeFocus()
         speaking = true
         onDone = after
         val useGemini = (mode == "gemini_tts" || (force && prefs.geminiKey != null)) && !prefs.geminiKey.isNullOrBlank()
@@ -102,7 +147,9 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         }
     }
 
-    fun stop() {
+    fun stop(reason: String = "stopped") {
+        if (speaking) L.i(TAG, "speech cut: $reason")
+        dropFocus()
         playJob?.cancel(); playJob = null
         runCatching { activeTrack?.stop(); activeTrack?.release() }; activeTrack = null
         runCatching { sysTts?.stop() }
@@ -120,6 +167,7 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         main.post {
             if (!speaking) return@post
             speaking = false
+            dropFocus()
             val cb = onDone; onDone = null
             cb?.invoke()
         }
