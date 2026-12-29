@@ -479,6 +479,10 @@
     <string name="hint_long_memory">When it is on, Dalil keeps the few facts you tell it about yourself — your name, your work, what you like — so you never repeat them. Off means nothing is kept after a session ends.</string>
     <string name="btn_forget_memory">Forget everything stored (%1$d)</string>
     <string name="toast_memory_cleared">Memory cleared</string>
+    <string name="cap_device_watches">Tell me when a device connects or drops</string>
+    <string name="hint_device_watches">«قوللي لما السماعة تفصل» - the phone already announces every connect and disconnect, so this follows the phone signal, not a guess. One watch, said once, and it stops after it fires.</string>
+    <string name="cap_devices">See and switch what is connected</string>
+    <string name="hint_devices">Says what is attached (headset, speaker, Wi-Fi) and moves the sound between the phone and the headset. Reading Bluetooth needs the nearby-devices permission. Connecting or dropping a headset is not something Android lets an app do, so that one opens the Bluetooth panel.</string>
     <string name="cap_media">Control what is playing</string>
     <string name="hint_media">Play, pause, next and previous on any app, through the notification access you already gave. It reads nothing else.</string>
     <string name="cap_reply">Reply to notifications</string>

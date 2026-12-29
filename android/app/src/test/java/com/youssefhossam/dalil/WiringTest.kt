@@ -120,11 +120,21 @@ class WiringTest {
         assertNotNull(Grammar.parse(english.line))
     }
 
+    @Test fun devicesAndAudioHaveVerbs() {
+        assertEquals("devices", verbOf("devices"))
+        assertEquals("audio", verbOf("audio out"))
+        assertEquals("audio", verbOf("audio headset"))
+        assertEquals("bluetooth", verbOf("bluetooth connect"))
+        assertTrue("devices", "devices" in Executor.VERBS)
+        assertTrue("audio", "audio" in Executor.VERBS)
+        assertTrue("bluetooth", "bluetooth" in Executor.VERBS)
+    }
+
     // ---- the model has to be told the verbs exist, or it never emits them ----
 
     @Test fun thePromptTellsTheModelTheNewVerbs() {
         val prompt = ModelPrompts.RUN_COMMANDS_DESC
-        for (verb in listOf("where", "notif_list", "notif_reply", "contact", "media")) {
+        for (verb in listOf("where", "notif_list", "notif_reply", "contact", "media", "devices", "audio", "bluetooth")) {
             assertTrue("the model is never told about $verb", prompt.contains(verb))
         }
     }

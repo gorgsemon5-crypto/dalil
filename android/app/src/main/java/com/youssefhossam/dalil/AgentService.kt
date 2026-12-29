@@ -154,11 +154,13 @@ class AgentService : AccessibilityService(), Voice.Listener {
         styleStore = StyleStore.of(this)
         seenScreens = VisualMemory.of(this)
         study = StudyMode.of(this)
+        deviceWatches = DeviceWatches.of(this)
         router = FastRouter.load(this)
         brain = runCatching { assets.open("family_brain.bin").use { FastRouter.from(it.readBytes()) } }.getOrNull()
         PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         dayTicker.postDelayed(studyTick, STUDY_TICK_MS)
+        if (prefs.deviceWatches) registerDeviceWatches()
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
             registerReceiver(debug, IntentFilter(DEBUG_ACTION), "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
@@ -392,6 +394,46 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
     }
 
+    /** «قوللي لما السماعة تفصل»: the phone's own connect/disconnect broadcast, matched once. */
+    fun onDeviceEvent(intent: android.content.Intent) {
+        if (!::prefs.isInitialized || !prefs.deviceWatches) return
+        val state = intent.getIntExtra(android.bluetooth.BluetoothProfile.EXTRA_STATE, -1)
+        val device = intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE) as? android.bluetooth.BluetoothDevice
+        // Reading the name needs BLUETOOTH_CONNECT on 12+; without it the event still fires, unnamed.
+        val canRead = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val name = if (canRead) runCatching { device?.name }.getOrNull().orEmpty() else ""
+        val (event, label) = DeviceEvent.of(intent.action.orEmpty(), state, name) ?: return
+        val now = System.currentTimeMillis()
+        if (label == lastDeviceEvent.second && event == lastDeviceEvent.first && now - lastDeviceEvent.third < 20_000L) return
+        lastDeviceEvent = Triple(event, label, now)
+        val hit = DeviceEvent.hit(deviceWatches.all(), event, label) ?: return
+        deviceWatches.save(hit.copy(fired = true))
+        val text = if (event == "connect") "اتوصلت ${hit.label}" else "${hit.label} فصلت"
+        if (::overlay.isInitialized) overlay.agentText(text, 6000)
+        if (::ledger.isInitialized) ledger.add(LogEntry(now, "device", text, true))
+        runCatching { deviceWatches.delete(hit.id) }
+    }
+
+    private fun registerDeviceWatches() {
+        if (deviceWatchesOn) return
+        val filter = android.content.IntentFilter().apply {
+            addAction(android.bluetooth.BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(android.bluetooth.BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(android.bluetooth.BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(android.bluetooth.BluetoothDevice.ACTION_ACL_DISCONNECTED)
+        }
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(deviceWatchReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("UnspecifiedRegisterReceiverFlag")
+                registerReceiver(deviceWatchReceiver, filter)
+            }
+            deviceWatchesOn = true
+        }
+    }
+
     private fun checkStudyEnd() {
         if (!::prefs.isInitialized || !prefs.studyMode || !::study.isInitialized) return
         val session = study.current() ?: return
@@ -410,6 +452,13 @@ class AgentService : AccessibilityService(), Voice.Listener {
     var router: FastRouter? = null
 
     lateinit var study: StudyMode
+
+    lateinit var deviceWatches: DeviceWatches
+    private val deviceWatchReceiver = DeviceWatchReceiver()
+    private var deviceWatchesOn = false
+
+    /** The last device event, so ACL and A2DP announcing the same connect is said once. */
+    private var lastDeviceEvent: Triple<String, String, Long> = Triple("", "", 0L)
 
     /** True while a study session runs: nothing proactive speaks, but a direct request is still answered. */
     fun studying(): Boolean = ::study.isInitialized && study.active()
@@ -529,6 +578,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         runCatching { dayTicker.removeCallbacks(dayTick) }
         runCatching { dayTicker.removeCallbacks(placeTick) }
         runCatching { dayTicker.removeCallbacks(studyTick) }
+        if (deviceWatchesOn) runCatching { unregisterReceiver(deviceWatchReceiver) }
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) runCatching { unregisterReceiver(debug) }
         if (::agent.isInitialized) {

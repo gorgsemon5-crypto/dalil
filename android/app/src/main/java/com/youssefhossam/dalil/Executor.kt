@@ -113,6 +113,9 @@ class Executor(private val svc: AgentService) {
         }
         "contact" -> Outcome(true, Contacts(svc).describe(cmd.text.orEmpty()))
         "where" -> Place(svc).here()
+        "devices" -> Devices(svc).describe()
+        "audio" -> Devices(svc).route(cmd.word ?: cmd.text ?: "")
+        "bluetooth" -> Devices(svc).bluetoothPanel(cmd.word ?: cmd.text ?: "")
         "answer", "ask", "confirm", "done", "note", "look", "ignore", "play",
         -> Outcome(true, "nothing to execute for ${cmd.verb}; carry on with the next line")
         "scroll" -> scroll(cmd, obs)
@@ -1092,6 +1095,7 @@ class Executor(private val svc: AgentService) {
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
             "read_notifs", "read_clip", "brief", "torch", "answer", "ask", "confirm", "done", "note", "look",
             "ignore", "play", "remember", "recall", "forget", "media", "notif_list", "notif_reply", "contact", "where",
+            "devices", "audio", "bluetooth",
         )
 
         /** Verbs the live command loops answer before a line ever reaches the executor. */

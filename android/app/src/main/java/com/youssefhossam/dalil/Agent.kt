@@ -537,6 +537,18 @@ class Agent(private val svc: AgentService) {
             }
         }
 
+        // «قوللي لما السماعة تفصل»: a watch on the phone's own connect/disconnect broadcast.
+        if (prefs.deviceWatches) {
+            DeviceEvent.parse(trimmed, System.currentTimeMillis())?.let { watch ->
+                svc.deviceWatches.save(watch)
+                val what = if (watch.event == "connect") "تتوصل" else "تفصل"
+                // The phone announces this itself, so the promise holds while Dalil is running.
+                val line = "تمام، هقولك لما ${watch.label} $what (طول ما دليل شغال)"
+                svc.overlay.agentText(line, 4000)
+                return
+            }
+        }
+
         // «اشرح ده» / «ترجم ده»: the words on the screen, as text, instead of paying for the whole image.
         if (prefs.screenExplain && ScreenText.isScreenRequest(trimmed)) {
             val obs = runCatching { svc.screen.tree() }.getOrNull()

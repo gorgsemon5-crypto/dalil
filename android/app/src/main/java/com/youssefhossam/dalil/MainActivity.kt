@@ -527,6 +527,20 @@ class MainActivity : Activity() {
             }
         })
         capCard.addView(mutedText(getString(R.string.hint_place)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_devices), prefs.deviceAware) { on ->
+            prefs.deviceAware = on
+            if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BLUETOOTH)
+            }
+        })
+        capCard.addView(mutedText(getString(R.string.hint_devices)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_device_watches), prefs.deviceWatches) { on ->
+            prefs.deviceWatches = on
+            AgentService.instance?.applySettings()
+        })
+        capCard.addView(mutedText(getString(R.string.hint_device_watches)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_reply), prefs.notifReply) { on ->
             prefs.notifReply = on
             if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -2724,6 +2738,7 @@ class MainActivity : Activity() {
         const val REQ_CALENDAR = 104
         const val REQ_LOCATION = 105
         const val REQ_CAMERA = 106
+        const val REQ_BLUETOOTH = 107
         const val REQ_MEDIA_PROJECTION = 103
         const val STATE_SHOWING_SETTINGS = "showing_settings"
     }
