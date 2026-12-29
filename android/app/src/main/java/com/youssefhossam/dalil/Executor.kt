@@ -89,6 +89,10 @@ class Executor(private val svc: AgentService) {
             else "(Phone Brain is off in Dalil settings)",
         )
         "brief" -> Outcome(true, svc.dailyBrief())
+        "torch" -> {
+            val ok = Torch.handle(svc, (cmd.word ?: cmd.text).orEmpty())
+            Outcome(ok, if (ok) "torch ${if (Torch.isOn()) "on" else "off"}" else "no torch on this phone")
+        }
         "read_clip" -> Outcome(
             true,
             "Clipboard:\n" + if (svc.prefs.phoneBrainEnabled) PhoneBrain.readClipboard(svc)
@@ -1060,7 +1064,7 @@ class Executor(private val svc: AgentService) {
             "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps",
             "navigate", "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call",
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
-            "read_notifs", "read_clip", "brief", "answer", "ask", "confirm", "done", "note", "look",
+            "read_notifs", "read_clip", "brief", "torch", "answer", "ask", "confirm", "done", "note", "look",
             "ignore", "play", "remember", "recall", "forget", "media", "notif_list", "notif_reply", "contact", "where",
         )
 

@@ -103,11 +103,12 @@ object Grammar {
         "show" to "point", "highlight" to "point", "submit" to "enter",
         "youtube" to "yt", "google" to "websearch",
         "notifs" to "read_notifs", "clipboard" to "read_clip", "noop" to "ignore",
+        "flash" to "torch", "flashlight" to "torch",
     )
     private val bare = setOf(
         "enter", "hide_keyboard", "back", "home", "recents", "notifications", "quicksettings", "screenshot",
         "clear", "look", "ignore", "read_notifs", "read_clip", "device_info", "recall", "notif_list", "where",
-        "brief"
+        "brief", "torch"
     )
     private val stringVerbs = setOf(
         "url", "settings", "default", "maps", "navigate", "yt", "playstore", "websearch",
@@ -155,7 +156,7 @@ object Grammar {
     internal val known: Set<String> = Cmd.MUTATING + bare + stringVerbs + Cmd.DRAWING + setOf(
         "paper", "paper_add", "paper_end", "paper_save", "guide", "answer", "ask", "confirm", "done",
         "note", "look", "wait", "clear", "ignore", "draw", "read_notifs", "read_clip", "list_apps",
-        "device_info", "brief", "stroke", "circle", "tap", "long", "double", "drag", "swipe", "type", "replace",
+        "device_info", "brief", "torch", "stroke", "circle", "tap", "long", "double", "drag", "swipe", "type", "replace",
         "type_enter", "search", "appsearch", "key", "enter", "hide_keyboard", "back", "home", "recents",
         "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps", "navigate",
         "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call", "set_clip", "volume", "timer",
