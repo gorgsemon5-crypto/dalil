@@ -293,7 +293,18 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     val (w, h) = screen.size()
                     val gx = if (!r.isEmpty && w > 0) (r.centerX() * 1000 / w) else -1
                     val gy = if (!r.isEmpty && h > 0) (r.centerY() * 1000 / h) else -1
-                    memory.recordTap(pkg, label, vid, gx, gy)
+                    val role = src?.className?.toString()?.substringAfterLast('.')?.take(40).orEmpty()
+                    val path = runCatching {
+                        val parts = ArrayList<String>()
+                        var node = src?.parent
+                        while (node != null && parts.size < 3) {
+                            parts += (node.viewIdResourceName?.substringAfterLast('/')
+                                ?: node.className?.toString()?.substringAfterLast('.')).orEmpty().take(30)
+                            node = node.parent
+                        }
+                        parts.reversed().joinToString(">")
+                    }.getOrDefault("")
+                    memory.recordTap(pkg, label, vid, gx, gy, role, path)
                 }
             }
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {

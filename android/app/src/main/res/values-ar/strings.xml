@@ -491,4 +491,6 @@
     <string name="hint_place">قراية موقع واحدة لما تسأل، وعنوان بالكلام. مفيش تتبع في الخلفية.</string>
     <string name="perm_contacts">جهات الاتصال (عشان يلاقي اسم)</string>
     <string name="perm_location">الموقع (عشان يجاوب «فين أنا»)</string>
+    <string name="switch_teach_routines">اتعلّم روتيناتي</string>
+    <string name="hint_teach_routines">لما يكون مفتوح، دليل بيلاقي الزرار اللي علّمته عليه حتى لو التطبيق نقله أو غيّر اسمه، بدل ما يسأل الموديل تاني. ولما يكون مقفول، الروتين بيشتغل بس لو الشاشة زي ما هي بالظبط.</string>
 </resources>

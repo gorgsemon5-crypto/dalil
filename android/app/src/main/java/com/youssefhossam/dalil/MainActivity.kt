@@ -515,6 +515,10 @@ class MainActivity : Activity() {
         capCard.addView(mutedText(getString(R.string.hint_reply)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { prefs.mediaKeys = it })
         capCard.addView(mutedText(getString(R.string.hint_media)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.switch_teach_routines), prefs.teachRoutines) {
+            prefs.teachRoutines = it
+        })
+        capCard.addView(mutedText(getString(R.string.hint_teach_routines)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_fast_capture), prefs.fastScreenCapture) { prefs.fastScreenCapture = it })
         capCard.addView(mutedText(getString(R.string.hint_fast_capture)), lp(bottom = 8))
         capCard.addView(setupLink(getString(R.string.test_repeat)) {

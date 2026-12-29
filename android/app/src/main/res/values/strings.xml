@@ -491,4 +491,6 @@
     <string name="hint_place">One location fix when you ask, and an address in words. No tracking in the background.</string>
     <string name="perm_contacts">Contacts (to find a name)</string>
     <string name="perm_location">Location (to answer «فين أنا»)</string>
+    <string name="switch_teach_routines">Learn my routines</string>
+    <string name="hint_teach_routines">When it is on, Dalil can still find a button you taught it after the app moves or renames it, instead of asking the model again. Off means a routine only replays when the screen looks exactly as it did.</string>
 </resources>

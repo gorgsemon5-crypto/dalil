@@ -15,10 +15,14 @@ data class MacroStep(
     val word: String = "",
     val gridX: Int = -1,
     val gridY: Int = -1,
+    /** The control's class and its three parents: what lets a renamed button still be found. */
+    val role: String = "",
+    val path: String = "",
 ) {
     fun toJson() = JSONObject()
         .put("pkg", pkg).put("verb", verb).put("label", label).put("viewId", viewId)
         .put("text", text).put("word", word).put("gx", gridX).put("gy", gridY)
+        .put("role", role).put("path", path)
 
     companion object {
         fun fromJson(o: JSONObject) = MacroStep(
@@ -30,6 +34,8 @@ data class MacroStep(
             word = o.optString("word"),
             gridX = o.optInt("gx", -1),
             gridY = o.optInt("gy", -1),
+            role = o.optString("role"),
+            path = o.optString("path"),
         )
     }
 }
@@ -67,7 +73,8 @@ data class SkillMacro(
  * Local Skill Memory ("Do once -> instant forever") + "Teach by Showing" recorder + Per-App Notes.
  * Everything stays strictly on-device in filesDir.
  */
-class Memory(context: Context) {
+class Memory(private val context: Context) {
+    private val prefs by lazy { Prefs(context) }
     private val macrosFile = File(context.filesDir, "macros.json")
     private val notesFile = File(context.filesDir, "app_notes.json")
 
@@ -158,10 +165,21 @@ class Memory(context: Context) {
         recorded += MacroStep(pkg = pkg, verb = "open", text = appLabel)
     }
 
-    @Synchronized fun recordTap(pkg: String, label: String, viewId: String, gridX: Int, gridY: Int) {
+    @Synchronized fun recordTap(
+        pkg: String,
+        label: String,
+        viewId: String,
+        gridX: Int,
+        gridY: Int,
+        role: String = "",
+        path: String = "",
+    ) {
         if (!isRecording) return
         if (label.isBlank() && viewId.isBlank() && gridX < 0) return
-        recorded += MacroStep(pkg = pkg, verb = "tap", label = label.take(60), viewId = viewId, gridX = gridX, gridY = gridY)
+        recorded += MacroStep(
+            pkg = pkg, verb = "tap", label = label.take(60), viewId = viewId,
+            gridX = gridX, gridY = gridY, role = role.take(40), path = path.take(120),
+        )
     }
 
     @Synchronized fun recordText(pkg: String, label: String, viewId: String, text: String) {
@@ -190,10 +208,40 @@ class Memory(context: Context) {
     fun resolveElement(step: MacroStep, obs: Observation): Element? {
         if (step.pkg.isNotBlank() && step.pkg != obs.pkg) return null
         if (step.viewId.isBlank()) return obs.findByLabel(step.label)
-        return obs.elements.singleOrNull {
+        val exact = obs.elements.singleOrNull {
             it.viewId == step.viewId && "disabled" !in it.flags &&
                 (step.label.isBlank() || it.label.trim().equals(step.label.trim(), true))
         }
+        if (exact != null) return exact
+        // Off by default: the whole drift-tolerant path is one switch the user owns.
+        if (!prefs.teachRoutines) return null
+        // The button moved, got renamed, or the app changed its id: weigh what we recorded instead of
+        // giving up and paying for a planner round trip. A tie between two look-alikes still gives up.
+        val wanted = RoutineStep(
+            goal = step.label,
+            pkg = step.pkg,
+            viewId = step.viewId,
+            label = step.label,
+            role = step.role,
+            path = step.path,
+        )
+        val snap = Snap(
+            pkg = obs.pkg,
+            items = obs.elements.map {
+                SnapItem(
+                    label = it.label.ifBlank { it.value },
+                    value = it.value,
+                    viewId = it.viewId,
+                    role = it.role,
+                    bounds = "${it.bounds.left},${it.bounds.top}",
+                    editable = it.editable,
+                    path = "",
+                )
+            },
+        )
+        val hit = RoutineMatcher.find(wanted, snap).hit ?: return null
+        val index = snap.items.indexOf(hit.item)
+        return obs.elements.getOrNull(index)?.takeIf { "disabled" !in it.flags }
     }
 
     // ---- Per-App Personal Notes ----

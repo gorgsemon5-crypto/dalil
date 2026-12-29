@@ -16,6 +16,8 @@ data class SnapItem(
     val role: String = "",
     val bounds: String = "",
     val editable: Boolean = false,
+    /** The parent chain, three levels deep, as recorded when a routine step was captured. */
+    val path: String = "",
 ) {
     /** The identity used to follow one control across two looks: its id if it has one, else its label. */
     val key: String get() = when {
