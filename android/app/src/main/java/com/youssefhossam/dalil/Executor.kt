@@ -91,7 +91,7 @@ class Executor(private val svc: AgentService) {
         "brief" -> Outcome(true, svc.dailyBrief())
         "torch" -> {
             val ok = Torch.handle(svc, (cmd.word ?: cmd.text).orEmpty())
-            Outcome(ok, if (ok) "torch ${if (Torch.isOn()) "on" else "off"}" else "no torch on this phone")
+            Outcome(ok, if (ok) "torch ${if (Torch.isOn()) "on" else "off"}" else Torch.problem())
         }
         "read_clip" -> Outcome(
             true,
@@ -139,9 +139,9 @@ class Executor(private val svc: AgentService) {
         "playstore" -> Teleport.playStoreSearch(svc, cmd.text ?: "")
         "websearch" -> Teleport.webSearch(svc, cmd.text ?: "")
         "whatsapp" -> whatsapp(cmd.text ?: "", cmd.word ?: "")
-        "sms" -> Teleport.smsDraft(svc, cmd.text ?: "", cmd.word ?: "")
+        "sms" -> withNumber(cmd.text.orEmpty()) { n -> Teleport.smsDraft(svc, n, cmd.word ?: "") }
         "mail" -> Teleport.emailDraft(svc, cmd.text ?: "", cmd.word ?: "", cmd.extra ?: "")
-        "call" -> Teleport.dialNumber(svc, cmd.text ?: "")
+        "call" -> withNumber(cmd.text.orEmpty()) { n -> Teleport.dialNumber(svc, n) }
         "set_clip" -> setClipboard(cmd.text ?: "")
         "volume" -> Teleport.adjustVolume(svc, cmd.text ?: cmd.word ?: "")
         "device_info" -> Outcome(true, LocalTools.deviceSummary(svc, obs.app))
@@ -755,6 +755,29 @@ class Executor(private val svc: AgentService) {
     }
 
     /** Direct WhatsApp chat by number (wa.me draft) or by contact name (open WhatsApp + search + draft without sending). */
+    /**
+     * «كلم ماما» / «ابعت لمحمد»: a spoken name becomes the number the phone already has. When the phone
+     * cannot say which person was meant, the answer names the candidates instead of dialling one.
+     */
+    private fun withNumber(target: String, dial: (String) -> Outcome): Outcome {
+        val contacts = runCatching { Contacts(svc) }.getOrNull()
+        val names = if (contacts?.allowed() == true) {
+            runCatching { contacts.find(target, limit = 8).map { it.name to it.number } }.getOrDefault(emptyList())
+        } else {
+            emptyList()
+        }
+        return when (val pick = PhoneTarget.pick(target, names)) {
+            is PhoneTarget.Pick.Number -> dial(pick.digits)
+            is PhoneTarget.Pick.Contact -> dial(pick.digits).let { out ->
+                if (out.ok) Outcome(true, out.note + " (${pick.name})") else out
+            }
+            is PhoneTarget.Pick.Many -> Outcome(false, "أكتر من اسم قريب من «$target»: " + pick.names.joinToString("، "))
+            PhoneTarget.Pick.None ->
+                if (contacts?.allowed() == false) Outcome(false, contacts.describe(target))
+                else Outcome(false, "no contact matches «$target»; say the number")
+        }
+    }
+
     private suspend fun whatsapp(target: String, message: String): Outcome {
         val digits = target.filter { it.isDigit() }
         if (digits.length >= 7) return Teleport.whatsappNumber(svc, digits, message)

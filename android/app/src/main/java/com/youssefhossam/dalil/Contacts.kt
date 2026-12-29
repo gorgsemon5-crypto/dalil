@@ -85,7 +85,10 @@ class Contacts(private val svc: AgentService) {
 
     /** What the model gets to see: the names it can offer, with the numbers behind them. */
     fun describe(query: String): String {
-        if (!allowed()) return "reading contacts is off in Dalil settings (switch or permission)"
+        if (!svc.prefs.contactsLookup) return "reading contacts is off in Dalil settings"
+        if (svc.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            return "contacts permission is not granted to Dalil; allow it in the phone's app permissions and ask again"
+        }
         val hits = find(query)
         if (hits.isEmpty()) return "no contact matches «$query»"
         return hits.joinToString("\n") { "${it.name}: ${it.number}" }

@@ -142,7 +142,10 @@ class AgentService : AccessibilityService(), Voice.Listener {
         wake = WakeWord(this) { onWakeWordDetected() }
         agent = Agent(this)
         instance = this
-        PhoneBrain.onNudge = { text -> if (::overlay.isInitialized) overlay.agentText(text, 7000) }
+        // During study the phone stays quiet: a nudge landing then would break the promise it just made.
+        PhoneBrain.onNudge = { text ->
+            if (!studying() && ::overlay.isInitialized) overlay.agentText(text, 7000)
+        }
         Instant.userCommands = UserCommands.of(this)
         ledger = ActionLog.of(this)
         dayTicker.postDelayed(dayTick, DAY_TICK_MS)
@@ -155,6 +158,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         brain = runCatching { assets.open("family_brain.bin").use { FastRouter.from(it.readBytes()) } }.getOrNull()
         PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
+        dayTicker.postDelayed(studyTick, STUDY_TICK_MS)
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
             registerReceiver(debug, IntentFilter(DEBUG_ACTION), "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
@@ -380,6 +384,25 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
     }
 
+    /** Every minute while the service runs: has a study session run out? Then say how long it was, once. */
+    private val studyTick = object : Runnable {
+        override fun run() {
+            runCatching { checkStudyEnd() }
+            dayTicker.postDelayed(this, STUDY_TICK_MS)
+        }
+    }
+
+    private fun checkStudyEnd() {
+        if (!::prefs.isInitialized || !prefs.studyMode || !::study.isInitialized) return
+        val session = study.current() ?: return
+        if (session.ended || System.currentTimeMillis() < session.endsAt) return
+        study.stop()
+        val line = study.finishedLine(session)
+        if (::overlay.isInitialized) overlay.agentText(line, 6000)
+        if (::ledger.isInitialized) ledger.add(LogEntry(System.currentTimeMillis(), "study", line, true))
+        runCatching { voice.say(line) }
+    }
+
     /** The family brain; null when the asset is missing, in which case nothing changes. */
     var brain: FastRouter? = null
 
@@ -406,6 +429,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
      */
     fun reportIfAway(text: String) {
         if (!::prefs.isInitialized || !prefs.resultNotify) return
+        if (studying()) return
         if (text.isBlank()) return
         val km = getSystemService(android.app.KeyguardManager::class.java)
         val locked = km?.isKeyguardLocked == true
@@ -437,10 +461,11 @@ class AgentService : AccessibilityService(), Voice.Listener {
         val watches = placeWatches.all().filter { it.action.isNotBlank() }
         if (watches.isEmpty()) return
         scope.launch {
-            val fix = runCatching { Place(this@AgentService).here(6_000L) }.getOrNull()
-            val coords = fix?.note?.substringAfter('(')?.substringBefore(')')?.split(',') ?: return@launch
-            val lat = coords.getOrNull(0)?.trim()?.toDoubleOrNull() ?: return@launch
-            val lon = coords.getOrNull(1)?.trim()?.toDoubleOrNull() ?: return@launch
+            // The numbers, not the sentence: parsing the answer's words broke whenever the address was missing.
+            val at = runCatching { Place(this@AgentService).position(8_000L, explicit = false) }.getOrNull()
+                ?: return@launch
+            val lat = at.latitude
+            val lon = at.longitude
             val now = System.currentTimeMillis()
             for (watch in watches) {
                 if (!PlaceTriggers.fires(watch, lat, lon, now)) {
@@ -503,6 +528,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         PhoneBrain.onNotification = null
         runCatching { dayTicker.removeCallbacks(dayTick) }
         runCatching { dayTicker.removeCallbacks(placeTick) }
+        runCatching { dayTicker.removeCallbacks(studyTick) }
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) runCatching { unregisterReceiver(debug) }
         if (::agent.isInitialized) {
@@ -877,6 +903,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         const val RESUME_WINDOW_MS = 15 * 60_000L
         const val DAY_TICK_MS = 30 * 60_000L
         const val PLACE_TICK_MS = 5 * 60_000L
+        const val STUDY_TICK_MS = 60_000L
         @Volatile var instance: AgentService? = null
         @Volatile var onStateChanged: (() -> Unit)? = null
         @Volatile var lastFault: SessionFault? = null

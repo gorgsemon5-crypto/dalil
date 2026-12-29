@@ -53,9 +53,13 @@ class NotifReply(private val svc: AgentService) {
     }
 
     /** The line the model (and the user) sees when it asks what can be answered. */
+    /** The listener can be granted access and still not be running after the phone restarted it. */
+    fun listening(): Boolean = DalilNotificationService.instance != null
+
     fun describe(): String {
         if (!svc.prefs.notifReply) return "replying to notifications is off in Dalil settings"
         if (!PhoneBrain.isEnabled(svc)) return "notification access is off in Dalil settings"
+        if (!listening()) return "Dalil's notification listener is not running; open Dalil once and ask again"
         val list = repliable()
         if (list.isEmpty()) return "nothing on screen can be replied to right now"
         return list.take(6).withIndex().joinToString("\n") { (i, r) ->
@@ -70,6 +74,7 @@ class NotifReply(private val svc: AgentService) {
     suspend fun reply(text: String, timeoutMs: Long = 90_000L): Outcome {
         if (!svc.prefs.notifReply) return Outcome(false, "replying to notifications is off in Dalil settings")
         if (!PhoneBrain.isEnabled(svc)) return Outcome(false, "notification access is off in Dalil settings")
+        if (!listening()) return Outcome(false, "Dalil's notification listener is not running; open Dalil once and ask again")
         val clean = text.trim()
         if (clean.isEmpty()) return Outcome(false, "a reply needs some words")
         val target = repliable().firstOrNull() ?: return Outcome(false, "nothing on screen accepts a reply")

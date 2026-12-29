@@ -1,6 +1,9 @@
 package com.youssefhossam.dalil
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraManager
 
 /**
@@ -32,14 +35,46 @@ object Torch {
         return null
     }
 
-    fun set(context: Context, want: Boolean): Boolean = runCatching {
-        val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        val id = manager.cameraIdList.firstOrNull { CAMERA_ID == it } ?: manager.cameraIdList.firstOrNull()
-            ?: return false
-        manager.setTorchMode(id, want)
-        on = want
-        true
-    }.getOrDefault(false)
+    /** Why the last set() did not obey, in words the user can act on. */
+    private var why: String? = null
+
+    fun problem(): String = why ?: "the torch did not answer"
+
+    fun set(context: Context, want: Boolean): Boolean {
+        // The torch is the camera's flash, and the platform refuses setTorchMode without the camera
+        // permission: without this check the answer was "no torch on this phone" on a phone that has one.
+        if (context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            why = "the torch needs the camera permission; allow camera for Dalil in the phone's app permissions"
+            return false
+        }
+        return try {
+            val manager = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+            val id = manager?.cameraIdList?.firstOrNull { CAMERA_ID == it }
+                ?: manager?.cameraIdList?.firstOrNull()
+            if (manager == null || id == null) {
+                why = "this phone reports no camera to flash"
+                false
+            } else {
+                manager.setTorchMode(id, want)
+                why = null
+                on = want
+                true
+            }
+        } catch (e: CameraAccessException) {
+            // A camera another app holds open is not a phone without a flash, and saying so sends the
+            // user looking for the wrong problem.
+            why = when (e.reason) {
+                CameraAccessException.CAMERA_IN_USE, CameraAccessException.MAX_CAMERAS_IN_USE ->
+                    "the camera is open in another app, so the torch cannot switch"
+                CameraAccessException.CAMERA_DISABLED -> "the camera is disabled on this phone"
+                else -> "the camera refused the torch (reason ${e.reason})"
+            }
+            false
+        } catch (e: Exception) {
+            why = "the torch failed: ${e.message ?: e.javaClass.simpleName}"
+            false
+        }
+    }
 
     fun toggle(context: Context): Boolean = set(context, !on)
 

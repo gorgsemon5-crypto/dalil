@@ -315,12 +315,8 @@ class Agent(private val svc: AgentService) {
     /** Main entry point for spoken, typed, assistant, widget, and text-selection requests. */
     /** The current position, or null when there is no permission or no fix. */
     private suspend fun fixCoords(): Pair<Double, Double>? {
-        val out = runCatching { Place(svc).here(6_000L) }.getOrNull() ?: return null
-        if (!out.ok) return null
-        val inside = out.note.substringAfter('(', "").substringBefore(')')
-        val lat = inside.substringBefore(',').trim().toDoubleOrNull() ?: return null
-        val lon = inside.substringAfter(',').trim().toDoubleOrNull() ?: return null
-        return lat to lon
+        val at = runCatching { Place(svc).position(8_000L, explicit = true) }.getOrNull() ?: return null
+        return at.latitude to at.longitude
     }
 
     /** «سجّل المكان ده اسمه البيت» / «لما أوصل البيت شغّل الكشاف» — a place, then an action on arriving. */
@@ -430,6 +426,31 @@ class Agent(private val svc: AgentService) {
             return
         }
 
+        // 1b. A phrase the user taught themselves. The line they taught may be a command or plain Arabic;
+        // only a command can run here, so anything else is a request like any other and goes to the model
+        // instead of dying as an unknown verb.
+        Instant.userCommands?.match(trimmed)?.let { line ->
+            if (Grammar.parse(line) != null) {
+                runInstant(listOf(line))
+                return
+            }
+            val routed = runCatching {
+                BrainSuggest.suggestion(
+                    brain = svc.brain,
+                    text = line,
+                    apps = runCatching { svc.apps.labels() }.getOrDefault(emptyList()),
+                    contacts = runCatching { Contacts(svc).names() }.getOrDefault(emptyList()),
+                    places = runCatching { svc.placeWatches.all().map { it.label } }.getOrDefault(emptyList()),
+                )
+            }.getOrNull()
+            if (routed != null && Grammar.parse(routed) != null) {
+                runInstant(listOf(routed))
+                return
+            }
+            startTask(line)
+            return
+        }
+
         // 2. Zero-LLM 0.1s OS shortcuts ("back", "scroll down", "open WhatsApp").
         Instant.match(trimmed, lastScroll, svc.apps)?.let { lines ->
             runInstant(lines)
@@ -459,14 +480,24 @@ class Agent(private val svc: AgentService) {
         }
 
         // «ذاكرة ٢٥ دقيقة» / «خلص المذاكرة»: the phone goes quiet for a while, then says how long it was.
-        if (StudyMode.isStop(trimmed)) {
-            val ended = svc.study.stop()
-            val line = if (ended == null) "مفيش مذاكرة شغالة" else "وقفت المذاكرة"
-            svc.overlay.agentText(line, 4000)
-            svc.voice.say(line)
-            return
-        }
-        StudyMode.parse(trimmed)?.let { minutes ->
+        val studyStop = StudyMode.isStop(trimmed)
+        val studyStart = if (studyStop) null else StudyMode.parse(trimmed)
+        if (studyStop || studyStart != null) {
+            // The switch is the gate, and it says so instead of quietly doing nothing.
+            if (!prefs.studyMode) {
+                val line = "وضع المذاكرة مقفول في إعدادات دليل"
+                svc.overlay.agentText(line, 4000)
+                svc.voice.say(line)
+                return
+            }
+            if (studyStop) {
+                val ended = svc.study.stop()
+                val line = if (ended == null) "مفيش مذاكرة شغالة" else "وقفت المذاكرة"
+                svc.overlay.agentText(line, 4000)
+                svc.voice.say(line)
+                return
+            }
+            val minutes = studyStart ?: 25
             svc.study.start(minutes = minutes)
             val line = "مذاكرة $minutes دقيقة، هسكت لحد ما تخلص"
             svc.overlay.agentText(line, 4000)
@@ -490,7 +521,10 @@ class Agent(private val svc: AgentService) {
         if (prefs.smartWatch) {
             SmartWatches.parse(trimmed, System.currentTimeMillis())?.let { watch ->
                 svc.smartWatches.save(watch)
-                svc.overlay.agentText("تمام، هقولك لما «${watch.phrase}» يحصل", 4000)
+                // A watch reads the notifications, so without that access it would sit there and never fire.
+                val heard = if (PhoneBrain.isEnabled(svc)) "تمام، هقولك لما «${watch.phrase}» يحصل"
+                else "حفظت الوعد، بس محتاج صلاحية قراءة الإشعارات عشان أقدر أنفذه"
+                svc.overlay.agentText(heard, 4000)
                 return
             }
         }

@@ -507,13 +507,35 @@ class MainActivity : Activity() {
             refresh()
         })
         capCard.addView(mutedText(getString(R.string.hint_yolo_mode)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_contacts), prefs.contactsLookup) { prefs.contactsLookup = it })
+        capCard.addView(switchRow(getString(R.string.cap_contacts), prefs.contactsLookup) { on ->
+            prefs.contactsLookup = on
+            // A switch that needs a permission and does not ask for it is a switch that silently does nothing.
+            if (on && checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS)
+            }
+        })
         capCard.addView(mutedText(getString(R.string.hint_contacts)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_place), prefs.placeEnabled) { prefs.placeEnabled = it })
+        capCard.addView(switchRow(getString(R.string.cap_place), prefs.placeEnabled) { on ->
+            prefs.placeEnabled = on
+            if (on && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                    REQ_LOCATION,
+                )
+            }
+        })
         capCard.addView(mutedText(getString(R.string.hint_place)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_reply), prefs.notifReply) { prefs.notifReply = it })
+        capCard.addView(switchRow(getString(R.string.cap_reply), prefs.notifReply) { on ->
+            prefs.notifReply = on
+            if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        })
         capCard.addView(mutedText(getString(R.string.hint_reply)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { prefs.mediaKeys = it })
+        capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { on ->
+            prefs.mediaKeys = on
+            if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        })
         capCard.addView(mutedText(getString(R.string.hint_media)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.switch_brain_suggest), prefs.brainSuggest) {
             prefs.brainSuggest = it
@@ -2023,8 +2045,21 @@ class MainActivity : Activity() {
         optionalPermList.addView(divider())
         optionalPermList.addView(accessRow(
             getString(R.string.perm_location),
-            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED,
-        ) { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_LOCATION) })
+            // Approximate is still a permission the user gave: showing it as "off" is what sent them looking
+            // for a problem that was not there.
+            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED,
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                REQ_LOCATION,
+            )
+        })
+        optionalPermList.addView(divider())
+        optionalPermList.addView(accessRow(
+            getString(R.string.perm_camera),
+            checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED,
+        ) { requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA) })
         optionalPermList.addView(divider())
         optionalPermList.addView(accessRow(
             getString(R.string.perm_calendar),
@@ -2687,7 +2722,8 @@ class MainActivity : Activity() {
         const val REQ_SETUP_MIC = 102
         const val REQ_CONTACTS = 103
         const val REQ_CALENDAR = 104
-        const val REQ_LOCATION = 104
+        const val REQ_LOCATION = 105
+        const val REQ_CAMERA = 106
         const val REQ_MEDIA_PROJECTION = 103
         const val STATE_SHOWING_SETTINGS = "showing_settings"
     }
