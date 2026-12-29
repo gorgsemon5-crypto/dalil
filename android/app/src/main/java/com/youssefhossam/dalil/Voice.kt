@@ -119,6 +119,7 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         // Clear flags synchronously so callers immediately see listening == false (no WakeWord re-arm race!).
         wanted = false
         singleShot = false
+        pendingBegin = false
         onMain {
             main.removeCallbacks(sleepTimer)
             cancelPendingRestart()
@@ -189,6 +190,8 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
                 lastSpokenEndedAt = SystemClock.uptimeMillis()
                 if (then != null) then.invoke()
                 else if (wanted && (!singleShot || wasFollowUp) && !tts.speaking) begin()
+                // Listening was asked for while this was still being said: now it can open.
+                if (pendingBegin && wanted && !tts.speaking) begin()
             }
         }
     }
@@ -259,8 +262,17 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         }
     }
 
+    /**
+     * True when listening was asked for while the voice was still speaking. The microphone opens on the
+     * voice's own completion callback instead, so a reply is never cut by the microphone opening over it -
+     * and a request made mid-sentence is not lost, which is what used to leave the session deaf.
+     */
+    private var pendingBegin = false
+
     private fun begin() {
-        if (!wanted || tts.speaking) return
+        if (!wanted) return
+        if (tts.speaking) { pendingBegin = true; return }
+        pendingBegin = false
         if (geminiUsable()) {
             engine = ENGINE_GEMINI
             runCatching { recognizer?.cancel() }
