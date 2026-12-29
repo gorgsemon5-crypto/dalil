@@ -90,6 +90,8 @@ class NotifReply(private val svc: AgentService) {
             val results = android.os.Bundle().apply { putCharSequence(target.remote.resultKey, clean) }
             RemoteInput.addResultsToIntent(arrayOf(target.remote), intent, results)
             target.action.actionIntent.send(svc, 0, intent)
+            // Words the user approved are the truest sample of how they write.
+            if (svc.prefs.styleMemory) runCatching { svc.styleStore.record(clean) }
             Outcome(true, "replied to ${target.app}: $clean")
         }.getOrElse { Outcome(false, "the reply failed: ${it.message ?: it.javaClass.simpleName}") }
     }

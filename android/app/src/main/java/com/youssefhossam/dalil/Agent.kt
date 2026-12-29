@@ -926,7 +926,11 @@ class Agent(private val svc: AgentService) {
         val lesson = if (prefs.learnFromMistakes) {
             RetryAdvice.prompt(svc.ledger.recentFailures(8), text)
         } else ""
-        val task = Task(UUID.randomUUID().toString(), if (lesson.isBlank()) text else "$text\n\n$lesson")
+        // Writing requests get one line about how the user writes, from their own approved words.
+        val writes = listOf("رد", "ابعت", "اكتب", "reply", "send", "write").any { Words.norm(text).contains(it) }
+        val style = if (writes) runCatching { svc.styleHint() }.getOrDefault("") else ""
+        val extra = listOf(lesson, style).filter { it.isNotBlank() }.joinToString("\n\n")
+        val task = Task(UUID.randomUUID().toString(), if (extra.isBlank()) text else "$text\n\n$extra")
         current = task
         taskRunning = true
         log("task ${task.id.take(8)} via ${p.name}: $text")

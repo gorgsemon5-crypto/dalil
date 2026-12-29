@@ -506,4 +506,6 @@
     <string name="hint_smart_watch">لما يكون مفتوح، «قوللي لما محمد يبعت» بيستنى الإشعار ده ويقولك مرة واحدة. والمراقبة اللي من غير مدة بتقف بعد يوم.</string>
     <string name="switch_result_notify">قوللي لما المهمة تخلص</string>
     <string name="hint_result_notify">لما يكون مفتوح، المهمة اللي تخلص والشاشة مقفولة بتوصلك كإشعار كمان، فالنتيجة مش بتضيع.</string>
+    <string name="switch_style_memory">اكتب بأسلوبي</string>
+    <string name="hint_style_memory">لما يكون مفتوح، دليل بيتعلم أسلوبك من الردود اللي توافق عليها، وبيكتب الجديد بنفس الطريقة. ومش بيقول حاجة قبل ٣ رسايل.</string>
 </resources>

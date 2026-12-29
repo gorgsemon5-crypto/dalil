@@ -148,6 +148,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         dayTicker.postDelayed(dayTick, DAY_TICK_MS)
         placeWatches = PlaceTriggers.of(this)
         smartWatches = SmartWatches.of(this)
+        styleStore = StyleStore.of(this)
         PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         onStateChanged?.invoke()
@@ -375,6 +376,10 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
     }
 
+    lateinit var styleStore: StyleStore
+
+    /** The line a drafting prompt gets, or "" when the switch is off or there is not enough to be true. */
+    fun styleHint(): String = if (prefs.styleMemory) styleStore.profile().hint() else ""
     lateinit var smartWatches: SmartWatches
 
     /** «قوللي لما محمد يبعت»: one notification, one line, and the watch is spent. */

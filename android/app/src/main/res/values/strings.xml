@@ -506,4 +506,6 @@
     <string name="hint_smart_watch">When it is on, «قوللي لما محمد يبعت» waits for that notification and tells you once. A watch with no stated end stops after a day.</string>
     <string name="switch_result_notify">Tell me when a task finishes</string>
     <string name="hint_result_notify">When it is on, a task that finishes while the screen is off also arrives as a notification, so the result is not lost.</string>
+    <string name="switch_style_memory">Write in my own style</string>
+    <string name="hint_style_memory">When it is on, Dalil learns how you write from the replies you approve, and drafts new messages the same way. It needs three messages before it says anything.</string>
 </resources>

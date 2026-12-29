@@ -107,7 +107,10 @@ class Executor(private val svc: AgentService) {
         "remember", "recall", "forget" -> longMemory(cmd)
         "media" -> MediaKeys(svc).run(cmd)
         "notif_list" -> Outcome(true, NotifReply(svc).describe())
-        "notif_reply" -> NotifReply(svc).reply(cmd.text.orEmpty())
+        "notif_reply" -> NotifReply(svc).reply(cmd.text.orEmpty()).also { out ->
+            // The user approved these words: they are the best sample of how they write.
+            if (out.ok && svc.prefs.styleMemory) runCatching { svc.styleStore.record(cmd.text.orEmpty()) }
+        }
         "contact" -> Outcome(true, Contacts(svc).describe(cmd.text.orEmpty()))
         "where" -> Place(svc).here()
         "answer", "ask", "confirm", "done", "note", "look", "ignore", "play",
