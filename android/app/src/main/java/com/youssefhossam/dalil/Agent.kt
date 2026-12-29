@@ -532,6 +532,17 @@ class Agent(private val svc: AgentService) {
         // «لما أوصل البيت…»: a place watch, saved or given an action, without touching the model.
         if (prefs.placeTriggers) {
             PlacePhrases.parse(trimmed)?.let { phrase ->
+                // The same goal is also kept as a standing task, so every promise lives in one list.
+                if (prefs.standingTasks && phrase is PlacePhrases.Phrase.Arrive) {
+                    svc.standingTasks.save(
+                        StandingTask(
+                            id = "p" + System.currentTimeMillis(),
+                            goal = trimmed,
+                            trigger = "place:${phrase.name}",
+                            action = "command:${phrase.action}",
+                        ),
+                    )
+                }
                 handlePlacePhrase(phrase)
                 return
             }
@@ -1693,12 +1704,29 @@ object Safety {
      * asks for; these gates only put the exact words in front of them first, and each one can be turned
      * off from Settings when they would rather it just ran.
      */
-    enum class Kind { DELETE, MONEY, MESSAGE }
+    enum class Kind { DELETE, MONEY, MESSAGE, CALL, SHARE, UNINSTALL }
 
     fun confirmFirst(prefs: Prefs, kind: Kind): Boolean = when (kind) {
         Kind.DELETE -> prefs.confirmDelete
         Kind.MONEY -> prefs.confirmMoney
         Kind.MESSAGE -> prefs.confirmMessage
+        Kind.CALL -> prefs.confirmCall
+        Kind.SHARE -> prefs.confirmShare
+        Kind.UNINSTALL -> prefs.confirmUninstall
+    }
+
+    /** Which switch owns this action, from the words on the control or the request. */
+    fun kindOf(text: String): Kind? {
+        val n = Words.norm(text)
+        return when {
+            listOf("حذف", "احذف", "امسح", "delete", "remove", "erase").any { n.contains(it) } -> Kind.DELETE
+            listOf("دفع", "ادفع", "اشتري", "شراء", "pay", "buy", "purchase", "checkout", "order").any { n.contains(it) } -> Kind.MONEY
+            listOf("الغاء التثبيت", "uninstall").any { n.contains(it) } -> Kind.UNINSTALL
+            listOf("اتصل", "call").any { n.contains(it) } -> Kind.CALL
+            listOf("نشر", "انشر", "شارك", "مشاركه", "share", "post", "publish").any { n.contains(it) } -> Kind.SHARE
+            listOf("ابعت", "ابعث", "ارسل", "send", "message", "رد").any { n.contains(it) } -> Kind.MESSAGE
+            else -> null
+        }
     }
 
     private val risky = Regex(
@@ -1744,7 +1772,10 @@ object Safety {
                 val name = element?.let { it.label.ifEmpty { it.node.viewIdResourceName ?: "" } }
                     ?: cmd.text.orEmpty()
                 if (name.isEmpty()) return null
-                return if (risky.containsMatchIn(Words.norm(name)) || risky.containsMatchIn(name)) name else null
+                if (!risky.containsMatchIn(Words.norm(name)) && !risky.containsMatchIn(name)) return null
+                // A control the user already let run without asking does not ask again.
+                kindOf(name)?.let { if (!confirmFirst(svc.prefs, it)) return null }
+                return name
             }
             "type", "replace", "type_enter" -> {
                 val field = cmd.ref?.let { obs.element(it) }
@@ -1766,10 +1797,17 @@ object Safety {
                     field?.viewId,
                 ))
                 if (field?.password == true || imeSensitive) return "!" + res.getString(R.string.risk_enter_password)
-                if (cmd.verb == "type_enter" && obs.pkg in messaging) return "!" + res.getString(R.string.risk_send_message)
+                if (cmd.verb == "type_enter" && obs.pkg in messaging) {
+                    if (!confirmFirst(svc.prefs, Kind.MESSAGE)) return null
+                    return "!" + res.getString(R.string.risk_send_message)
+                }
             }
-            "enter" -> if (obs.pkg in messaging) return "!" + res.getString(R.string.risk_send_message)
+            "enter" -> if (obs.pkg in messaging) {
+                if (!confirmFirst(svc.prefs, Kind.MESSAGE)) return null
+                return "!" + res.getString(R.string.risk_send_message)
+            }
             "call" -> {
+                if (!confirmFirst(svc.prefs, Kind.CALL)) return null
                 val num = cmd.text.orEmpty()
                 return "!" + res.getString(R.string.risk_call_fmt, num)
             }

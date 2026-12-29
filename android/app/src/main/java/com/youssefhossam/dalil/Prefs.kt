@@ -191,6 +191,9 @@ class Prefs(context: Context) {
     var confirmDelete: Boolean get() = bool("confirm_delete", true); set(v) = put("confirm_delete", v)
     var confirmMoney: Boolean get() = bool("confirm_money", true); set(v) = put("confirm_money", v)
     var confirmMessage: Boolean get() = bool("confirm_message", true); set(v) = put("confirm_message", v)
+    var confirmCall: Boolean get() = bool("confirm_call", true); set(v) = put("confirm_call", v)
+    var confirmShare: Boolean get() = bool("confirm_share", true); set(v) = put("confirm_share", v)
+    var confirmUninstall: Boolean get() = bool("confirm_uninstall", true); set(v) = put("confirm_uninstall", v)
 
     /** Off until the user turns it on: «اشرح ده» / «ترجم ده» reading the screen as text, not as an image. */
     var screenExplain: Boolean get() = bool("screen_explain", false); set(v) = put("screen_explain", v)

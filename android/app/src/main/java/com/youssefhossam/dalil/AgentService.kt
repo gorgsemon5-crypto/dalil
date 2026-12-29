@@ -567,6 +567,16 @@ class AgentService : AccessibilityService(), Voice.Listener {
         if (::overlay.isInitialized) overlay.agentText(if (out.ok) "رديت على ${rule.who}" else out.note.take(90), 4000)
     }
 
+    /** The standing task about this place, if there is one. */
+    private fun standingTaskForPlace(label: String): StandingTask? {
+        if (!::standingTasks.isInitialized) return null
+        val said = Words.norm(label)
+        if (said.isBlank()) return null
+        return standingTasks.active().firstOrNull { t ->
+            t.trigger.startsWith("place:") && Words.norm(t.trigger.removePrefix("place:")) == said
+        }
+    }
+
     /** The standing task that watches this sender, if the switch is on and one exists. */
     private fun standingTaskFor(sender: String): StandingTask? {
         if (!::prefs.isInitialized || !prefs.standingTasks || !::standingTasks.isInitialized) return null
@@ -610,6 +620,14 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     continue
                 }
                 placeWatches.save(PlaceTriggers.after(watch, lat, lon, now))
+                // One list of promises: if the place is a standing task, the task runs it and is counted.
+                val task = if (prefs.standingTasks) standingTaskForPlace(watch.label) else null
+                if (task != null && StandingGoal.allowed(task, now)) {
+                    overlay.agentText("وصلت «${watch.label}»", 5000)
+                    ledger.add(LogEntry(now, "place", "${watch.label}: ${task.goal.take(50)}", true))
+                    runStandingTask(task, now)
+                    continue
+                }
                 overlay.agentText("وصلت «${watch.label}»: ${watch.action}", 6000)
                 ledger.add(LogEntry(now, "place", "${watch.label}: ${watch.action}", true))
                 runCatching { executor.run(Grammar.parse(watch.action) ?: return@runCatching, screen.tree()) }

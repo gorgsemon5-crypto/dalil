@@ -483,6 +483,9 @@
     <string name="hint_device_watches">«قوللي لما السماعة تفصل» - the phone already announces every connect and disconnect, so this follows the phone signal, not a guess. One watch, said once, and it stops after it fires.</string>
     <string name="gate_message">Ask before sending a message</string>
     <string name="gate_delete">Ask before deleting</string>
+    <string name="gate_call">Ask before calling</string>
+    <string name="gate_share">Ask before posting or sharing</string>
+    <string name="gate_uninstall">Ask before uninstalling</string>
     <string name="gate_money">Ask before spending</string>
     <string name="hint_gates">Not a rule about what Dalil will do - it does what you ask. These only make a mistake catchable: the exact words or the exact amount are shown first. Turn one off and that kind of action runs straight away.</string>
     <string name="cap_standing_tasks">Standing tasks</string>

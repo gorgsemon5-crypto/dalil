@@ -483,6 +483,9 @@
     <string name="hint_device_watches">«قوللي لما السماعة تفصل» - الموبايل بيعلن كل وصل وفصل بنفسه، فالوعد ده على إشارة الموبايل مش تخمين. وعد واحد، بيتقال مرة، وبيقف بعدها.</string>
     <string name="gate_message">اسألني قبل ما تبعت رسالة</string>
     <string name="gate_delete">اسألني قبل أي حذف</string>
+    <string name="gate_call">اسألني قبل أي اتصال</string>
+    <string name="gate_share">اسألني قبل النشر أو المشاركة</string>
+    <string name="gate_uninstall">اسألني قبل إلغاء التثبيت</string>
     <string name="gate_money">اسألني قبل أي دفع</string>
     <string name="hint_gates">دي مش قاعدة عن دليل بيعمل إيه - هو بينفّذ اللي تطلبه. دي بس بتخلي الغلطة تتلحق: الكلام بالحرف أو المبلغ بالظبط بيتعرض عليك الأول. اقفل واحدة، والنوع ده بيتنفذ على طول.</string>
     <string name="cap_standing_tasks">مهام دائمة</string>

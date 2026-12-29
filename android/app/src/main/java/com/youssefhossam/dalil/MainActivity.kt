@@ -553,6 +553,9 @@ class MainActivity : Activity() {
         capCard.addView(switchRow(getString(R.string.gate_message), prefs.confirmMessage) { prefs.confirmMessage = it })
         capCard.addView(switchRow(getString(R.string.gate_delete), prefs.confirmDelete) { prefs.confirmDelete = it })
         capCard.addView(switchRow(getString(R.string.gate_money), prefs.confirmMoney) { prefs.confirmMoney = it })
+        capCard.addView(switchRow(getString(R.string.gate_call), prefs.confirmCall) { prefs.confirmCall = it })
+        capCard.addView(switchRow(getString(R.string.gate_share), prefs.confirmShare) { prefs.confirmShare = it })
+        capCard.addView(switchRow(getString(R.string.gate_uninstall), prefs.confirmUninstall) { prefs.confirmUninstall = it })
         capCard.addView(mutedText(getString(R.string.hint_gates)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_auto_reply), prefs.autoReply) { on ->
             prefs.autoReply = on
