@@ -515,6 +515,10 @@ class MainActivity : Activity() {
         capCard.addView(mutedText(getString(R.string.hint_reply)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { prefs.mediaKeys = it })
         capCard.addView(mutedText(getString(R.string.hint_media)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.switch_brain_suggest), prefs.brainSuggest) {
+            prefs.brainSuggest = it
+        })
+        capCard.addView(mutedText(getString(R.string.hint_brain_suggest)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.switch_router_suggest), prefs.routerSuggest) {
             prefs.routerSuggest = it
         })

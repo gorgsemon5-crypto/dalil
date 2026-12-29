@@ -515,6 +515,27 @@ class Agent(private val svc: AgentService) {
             }
         }
 
+        // The small local brain: 33 families, exact slots, one suggestion, no execution.
+        if (prefs.brainSuggest) {
+            val suggestion = BrainSuggest.suggestion(
+                brain = svc.brain,
+                text = trimmed,
+                apps = runCatching { svc.apps.labels() }.getOrDefault(emptyList()),
+                contacts = runCatching { Contacts(svc).names() }.getOrDefault(emptyList()),
+                places = runCatching { svc.placeWatches.all().map { it.label } }.getOrDefault(emptyList()),
+            )
+            if (suggestion != null) {
+                scope.launch {
+                    val yes = confirmWithUser(BrainSuggest.card(suggestion, userArabic))
+                    if (yes == ConfirmOutcome.APPROVED) {
+                        runInstant(listOf(suggestion))
+                        conversation.record(ConversationTurn(trimmed, "", suggestion))
+                    }
+                }
+                return
+            }
+        }
+
         // The router may *suggest* a command when nothing above understood the request. It never runs one.
         if (prefs.routerSuggest) {
             val suggestion = RouterSuggest.suggestion(

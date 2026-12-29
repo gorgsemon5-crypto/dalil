@@ -158,6 +158,9 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: turning a spoken name into a number. */
     var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
 
+    /** Off until the user turns it on: the small local brain may *suggest* a whole command. */
+    var brainSuggest: Boolean get() = bool("brain_suggest", false); set(v) = put("brain_suggest", v)
+
     /** Off until the user turns it on: an on-device router may *suggest* a command, never run one. */
     var routerSuggest: Boolean get() = bool("router_suggest", false); set(v) = put("router_suggest", v)
 

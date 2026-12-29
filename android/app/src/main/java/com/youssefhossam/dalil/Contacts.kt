@@ -21,6 +21,23 @@ class Contacts(private val svc: AgentService) {
     fun allowed(): Boolean = svc.prefs.contactsLookup &&
         svc.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
 
+    /** Every contact name, for reading an object out of a sentence. Empty without the permission. */
+    fun names(limit: Int = 300): List<String> {
+        if (!allowed()) return emptyList()
+        val out = LinkedHashSet<String>()
+        runCatching {
+            val uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+            val cols = arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+            svc.contentResolver.query(uri, cols, null, null, null)?.use { c ->
+                val nameCol = c.getColumnIndexOrThrow(cols[0])
+                while (c.moveToNext() && out.size < limit) {
+                    c.getString(nameCol)?.trim()?.takeIf { it.isNotBlank() }?.let { out += it }
+                }
+            }
+        }
+        return out.toList()
+    }
+
     /** The closest names to [query], best first. Empty when the permission is off or nothing matches. */
     fun find(query: String, limit: Int = 5): List<Hit> {
         if (!allowed()) return emptyList()

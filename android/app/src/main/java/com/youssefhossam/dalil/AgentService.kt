@@ -152,6 +152,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         seenScreens = VisualMemory.of(this)
         study = StudyMode.of(this)
         router = FastRouter.load(this)
+        brain = runCatching { assets.open("family_brain.bin").use { FastRouter.from(it.readBytes()) } }.getOrNull()
         PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         onStateChanged?.invoke()
@@ -378,6 +379,9 @@ class AgentService : AccessibilityService(), Voice.Listener {
             dayTicker.postDelayed(this, PLACE_TICK_MS)
         }
     }
+
+    /** The family brain; null when the asset is missing, in which case nothing changes. */
+    var brain: FastRouter? = null
 
     /** The on-device command router; null when the asset is missing, in which case nothing changes. */
     var router: FastRouter? = null

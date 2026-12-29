@@ -514,4 +514,6 @@
     <string name="hint_study_mode">When it is on, «ذاكرة ٢٥ دقيقة» makes Dalil stay quiet for that stretch — no nudges, no watches, no morning line — and it still answers you if you ask something directly.</string>
     <string name="switch_router_suggest">Suggest a command when I am not understood</string>
     <string name="hint_router_suggest">When it is on, and Dalil cannot make sense of a request, a small on-device model may offer what it thinks you meant. It never runs anything: you see the command and say yes or no.</string>
+    <string name="switch_brain_suggest">Small local brain (suggests only)</string>
+    <string name="hint_brain_suggest">When it is on, and Dalil cannot make sense of a request, a 1 MB on-device model suggests the whole command — the app, the person, the panel — and waits for your yes. Nothing runs without it.</string>
 </resources>
