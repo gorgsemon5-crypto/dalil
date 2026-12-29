@@ -375,8 +375,12 @@ class Agent(private val svc: AgentService) {
         },
     )
 
-    fun handle(text: String) {
+    fun handle(text: String, typedByUser: Boolean = false) {
         if (!svc.sessionOn) return
+        // What the user types in Dalil's own box is their writing, and style memory learns from it.
+        if (typedByUser && prefs.styleMemory && text.trim().length >= 6) {
+            runCatching { svc.styleStore.record(text.trim()) }
+        }
         userArabic = when (prefs.languageMode) {
             "ar" -> true
             "en" -> false
@@ -1008,7 +1012,9 @@ class Agent(private val svc: AgentService) {
                     if (cmd.verb == "scroll") lastScroll = cmd.raw
                     if (cmd.verb == "clear") { svc.overlay.clearMarks(); continue }
                     val out = svc.executor.run(cmd, obs)
-                    log("instant ${cmd.raw} -> ${out.note} in ${SystemClock.uptimeMillis() - t0} ms")
+                    val took = SystemClock.uptimeMillis() - t0
+                    Timing.noteInstant(took)
+                    log("instant ${cmd.raw} -> ${out.note} in $took ms")
                     if (!out.ok) svc.overlay.agentText(out.note, 2500)
                 }
             } finally {
@@ -1365,6 +1371,10 @@ class Agent(private val svc: AgentService) {
                 }
                 if (previousBatchCmd != null) {
                     val fresh = if (previousBatchCmd.verb in Cmd.DRAWING && cmd.verb in Cmd.DRAWING) current else svc.screen.tree(forceFresh = true)
+                    // Visual memory follows the work, not one command: every settled screen is worth keeping.
+                    if (prefs.visualMemory) {
+                        runCatching { svc.seenScreens.remember(fresh.pkg, ScreenText.digest(snapOf(fresh))) }
+                    }
                     if (!BatchPolicy.canContinue(previousBatchCmd, cmd, current, fresh)) break
                     current = fresh
                 }

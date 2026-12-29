@@ -486,6 +486,8 @@
     <string name="camera_channel">الكاميرا</string>
     <string name="camera_notice_title">دليل بيصوّر</string>
     <string name="camera_notice_text">صورة واحدة والكاميرا تقفل.</string>
+    <string name="speed_last_fmt">آخر أمر من غير موديل: %1$d مللي ثانية</string>
+    <string name="speed_none">لسه مفيش أمر اتنفذ من غير الموديل.</string>
     <string name="wipe_row">امسح كل حاجة دليل يعرفها عني</string>
     <string name="wipe_title">أمسح كل حاجة؟</string>
     <string name="wipe_message">دليل هينسى اللي اتعلمه عن موبايلك، والشاشات اللي فاكرها، وطريقتك في الكتابة، والروتينات، والمهام الدائمة، والوعود اللي بيراقبها، وسجل اللي عملها. تطبيقاتك وملفاتك مش هتتلمس.</string>

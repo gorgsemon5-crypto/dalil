@@ -8,6 +8,15 @@ import android.os.SystemClock
  */
 internal object Timing {
     private val marks = LinkedHashMap<String, Long>()
+
+    /** The last command that ran with no model at all, in milliseconds, or -1 before the first one. */
+    @Volatile
+    var lastInstantMs: Long = -1L
+        private set
+
+    fun noteInstant(ms: Long) {
+        lastInstantMs = ms
+    }
     private var started = 0L
 
     fun begin() {

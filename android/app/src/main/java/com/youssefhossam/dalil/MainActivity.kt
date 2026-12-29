@@ -565,6 +565,14 @@ class MainActivity : Activity() {
         val speechStatus = mutedText(LocalSpeech.line(LocalSpeech.status(), LocalSpeech.lastFallback, prefs.language.startsWith("ar")))
         speechStatus.setOnClickListener { LocalSpeech.probe(this, prefs.language); refresh() }
         capCard.addView(speechStatus, lp(bottom = 8))
+        val last = Timing.lastInstantMs
+        capCard.addView(
+            mutedText(
+                if (last >= 0) getString(R.string.speed_last_fmt, last)
+                else getString(R.string.speed_none),
+            ),
+            lp(bottom = 8),
+        )
         capCard.addView(mutedText(getString(R.string.wipe_row)).apply {
             setOnClickListener { wipeEverything() }
         }, lp(bottom = 8))
@@ -807,14 +815,14 @@ class MainActivity : Activity() {
             launchSessionWithOptionalProjection(svc, false)
         } else {
             moveTaskToBack(true)
-            svc.agent.handle(text)
+            svc.agent.handle(text, typedByUser = true)
         }
     }
 
     private fun deliverPending(svc: AgentService) {
         val text = pendingRequest ?: return
         pendingRequest = null
-        if (svc.sessionOn) svc.agent.handle(text)
+        if (svc.sessionOn) svc.agent.handle(text, typedByUser = true)
     }
 
     /** Asks for the whole screen only. With one shared app, Dalil would see nothing in other apps. */

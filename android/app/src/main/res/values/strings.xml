@@ -486,6 +486,8 @@
     <string name="camera_channel">Camera</string>
     <string name="camera_notice_title">Dalil is taking a photo</string>
     <string name="camera_notice_text">One picture, then the camera closes.</string>
+    <string name="speed_last_fmt">Last command with no model: %1$d ms</string>
+    <string name="speed_none">No command has run without the model yet.</string>
     <string name="wipe_row">Erase everything Dalil knows about me</string>
     <string name="wipe_title">Erase everything?</string>
     <string name="wipe_message">Dalil will forget what it learned about your phone, the screens it remembered, how you write, your routines, your standing tasks, the promises it is watching and the log of what it did. Your own apps and files are not touched.</string>

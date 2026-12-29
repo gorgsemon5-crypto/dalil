@@ -389,7 +389,9 @@ class AgentService : AccessibilityService(), Voice.Listener {
     /** Every five minutes: is the user at a place they asked to be told about? */
     private val placeTick = object : Runnable {
         override fun run() {
-            runCatching { checkPlaces() }
+            // Nothing to do when the capability is off: a five-minute wake-up that only reads a flag is
+            // battery spent for nothing.
+            if (::prefs.isInitialized && prefs.placeTriggers) runCatching { checkPlaces() }
             dayTicker.postDelayed(this, PLACE_TICK_MS)
         }
     }
@@ -397,7 +399,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     /** Every minute: the standing tasks whose trigger is a time of day. */
     private val tasksTick = object : Runnable {
         override fun run() {
-            runCatching { checkStandingTasks() }
+            if (::prefs.isInitialized && prefs.standingTasks) runCatching { checkStandingTasks() }
             dayTicker.postDelayed(this, TASKS_TICK_MS)
         }
     }
@@ -435,7 +437,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     /** Every minute while the service runs: has a study session run out? Then say how long it was, once. */
     private val studyTick = object : Runnable {
         override fun run() {
-            runCatching { checkStudyEnd() }
+            if (::prefs.isInitialized && prefs.studyMode) runCatching { checkStudyEnd() }
             dayTicker.postDelayed(this, STUDY_TICK_MS)
         }
     }
