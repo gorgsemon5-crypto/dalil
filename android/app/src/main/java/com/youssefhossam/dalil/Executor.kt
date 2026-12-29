@@ -126,6 +126,7 @@ class Executor(private val svc: AgentService) {
             }
         }
         "photo" -> photo()
+        "transcribe" -> transcribe(cmd.text.orEmpty())
         "wake" -> ScreenWake(svc).on()
         "lock" -> ScreenWake(svc).off()
         "audio" -> Devices(svc).route(cmd.word ?: cmd.text ?: "")
@@ -773,6 +774,56 @@ class Executor(private val svc: AgentService) {
 
     /** Direct WhatsApp chat by number (wa.me draft) or by contact name (open WhatsApp + search + draft without sending). */
     /**
+     * «حوّل الملف ده لنص»: the file is decoded to 16 kHz PCM here, then transcribed. The transcription
+     * itself is the existing Gemini stream fed from the file instead of the microphone, which needs the
+     * key; the on-device model is a separate download and is not wired yet, and this says so.
+     */
+    private suspend fun transcribe(path: String): Outcome {
+        if (!svc.prefs.fileTranscribe) return Outcome(false, Failure.say(Failure.Why.SETTING_OFF, "audio files to text"))
+        val source = java.io.File(path.trim())
+        if (!source.exists()) return Outcome(false, Failure.say(Failure.Why.MISSING, "no file at that path"))
+        if (!AudioFile.looksLikeAudio(source.name)) {
+            return Outcome(false, Failure.say(Failure.Why.UNSUPPORTED, "that file is not an audio file I can read"))
+        }
+        if (svc.prefs.geminiKey.isNullOrBlank()) {
+            return Outcome(false, Failure.say(Failure.Why.SETTING_OFF, "the on-device model is not downloaded yet, and no Gemini key is set for the network path"))
+        }
+        val pcm = java.io.File(svc.cacheDir, "stt-in.pcm")
+        if (!AudioFile.toPcm16k(svc, source, pcm)) {
+            return Outcome(false, Failure.say(Failure.Why.UNSUPPORTED, "the phone could not decode that audio"))
+        }
+        val done = kotlinx.coroutines.CompletableDeferred<String>()
+        val failure = kotlinx.coroutines.CompletableDeferred<String>()
+        val transcriber = GeminiTranscriber(svc, svc.prefs, object : GeminiTranscriber.Callbacks {
+            override fun sttSpeechStart() {}
+            override fun sttPartial(text: String) {}
+            override fun sttLevel(level: Float) {}
+            override fun sttSpeechEnd() {}
+            override fun sttNoSpeech() { if (!done.isCompleted) failure.complete("no speech was found in that file") }
+            override fun sttFailed(reason: String) { if (!done.isCompleted) failure.complete(reason) }
+            override fun sttFinal(text: String) { if (!done.isCompleted) done.complete(text.trim()) }
+        })
+        transcriber.start(continuous = true, hold = false, noSpeechMs = 60_000L, vocabulary = emptyList(), testPcm = pcm)
+        val text = kotlinx.coroutines.withTimeoutOrNull(120_000L) {
+            kotlinx.coroutines.selects.select<String?> {
+                done.onAwait { it }
+                failure.onAwait { "!" + it }
+            }
+        }
+        runCatching { transcriber.stop() }
+        runCatching { pcm.delete() }
+        return when {
+            text == null -> Outcome(false, Failure.say(Failure.Why.NETWORK, "the transcription did not finish in time"))
+            text.startsWith("!") -> Outcome(false, Failure.say(Failure.Why.NETWORK, text.removePrefix("!")))
+            text.isBlank() -> Outcome(false, Failure.say(Failure.Why.UNSURE, "nothing was understood in that file"))
+            else -> {
+                svc.overlay.showAnswer(text, anchorBounds = null, onFollowUp = { svc.agent.sendFollowUp(it) })
+                Outcome(true, "transcript: " + text.take(400))
+            }
+        }
+    }
+
+    /**
      * «صوّر»: one picture from the phone's own camera, through a visible foreground service — Android does
      * not allow a background camera without one, and this says so instead of failing quietly.
      */
@@ -1133,7 +1184,7 @@ class Executor(private val svc: AgentService) {
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
             "read_notifs", "read_clip", "brief", "torch", "answer", "ask", "confirm", "done", "note", "look",
             "ignore", "play", "remember", "recall", "forget", "media", "notif_list", "notif_reply", "contact", "where",
-            "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task", "photo",
+            "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task", "photo", "transcribe",
         )
 
         /** Verbs the live command loops answer before a line ever reaches the executor. */

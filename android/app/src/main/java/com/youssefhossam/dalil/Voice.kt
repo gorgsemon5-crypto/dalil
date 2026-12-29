@@ -432,6 +432,8 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         }
         override fun onResults(results: Bundle?) {
             if (engine != ENGINE_ANDROID) return
+            // The clock starts at the user's last word: that is the number that matters to them.
+            Timing.heard()
             deliver(best(results))
         }
         override fun onError(error: Int) {

@@ -17,6 +17,26 @@ internal object Timing {
     fun noteInstant(ms: Long) {
         lastInstantMs = ms
     }
+
+    /** When the recogniser gave us the user's last word, for the whole turn's latency. */
+    @Volatile
+    var heardAt: Long = 0L
+        private set
+
+    /** The whole turn: last word heard → the action actually ran, in milliseconds, or -1. */
+    @Volatile
+    var lastTurnMs: Long = -1L
+        private set
+
+    fun heard() {
+        heardAt = SystemClock.uptimeMillis()
+    }
+
+    fun noteTurn(now: Long = SystemClock.uptimeMillis()) {
+        if (heardAt == 0L) return
+        lastTurnMs = (now - heardAt).coerceAtLeast(0L)
+        heardAt = 0L
+    }
     private var started = 0L
 
     fun begin() {

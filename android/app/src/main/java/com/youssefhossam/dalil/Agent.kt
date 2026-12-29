@@ -1014,6 +1014,7 @@ class Agent(private val svc: AgentService) {
                     val out = svc.executor.run(cmd, obs)
                     val took = SystemClock.uptimeMillis() - t0
                     Timing.noteInstant(took)
+                    Timing.noteTurn()
                     log("instant ${cmd.raw} -> ${out.note} in $took ms")
                     if (!out.ok) svc.overlay.agentText(out.note, 2500)
                 }

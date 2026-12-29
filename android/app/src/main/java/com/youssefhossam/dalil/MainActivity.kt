@@ -561,10 +561,22 @@ class MainActivity : Activity() {
             }
         })
         capCard.addView(mutedText(getString(R.string.hint_camera)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_transcribe), prefs.fileTranscribe) { prefs.fileTranscribe = it })
+        capCard.addView(mutedText(getString(R.string.hint_transcribe)), lp(bottom = 8))
         LocalSpeech.probe(this, prefs.language)
         val speechStatus = mutedText(LocalSpeech.line(LocalSpeech.status(), LocalSpeech.lastFallback, prefs.language.startsWith("ar")))
         speechStatus.setOnClickListener { LocalSpeech.probe(this, prefs.language); refresh() }
         capCard.addView(speechStatus, lp(bottom = 8))
+        val turn = Timing.lastTurnMs
+        if (turn >= 0) {
+            capCard.addView(mutedText(getString(R.string.speed_turn_fmt, turn)), lp(bottom = 8))
+        }
+        val back = runCatching { Rollback.available(this) }.getOrNull()
+        capCard.addView(
+            mutedText(if (back != null) getString(R.string.rollback_row_fmt, back.length() / 1_048_576) else getString(R.string.rollback_none))
+                .apply { if (back != null) setOnClickListener { rollBackToPrevious() } },
+            lp(bottom = 8),
+        )
         val last = Timing.lastInstantMs
         capCard.addView(
             mutedText(
@@ -2731,6 +2743,20 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(if (enabled) accentGreen else accentBlueDeep)
         })
+    }
+
+    /** «رجّعني للنسخة اللي فاتت»: the kept APK goes to the system installer, which asks the user. */
+    private fun rollBackToPrevious() {
+        AlertDialog.Builder(this, dialogTheme)
+            .setTitle(R.string.rollback_title)
+            .setMessage(R.string.rollback_message)
+            .setPositiveButton(R.string.rollback_yes) { _, _ ->
+                val ok = runCatching { Rollback.restore(this) }.getOrDefault(false)
+                Toast.makeText(this, if (ok) R.string.rollback_started else R.string.rollback_failed, Toast.LENGTH_LONG).show()
+                refresh()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** «امسح كل حاجة»: one confirmation, then Dalil forgets everything it wrote about the user. */

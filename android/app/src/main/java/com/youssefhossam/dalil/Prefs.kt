@@ -188,6 +188,7 @@ class Prefs(context: Context) {
     var autoReply: Boolean get() = bool("auto_reply", false); set(v) = put("auto_reply", v)
     var standingTasks: Boolean get() = bool("standing_tasks", false); set(v) = put("standing_tasks", v)
     var cameraCapture: Boolean get() = bool("camera_capture", false); set(v) = put("camera_capture", v)
+    var fileTranscribe: Boolean get() = bool("file_transcribe", false); set(v) = put("file_transcribe", v)
 
     // On by default: the user turns a gate off only if they want that kind of action to run straight away.
     var confirmDelete: Boolean get() = bool("confirm_delete", true); set(v) = put("confirm_delete", v)

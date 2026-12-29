@@ -136,7 +136,9 @@ object UpdateInstaller {
     }
 
     /** Hands a verified APK to the system installer. Returns false when nothing could take it. */
-    fun install(context: Context, apk: File): Boolean {
+    fun install(context: Context, apk: File, keepCurrent: Boolean = true): Boolean {
+        // A way back: the version that is running now is copied before the new one is handed over.
+        if (keepCurrent && apk.absolutePath != Rollback.file(context).absolutePath) Rollback.keep(context)
         if (!canInstall(context)) {
             openInstallPermission(context)
             return false
