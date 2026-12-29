@@ -1129,7 +1129,8 @@ class Agent(private val svc: AgentService) {
                 else -> uiRes.getString(R.string.err_add_deepseek_key)
             }
             svc.overlay.agentText(hint, 4500)
-            if (prefs.micMode == "wake" && svc.sessionOn) svc.armWakeIfEnabled()
+            // No provider is no reason to go deaf: whatever the mode, the session comes back to listening.
+            if (svc.sessionOn) enterFollowUpIfSmart()
             return
         }
         taskJob?.cancel()
@@ -1277,8 +1278,19 @@ class Agent(private val svc: AgentService) {
         else -> prefs.provider
     }
 
+    /**
+     * Gives the user's finger time to leave the screen before acting, but never forever: a finger that
+     * keeps touching would otherwise hold the task open with nothing happening.
+     */
     private suspend fun waitForHands() {
-        while (SystemClock.uptimeMillis() - lastUserTouch < 1100) delay(120)
+        val giveUpAt = SystemClock.uptimeMillis() + 6_000
+        while (SystemClock.uptimeMillis() - lastUserTouch < 1100) {
+            if (SystemClock.uptimeMillis() >= giveUpAt) {
+                log("hands never left the screen; going ahead after 6s")
+                return
+            }
+            delay(120)
+        }
     }
 
     /** Captures element table + crisp 960px Q78 screenshot (with Set-of-Marks when labels are sparse or stuck). */

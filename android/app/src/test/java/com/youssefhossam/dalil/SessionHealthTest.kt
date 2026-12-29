@@ -39,4 +39,32 @@ class SessionHealthTest {
             msSinceActivity = SessionHealth.BUSY_LIMIT_MS + 1)
         assertEquals(SessionHealth.Action.STOP_TTS, SessionHealth.actionFor(s))
     }
+
+    @Test
+    fun aSessionThatWentQuietOnItsOwnOpensTheMicrophoneAgain() {
+        val s = SessionHealth.Snapshot(busy = false, listening = false, speaking = false,
+            msSinceActivity = SessionHealth.IDLE_LIMIT_MS + 1)
+        assertEquals(SessionHealth.Action.RESUME_LISTENING, SessionHealth.actionFor(s, wantsListening = true))
+    }
+
+    @Test
+    fun aModeThatDoesNotKeepTheMicrophoneOpenIsLeftAlone() {
+        val s = SessionHealth.Snapshot(busy = false, listening = false, speaking = false,
+            msSinceActivity = SessionHealth.IDLE_LIMIT_MS + 1)
+        assertEquals(SessionHealth.Action.NONE, SessionHealth.actionFor(s, wantsListening = false))
+    }
+
+    @Test
+    fun aBusySessionIsNotReopenedUnderTheTask() {
+        val s = SessionHealth.Snapshot(busy = true, listening = false, speaking = false,
+            msSinceActivity = SessionHealth.IDLE_LIMIT_MS + 1)
+        assertEquals(SessionHealth.Action.NONE, SessionHealth.actionFor(s, wantsListening = true))
+    }
+
+    @Test
+    fun speechInProgressIsNeverInterruptedByAResume() {
+        val s = SessionHealth.Snapshot(busy = false, listening = false, speaking = true,
+            msSinceActivity = SessionHealth.IDLE_LIMIT_MS + 1)
+        assertEquals(SessionHealth.Action.NONE, SessionHealth.actionFor(s, wantsListening = true))
+    }
 }

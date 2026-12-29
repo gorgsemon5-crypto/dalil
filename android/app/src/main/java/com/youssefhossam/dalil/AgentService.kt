@@ -875,7 +875,12 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     speaking = voice.tts.speaking,
                     msSinceActivity = SystemClock.uptimeMillis() - lastActivityAt,
                 )
-                when (SessionHealth.actionFor(snapshot)) {
+                // Live and smart modes keep the microphone open; anything else decides for itself.
+                val wantsListening = sessionOn && !agent.waiting && (
+                    prefs.micMode == "live" ||
+                        (prefs.micMode == "smart" && prefs.followUpSeconds > 0)
+                    )
+                when (SessionHealth.actionFor(snapshot, wantsListening)) {
                     SessionHealth.Action.NONE -> {}
                     SessionHealth.Action.STOP_TTS -> {
                         L.w(TAG, "health: stopping a voice that would not finish (${SessionHealth.describe(snapshot)})")
@@ -891,6 +896,20 @@ class AgentService : AccessibilityService(), Voice.Listener {
                         L.w(TAG, "health: resetting the microphone (${SessionHealth.describe(snapshot)})")
                         voice.stop()
                         if (prefs.micMode == "live") voice.start(oneShot = false) else armWakeIfEnabled()
+                        lastActivityAt = SystemClock.uptimeMillis()
+                    }
+                    SessionHealth.Action.RESUME_LISTENING -> {
+                        // The microphone closed itself and nothing brought it back. This is the silence the
+                        // user used to fix by saying «دليل» again.
+                        L.w(TAG, "health: the microphone had gone quiet; opening it again (${SessionHealth.describe(snapshot)})")
+                        if (agent.liveClient != null) {
+                            agent.liveClient?.setMicActive(true)
+                        } else if (prefs.micMode == "live") {
+                            voice.start(oneShot = false)
+                        } else {
+                            voice.start(oneShot = true, followUpMs = prefs.followUpSeconds * 1000L)
+                        }
+                        overlay.state(AgentState.LISTENING)
                         lastActivityAt = SystemClock.uptimeMillis()
                     }
                 }
