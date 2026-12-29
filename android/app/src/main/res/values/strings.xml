@@ -508,4 +508,6 @@
     <string name="hint_result_notify">When it is on, a task that finishes while the screen is off also arrives as a notification, so the result is not lost.</string>
     <string name="switch_style_memory">Write in my own style</string>
     <string name="hint_style_memory">When it is on, Dalil learns how you write from the replies you approve, and drafts new messages the same way. It needs three messages before it says anything.</string>
+    <string name="switch_visual_memory">Remember what I looked at</string>
+    <string name="hint_visual_memory">When it is on, the text of a screen you asked about is kept for a week so «فاكر حاجة عن…» can answer. Words only, never a picture, and never a password field.</string>
 </resources>

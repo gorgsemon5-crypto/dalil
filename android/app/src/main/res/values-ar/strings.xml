@@ -508,4 +508,6 @@
     <string name="hint_result_notify">لما يكون مفتوح، المهمة اللي تخلص والشاشة مقفولة بتوصلك كإشعار كمان، فالنتيجة مش بتضيع.</string>
     <string name="switch_style_memory">اكتب بأسلوبي</string>
     <string name="hint_style_memory">لما يكون مفتوح، دليل بيتعلم أسلوبك من الردود اللي توافق عليها، وبيكتب الجديد بنفس الطريقة. ومش بيقول حاجة قبل ٣ رسايل.</string>
+    <string name="switch_visual_memory">افتكر اللي شفته</string>
+    <string name="hint_visual_memory">لما يكون مفتوح، نص الشاشة اللي تسأل عنها بيتحفظ أسبوع عشان «فاكر حاجة عن…» يجاوب. كلام بس، مش صورة، ومش حقول كلمات السر.</string>
 </resources>

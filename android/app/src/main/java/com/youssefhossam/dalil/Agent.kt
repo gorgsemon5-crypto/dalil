@@ -458,6 +458,18 @@ class Agent(private val svc: AgentService) {
             }
         }
 
+        // «فاكر حاجة عن…»: the words of a screen the user asked about earlier, from their own phone.
+        if (prefs.visualMemory) {
+            VisualMemory.query(trimmed)?.let { query ->
+                val hit = VisualMemory.find(svc.seenScreens.all(), query, System.currentTimeMillis())
+                val answer = if (hit == null) "مش فاكر إنك شفت حاجة عن «$query»"
+                else "آخر حاجة شفتها عن «$query»: ${hit.text.take(200)}"
+                svc.overlay.agentText(answer, 8000)
+                svc.voice.say(answer)
+                return
+            }
+        }
+
         // «قوللي لما محمد يبعت»: a watch on the notifications, no model call.
         if (prefs.smartWatch) {
             SmartWatches.parse(trimmed, System.currentTimeMillis())?.let { watch ->
@@ -480,6 +492,7 @@ class Agent(private val svc: AgentService) {
             val obs = runCatching { svc.screen.tree() }.getOrNull()
             val digest = obs?.let { ScreenText.digest(snapOf(it)) }.orEmpty()
             if (digest.isNotBlank()) {
+                if (prefs.visualMemory && obs != null) svc.seenScreens.remember(obs.pkg, digest)
                 val prompt = ScreenText.prompt(ScreenText.mode(trimmed), userArabic) + "\n\n" + digest
                 startTask(prompt, null)
                 return

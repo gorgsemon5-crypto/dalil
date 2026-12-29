@@ -149,6 +149,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         placeWatches = PlaceTriggers.of(this)
         smartWatches = SmartWatches.of(this)
         styleStore = StyleStore.of(this)
+        seenScreens = VisualMemory.of(this)
         PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         onStateChanged?.invoke()
@@ -375,6 +376,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
             dayTicker.postDelayed(this, PLACE_TICK_MS)
         }
     }
+
+    lateinit var seenScreens: VisualMemory
 
     lateinit var styleStore: StyleStore
 
