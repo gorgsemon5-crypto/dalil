@@ -72,6 +72,16 @@
         </service>
 
         <!-- Foreground Mic & Optional 30 FPS MediaProjection Service -->
+        <activity android:name=".WakeActivity" android:exported="false"
+            android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <receiver android:name=".DalilAdmin" android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
         <service android:name=".VoiceService" android:exported="false" android:foregroundServiceType="microphone|mediaProjection"/>
 
         <!-- Quick Settings Tile -->

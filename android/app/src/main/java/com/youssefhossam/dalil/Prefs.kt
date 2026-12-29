@@ -183,6 +183,14 @@ class Prefs(context: Context) {
     var smartWatch: Boolean get() = bool("smart_watch", false); set(v) = put("smart_watch", v)
     var deviceAware: Boolean get() = bool("device_aware", false); set(v) = put("device_aware", v)
     var deviceWatches: Boolean get() = bool("device_watches", false); set(v) = put("device_watches", v)
+    var screenControl: Boolean get() = bool("screen_control", false); set(v) = put("screen_control", v)
+    var autoReply: Boolean get() = bool("auto_reply", false); set(v) = put("auto_reply", v)
+    var standingTasks: Boolean get() = bool("standing_tasks", false); set(v) = put("standing_tasks", v)
+
+    // On by default: the user turns a gate off only if they want that kind of action to run straight away.
+    var confirmDelete: Boolean get() = bool("confirm_delete", true); set(v) = put("confirm_delete", v)
+    var confirmMoney: Boolean get() = bool("confirm_money", true); set(v) = put("confirm_money", v)
+    var confirmMessage: Boolean get() = bool("confirm_message", true); set(v) = put("confirm_message", v)
 
     /** Off until the user turns it on: «اشرح ده» / «ترجم ده» reading the screen as text, not as an image. */
     var screenExplain: Boolean get() = bool("screen_explain", false); set(v) = put("screen_explain", v)

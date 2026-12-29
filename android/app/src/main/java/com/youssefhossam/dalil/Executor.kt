@@ -114,6 +114,19 @@ class Executor(private val svc: AgentService) {
         "contact" -> Outcome(true, Contacts(svc).describe(cmd.text.orEmpty()))
         "where" -> Place(svc).here()
         "devices" -> Devices(svc).describe()
+        "tasks" -> Outcome(true, StandingGoal.describe(svc.standingTasks.all(), System.currentTimeMillis()))
+        "task" -> {
+            val words = (cmd.word ?: cmd.text ?: "").trim()
+            if (words.isEmpty() || words == "list") {
+                Outcome(true, StandingGoal.describe(svc.standingTasks.all(), System.currentTimeMillis()))
+            } else {
+                val stopped = runCatching { svc.standingTasks.stop(words) }.getOrNull()
+                if (stopped == null) Outcome(false, "no standing task matches «$words»")
+                else Outcome(true, "stopped: ${stopped.goal.take(80)}")
+            }
+        }
+        "wake" -> ScreenWake(svc).on()
+        "lock" -> ScreenWake(svc).off()
         "audio" -> Devices(svc).route(cmd.word ?: cmd.text ?: "")
         "bluetooth" -> Devices(svc).bluetoothPanel(cmd.word ?: cmd.text ?: "")
         "answer", "ask", "confirm", "done", "note", "look", "ignore", "play",
@@ -1095,7 +1108,7 @@ class Executor(private val svc: AgentService) {
             "set_clip", "volume", "device_info", "list_apps", "timer", "alarm", "url",
             "read_notifs", "read_clip", "brief", "torch", "answer", "ask", "confirm", "done", "note", "look",
             "ignore", "play", "remember", "recall", "forget", "media", "notif_list", "notif_reply", "contact", "where",
-            "devices", "audio", "bluetooth",
+            "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task",
         )
 
         /** Verbs the live command loops answer before a line ever reaches the executor. */

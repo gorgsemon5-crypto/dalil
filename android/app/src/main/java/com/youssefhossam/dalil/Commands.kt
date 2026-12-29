@@ -108,7 +108,7 @@ object Grammar {
     private val bare = setOf(
         "enter", "hide_keyboard", "back", "home", "recents", "notifications", "quicksettings", "screenshot",
         "clear", "look", "ignore", "read_notifs", "read_clip", "device_info", "recall", "notif_list", "where",
-        "devices",
+        "devices", "wake", "lock", "tasks",
         "brief", "torch"
     )
     private val stringVerbs = setOf(
@@ -125,7 +125,7 @@ object Grammar {
         "to", "for", "from", "say", "send", "click", "tap", "open", "type", "write", "delete",
         "scroll", "search", "message", "msg", "call", "button", "icon"
     )
-    private val strictSingleTokenVerbs = setOf("url", "settings", "default", "key", "call", "volume", "media", "audio", "bluetooth")
+    private val strictSingleTokenVerbs = setOf("url", "settings", "default", "key", "call", "volume", "media", "audio", "bluetooth", "task")
     private val freeTextMetaVerbs = setOf("ask", "confirm", "done", "note")
 
     /**
@@ -162,7 +162,7 @@ object Grammar {
         "notifications", "quicksettings", "screenshot", "open", "settings", "default", "maps", "navigate",
         "yt", "playstore", "websearch", "whatsapp", "sms", "mail", "call", "set_clip", "volume", "timer",
         "alarm", "url", "scroll", "scroll_until", "wait_for", "point", "arrow", "box", "play", "media",
-        "notif_list", "notif_reply", "contact", "where", "devices", "audio", "bluetooth",
+        "notif_list", "notif_reply", "contact", "where", "devices", "audio", "bluetooth", "wake", "lock", "tasks", "task",
     )
 
     private fun hasProseConnector(tokens: List<Token>): Boolean =

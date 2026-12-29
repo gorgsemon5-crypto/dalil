@@ -68,6 +68,26 @@ class NotifReply(private val svc: AgentService) {
     }
 
     /**
+     * Sends [text] to the notification with this key, with no question asked: the user already approved
+     * these exact words when they made the rule. Returns a sentence either way.
+     */
+    fun replyTo(key: String, text: String): Outcome {
+        if (!svc.prefs.autoReply) return Outcome(false, "automatic replies are off in Dalil settings")
+        val clean = text.trim()
+        if (clean.isEmpty()) return Outcome(false, "a reply needs some words")
+        val target = repliable().firstOrNull { it.key == key }
+            ?: return Outcome(false, "that notification no longer accepts a reply")
+        return runCatching {
+            val intent = Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            val results = android.os.Bundle().apply { putCharSequence(target.remote.resultKey, clean) }
+            RemoteInput.addResultsToIntent(arrayOf(target.remote), intent, results)
+            target.action.actionIntent.send(svc, 0, intent)
+            if (svc.prefs.styleMemory) runCatching { svc.styleStore.record(clean) }
+            Outcome(true, "replied to ${target.app}: $clean")
+        }.getOrElse { Outcome(false, "the reply failed: ${it.message ?: it.javaClass.simpleName}") }
+    }
+
+    /**
      * Sends [text] as a reply to the newest notification that accepts one, after the user confirms the
      * exact words. Returns what happened in a sentence the model can pass on.
      */
@@ -78,6 +98,9 @@ class NotifReply(private val svc: AgentService) {
         val clean = text.trim()
         if (clean.isEmpty()) return Outcome(false, "a reply needs some words")
         val target = repliable().firstOrNull() ?: return Outcome(false, "nothing on screen accepts a reply")
+
+        // The message gate: off means the user already said "just send it" for this kind of action.
+        if (!Safety.confirmFirst(svc.prefs, Safety.Kind.MESSAGE)) return send(target, clean)
 
         val answer = CompletableDeferred<Boolean>()
         svc.overlay.showConfirm(
@@ -90,7 +113,12 @@ class NotifReply(private val svc: AgentService) {
         val allowed = withTimeoutOrNull(timeoutMs) { answer.await() } ?: false
         if (!allowed) return Outcome(false, "the reply was not sent: no confirmation")
 
-        return runCatching {
+        return send(target, clean)
+    }
+
+    /** The send itself, shared by the confirmed path and the ungated one. */
+    private fun send(target: Repliable, clean: String): Outcome =
+        runCatching {
             val intent = Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             val results = android.os.Bundle().apply { putCharSequence(target.remote.resultKey, clean) }
             RemoteInput.addResultsToIntent(arrayOf(target.remote), intent, results)
@@ -99,5 +127,4 @@ class NotifReply(private val svc: AgentService) {
             if (svc.prefs.styleMemory) runCatching { svc.styleStore.record(clean) }
             Outcome(true, "replied to ${target.app}: $clean")
         }.getOrElse { Outcome(false, "the reply failed: ${it.message ?: it.javaClass.simpleName}") }
-    }
 }

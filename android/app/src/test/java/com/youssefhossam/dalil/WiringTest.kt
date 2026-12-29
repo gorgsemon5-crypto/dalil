@@ -130,11 +130,27 @@ class WiringTest {
         assertTrue("bluetooth", "bluetooth" in Executor.VERBS)
     }
 
+    @Test fun screenAndTaskVerbsAreAnswered() {
+        assertEquals("wake", verbOf("wake"))
+        assertEquals("lock", verbOf("lock"))
+        assertEquals("tasks", verbOf("tasks"))
+        assertEquals("task", verbOf("task stop"))
+        for (verb in listOf("wake", "lock", "tasks", "task")) {
+            assertTrue(verb, verb in Executor.VERBS)
+        }
+    }
+
+    @Test fun theWakeRuleIsTheOneAPersonWouldExpect() {
+        assertTrue(ScreenWake.ready(interactive = true, locked = false))
+        assertTrue(!ScreenWake.ready(interactive = false, locked = false))
+        assertTrue(!ScreenWake.ready(interactive = true, locked = true))
+    }
+
     // ---- the model has to be told the verbs exist, or it never emits them ----
 
     @Test fun thePromptTellsTheModelTheNewVerbs() {
         val prompt = ModelPrompts.RUN_COMMANDS_DESC
-        for (verb in listOf("where", "notif_list", "notif_reply", "contact", "media", "devices", "audio", "bluetooth")) {
+        for (verb in listOf("where", "notif_list", "notif_reply", "contact", "media", "devices", "audio", "bluetooth", "tasks")) {
             assertTrue("the model is never told about $verb", prompt.contains(verb))
         }
     }

@@ -537,6 +537,40 @@ class Agent(private val svc: AgentService) {
             }
         }
 
+        // «كل ما محمد يبعت رُد عليه إني مشغول» / «كل يوم ٨ الصبح ابعتلي ملخص»: a standing task.
+        if (prefs.standingTasks) {
+            StandingGoal.parse(trimmed, System.currentTimeMillis())?.let { task ->
+                scope.launch {
+                    val yes = confirmWithUser("أخليها مهمة دائمة؟ ${StandingGoal.describe(listOf(task), System.currentTimeMillis())}")
+                    if (yes == ConfirmOutcome.APPROVED) {
+                        val saved = svc.standingTasks.save(task)
+                        val line = if (saved) "تمام، المهمة شغالة" else "مقدرتش أحفظ المهمة (الحد ${StandingTaskStore.MAX_TASKS} مهمة)"
+                        svc.overlay.agentText(line, 5000)
+                        svc.voice.say(line)
+                    }
+                }
+                return
+            }
+        }
+
+        // «كل ما محمد يبعت، رُد عليه: مشغول هكلمك»: a rule, shown with its exact words before it is saved.
+        if (prefs.autoReply) {
+            AutoReplyRules.parse(trimmed)?.let { rule ->
+                scope.launch {
+                    val yes = confirmWithUser(
+                        "أرد على «${rule.who}» بـ«${rule.text}» كل مرة تجيله رسالة؟",
+                    )
+                    if (yes == ConfirmOutcome.APPROVED) {
+                        val saved = svc.autoReplies.save(rule)
+                        val line = if (saved) "تمام، هرد على ${rule.who} بـ«${rule.text}»" else "معرفتش أحفظ القاعدة"
+                        svc.overlay.agentText(line, 5000)
+                        svc.voice.say(line)
+                    }
+                }
+                return
+            }
+        }
+
         // «قوللي لما السماعة تفصل»: a watch on the phone's own connect/disconnect broadcast.
         if (prefs.deviceWatches) {
             DeviceEvent.parse(trimmed, System.currentTimeMillis())?.let { watch ->
@@ -1653,6 +1687,19 @@ class Agent(private val svc: AgentService) {
 
 /** Requires explicit approval before irreversible actions (send, pay, delete, post, call, uninstall). Reversible app installs proceed smoothly without confirmation. */
 object Safety {
+
+    /**
+     * The three kinds of action that do not come back. Dalil never refuses what the owner of the phone
+     * asks for; these gates only put the exact words in front of them first, and each one can be turned
+     * off from Settings when they would rather it just ran.
+     */
+    enum class Kind { DELETE, MONEY, MESSAGE }
+
+    fun confirmFirst(prefs: Prefs, kind: Kind): Boolean = when (kind) {
+        Kind.DELETE -> prefs.confirmDelete
+        Kind.MONEY -> prefs.confirmMoney
+        Kind.MESSAGE -> prefs.confirmMessage
+    }
 
     private val risky = Regex(
         "\\b(send|pay|buy|purchase|order|checkout|check out|delete|remove|post|publish|share|transfer|submit|" +

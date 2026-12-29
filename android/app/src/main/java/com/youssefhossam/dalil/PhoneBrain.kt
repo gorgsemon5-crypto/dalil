@@ -78,6 +78,7 @@ class DalilNotificationService : NotificationListenerService() {
         }.getOrDefault(pkg)
         PhoneBrain.add(NotifItem(sbn.key, pkg, app, title.take(80), body.take(260), sbn.postTime))
         runCatching { PhoneBrain.onNotification?.invoke(pkg, title, body) }
+        runCatching { PhoneBrain.onNotificationKey?.invoke(sbn.key, pkg, title, body) }
         // Off by default: a card that suggests an answer, never one that sends it.
         val importance = runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
@@ -99,6 +100,9 @@ object PhoneBrain {
 
     /** Set while the agent service runs: «قوللي لما…» watches look at each notification through this. */
     @Volatile var onNotification: ((String, String, String) -> Unit)? = null
+
+    /** The same event with the notification key, for anything that must answer once per message. */
+    @Volatile var onNotificationKey: ((String, String, String, String) -> Unit)? = null
 
     private val proactive = ProactiveEngine()
 

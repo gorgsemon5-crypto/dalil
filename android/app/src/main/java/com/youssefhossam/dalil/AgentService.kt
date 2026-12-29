@@ -155,11 +155,15 @@ class AgentService : AccessibilityService(), Voice.Listener {
         seenScreens = VisualMemory.of(this)
         study = StudyMode.of(this)
         deviceWatches = DeviceWatches.of(this)
+        autoReplies = AutoReplyStore.of(this)
+        standingTasks = StandingTaskStore.of(this)
         router = FastRouter.load(this)
         brain = runCatching { assets.open("family_brain.bin").use { FastRouter.from(it.readBytes()) } }.getOrNull()
         PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
+        PhoneBrain.onNotificationKey = { key, pkg, title, body -> checkAutoReply(key, pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         dayTicker.postDelayed(studyTick, STUDY_TICK_MS)
+        dayTicker.postDelayed(tasksTick, TASKS_TICK_MS)
         if (prefs.deviceWatches) registerDeviceWatches()
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
@@ -386,6 +390,44 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
     }
 
+    /** Every minute: the standing tasks whose trigger is a time of day. */
+    private val tasksTick = object : Runnable {
+        override fun run() {
+            runCatching { checkStandingTasks() }
+            dayTicker.postDelayed(this, TASKS_TICK_MS)
+        }
+    }
+
+    /** A time task fires in its minute, once, within its daily cap, and says what it did. */
+    private fun checkStandingTasks() {
+        if (!::prefs.isInitialized || !prefs.standingTasks || !::standingTasks.isInitialized) return
+        val now = System.currentTimeMillis()
+        for (task in standingTasks.active()) {
+            if (!StandingGoal.dueNow(task, now)) continue
+            if (!StandingGoal.allowed(task, now)) continue
+            scope.launch { runStandingTask(task, now) }
+        }
+    }
+
+    /** Runs one standing task and records it, so «إيه اللي عملته؟» has an answer. */
+    suspend fun runStandingTask(task: StandingTask, now: Long) {
+        standingTasks.save(StandingGoal.afterRun(task, now))
+        val said = when {
+            task.action.startsWith("say:") -> task.action.removePrefix("say:")
+            task.action.startsWith("command:") -> {
+                val line = task.action.removePrefix("command:")
+                val out = runCatching { executor.run(Grammar.parse(line) ?: return, screen.tree()) }.getOrNull()
+                out?.note ?: "ran $line"
+            }
+            task.action.startsWith("reply:") -> "a reply is waiting for a message from ${task.trigger.removePrefix("message:")}"
+            else -> task.action
+        }
+        if (studying()) return
+        if (::overlay.isInitialized) overlay.agentText(said.take(140), 7000)
+        runCatching { if (said.isNotBlank()) voice.say(said.take(200)) }
+        if (::ledger.isInitialized) ledger.add(LogEntry(now, "task", "${task.goal.take(60)}: ${said.take(80)}", true))
+    }
+
     /** Every minute while the service runs: has a study session run out? Then say how long it was, once. */
     private val studyTick = object : Runnable {
         override fun run() {
@@ -454,6 +496,11 @@ class AgentService : AccessibilityService(), Voice.Listener {
     lateinit var study: StudyMode
 
     lateinit var deviceWatches: DeviceWatches
+
+    lateinit var standingTasks: StandingTaskStore
+
+    lateinit var autoReplies: AutoReplyStore
+    private val autoReplySeen = AutoReplySeen()
     private val deviceWatchReceiver = DeviceWatchReceiver()
     private var deviceWatchesOn = false
 
@@ -488,6 +535,47 @@ class AgentService : AccessibilityService(), Voice.Listener {
         if (!ResultNotifier.shouldNotify(screenOn && !locked, inFront)) return
         ResultNotifier.show(this, "دليل", text)
         if (::ledger.isInitialized) ledger.add(LogEntry(System.currentTimeMillis(), "notify", text.take(120), true))
+    }
+
+    /**
+     * «كل ما محمد يبعت، رُد عليه: مشغول هكلمك». One reply per message, through the reply action the app
+     * published, and only while the switch is on.
+     */
+    private fun checkAutoReply(key: String, pkg: String, title: String, body: String) {
+        if (!::prefs.isInitialized || !prefs.autoReply) return
+        if (studying()) return
+        if (pkg == packageName) return
+        // A standing task about this person answers first: it is the promise the user made.
+        val task = standingTaskFor(title) ?: standingTaskFor(body)
+        if (task != null) {
+            val now = System.currentTimeMillis()
+            if (!StandingGoal.allowed(task, now)) return
+            if (!autoReplySeen.first(key)) return
+            val reply = task.action.removePrefix("reply:")
+            val out = runCatching { NotifReply(this).replyTo(key, reply) }.getOrNull() ?: return
+            standingTasks.save(StandingGoal.afterRun(task, now))
+            if (::ledger.isInitialized) ledger.add(LogEntry(now, "task", "${task.goal.take(60)}: ${out.note.take(70)}", out.ok))
+            if (::overlay.isInitialized) overlay.agentText(if (out.ok) "رديت على ${title.take(20)}" else out.note.take(90), 4000)
+            return
+        }
+        val rule = autoReplies.forSender(title) ?: autoReplies.forSender(body) ?: return
+        if (!AutoReplyRules.matches(rule, title, body)) return
+        if (!autoReplySeen.first(key)) return
+        val out = runCatching { NotifReply(this).replyTo(key, rule.text) }.getOrNull() ?: return
+        val now = System.currentTimeMillis()
+        if (::ledger.isInitialized) ledger.add(LogEntry(now, "autoreply", "${rule.who}: ${out.note.take(80)}", out.ok))
+        if (::overlay.isInitialized) overlay.agentText(if (out.ok) "رديت على ${rule.who}" else out.note.take(90), 4000)
+    }
+
+    /** The standing task that watches this sender, if the switch is on and one exists. */
+    private fun standingTaskFor(sender: String): StandingTask? {
+        if (!::prefs.isInitialized || !prefs.standingTasks || !::standingTasks.isInitialized) return null
+        val said = Words.norm(sender)
+        if (said.isBlank()) return null
+        return standingTasks.active().firstOrNull { t ->
+            t.trigger.startsWith("message:") &&
+                Words.norm(t.trigger.removePrefix("message:")).let { who -> who.isNotBlank() && said.contains(who) }
+        }
     }
 
     private fun checkWatch(pkg: String, title: String, body: String) {
@@ -575,9 +663,11 @@ class AgentService : AccessibilityService(), Voice.Listener {
         instance = null
         PhoneBrain.onNudge = null
         PhoneBrain.onNotification = null
+        PhoneBrain.onNotificationKey = null
         runCatching { dayTicker.removeCallbacks(dayTick) }
         runCatching { dayTicker.removeCallbacks(placeTick) }
         runCatching { dayTicker.removeCallbacks(studyTick) }
+        runCatching { dayTicker.removeCallbacks(tasksTick) }
         if (deviceWatchesOn) runCatching { unregisterReceiver(deviceWatchReceiver) }
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) runCatching { unregisterReceiver(debug) }
@@ -954,6 +1044,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         const val DAY_TICK_MS = 30 * 60_000L
         const val PLACE_TICK_MS = 5 * 60_000L
         const val STUDY_TICK_MS = 60_000L
+        const val TASKS_TICK_MS = 60_000L
         @Volatile var instance: AgentService? = null
         @Volatile var onStateChanged: (() -> Unit)? = null
         @Volatile var lastFault: SessionFault? = null

@@ -541,6 +541,24 @@ class MainActivity : Activity() {
             AgentService.instance?.applySettings()
         })
         capCard.addView(mutedText(getString(R.string.hint_device_watches)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_screen_control), prefs.screenControl) { on ->
+            prefs.screenControl = on
+        })
+        capCard.addView(mutedText(getString(R.string.hint_screen_control)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_standing_tasks), prefs.standingTasks) { on ->
+            prefs.standingTasks = on
+            if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        })
+        capCard.addView(mutedText(getString(R.string.hint_standing_tasks)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.gate_message), prefs.confirmMessage) { prefs.confirmMessage = it })
+        capCard.addView(switchRow(getString(R.string.gate_delete), prefs.confirmDelete) { prefs.confirmDelete = it })
+        capCard.addView(switchRow(getString(R.string.gate_money), prefs.confirmMoney) { prefs.confirmMoney = it })
+        capCard.addView(mutedText(getString(R.string.hint_gates)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.cap_auto_reply), prefs.autoReply) { on ->
+            prefs.autoReply = on
+            if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        })
+        capCard.addView(mutedText(getString(R.string.hint_auto_reply)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_reply), prefs.notifReply) { on ->
             prefs.notifReply = on
             if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -2068,6 +2086,14 @@ class MainActivity : Activity() {
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
                 REQ_LOCATION,
             )
+        })
+        optionalPermList.addView(divider())
+        optionalPermList.addView(accessRow(
+            getString(R.string.perm_admin),
+            AgentService.instance?.let { runCatching { ScreenWake(it).adminActive() }.getOrDefault(false) } ?: false,
+        ) {
+            val svc = AgentService.instance ?: return@accessRow
+            runCatching { startActivity(ScreenWake(svc).adminRequest()) }
         })
         optionalPermList.addView(divider())
         optionalPermList.addView(accessRow(
