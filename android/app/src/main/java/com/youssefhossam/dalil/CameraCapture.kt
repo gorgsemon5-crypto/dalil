@@ -88,7 +88,8 @@ class CameraService : Service() {
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
-        }.setContentTitle(getString(R.string.camera_notice_title))
+        }.apply { NotificationLogo.bitmap(this@CameraService)?.let { setLargeIcon(it) } }
+            .setContentTitle(getString(R.string.camera_notice_title))
             .setContentText(getString(R.string.camera_notice_text))
             .setSmallIcon(R.drawable.ic_notification_logo)
             .build()
