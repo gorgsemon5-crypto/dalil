@@ -172,12 +172,19 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
     }
 
     fun say(text: String, force: Boolean = false, then: (() -> Unit)? = null) {
+        // What is written for the screen is not what should come out of the speaker: markers, code and
+        // links are read as noise. Empty after cleaning means there was nothing to say, so stay quiet.
+        val spoken = SpeechText.forVoice(text)
+        if (spoken.isEmpty()) {
+            then?.invoke()
+            return
+        }
         onMain {
             val wasListening = wanted
             val wasFollowUp = inFollowUp
-            lastSpokenText = text
+            lastSpokenText = spoken
             if (wasListening) { stt.stop(); runCatching { recognizer?.cancel() } }
-            tts.speak(text, force = force) {
+            tts.speak(spoken, force = force) {
                 lastSpokenEndedAt = SystemClock.uptimeMillis()
                 if (then != null) then.invoke()
                 else if (wanted && (!singleShot || wasFollowUp) && !tts.speaking) begin()
