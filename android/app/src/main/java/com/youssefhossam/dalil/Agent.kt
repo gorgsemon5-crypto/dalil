@@ -313,6 +313,61 @@ class Agent(private val svc: AgentService) {
     fun onHiddenFromShare() { liveClient?.onHiddenFromShare() }
 
     /** Main entry point for spoken, typed, assistant, widget, and text-selection requests. */
+    /** The current position, or null when there is no permission or no fix. */
+    private suspend fun fixCoords(): Pair<Double, Double>? {
+        val out = runCatching { Place(svc).here(6_000L) }.getOrNull() ?: return null
+        if (!out.ok) return null
+        val inside = out.note.substringAfter('(', "").substringBefore(')')
+        val lat = inside.substringBefore(',').trim().toDoubleOrNull() ?: return null
+        val lon = inside.substringAfter(',').trim().toDoubleOrNull() ?: return null
+        return lat to lon
+    }
+
+    /** «سجّل المكان ده اسمه البيت» / «لما أوصل البيت شغّل الكشاف» — a place, then an action on arriving. */
+    private fun handlePlacePhrase(phrase: PlacePhrases.Phrase) {
+        scope.launch {
+            when (phrase) {
+                is PlacePhrases.Phrase.Save -> {
+                    val fix = fixCoords()
+                    if (fix == null) {
+                        svc.overlay.agentText("محتاج الموقع يتقري الأول (الصلاحية أو الإشارة)", 5000)
+                        return@launch
+                    }
+                    svc.placeWatches.save(
+                        PlaceWatch(id = phrase.name, label = phrase.name, lat = fix.first, lon = fix.second),
+                    )
+                    svc.ledger.add(LogEntry(System.currentTimeMillis(), "place", "saved ${phrase.name}", true))
+                    svc.overlay.agentText("سجّلت «${phrase.name}» هنا", 4000)
+                }
+                is PlacePhrases.Phrase.Arrive, is PlacePhrases.Phrase.Leave -> {
+                    val name = when (phrase) {
+                        is PlacePhrases.Phrase.Arrive -> phrase.name
+                        is PlacePhrases.Phrase.Leave -> phrase.name
+                        else -> ""
+                    }
+                    val action = when (phrase) {
+                        is PlacePhrases.Phrase.Arrive -> phrase.action
+                        is PlacePhrases.Phrase.Leave -> phrase.action
+                        else -> ""
+                    }
+                    val existing = svc.placeWatches.all().firstOrNull { Words.norm(it.label) == Words.norm(name) }
+                    if (existing == null) {
+                        svc.overlay.agentText("مش عارف «$name» — قول «سجّل المكان ده اسمه $name» الأول", 6000)
+                        return@launch
+                    }
+                    val updated = existing.copy(
+                        action = action,
+                        onArrive = phrase is PlacePhrases.Phrase.Arrive,
+                        onLeave = phrase is PlacePhrases.Phrase.Leave,
+                        lastInside = false,
+                    )
+                    svc.placeWatches.save(updated)
+                    svc.overlay.agentText("تمام، هعمل «$action» لما ${if (updated.onArrive) "أوصل" else "أسيب"} «$name»", 5000)
+                }
+            }
+        }
+    }
+
     /** One look at the screen, in the small comparable form the pure helpers take. */
     private fun snapOf(o: Observation): Snap = Snap(
         o.pkg,
@@ -399,6 +454,14 @@ class Agent(private val svc: AgentService) {
             svc.memory.matchMacro(trimmed)?.let { macro ->
                 runMacro(macro, trimmed)
                 conversation.record(ConversationTurn(trimmed, "", "replayed the saved routine \"${macro.name}\""))
+                return
+            }
+        }
+
+        // «لما أوصل البيت…»: a place watch, saved or given an action, without touching the model.
+        if (prefs.placeTriggers) {
+            PlacePhrases.parse(trimmed)?.let { phrase ->
+                handlePlacePhrase(phrase)
                 return
             }
         }

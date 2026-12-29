@@ -500,4 +500,6 @@
     <string name="switch_weekly_report">تقرير قصير كل أسبوع: اللي خلص، واللي كان بيقف، وأكتر روتين بتستخدمه.</string>
     <string name="switch_screen_explain">اشرح أو ترجم اللي على الشاشة</string>
     <string name="hint_screen_explain">لما يكون مفتوح، «اشرح ده» و«ترجم ده» بيقروا الشاشة كنص بدل ما يبعتوا صورة، وده أرخص وأسرع.</string>
+    <string name="switch_place_triggers">أماكن: لما أوصل البيت</string>
+    <string name="hint_place_triggers">لما يكون مفتوح، «سجّل المكان ده اسمه البيت» بيحفظ مكانك، و«لما أوصل البيت شغّل الكشاف» بينفّذ الأمر ده لما توصل — مرة واحدة في اليوم بالكتير.</string>
 </resources>

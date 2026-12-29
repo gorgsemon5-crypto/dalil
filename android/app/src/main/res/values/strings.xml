@@ -500,4 +500,6 @@
     <string name="switch_weekly_report">One short report a week: what got done, what kept stopping, and the routine you use most.</string>
     <string name="switch_screen_explain">Explain or translate what is on screen</string>
     <string name="hint_screen_explain">When it is on, «اشرح ده» and «ترجم ده» read the screen as text instead of sending a picture, which is cheaper and faster.</string>
+    <string name="switch_place_triggers">Places: when I arrive at home</string>
+    <string name="hint_place_triggers">When it is on, «سجّل المكان ده اسمه البيت» remembers where you are, and «لما أوصل البيت شغّل الكشاف» runs that action when you get there — once a day at most.</string>
 </resources>

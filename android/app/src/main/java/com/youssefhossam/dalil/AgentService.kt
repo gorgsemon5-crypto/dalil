@@ -146,6 +146,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
         Instant.userCommands = UserCommands.of(this)
         ledger = ActionLog.of(this)
         dayTicker.postDelayed(dayTick, DAY_TICK_MS)
+        placeWatches = PlaceTriggers.of(this)
+        dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
             registerReceiver(debug, IntentFilter(DEBUG_ACTION), "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
@@ -361,6 +363,39 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
     }
 
+    lateinit var placeWatches: PlaceTriggers
+
+    /** Every five minutes: is the user at a place they asked to be told about? */
+    private val placeTick = object : Runnable {
+        override fun run() {
+            runCatching { checkPlaces() }
+            dayTicker.postDelayed(this, PLACE_TICK_MS)
+        }
+    }
+
+    private fun checkPlaces() {
+        if (!::prefs.isInitialized || !prefs.placeTriggers) return
+        val watches = placeWatches.all().filter { it.action.isNotBlank() }
+        if (watches.isEmpty()) return
+        scope.launch {
+            val fix = runCatching { Place(this@AgentService).here(6_000L) }.getOrNull()
+            val coords = fix?.note?.substringAfter('(')?.substringBefore(')')?.split(',') ?: return@launch
+            val lat = coords.getOrNull(0)?.trim()?.toDoubleOrNull() ?: return@launch
+            val lon = coords.getOrNull(1)?.trim()?.toDoubleOrNull() ?: return@launch
+            val now = System.currentTimeMillis()
+            for (watch in watches) {
+                if (!PlaceTriggers.fires(watch, lat, lon, now)) {
+                    placeWatches.save(PlaceTriggers.after(watch, lat, lon, now))
+                    continue
+                }
+                placeWatches.save(PlaceTriggers.after(watch, lat, lon, now))
+                overlay.agentText("وصلت «${watch.label}»: ${watch.action}", 6000)
+                ledger.add(LogEntry(now, "place", "${watch.label}: ${watch.action}", true))
+                runCatching { executor.run(Grammar.parse(watch.action) ?: return@runCatching, screen.tree()) }
+            }
+        }
+    }
+
     private fun checkDayLines() {
         if (!::prefs.isInitialized || !::overlay.isInitialized) return
         val now = System.currentTimeMillis()
@@ -406,6 +441,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         instance = null
         PhoneBrain.onNudge = null
         runCatching { dayTicker.removeCallbacks(dayTick) }
+        runCatching { dayTicker.removeCallbacks(placeTick) }
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) runCatching { unregisterReceiver(debug) }
         if (::agent.isInitialized) {
@@ -779,6 +815,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         const val DEBUG_ACTION = "com.youssefhossam.dalil.DEBUG"
         const val RESUME_WINDOW_MS = 15 * 60_000L
         const val DAY_TICK_MS = 30 * 60_000L
+        const val PLACE_TICK_MS = 5 * 60_000L
         @Volatile var instance: AgentService? = null
         @Volatile var onStateChanged: (() -> Unit)? = null
         @Volatile var lastFault: SessionFault? = null

@@ -158,6 +158,12 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: turning a spoken name into a number. */
     var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
 
+    /** Off until the user turns it on: «لما أوصل البيت…» — a place, a condition, an action. */
+    var placeTriggers: Boolean get() = bool("place_triggers", false); set(v) = put("place_triggers", v)
+
+    /** Off until the user turns it on: «قوللي لما تحصل حاجة زي كذا». */
+    var smartWatch: Boolean get() = bool("smart_watch", false); set(v) = put("smart_watch", v)
+
     /** Off until the user turns it on: «اشرح ده» / «ترجم ده» reading the screen as text, not as an image. */
     var screenExplain: Boolean get() = bool("screen_explain", false); set(v) = put("screen_explain", v)
 
