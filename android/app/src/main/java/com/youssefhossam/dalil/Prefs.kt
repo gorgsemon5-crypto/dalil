@@ -148,47 +148,47 @@ class Prefs(context: Context) {
     var yoloMode: Boolean get() = bool("yolo_mode", false); set(v) = put("yolo_mode", v)
 
     /** Off until the user turns it on: what Dalil keeps about them from one session to the next. */
-    var longMemory: Boolean get() = bool("long_memory", false); set(v) = put("long_memory", v)
+    var longMemory: Boolean get() = bool("long_memory", true); set(v) = put("long_memory", v)
 
     /** Off until the user turns it on: play/pause/skip on whatever is making sound. */
-    var mediaKeys: Boolean get() = bool("media_keys", false); set(v) = put("media_keys", v)
+    var mediaKeys: Boolean get() = bool("media_keys", true); set(v) = put("media_keys", v)
 
     /** Off until the user turns it on: answering a notification, always after they confirm the words. */
-    var notifReply: Boolean get() = bool("notif_reply", false); set(v) = put("notif_reply", v)
+    var notifReply: Boolean get() = bool("notif_reply", true); set(v) = put("notif_reply", v)
 
     /** Off until the user turns it on: turning a spoken name into a number. */
-    var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
+    var contactsLookup: Boolean get() = bool("contacts_lookup", true); set(v) = put("contacts_lookup", v)
 
     /** Off until the user turns it on: the small local brain may *suggest* a whole command. */
-    var brainSuggest: Boolean get() = bool("brain_suggest", false); set(v) = put("brain_suggest", v)
+    var brainSuggest: Boolean get() = bool("brain_suggest", true); set(v) = put("brain_suggest", v)
 
     /** Off until the user turns it on: an on-device router may *suggest* a command, never run one. */
-    var routerSuggest: Boolean get() = bool("router_suggest", false); set(v) = put("router_suggest", v)
+    var routerSuggest: Boolean get() = bool("router_suggest", true); set(v) = put("router_suggest", v)
 
     /** Off until the user turns it on: «ذاكرة ٢٥ دقيقة» — the phone keeps quiet for that stretch. */
-    var studyMode: Boolean get() = bool("study_mode", false); set(v) = put("study_mode", v)
+    var studyMode: Boolean get() = bool("study_mode", true); set(v) = put("study_mode", v)
 
     /** Off until the user turns it on: remembering the words of screens the user asked about. */
-    var visualMemory: Boolean get() = bool("visual_memory", false); set(v) = put("visual_memory", v)
+    var visualMemory: Boolean get() = bool("visual_memory", true); set(v) = put("visual_memory", v)
 
     /** Off until the user turns it on: drafting a reply in the words the user actually writes. */
-    var styleMemory: Boolean get() = bool("style_memory", false); set(v) = put("style_memory", v)
+    var styleMemory: Boolean get() = bool("style_memory", true); set(v) = put("style_memory", v)
 
     /** Off until the user turns it on: a notification when a task finishes while the screen is off. */
-    var resultNotify: Boolean get() = bool("result_notify", false); set(v) = put("result_notify", v)
+    var resultNotify: Boolean get() = bool("result_notify", true); set(v) = put("result_notify", v)
 
     /** Off until the user turns it on: «لما أوصل البيت…» — a place, a condition, an action. */
-    var placeTriggers: Boolean get() = bool("place_triggers", false); set(v) = put("place_triggers", v)
+    var placeTriggers: Boolean get() = bool("place_triggers", true); set(v) = put("place_triggers", v)
 
     /** Off until the user turns it on: «قوللي لما تحصل حاجة زي كذا». */
-    var smartWatch: Boolean get() = bool("smart_watch", false); set(v) = put("smart_watch", v)
-    var deviceAware: Boolean get() = bool("device_aware", false); set(v) = put("device_aware", v)
-    var deviceWatches: Boolean get() = bool("device_watches", false); set(v) = put("device_watches", v)
-    var screenControl: Boolean get() = bool("screen_control", false); set(v) = put("screen_control", v)
-    var autoReply: Boolean get() = bool("auto_reply", false); set(v) = put("auto_reply", v)
-    var standingTasks: Boolean get() = bool("standing_tasks", false); set(v) = put("standing_tasks", v)
-    var cameraCapture: Boolean get() = bool("camera_capture", false); set(v) = put("camera_capture", v)
-    var fileTranscribe: Boolean get() = bool("file_transcribe", false); set(v) = put("file_transcribe", v)
+    var smartWatch: Boolean get() = bool("smart_watch", true); set(v) = put("smart_watch", v)
+    var deviceAware: Boolean get() = bool("device_aware", true); set(v) = put("device_aware", v)
+    var deviceWatches: Boolean get() = bool("device_watches", true); set(v) = put("device_watches", v)
+    var screenControl: Boolean get() = bool("screen_control", true); set(v) = put("screen_control", v)
+    var autoReply: Boolean get() = bool("auto_reply", true); set(v) = put("auto_reply", v)
+    var standingTasks: Boolean get() = bool("standing_tasks", true); set(v) = put("standing_tasks", v)
+    var cameraCapture: Boolean get() = bool("camera_capture", true); set(v) = put("camera_capture", v)
+    var fileTranscribe: Boolean get() = bool("file_transcribe", true); set(v) = put("file_transcribe", v)
 
     // On by default: the user turns a gate off only if they want that kind of action to run straight away.
     var confirmDelete: Boolean get() = bool("confirm_delete", true); set(v) = put("confirm_delete", v)
@@ -199,32 +199,32 @@ class Prefs(context: Context) {
     var confirmUninstall: Boolean get() = bool("confirm_uninstall", true); set(v) = put("confirm_uninstall", v)
 
     /** Off until the user turns it on: «اشرح ده» / «ترجم ده» reading the screen as text, not as an image. */
-    var screenExplain: Boolean get() = bool("screen_explain", false); set(v) = put("screen_explain", v)
+    var screenExplain: Boolean get() = bool("screen_explain", true); set(v) = put("screen_explain", v)
 
     /** Off until the user turns it on: a failed request is told why, and asked to try another way. */
-    var learnFromMistakes: Boolean get() = bool("learn_from_mistakes", false); set(v) = put("learn_from_mistakes", v)
+    var learnFromMistakes: Boolean get() = bool("learn_from_mistakes", true); set(v) = put("learn_from_mistakes", v)
 
     /** Off until the user turns it on: a morning line and a night line, once each per day. */
-    var dayRoutines: Boolean get() = bool("day_routines", false); set(v) = put("day_routines", v)
+    var dayRoutines: Boolean get() = bool("day_routines", true); set(v) = put("day_routines", v)
 
     /** Off until the user turns it on: a short report once a week. */
-    var weeklyReport: Boolean get() = bool("weekly_report", false); set(v) = put("weekly_report", v)
+    var weeklyReport: Boolean get() = bool("weekly_report", true); set(v) = put("weekly_report", v)
 
     var lastMorning: Long get() = long("last_morning", 0L); set(v) = put("last_morning", v)
     var lastNight: Long get() = long("last_night", 0L); set(v) = put("last_night", v)
     var lastWeekly: Long get() = long("last_weekly", 0L); set(v) = put("last_weekly", v)
 
     /** Off until the user turns it on: reading today's appointments (READ_CALENDAR, read-only). */
-    var calendarRead: Boolean get() = bool("calendar_read", false); set(v) = put("calendar_read", v)
+    var calendarRead: Boolean get() = bool("calendar_read", true); set(v) = put("calendar_read", v)
 
     /** Off until the user turns it on: Dalil may speak first about a message that needs an answer. */
-    var proactiveNudges: Boolean get() = bool("proactive_nudges", false); set(v) = put("proactive_nudges", v)
+    var proactiveNudges: Boolean get() = bool("proactive_nudges", true); set(v) = put("proactive_nudges", v)
 
     /** Off until the user turns it on: replaying a routine by a control's shape when its id changed. */
-    var teachRoutines: Boolean get() = bool("teach_routines", false); set(v) = put("teach_routines", v)
+    var teachRoutines: Boolean get() = bool("teach_routines", true); set(v) = put("teach_routines", v)
 
     /** Off until the user turns it on: one location fix when they ask where they are. */
-    var placeEnabled: Boolean get() = bool("place_enabled", false); set(v) = put("place_enabled", v)
+    var placeEnabled: Boolean get() = bool("place_enabled", true); set(v) = put("place_enabled", v)
 
     /** Wall-clock time until which a session auto-resumes after vivo pauses Accessibility in Settings. */
     var resumeUntil: Long get() = long("resume_until", 0L); set(v) = put("resume_until", v)
@@ -236,6 +236,7 @@ class Prefs(context: Context) {
     var screenshotConsent: Boolean get() = bool("screenshot_consent", false); set(v) = put("screenshot_consent", v)
     var dismissedShortcutTip: Boolean get() = bool("dismissed_shortcut_tip", false); set(v) = put("dismissed_shortcut_tip", v)
     var dismissedBatteryTip: Boolean get() = bool("dismissed_battery_tip", false); set(v) = put("dismissed_battery_tip", v)
+    var askedPermissions: Boolean get() = bool("asked_permissions", false); set(v) = put("asked_permissions", v)
     var updateCheckedAt: Long get() = long("update_checked_at", 0L); set(v) = put("update_checked_at", v)
     var latestVersion: String get() = str("latest_version", ""); set(v) = put("latest_version", v)
     /** The version that the user chose to install later. */

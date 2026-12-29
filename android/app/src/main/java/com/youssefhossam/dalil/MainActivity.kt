@@ -144,6 +144,12 @@ class MainActivity : Activity() {
         applyLightEdgeToEdge(this)
         prefs = Prefs(this)
         memory = Memory(this)
+        // The first time the app is opened, everything it needs is asked for in one go. Nothing waits
+        // behind a switch any more.
+        if (!prefs.askedPermissions) {
+            prefs.askedPermissions = true
+            window.decorView.post { askAllPermissions() }
+        }
         chatGptAuth = ChatGptAuth(prefs)
         skydiveAuth = SkydiveAuth(prefs)
         showingSettings = savedInstanceState?.getBoolean(STATE_SHOWING_SETTINGS, false) ?: false
@@ -501,93 +507,29 @@ class MainActivity : Activity() {
 
         // Capabilities card inside collapsible section
         val capCard = card()
-        capCard.addView(switchRow(getString(R.string.cap_teleport), prefs.teleportEnabled) { prefs.teleportEnabled = it })
-        capCard.addView(switchRow(getString(R.string.cap_som), prefs.setOfMarks) { prefs.setOfMarks = it })
-        capCard.addView(switchRow(getString(R.string.cap_macro), prefs.macroReplayEnabled) { prefs.macroReplayEnabled = it })
-        capCard.addView(switchRow(getString(R.string.cap_brain), prefs.phoneBrainEnabled) { prefs.phoneBrainEnabled = it })
-        capCard.addView(switchRow(getString(R.string.switch_yolo_mode), prefs.yoloMode) {
-            prefs.yoloMode = it
-            AgentService.instance?.applySettings()
-            refresh()
-        })
-        capCard.addView(mutedText(getString(R.string.hint_yolo_mode)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_contacts), prefs.contactsLookup) { on ->
-            prefs.contactsLookup = on
-            // A switch that needs a permission and does not ask for it is a switch that silently does nothing.
-            if (on && checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS)
-            }
-        })
-        capCard.addView(mutedText(getString(R.string.hint_contacts)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_place), prefs.placeEnabled) { on ->
-            prefs.placeEnabled = on
-            if (on && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
-                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
-            ) {
-                requestPermissions(
-                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-                    REQ_LOCATION,
-                )
-            }
-        })
-        capCard.addView(mutedText(getString(R.string.hint_place)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_devices), prefs.deviceAware) { on ->
-            prefs.deviceAware = on
-            if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
-            ) {
-                requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BLUETOOTH)
-            }
-        })
-        capCard.addView(mutedText(getString(R.string.hint_devices)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_device_watches), prefs.deviceWatches) { on ->
-            prefs.deviceWatches = on
-            AgentService.instance?.applySettings()
-        })
-        capCard.addView(mutedText(getString(R.string.hint_device_watches)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_screen_control), prefs.screenControl) { on ->
-            prefs.screenControl = on
-        })
-        capCard.addView(mutedText(getString(R.string.hint_screen_control)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_standing_tasks), prefs.standingTasks) { on ->
-            prefs.standingTasks = on
-            if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        })
-        capCard.addView(mutedText(getString(R.string.hint_standing_tasks)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_camera), prefs.cameraCapture) { on ->
-            prefs.cameraCapture = on
-            if (on && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA)
-            }
-        })
-        capCard.addView(mutedText(getString(R.string.hint_camera)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_transcribe), prefs.fileTranscribe) { prefs.fileTranscribe = it })
-        capCard.addView(mutedText(getString(R.string.hint_transcribe)), lp(bottom = 8))
+        // No capability switches here any more: they are on. What is left is the safety gates for things
+        // that do not come back, and the few facts a person may want to read.
         LocalSpeech.probe(this, prefs.language)
         val speechStatus = mutedText(LocalSpeech.line(LocalSpeech.status(), LocalSpeech.lastFallback, prefs.language.startsWith("ar")))
         speechStatus.setOnClickListener { LocalSpeech.probe(this, prefs.language); refresh() }
         capCard.addView(speechStatus, lp(bottom = 8))
         val turn = Timing.lastTurnMs
-        if (turn >= 0) {
-            capCard.addView(mutedText(getString(R.string.speed_turn_fmt, turn)), lp(bottom = 8))
-        }
+        if (turn >= 0) capCard.addView(mutedText(getString(R.string.speed_turn_fmt, turn)), lp(bottom = 8))
+        val last = Timing.lastInstantMs
+        capCard.addView(
+            mutedText(if (last >= 0) getString(R.string.speed_last_fmt, last) else getString(R.string.speed_none)),
+            lp(bottom = 8),
+        )
         val back = runCatching { Rollback.available(this) }.getOrNull()
         capCard.addView(
             mutedText(if (back != null) getString(R.string.rollback_row_fmt, back.length() / 1_048_576) else getString(R.string.rollback_none))
                 .apply { if (back != null) setOnClickListener { rollBackToPrevious() } },
             lp(bottom = 8),
         )
-        val last = Timing.lastInstantMs
         capCard.addView(
-            mutedText(
-                if (last >= 0) getString(R.string.speed_last_fmt, last)
-                else getString(R.string.speed_none),
-            ),
+            mutedText(getString(R.string.wipe_row)).apply { setOnClickListener { wipeEverything() } },
             lp(bottom = 8),
         )
-        capCard.addView(mutedText(getString(R.string.wipe_row)).apply {
-            setOnClickListener { wipeEverything() }
-        }, lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.gate_message), prefs.confirmMessage) { prefs.confirmMessage = it })
         capCard.addView(switchRow(getString(R.string.gate_delete), prefs.confirmDelete) { prefs.confirmDelete = it })
         capCard.addView(switchRow(getString(R.string.gate_money), prefs.confirmMoney) { prefs.confirmMoney = it })
@@ -595,82 +537,6 @@ class MainActivity : Activity() {
         capCard.addView(switchRow(getString(R.string.gate_share), prefs.confirmShare) { prefs.confirmShare = it })
         capCard.addView(switchRow(getString(R.string.gate_uninstall), prefs.confirmUninstall) { prefs.confirmUninstall = it })
         capCard.addView(mutedText(getString(R.string.hint_gates)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_auto_reply), prefs.autoReply) { on ->
-            prefs.autoReply = on
-            if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        })
-        capCard.addView(mutedText(getString(R.string.hint_auto_reply)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_reply), prefs.notifReply) { on ->
-            prefs.notifReply = on
-            if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        })
-        capCard.addView(mutedText(getString(R.string.hint_reply)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { on ->
-            prefs.mediaKeys = on
-            if (on && !PhoneBrain.isEnabled(this)) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        })
-        capCard.addView(mutedText(getString(R.string.hint_media)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_brain_suggest), prefs.brainSuggest) {
-            prefs.brainSuggest = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_brain_suggest)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_router_suggest), prefs.routerSuggest) {
-            prefs.routerSuggest = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_router_suggest)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_study_mode), prefs.studyMode) {
-            prefs.studyMode = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_study_mode)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_visual_memory), prefs.visualMemory) {
-            prefs.visualMemory = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_visual_memory)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_style_memory), prefs.styleMemory) {
-            prefs.styleMemory = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_style_memory)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_result_notify), prefs.resultNotify) {
-            prefs.resultNotify = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_result_notify)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_smart_watch), prefs.smartWatch) {
-            prefs.smartWatch = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_smart_watch)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_place_triggers), prefs.placeTriggers) {
-            prefs.placeTriggers = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_place_triggers)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_screen_explain), prefs.screenExplain) {
-            prefs.screenExplain = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_screen_explain)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_day_routines), prefs.dayRoutines) {
-            prefs.dayRoutines = it
-        })
-        capCard.addView(switchRow(getString(R.string.switch_weekly_report), prefs.weeklyReport) {
-            prefs.weeklyReport = it
-        })
-        capCard.addView(switchRow(getString(R.string.switch_proactive_nudges), prefs.proactiveNudges) {
-            prefs.proactiveNudges = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_proactive_nudges)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.switch_teach_routines), prefs.teachRoutines) {
-            prefs.teachRoutines = it
-        })
-        capCard.addView(mutedText(getString(R.string.hint_teach_routines)), lp(bottom = 8))
-        capCard.addView(switchRow(getString(R.string.cap_fast_capture), prefs.fastScreenCapture) { prefs.fastScreenCapture = it })
-        capCard.addView(mutedText(getString(R.string.hint_fast_capture)), lp(bottom = 8))
-        capCard.addView(setupLink(getString(R.string.test_repeat)) {
-            setSettingsVisible(false, sync = false)
-            repeatTap = true
-            refresh()
-            setupBanner.post { setupBanner.requestRectangleOnScreen(android.graphics.Rect(0, 0, setupBanner.width, setupBanner.height)) }
-        }, lp(bottom = 2))
-        capCard.addView(setupLink(getString(R.string.speedcheck_open)) {
-            startActivity(Intent(this, SpeedCheckActivity::class.java))
-        }, lp(bottom = 2))
         capCard.addView(setupLink(getString(R.string.setup_help)) { showHelpDialog() }, lp(bottom = 8))
         val langField = cleanInput(getString(R.string.hint_speech_languages), prefs.languages)
         langField.setOnFocusChangeListener { _, has ->
@@ -2745,6 +2611,26 @@ class MainActivity : Activity() {
         })
     }
 
+    /**
+     * Everything Dalil needs, in one system sheet. Whatever the phone refuses stays visible in the access
+     * list as needing approval, and the capability that needs it says so in words instead of failing.
+     */
+    private fun askAllPermissions() {
+        val want = ArrayList<String>()
+        fun need(permission: String) {
+            if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) want += permission
+        }
+        need(Manifest.permission.RECORD_AUDIO)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) need(Manifest.permission.POST_NOTIFICATIONS)
+        need(Manifest.permission.READ_CONTACTS)
+        need(Manifest.permission.READ_CALENDAR)
+        need(Manifest.permission.ACCESS_FINE_LOCATION)
+        need(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) need(Manifest.permission.BLUETOOTH_CONNECT)
+        need(Manifest.permission.CAMERA)
+        if (want.isNotEmpty()) runCatching { requestPermissions(want.toTypedArray(), REQ_ALL) }
+    }
+
     /** «رجّعني للنسخة اللي فاتت»: the kept APK goes to the system installer, which asks the user. */
     private fun rollBackToPrevious() {
         AlertDialog.Builder(this, dialogTheme)
@@ -2835,6 +2721,7 @@ class MainActivity : Activity() {
         const val REQ_LOCATION = 105
         const val REQ_CAMERA = 106
         const val REQ_BLUETOOTH = 107
+        const val REQ_ALL = 108
         const val REQ_MEDIA_PROJECTION = 103
         const val STATE_SHOWING_SETTINGS = "showing_settings"
     }
