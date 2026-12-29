@@ -213,8 +213,18 @@ object Instant {
         return null
     }
 
+    /** Set while the service runs: the phrases the user taught themselves. */
+    @Volatile var userCommands: UserCommands? = null
+
     /** Returns command lines, or null when the request needs the model. */
     fun match(text: String, lastScroll: String?, apps: Apps): List<String>? {
+        // A phrase the user taught comes first: it is their own word, and it runs a fixed command line.
+        UserCommands.parse(text)?.let { taught ->
+            val saved = userCommands?.save(taught) == true
+            val said = if (saved) "سجّلتها: «${taught.phrase}»" else "معرفتش أسجّلها"
+            return listOf("answer " + Observation.quote(said))
+        }
+        userCommands?.match(text)?.let { line -> return listOf(line) }
         val t = Words.norm(text)
         phrases[t]?.let { return listOf(it) }
         if (t in repeat && lastScroll != null) return listOf(lastScroll)

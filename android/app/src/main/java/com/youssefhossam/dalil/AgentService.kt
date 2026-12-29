@@ -143,6 +143,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         agent = Agent(this)
         instance = this
         PhoneBrain.onNudge = { text -> if (::overlay.isInitialized) overlay.agentText(text, 7000) }
+        Instant.userCommands = UserCommands.of(this)
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
             registerReceiver(debug, IntentFilter(DEBUG_ACTION), "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
