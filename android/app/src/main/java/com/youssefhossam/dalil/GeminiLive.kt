@@ -75,6 +75,10 @@ class GeminiLiveClient(
     @Volatile private var sockId = 0
     @Volatile private var setupReady = false
     @Volatile private var closed = false
+
+    /** When this socket became usable, and how many answers it has given: the renewal's two clocks. */
+    @Volatile private var sessionStartedAt = 0L
+    @Volatile private var turnsThisSession = 0
     private val pending = ArrayDeque<String>() // Messages that wait for the connection. Guarded by itself.
     private var connectStartedAt = 0L
     private var failures = 0
@@ -310,6 +314,16 @@ class GeminiLiveClient(
                         onMicSleep()
                     }
                 }
+                if (quiet && setupReady) {
+                    val reason = SessionRenewal.due(now - sessionStartedAt, turnsThisSession, quiet = true)
+                    if (reason != null) {
+                        // Replace it before it goes bad, carrying the conversation through the resume handle.
+                        L.i(TAG, "live: renewing the session ($reason, handle=${if (resumptionHandle != null) "yes" else "no"})")
+                        disconnect()
+                        if (!closed) connect()
+                        return@launch
+                    }
+                }
                 if (!micStreaming && ws != null && setupReady && quiet) {
                     if (idleFor > DISCONNECT_IDLE_MS) {
                         L.i(TAG, "live: disconnecting after ${idleFor} ms idle")
@@ -419,6 +433,8 @@ class GeminiLiveClient(
             val now = SystemClock.uptimeMillis()
             if (msg.has("setupComplete")) {
                 failures = 0
+                sessionStartedAt = now
+                turnsThisSession = 0
                 lastKeepAliveAt = now
                 L.i(TAG, "live: connected in ${now - connectStartedAt} ms ($model)")
                 initAudioOut()
@@ -537,6 +553,7 @@ class GeminiLiveClient(
             }
             val status = sc.optString("interactionStatus")
             val utteranceEnded = sc.optBoolean("turnComplete", false)
+            if (utteranceEnded) turnsThisSession++
             if (status == "IN_PROGRESS") { modelBusy = true; lastActivityAt = now }
             val finished = LiveReasoning.finished(reasoning, status, utteranceEnded)
             if (utteranceEnded || finished) {
