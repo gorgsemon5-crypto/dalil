@@ -77,6 +77,7 @@ class DalilNotificationService : NotificationListenerService() {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
         }.getOrDefault(pkg)
         PhoneBrain.add(NotifItem(sbn.key, pkg, app, title.take(80), body.take(260), sbn.postTime))
+        runCatching { PhoneBrain.onNotification?.invoke(pkg, title, body) }
         // Off by default: a card that suggests an answer, never one that sends it.
         val importance = runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
@@ -95,6 +96,9 @@ object PhoneBrain {
 
     /** Set while the agent service runs: the only way a nudge reaches the screen. */
     @Volatile var onNudge: ((String) -> Unit)? = null
+
+    /** Set while the agent service runs: «قوللي لما…» watches look at each notification through this. */
+    @Volatile var onNotification: ((String, String, String) -> Unit)? = null
 
     private val proactive = ProactiveEngine()
 

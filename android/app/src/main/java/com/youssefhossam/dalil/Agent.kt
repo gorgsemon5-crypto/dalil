@@ -458,6 +458,15 @@ class Agent(private val svc: AgentService) {
             }
         }
 
+        // «قوللي لما محمد يبعت»: a watch on the notifications, no model call.
+        if (prefs.smartWatch) {
+            SmartWatches.parse(trimmed, System.currentTimeMillis())?.let { watch ->
+                svc.smartWatches.save(watch)
+                svc.overlay.agentText("تمام، هقولك لما «${watch.phrase}» يحصل", 4000)
+                return
+            }
+        }
+
         // «لما أوصل البيت…»: a place watch, saved or given an action, without touching the model.
         if (prefs.placeTriggers) {
             PlacePhrases.parse(trimmed)?.let { phrase ->

@@ -147,6 +147,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
         ledger = ActionLog.of(this)
         dayTicker.postDelayed(dayTick, DAY_TICK_MS)
         placeWatches = PlaceTriggers.of(this)
+        smartWatches = SmartWatches.of(this)
+        PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
@@ -373,6 +375,22 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
     }
 
+    lateinit var smartWatches: SmartWatches
+
+    /** «قوللي لما محمد يبعت»: one notification, one line, and the watch is spent. */
+    private fun checkWatch(pkg: String, title: String, body: String) {
+        if (!::prefs.isInitialized || !prefs.smartWatch) return
+        val now = System.currentTimeMillis()
+        val watches = smartWatches.all()
+        if (watches.isEmpty()) return
+        val hit = SmartWatches.hit(watches, pkg, title, body, now) ?: return
+        smartWatches.save(hit.copy(fired = true))
+        val text = "وصل اللي قلت عليه: ${title.ifBlank { body }}".take(120)
+        if (::overlay.isInitialized) overlay.agentText(text, 7000)
+        if (::ledger.isInitialized) ledger.add(LogEntry(now, "watch", "${hit.phrase}: ${title.take(60)}", true))
+        runCatching { smartWatches.delete(hit.id) }
+    }
+
     private fun checkPlaces() {
         if (!::prefs.isInitialized || !prefs.placeTriggers) return
         val watches = placeWatches.all().filter { it.action.isNotBlank() }
@@ -440,6 +458,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     override fun onDestroy() {
         instance = null
         PhoneBrain.onNudge = null
+        PhoneBrain.onNotification = null
         runCatching { dayTicker.removeCallbacks(dayTick) }
         runCatching { dayTicker.removeCallbacks(placeTick) }
         onStateChanged?.invoke()
