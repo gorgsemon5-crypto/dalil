@@ -515,6 +515,25 @@ class Agent(private val svc: AgentService) {
             }
         }
 
+        // The router may *suggest* a command when nothing above understood the request. It never runs one.
+        if (prefs.routerSuggest) {
+            val suggestion = RouterSuggest.suggestion(
+                route = { text -> svc.router?.route(text) },
+                text = trimmed,
+                apps = runCatching { svc.apps.labels() }.getOrDefault(emptyList()),
+            )
+            if (suggestion != null) {
+                scope.launch {
+                    val yes = confirmWithUser(RouterSuggest.card(suggestion, userArabic))
+                    if (yes == ConfirmOutcome.APPROVED) {
+                        runInstant(listOf(suggestion))
+                        conversation.record(ConversationTurn(trimmed, "", suggestion))
+                    }
+                }
+                return
+            }
+        }
+
         // 5. Full Multi-Action Streaming AI Task.
         startTask(trimmed, Instant.leadingOpen(trimmed, svc.apps))
     }

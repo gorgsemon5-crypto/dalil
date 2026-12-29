@@ -151,6 +151,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         styleStore = StyleStore.of(this)
         seenScreens = VisualMemory.of(this)
         study = StudyMode.of(this)
+        router = FastRouter.load(this)
         PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         onStateChanged?.invoke()
@@ -377,6 +378,9 @@ class AgentService : AccessibilityService(), Voice.Listener {
             dayTicker.postDelayed(this, PLACE_TICK_MS)
         }
     }
+
+    /** The on-device command router; null when the asset is missing, in which case nothing changes. */
+    var router: FastRouter? = null
 
     lateinit var study: StudyMode
 

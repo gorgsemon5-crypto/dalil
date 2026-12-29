@@ -512,4 +512,6 @@
     <string name="hint_visual_memory">When it is on, the text of a screen you asked about is kept for a week so «فاكر حاجة عن…» can answer. Words only, never a picture, and never a password field.</string>
     <string name="switch_study_mode">Study mode</string>
     <string name="hint_study_mode">When it is on, «ذاكرة ٢٥ دقيقة» makes Dalil stay quiet for that stretch — no nudges, no watches, no morning line — and it still answers you if you ask something directly.</string>
+    <string name="switch_router_suggest">Suggest a command when I am not understood</string>
+    <string name="hint_router_suggest">When it is on, and Dalil cannot make sense of a request, a small on-device model may offer what it thinks you meant. It never runs anything: you see the command and say yes or no.</string>
 </resources>
