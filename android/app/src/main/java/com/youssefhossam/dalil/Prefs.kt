@@ -158,6 +158,9 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: turning a spoken name into a number. */
     var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
 
+    /** Off until the user turns it on: «ذاكرة ٢٥ دقيقة» — the phone keeps quiet for that stretch. */
+    var studyMode: Boolean get() = bool("study_mode", false); set(v) = put("study_mode", v)
+
     /** Off until the user turns it on: remembering the words of screens the user asked about. */
     var visualMemory: Boolean get() = bool("visual_memory", false); set(v) = put("visual_memory", v)
 

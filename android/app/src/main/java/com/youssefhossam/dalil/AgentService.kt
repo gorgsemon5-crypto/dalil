@@ -150,6 +150,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         smartWatches = SmartWatches.of(this)
         styleStore = StyleStore.of(this)
         seenScreens = VisualMemory.of(this)
+        study = StudyMode.of(this)
         PhoneBrain.onNotification = { pkg, title, body -> checkWatch(pkg, title, body) }
         dayTicker.postDelayed(placeTick, PLACE_TICK_MS)
         onStateChanged?.invoke()
@@ -377,6 +378,11 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
     }
 
+    lateinit var study: StudyMode
+
+    /** True while a study session runs: nothing proactive speaks, but a direct request is still answered. */
+    fun studying(): Boolean = ::study.isInitialized && study.active()
+
     lateinit var seenScreens: VisualMemory
 
     lateinit var styleStore: StyleStore
@@ -405,6 +411,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     private fun checkWatch(pkg: String, title: String, body: String) {
         if (!::prefs.isInitialized || !prefs.smartWatch) return
+        if (studying()) return
         val now = System.currentTimeMillis()
         val watches = smartWatches.all()
         if (watches.isEmpty()) return
@@ -418,6 +425,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     private fun checkPlaces() {
         if (!::prefs.isInitialized || !prefs.placeTriggers) return
+        if (studying()) return
         val watches = placeWatches.all().filter { it.action.isNotBlank() }
         if (watches.isEmpty()) return
         scope.launch {
@@ -441,6 +449,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     private fun checkDayLines() {
         if (!::prefs.isInitialized || !::overlay.isInitialized) return
+        if (studying()) return
         val now = System.currentTimeMillis()
         if (prefs.dayRoutines) {
             when (DayRoutines.due(now, prefs.lastMorning, prefs.lastNight)) {

@@ -515,6 +515,10 @@ class MainActivity : Activity() {
         capCard.addView(mutedText(getString(R.string.hint_reply)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { prefs.mediaKeys = it })
         capCard.addView(mutedText(getString(R.string.hint_media)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.switch_study_mode), prefs.studyMode) {
+            prefs.studyMode = it
+        })
+        capCard.addView(mutedText(getString(R.string.hint_study_mode)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.switch_visual_memory), prefs.visualMemory) {
             prefs.visualMemory = it
         })

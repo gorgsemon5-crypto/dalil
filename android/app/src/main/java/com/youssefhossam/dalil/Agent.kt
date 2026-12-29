@@ -458,6 +458,22 @@ class Agent(private val svc: AgentService) {
             }
         }
 
+        // «ذاكرة ٢٥ دقيقة» / «خلص المذاكرة»: the phone goes quiet for a while, then says how long it was.
+        if (StudyMode.isStop(trimmed)) {
+            val ended = svc.study.stop()
+            val line = if (ended == null) "مفيش مذاكرة شغالة" else "وقفت المذاكرة"
+            svc.overlay.agentText(line, 4000)
+            svc.voice.say(line)
+            return
+        }
+        StudyMode.parse(trimmed)?.let { minutes ->
+            svc.study.start(minutes = minutes)
+            val line = "مذاكرة $minutes دقيقة، هسكت لحد ما تخلص"
+            svc.overlay.agentText(line, 4000)
+            svc.voice.say(line)
+            return
+        }
+
         // «فاكر حاجة عن…»: the words of a screen the user asked about earlier, from their own phone.
         if (prefs.visualMemory) {
             VisualMemory.query(trimmed)?.let { query ->
