@@ -631,6 +631,17 @@ class Agent(private val svc: AgentService) {
             return
         }
 
+        // The patterns did not match. The model reads the sentence instead: same facts, asked for once,
+        // and the rules above stay as the fallback when there is no network or no key.
+        if (looksLikeARule(trimmed)) {
+            scope.launch {
+                val u = understandWithModel(trimmed)
+                if (u != null) applyUnderstanding(u)
+                else log("understanding: the model gave nothing for «${trimmed.take(40)}»")
+            }
+            return
+        }
+
         // «قوللي لما السماعة تفصل»: a watch on the phone's own connect/disconnect broadcast.
         if (prefs.deviceWatches) {
             DeviceEvent.parse(trimmed, System.currentTimeMillis())?.let { watch ->
@@ -697,6 +708,72 @@ class Agent(private val svc: AgentService) {
 
         // 5. Full Multi-Action Streaming AI Task.
         startTask(trimmed, Instant.leadingOpen(trimmed, svc.apps))
+    }
+
+    /** Sentences that ask for something to happen later or on someone else's message: worth a model read. */
+    private fun looksLikeARule(text: String): Boolean {
+        val t = Words.norm(text)
+        val trigger = listOf("كل ما", "كل مره", "كل يوم", "لما", "لو", "whenever", "every time", "remind", "فكرني")
+            .any { t.contains(it) } || t.split(" ").contains("لو")
+        val wants = listOf("رد", "ابعت", "قول", "reply", "send", "tell", "بلغ", "فكر").any { t.contains(it) }
+        return trigger && wants
+    }
+
+    /** One question to the model, one JSON object back. Null when there is no provider or no answer. */
+    private suspend fun understandWithModel(text: String): Understanding? {
+        val p = runCatching { makePlanner() }.getOrNull() ?: return null
+        return withTimeoutOrNull(9_000L) {
+            val out = StringBuilder()
+            runCatching {
+                p.stream(Turn("understand", Understand.systemPrompt(), text, null, thinking = false)) { chunk ->
+                    out.append(chunk)
+                }
+            }.onFailure { log("understanding failed: ${it.message ?: it.javaClass.simpleName}") }
+            Understand.parse(out.toString())
+        }
+    }
+
+    /** Acts on what the model understood: one question when a piece is missing, a confirmation before saving. */
+    private suspend fun applyUnderstanding(u: Understanding) {
+        when (u.kind) {
+            Understand.RULE, Understand.TASK -> {
+                if (u.missing == "person") {
+                    sayAndShow("مين الشخص اللي أرد عليه؟")
+                    return
+                }
+                if (u.missing == "reply") {
+                    sayAndShow("أرد على «${u.person}» بإيه؟ قولي النص وأنا أحفظها")
+                    return
+                }
+                val rule = Understand.toRule(u) ?: return
+                val yes = confirmWithUser("أخليها قاعدة دائمة؟ ${Understand.describe(u)}")
+                if (yes != ConfirmOutcome.APPROVED) return
+                val task = StandingTask(
+                    id = "t" + System.currentTimeMillis(),
+                    goal = Understand.describe(u),
+                    trigger = "message:${rule.who}",
+                    action = "reply:${rule.text}",
+                    perDay = 5,
+                )
+                val saved = svc.standingTasks.save(task) || svc.autoReplies.save(rule)
+                sayAndShow(if (saved) "تمام، هرد على ${rule.who} بـ«${rule.text}»" else "معرفتش أحفظ القاعدة")
+                if (saved) log("understanding: saved a rule from the model for ${rule.who}")
+            }
+            Understand.REMINDER -> {
+                if (u.task.isBlank() || u.time.isBlank()) {
+                    sayAndShow("أفكرك بإيه وفي أي وقت؟")
+                    return
+                }
+                sayAndShow("التذكيرات بتحتاج وقت محدد: «${u.task}» الساعة ${u.time}. قولّي وأنا أظبطها")
+            }
+            Understand.ACTION -> startTask(u.task.ifBlank { u.reply })
+            else -> log("understanding: nothing to do (${u.kind})")
+        }
+    }
+
+    private fun sayAndShow(line: String) {
+        svc.overlay.agentText(line, 6000)
+        svc.voice.say(line)
     }
 
     private fun showLocalAnswer(ans: String) {
