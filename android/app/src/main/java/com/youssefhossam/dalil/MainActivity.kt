@@ -515,6 +515,12 @@ class MainActivity : Activity() {
         capCard.addView(mutedText(getString(R.string.hint_reply)), lp(bottom = 8))
         capCard.addView(switchRow(getString(R.string.cap_media), prefs.mediaKeys) { prefs.mediaKeys = it })
         capCard.addView(mutedText(getString(R.string.hint_media)), lp(bottom = 8))
+        capCard.addView(switchRow(getString(R.string.switch_day_routines), prefs.dayRoutines) {
+            prefs.dayRoutines = it
+        })
+        capCard.addView(switchRow(getString(R.string.switch_weekly_report), prefs.weeklyReport) {
+            prefs.weeklyReport = it
+        })
         capCard.addView(switchRow(getString(R.string.switch_proactive_nudges), prefs.proactiveNudges) {
             prefs.proactiveNudges = it
         })

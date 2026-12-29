@@ -158,6 +158,16 @@ class Prefs(context: Context) {
     /** Off until the user turns it on: turning a spoken name into a number. */
     var contactsLookup: Boolean get() = bool("contacts_lookup", false); set(v) = put("contacts_lookup", v)
 
+    /** Off until the user turns it on: a morning line and a night line, once each per day. */
+    var dayRoutines: Boolean get() = bool("day_routines", false); set(v) = put("day_routines", v)
+
+    /** Off until the user turns it on: a short report once a week. */
+    var weeklyReport: Boolean get() = bool("weekly_report", false); set(v) = put("weekly_report", v)
+
+    var lastMorning: Long get() = long("last_morning", 0L); set(v) = put("last_morning", v)
+    var lastNight: Long get() = long("last_night", 0L); set(v) = put("last_night", v)
+    var lastWeekly: Long get() = long("last_weekly", 0L); set(v) = put("last_weekly", v)
+
     /** Off until the user turns it on: reading today's appointments (READ_CALENDAR, read-only). */
     var calendarRead: Boolean get() = bool("calendar_read", false); set(v) = put("calendar_read", v)
 

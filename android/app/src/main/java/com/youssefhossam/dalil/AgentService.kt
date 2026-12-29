@@ -144,6 +144,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
         instance = this
         PhoneBrain.onNudge = { text -> if (::overlay.isInitialized) overlay.agentText(text, 7000) }
         Instant.userCommands = UserCommands.of(this)
+        ledger = ActionLog.of(this)
+        dayTicker.postDelayed(dayTick, DAY_TICK_MS)
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {
             registerReceiver(debug, IntentFilter(DEBUG_ACTION), "android.permission.DUMP", null, Context.RECEIVER_EXPORTED)
@@ -348,9 +350,62 @@ class AgentService : AccessibilityService(), Voice.Listener {
         return text.ifBlank { "مفيش حاجة مستاهلة النهاردة" }
     }
 
+    private lateinit var ledger: ActionLog
+    private val dayTicker = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Every half hour while the service runs: is the morning, night or weekly line due? */
+    private val dayTick = object : Runnable {
+        override fun run() {
+            runCatching { checkDayLines() }
+            dayTicker.postDelayed(this, DAY_TICK_MS)
+        }
+    }
+
+    private fun checkDayLines() {
+        if (!::prefs.isInitialized || !::overlay.isInitialized) return
+        val now = System.currentTimeMillis()
+        if (prefs.dayRoutines) {
+            when (DayRoutines.due(now, prefs.lastMorning, prefs.lastNight)) {
+                DayRoutines.Kind.MORNING -> {
+                    val text = DayRoutines.morning(dailyBrief())
+                    prefs.lastMorning = now
+                    overlay.agentText(text, 9000)
+                    ledger.add(LogEntry(now, "morning", text, true))
+                }
+                DayRoutines.Kind.NIGHT -> {
+                    val since = now - 24 * 60 * 60_000L
+                    val (done, stuck) = ledger.stats(since)
+                    val text = DayRoutines.night(done, stuck)
+                    prefs.lastNight = now
+                    overlay.agentText(text, 9000)
+                    ledger.add(LogEntry(now, "night", text, true))
+                }
+                null -> Unit
+            }
+        }
+        if (prefs.weeklyReport && now - prefs.lastWeekly >= 6 * 86_400_000L) {
+            val since = now - 7 * 86_400_000L
+            val entries = ledger.since(since)
+            val days = entries.groupBy { it.at / 86_400_000L }.map { (_, list) ->
+                WeeklyReport.Day(
+                    start = list.first().at,
+                    done = list.count { it.ok },
+                    stuck = list.count { !it.ok },
+                )
+            }
+            val text = WeeklyReport.build(days, now = now)
+            if (text.isNotBlank()) {
+                prefs.lastWeekly = now
+                overlay.agentText(text, 9000)
+                ledger.add(LogEntry(now, "weekly", text, true))
+            }
+        }
+    }
+
     override fun onDestroy() {
         instance = null
         PhoneBrain.onNudge = null
+        runCatching { dayTicker.removeCallbacks(dayTick) }
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) runCatching { unregisterReceiver(debug) }
         if (::agent.isInitialized) {
@@ -723,6 +778,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         const val TAG = "Dalil"
         const val DEBUG_ACTION = "com.youssefhossam.dalil.DEBUG"
         const val RESUME_WINDOW_MS = 15 * 60_000L
+        const val DAY_TICK_MS = 30 * 60_000L
         @Volatile var instance: AgentService? = null
         @Volatile var onStateChanged: (() -> Unit)? = null
         @Volatile var lastFault: SessionFault? = null
