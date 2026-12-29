@@ -320,7 +320,10 @@ class Agent(private val svc: AgentService) {
             "en" -> false
             else -> Words.hasArabic(text)
         }
-        val trimmed = text.trim()
+        // «واتساب… محمد… قوله هتأخر» arrives as pieces: join them into the one request they meant.
+        val joined = Fragments.join(text.split('…', ',', '،').map { it.trim() }.filter { it.isNotEmpty() })
+            .takeIf { Fragments.isOneRequest(text.split('…', ',', '،')) } ?: text
+        val trimmed = joined.trim()
         if (trimmed.isEmpty()) return
         svc.overlay.hideAnswer()
         svc.overlay.hideCommandBar()
