@@ -34,6 +34,15 @@ class VoiceService : Service() {
         )
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val end = PendingIntent.getService(this, 1, Intent(this, VoiceService::class.java).setAction(ACTION_END), PendingIntent.FLAG_IMMUTABLE)
+        val views = NotificationViews.build(
+            this,
+            NotificationViews.State.LISTENING,
+            res.getString(R.string.app_name),
+            res.getString(R.string.notif_state_listening),
+            res.getString(R.string.notif_listening_text),
+            end,
+            open,
+        )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification_logo)
             .apply { NotificationLogo.bitmap(this@VoiceService)?.let { setLargeIcon(it) } }
@@ -42,6 +51,10 @@ class VoiceService : Service() {
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, res.getString(R.string.notif_action_end), end).build())
             .setOngoing(true)
+            .apply {
+                views?.let { setCustomContentView(it.content) }
+                views?.big?.let { setCustomBigContentView(it) }
+            }
             .build()
         val wantProjection = intent?.getBooleanExtra(EXTRA_WITH_PROJECTION, false) == true
         val hasMic = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED

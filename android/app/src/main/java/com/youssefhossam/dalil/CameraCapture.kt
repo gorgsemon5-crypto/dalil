@@ -92,6 +92,17 @@ class CameraService : Service() {
             .setContentTitle(getString(R.string.camera_notice_title))
             .setContentText(getString(R.string.camera_notice_text))
             .setSmallIcon(R.drawable.ic_notification_logo)
+            .apply {
+                NotificationViews.build(
+                    this@CameraService,
+                    NotificationViews.State.THINKING,
+                    getString(R.string.camera_notice_title),
+                    getString(R.string.notif_state_thinking),
+                    getString(R.string.camera_notice_text),
+                    null,
+                    null,
+                )?.let { setCustomContentView(it.content) }
+            }
             .build()
         startForeground(NOTIFICATION_ID, notification)
     }

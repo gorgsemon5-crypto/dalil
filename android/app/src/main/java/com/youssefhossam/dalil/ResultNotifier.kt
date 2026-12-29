@@ -40,6 +40,15 @@ object ResultNotifier {
         val pending = open?.let {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
+        val views = NotificationViews.build(
+            context,
+            NotificationViews.State.DONE,
+            title.take(60),
+            context.getString(R.string.notif_state_done),
+            text.take(400),
+            null,
+            pending,
+        )
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification_logo)
             .apply { NotificationLogo.bitmap(context)?.let { setLargeIcon(it) } }
@@ -48,6 +57,10 @@ object ResultNotifier {
             .setStyle(Notification.BigTextStyle().bigText(text.take(400)))
             .setAutoCancel(true)
             .apply { pending?.let { setContentIntent(it) } }
+            .apply {
+                views?.let { setCustomContentView(it.content) }
+                views?.big?.let { setCustomBigContentView(it) }
+            }
             .build()
         context.getSystemService(NotificationManager::class.java)?.notify(ID, notification)
         true
