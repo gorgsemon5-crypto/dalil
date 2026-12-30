@@ -10,6 +10,7 @@ import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.speech.RecognizerIntent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
@@ -115,9 +116,7 @@ class MainActivity : Activity() {
     private var serviceStateHint: TextView? = null
     private var serviceStateFix: View? = null
     private var diagnosticsText: TextView? = null
-    private var showAllDiagnostics = false
     private var lastServiceState = ServiceState.Shown.STOPPED
-    private var diagMore: TextView? = null
     private var pendingStartAfterMicGrant = false
     private var micBlocked = false
 
@@ -396,6 +395,14 @@ class MainActivity : Activity() {
         // The engraved glyph sheet behind the settings: measured against the real children, so it only
         // ever draws in the margins, the free half of a title row, and the gaps between cards.
         root.background = DivePageGlyphs(root, settingsPage)
+        // ---- 1: one button, top of the page, and nothing else ----
+        settingsPage.addView(smallButton(getString(R.string.report_today), accentBlue) {
+            startActivity(Intent(this@MainActivity, ReportActivity::class.java))
+        }, lp(top = 4, bottom = 16))
+        // ---- 2: «عن دليل», straight under the button ----
+        settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(bottom = 8))
+        settingsPage.addView(aboutCard(), lp(bottom = 18))
+        // ---- 3: the rest of the settings ----
         // ---- Section 0: App Language ----
         settingsPage.addView(sectionLabel(getString(R.string.section_app_language)), lp(bottom = 8))
         val appLangCard = card()
@@ -466,6 +473,8 @@ class MainActivity : Activity() {
         }
         voiceCard.addView(switchRow(getString(R.string.switch_quiet_auto_end), prefs.quietAutoEnd) { prefs.quietAutoEnd = it })
         voiceCard.addView(mutedText(getString(R.string.hint_quiet_auto_end)), lp(bottom = 8))
+        voiceCard.addView(divider(), lp(top = 4, bottom = 6))
+        voiceCard.addView(localSpeechRow())
         settingsPage.addView(voiceCard, lp(bottom = 18))
 
         // ---- Section: what Dalil keeps between sessions ----
@@ -580,7 +589,7 @@ class MainActivity : Activity() {
         routineCard.addView(recRow, lp(bottom = 8))
         macrosContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         routineCard.addView(macrosContainer)
-        advancedBody.addView(routineCard, lp(bottom = 14))
+        settingsPage.addView(routineCard, lp(top = 6, bottom = 14))
 
         // Per-App Notes card
         val noteCard = card()
@@ -607,45 +616,14 @@ class MainActivity : Activity() {
         advancedBody.addView(noteCard)
 
         settingsPage.addView(advancedBody)
-        settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(top = 6, bottom = 8))
-        settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 12))
-        settingsPage.addView(aboutCard())
-        // ---- Section 0: is the service really on, and what happened last ----
-        settingsPage.addView(sectionLabel(getString(R.string.section_service_state)), lp(bottom = 8))
-        val stateCard = card()
-        serviceStateLine = rowLabel("").apply { textSize = 16f }
-        stateCard.addView(serviceStateLine, lp(bottom = 4))
-        serviceStateHint = mutedText("")
-        stateCard.addView(serviceStateHint, lp(bottom = 8))
-        serviceStateFix = smallButton(getString(R.string.service_state_fix_battery), accentBlue) {
-            if (ServiceState.fixFor(lastServiceState) == ServiceState.Fix.START) startFromCard() else requestUnrestrictedBattery()
-        }
-        stateCard.addView(serviceStateFix, lp(top = 2))
-        settingsPage.addView(stateCard, lp(bottom = 18))
-
-        settingsPage.addView(sectionLabel(getString(R.string.section_diagnostics)), lp(bottom = 8))
-        val diagCard = card()
-        diagnosticsText = TextView(this).apply {
-            textSize = 11f
-            typeface = Typeface.MONOSPACE
-            setTextColor(textMuted)
-            setLineSpacing(dp(3f).toFloat(), 1f)
-        }
-        diagCard.addView(diagnosticsText, lp(bottom = 8))
-        val diagRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-        }
-        val more = smallButton(getString(R.string.diag_show_more), accentBlue) {
-            showAllDiagnostics = !showAllDiagnostics
-            refreshDiagnostics()
-        }
-        diagMore = more
-        diagRow.addView(more)
-        diagRow.addView(smallButton(getString(R.string.diag_share), accentBlue) { shareDiagnostics() })
-        diagCard.addView(diagRow)
-        settingsPage.addView(diagCard, lp(bottom = 18))
-
+        // «تقرير اليوم»: one button, straight above «عن دليل». Nothing of the record itself is shown here.
+        settingsPage.addView(smallButton(getString(R.string.report_today), accentBlue) {
+            startActivity(Intent(this@MainActivity, ReportActivity::class.java))
+        }, lp(top = 6, bottom = 14))
+        settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(bottom = 8))
+        settingsPage.addView(aboutCard(), lp(bottom = 12))
+        // Updates stay the very last thing on the page.
+        settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 14))
         root.addView(settingsPage)
 
         pageScroll = ScrollView(this).apply {
@@ -859,25 +837,6 @@ class MainActivity : Activity() {
             },
         )
         serviceStateFix?.visibility = if (ServiceState.fixFor(shown) == ServiceState.Fix.NONE) View.GONE else View.VISIBLE
-        refreshDiagnostics()
-    }
-
-    /** The last 20 things Dalil did, with the reason for the ones that failed. */
-    private fun refreshDiagnostics() {
-        val view = diagnosticsText ?: return
-        // Read the file, not the service: the report must work while the service is stopped.
-        val all = runCatching { ActionLog.of(this).all().takeLast(20) }.getOrNull().orEmpty()
-        val entries = if (showAllDiagnostics) all else all.takeLast(3)
-        diagMore?.text = getString(if (showAllDiagnostics) R.string.diag_show_less else R.string.diag_show_more)
-        if (entries.isEmpty()) {
-            view.text = getString(R.string.diag_empty)
-            return
-        }
-        val fmt = SimpleDateFormat("HH:mm:ss", Locale.US)
-        view.text = entries.asReversed().joinToString("\n") { e ->
-            val why = if (e.ok) "ok" else (Failure.classify(e.text)?.name?.lowercase() ?: "failed")
-            "${fmt.format(Date(e.at))}  ${e.kind.take(10)}  $why  ${e.text.take(70)}"
-        }
     }
 
     /** A report the user can send instead of describing the problem: state first, then the events. */
@@ -2253,6 +2212,72 @@ class MainActivity : Activity() {
         runCatching { svc.resumeAfterBoot() }
             .onFailure { Toast.makeText(this, it.message ?: "…", Toast.LENGTH_SHORT).show() }
         refresh()
+    }
+
+    /**
+     * «السمع المحلي» in one collapsed line: what it is, how big, and one button. The pack is downloaded
+     * once, kept by Android, and used from then on with no key and no network.
+     */
+    private fun localSpeechRow(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        val label = TextView(this@MainActivity).apply {
+            text = getString(R.string.local_speech_row)
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(textPrimary)
+        }
+        addView(label)
+        val state = TextView(this@MainActivity).apply {
+            textSize = 12f
+            setTextColor(textMuted)
+        }
+        addView(state, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8f) })
+        val progress = android.widget.ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(dp(56f), dp(4f)).apply { marginEnd = dp(8f) }
+        }
+        addView(progress)
+        val button = smallButton(getString(R.string.local_speech_download), accentBlue) {
+            val recognizer = LocalSpeech.recognizer(this@MainActivity)
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, prefs.language)
+            val started = LocalSpeech.requestDownload(recognizer, intent)
+            if (!started) {
+                Toast.makeText(this@MainActivity, R.string.local_speech_unavailable, Toast.LENGTH_SHORT).show()
+                return@smallButton
+            }
+            progress.visibility = View.VISIBLE
+            progress.isIndeterminate = true
+            state.text = getString(R.string.local_speech_working)
+            // Android owns the download; Dalil asks again until the language shows up as installed.
+            var tries = 0
+            val poll = object : Runnable {
+                override fun run() {
+                    tries++
+                    LocalSpeech.probe(this@MainActivity, prefs.language)
+                    val now = LocalSpeech.status()
+                    val done = now.installed.any { it.startsWith("ar", true) }
+                    if (done || tries > 60) {
+                        progress.visibility = View.GONE
+                        state.text = if (done) getString(R.string.local_speech_installed)
+                        else getString(R.string.local_speech_missing) + " · " + getString(R.string.local_speech_size)
+                        if (done) Toast.makeText(this@MainActivity, R.string.local_speech_installed, Toast.LENGTH_SHORT).show()
+                        return
+                    }
+                    pageScroll.postDelayed(this, 2_000L)
+                }
+            }
+            pageScroll.postDelayed(poll, 2_000L)
+        }
+        addView(button)
+        val status = LocalSpeech.status()
+        val installed = status.installed.any { it.startsWith("ar", true) }
+        state.text = if (installed) getString(R.string.local_speech_installed)
+        else getString(R.string.local_speech_missing) + " · " + getString(R.string.local_speech_size)
+        button.visibility = if (installed) View.GONE else View.VISIBLE
     }
 
     private fun card() = LinearLayout(this).apply {

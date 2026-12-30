@@ -1311,6 +1311,10 @@ class Agent(private val svc: AgentService) {
         taskRunning = true
         runCatching { requests.save(RequestState(task.text)) }
         log("task ${task.id.take(8)} via ${p.name}: $text")
+        // The real record: what was said, who understood it, and when it started.
+        runCatching {
+            svc.ledger.add(LogEntry(System.currentTimeMillis(), "said", "${text.take(160)} · ${p.name}", true))
+        }
         taskJob = scope.launch {
             val started = SystemClock.uptimeMillis()
             var turn = 0
@@ -1440,6 +1444,15 @@ class Agent(private val svc: AgentService) {
                 // A stopped or paused task is cancelled. It does not start the queue.
                 if (isActive) startNextInQueue(ok = finished || ignored, showsAnswer = !task.lastAgentMessage.isNullOrBlank())
                 log("task ${task.id.take(8)} ended (finished=$finished, ignored=$ignored) after $turn turns in ${SystemClock.uptimeMillis() - started} ms")
+                runCatching {
+                    val why = task.log.lastOrNull()?.take(120).orEmpty()
+                    val state = when {
+                        ignored -> "اتلغى"
+                        finished -> "خلص"
+                        else -> "وقف"
+                    }
+                    svc.ledger.add(LogEntry(System.currentTimeMillis(), "turn", "$state · ${turn} خطوة · ${text.take(90)} · $why", finished))
+                }
             }
         }
     }

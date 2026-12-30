@@ -581,4 +581,22 @@
     <string name="diag_show_less">اقفل</string>
     <string name="service_state_hint_battery">اسمح لها تكمل عشان تفضل شغالة.</string>
     <string name="notif_reminder_title">تذكير من دليل</string>
+    <string name="local_speech_row">السمع المحلي</string>
+    <string name="local_speech_size">حوالي ٧٥ ميجا</string>
+    <string name="local_speech_download">تحميل</string>
+    <string name="local_speech_installed">محمّل</string>
+    <string name="local_speech_missing">مش محمّل</string>
+    <string name="local_speech_working">بينزّل…</string>
+    <string name="local_speech_unavailable">الجهاز مش بيدعم التحميل</string>
+    <string name="report_today">تقرير اليوم</string>
+    <string name="report_title">تقرير اليوم</string>
+    <string name="report_today_h">النهاردة</string>
+    <string name="report_yesterday_h">أمس</string>
+    <string name="report_empty">مفيش حاجة اتسجلت لسه.</string>
+    <string name="report_share">مشاركة</string>
+    <string name="service_stopped_notice">الخدمة وقفت — افتح دليل وشغّلها تاني.</string>
+    <string name="section_summaries">الملخصات</string>
+    <string name="hint_summaries">سطر واحد الصبح، سطر واحد بالليل، وتقرير آخر الأسبوع — كل واحد مرة واحدة بس.</string>
+    <string name="summaries_day_label">ملخص الصبح والليل</string>
+    <string name="summaries_week_label">ملخص الأسبوع</string>
 </resources>

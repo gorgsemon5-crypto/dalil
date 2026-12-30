@@ -13,6 +13,18 @@ data class LogEntry(val at: Long, val kind: String, val text: String, val ok: Bo
     fun encode(): String = "$at\t${clean(kind)}\t${if (ok) "1" else "0"}\t${clean(text)}"
 
     companion object {
+        /** Midnight of the day `days` days back, in the phone's own time zone. */
+        fun startOfDaysAgo(days: Int, from: Long = System.currentTimeMillis()): Long {
+            val cal = java.util.Calendar.getInstance()
+            cal.timeInMillis = from
+            cal.set(java.util.Calendar.HOUR_OF_DAY, 0)
+            cal.set(java.util.Calendar.MINUTE, 0)
+            cal.set(java.util.Calendar.SECOND, 0)
+            cal.set(java.util.Calendar.MILLISECOND, 0)
+            cal.add(java.util.Calendar.DAY_OF_YEAR, -days)
+            return cal.timeInMillis
+        }
+
         fun clean(s: String) = s.replace("\t", " ").replace("\n", " ").take(300)
         fun decode(raw: String): LogEntry? {
             val parts = raw.split("\t")
@@ -29,8 +41,25 @@ class ActionLog(private val file: File, private val cap: Int = 2000) {
         file.parentFile?.mkdirs()
         file.appendText(entry.encode() + "\n")
         trim()
+        keepRecent()
         true
     }.getOrDefault(false)
+
+    /**
+     * The report only ever shows today and yesterday. Anything older is dropped from the file itself, so
+     * the phone keeps two days of real events instead of a growing pile nobody reads.
+     */
+    fun keepRecent(days: Int = 2): Int = runCatching {
+        if (!file.exists()) return 0
+        val lines = file.readLines()
+        // Anchored to the newest line, not to the wall clock: a log that is only read on the phone is
+        // always current, and a test file with old timestamps keeps its lines.
+        val newest = lines.mapNotNull { LogEntry.decode(it)?.at }.maxOrNull() ?: return 0
+        val cut = LogEntry.startOfDaysAgo(days, newest)
+        val kept = lines.filter { line -> (LogEntry.decode(line)?.at ?: 0L) >= cut }
+        if (kept.size != lines.size) file.writeText(kept.joinToString("\n", postfix = if (kept.isEmpty()) "" else "\n"))
+        lines.size - kept.size
+    }.getOrDefault(0)
 
     fun all(): List<LogEntry> = runCatching {
         if (!file.exists()) emptyList() else file.readLines().mapNotNull { LogEntry.decode(it) }

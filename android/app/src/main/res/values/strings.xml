@@ -581,4 +581,22 @@
     <string name="diag_show_less">Show less</string>
     <string name="service_state_hint_battery">Let it keep running so it stays on.</string>
     <string name="notif_reminder_title">تذكير من دليل</string>
+    <string name="local_speech_row">On-device speech</string>
+    <string name="local_speech_size">about 75 MB</string>
+    <string name="local_speech_download">Download</string>
+    <string name="local_speech_installed">Installed</string>
+    <string name="local_speech_missing">Not installed</string>
+    <string name="local_speech_working">Downloading…</string>
+    <string name="local_speech_unavailable">This phone cannot download it</string>
+    <string name="report_today">Today\'s report</string>
+    <string name="report_title">Today\'s report</string>
+    <string name="report_today_h">Today</string>
+    <string name="report_yesterday_h">Yesterday</string>
+    <string name="report_empty">Nothing recorded yet.</string>
+    <string name="report_share">Share</string>
+    <string name="service_stopped_notice">Dalil stopped. Open the app and start it again.</string>
+    <string name="section_summaries">Summaries</string>
+    <string name="hint_summaries">One line in the morning, one at night, and a report at the end of the week. Each once.</string>
+    <string name="summaries_day_label">Morning and night lines</string>
+    <string name="summaries_week_label">Weekly report</string>
 </resources>

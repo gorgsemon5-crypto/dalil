@@ -751,7 +751,12 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     Toast.LENGTH_SHORT
                 ).show()
             }
+            val wasWanted = ::prefs.isInitialized && prefs.sessionWanted
             endSession("service destroyed"); agent.shutdown(); voice.release(); wake.release()
+            // The settings card is gone, so the one place the user learns the service stopped is a notice.
+            if (wasWanted) runCatching {
+                ResultNotifier.show(this, "دليل", Strings.of(this, prefs).getString(R.string.service_stopped_notice))
+            }
         }
         scope.cancel()
         super.onDestroy()

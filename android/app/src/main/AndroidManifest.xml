@@ -53,6 +53,8 @@
         </activity>
 
         <!-- On-device local control & speed benchmark (no AI account or network) -->
+        <activity android:name=".ReportActivity" android:exported="false"
+            android:label="@string/report_title" android:theme="@style/Theme.Dalil" />
         <activity android:name=".SpeedCheckActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
