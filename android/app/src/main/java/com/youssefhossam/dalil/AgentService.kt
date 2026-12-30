@@ -735,6 +735,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
     fun startSession(listenNow: Boolean = false, projectionIntent: Intent? = null) {
         lastActivityAt = SystemClock.uptimeMillis()
         startHealthCheck()
+        // A request paused before the app was closed is still the one to continue.
+        runCatching { agent.restorePausedRequest() }
         if (!prefs.hasActiveCredentials || (prefs.provider == "skydive" && projectionIntent == null &&
             pendingProjectionIntent == null && !prefs.screenshotConsent)) {
             if (sessionOn) endSession("sharing permission needed")

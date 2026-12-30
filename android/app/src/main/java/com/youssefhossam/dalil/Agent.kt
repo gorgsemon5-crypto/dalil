@@ -63,6 +63,9 @@ class Agent(private val svc: AgentService) {
     private var earlyOpened: String? = null
     @Volatile private var taskRunning = false
     private var pausedTaskText: String? = null
+
+    /** The request in flight, written down so a renewal, a pause or a restart can pick it up. */
+    private val requests by lazy { RequestStore.of(svc) }
     private var lastTaskSummary: String = ""
     private val conversation = ConversationMemory()
 
@@ -910,6 +913,15 @@ class Agent(private val svc: AgentService) {
         scope.cancel()
     }
 
+    /** A request that was paused before a restart is still the request to continue. */
+    fun restorePausedRequest() {
+        if (pausedTaskText != null) return
+        val kept = runCatching { requests.current() }.getOrNull() ?: return
+        if (!kept.paused) return
+        pausedTaskText = kept.text
+        log("restored a paused request: ${kept.text.take(40)}")
+    }
+
     fun warm() {
         planner = makePlanner()
         scope.launch(Dispatchers.IO) {
@@ -998,6 +1010,7 @@ class Agent(private val svc: AgentService) {
         }
         taskRunning = false
         reply?.cancel(); reply = null
+        runCatching { requests.pause() }
         taskJob?.cancel(CancellationException("pause"))
         liveClient?.stopPlayback()
         svc.voice.quiet("the task was paused")
@@ -1242,6 +1255,7 @@ class Agent(private val svc: AgentService) {
         val task = Task(UUID.randomUUID().toString(), if (extra.isBlank()) text else "$text\n\n$extra")
         current = task
         taskRunning = true
+        runCatching { requests.save(RequestState(task.text)) }
         log("task ${task.id.take(8)} via ${p.name}: $text")
         taskJob = scope.launch {
             val started = SystemClock.uptimeMillis()
@@ -1321,6 +1335,8 @@ class Agent(private val svc: AgentService) {
                 }
                 if (current === task) current = null
                 taskRunning = false
+                // A finished request is done with; a stopped one stays, so «كمّل» can find it later.
+                runCatching { if (finished) requests.clear() else requests.pause() }
                 svc.overlay.hideConfirm()
                 if (finished) {
                     svc.overlay.state(AgentState.DONE)
