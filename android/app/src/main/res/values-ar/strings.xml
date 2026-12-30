@@ -562,4 +562,15 @@
     <string name="notif_state_thinking">بيفكر</string>
     <string name="notif_state_done">خلص</string>
     <string name="notif_action_open">افتح</string>
+    <string name="section_service_state">دليل شغال؟</string>
+    <string name="service_state_on">الخدمة شغالة</string>
+    <string name="service_state_off">الخدمة واقفة</string>
+    <string name="service_state_system">النظام وقفها — بترجع لوحدها</string>
+    <string name="service_state_battery">الخدمة شغالة، بس توفير البطارية ممكن يوقفها</string>
+    <string name="service_state_fix_battery">اسمح لها تكمل</string>
+    <string name="service_state_ok">مفيش حاجة مطلوبة: النظام مش هيوقفها.</string>
+    <string name="section_diagnostics">آخر اللي حصل</string>
+    <string name="diag_share">شارك التقرير</string>
+    <string name="diag_share_title">تقرير دليل</string>
+    <string name="diag_empty">لسه مفيش حاجة متسجلة.</string>
 </resources>

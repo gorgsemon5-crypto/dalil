@@ -228,6 +228,12 @@ class Prefs(context: Context) {
 
     /** Wall-clock time until which a session auto-resumes after vivo pauses Accessibility in Settings. */
     var resumeUntil: Long get() = long("resume_until", 0L); set(v) = put("resume_until", v)
+
+    /**
+     * The user wants Dalil listening, not just "it happened to be on". Set when a session starts and
+     * cleared when they stop it, so a restart by the system brings the session back only when it should.
+     */
+    var sessionWanted: Boolean get() = bool("session_wanted", false); set(v) = put("session_wanted", v)
     var verifiedTapMs: Long get() = sp.getLong("verified_tap_ms", -1L); set(v) = put("verified_tap_ms", v)
     /** The step of the restricted-settings guide: 0 tap the grey switch, 1 allow in App info, 2 turn on the switch. */
     var restrictedStage: Int get() = sp.getInt("restricted_stage", 0); set(v) { sp.edit().putInt("restricted_stage", v).apply() }

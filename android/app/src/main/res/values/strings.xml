@@ -562,4 +562,15 @@
     <string name="notif_state_thinking">Working</string>
     <string name="notif_state_done">Done</string>
     <string name="notif_action_open">Open</string>
+    <string name="section_service_state">Is Dalil on?</string>
+    <string name="service_state_on">The service is running</string>
+    <string name="service_state_off">The service is stopped</string>
+    <string name="service_state_system">The system stopped it — it comes back on its own</string>
+    <string name="service_state_battery">The service is on, but the battery saver can stop it</string>
+    <string name="service_state_fix_battery">Allow it to keep running</string>
+    <string name="service_state_ok">Nothing to do: the system will not stop it.</string>
+    <string name="section_diagnostics">What happened last</string>
+    <string name="diag_share">Share the report</string>
+    <string name="diag_share_title">Dalil report</string>
+    <string name="diag_empty">Nothing recorded yet.</string>
 </resources>

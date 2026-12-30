@@ -66,8 +66,10 @@ class VoiceService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        var started = false
         runCatching { startForeground(1, notification, fgType) }
             .onSuccess {
+                started = true
                 projectionFgsReady.value = wantProjection
             }
             .onFailure {
@@ -75,12 +77,15 @@ class VoiceService : Service() {
                 L.i("Dalil", "voice service failed with type=$fgType (${it.message}); retrying mic-only")
                 if (hasMic && wantProjection) {
                     runCatching { startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) }
+                        .onSuccess { started = true }
                         .onFailure { stopSelf() }
                 } else {
                     stopSelf()
                 }
             }
-        return START_NOT_STICKY
+        // The system may kill this while the user still wants it listening; asking for a restart is the
+        // difference between "Dalil is on all day" and "Dalil is on until Samsung decides otherwise".
+        return if (started) START_STICKY else START_NOT_STICKY
     }
 
     companion object {

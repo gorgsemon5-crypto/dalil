@@ -737,10 +737,15 @@ class Agent(private val svc: AgentService) {
         return Understand.readFirst(text, known)
     }
 
-    /** One question to the model, one JSON object back. Null when there is no provider or no answer. */
+    /**
+     * One question to the model, one JSON object back. Null when there is no provider or no answer.
+     *
+     * The wait is short on purpose: a user who has already said the sentence should not watch a spinner.
+     * Past the limit the patterns take over, which is why the limit can be this tight.
+     */
     private suspend fun understandWithModel(text: String): Understanding? {
         val p = runCatching { makePlanner() }.getOrNull() ?: return null
-        return withTimeoutOrNull(9_000L) {
+        return withTimeoutOrNull(4_500L) {
             val out = StringBuilder()
             runCatching {
                 p.stream(Turn("understand", Understand.systemPrompt(), text, null, thinking = false)) { chunk ->

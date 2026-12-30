@@ -48,6 +48,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     private val uncaught = CoroutineExceptionHandler { _, e -> L.w(TAG, "uncaught service coroutine error: ${e.message ?: e.javaClass.simpleName}") }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + uncaught)
     private var healthJob: kotlinx.coroutines.Job? = null
+    private var resumeJob: kotlinx.coroutines.Job? = null
     @Volatile private var lastActivityAt = SystemClock.uptimeMillis()
 
     @Volatile var lastEventAt = 0L
@@ -148,6 +149,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
         Instant.userCommands = UserCommands.of(this)
         ledger = ActionLog.of(this)
+        startResumeWatch()
         dayTicker.postDelayed(dayTick, DAY_TICK_MS)
         placeWatches = PlaceTriggers.of(this)
         smartWatches = SmartWatches.of(this)
@@ -752,6 +754,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         if (!sessionOn) {
             sessionId++
             sessionOn = true
+            prefs.sessionWanted = true
             lastFault = null
             onStateChanged?.invoke()
             overlay.show()
@@ -865,6 +868,17 @@ class AgentService : AccessibilityService(), Voice.Listener {
      * Every few seconds, look at the session and repair a state that has stopped moving. A stuck turn,
      * a voice that never finishes or a microphone left open all end here instead of needing a restart.
      */
+    /** Every minute: is the session the user asked for still running? If not, start it again. */
+    private fun startResumeWatch() {
+        resumeJob?.cancel()
+        resumeJob = scope.launch {
+            while (coroutineContext.isActive) {
+                kotlinx.coroutines.delay(60_000)
+                resumeIfWanted("watchdog")
+            }
+        }
+    }
+
     private fun startHealthCheck() {
         healthJob?.cancel()
         healthJob = scope.launch {
@@ -919,6 +933,30 @@ class AgentService : AccessibilityService(), Voice.Listener {
         }
     }
 
+    /**
+     * Brings the session back when the phone took it away.
+     *
+     * Samsung kills background work aggressively; the accessibility service itself is restarted by the
+     * system, so the moment it reconnects is the right moment to reopen the session the user asked for.
+     */
+    private fun resumeIfWanted(where: String) {
+        if (!::prefs.isInitialized) return
+        if (sessionOn || !prefs.sessionWanted) return
+        if (!prefs.hasActiveCredentials) return
+        val hasMic = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!hasMic && prefs.micMode != "type") {
+            L.w(TAG, "$where: session wanted but the microphone permission is missing")
+            return
+        }
+        L.i(TAG, "$where: bringing the session back by itself")
+        runCatching { startSession(listenNow = true) }
+            .onFailure { L.w(TAG, "$where: could not start the session: ${it.message}") }
+    }
+
+    /** Called by [BootReceiver]: the phone restarted, so a session the user wanted comes back. */
+    fun resumeAfterBoot() = resumeIfWanted("boot")
+
     private fun onWakeWordDetected() {
         if (!sessionOn || agent.busy || agent.waiting) return
         // The wake model must not be listening while the cue plays, or it hears the speaker as a new wake.
@@ -963,6 +1001,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     fun endSession(reason: String = "unknown", notice: String? = null) {
         if (reason != "service destroyed") prefs.resumeUntil = 0
+        // Only a deliberate stop clears the wish; the system taking the service away must not.
+        if (reason != "service destroyed") prefs.sessionWanted = false
         if (!sessionOn) return
         healthJob?.cancel()
         sessionOn = false

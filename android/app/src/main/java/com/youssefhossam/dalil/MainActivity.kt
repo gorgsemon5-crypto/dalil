@@ -20,6 +20,8 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import java.text.SimpleDateFormat
+import java.util.Date
 import android.service.quicksettings.TileService
 import android.text.Editable
 import android.text.TextUtils
@@ -109,6 +111,10 @@ class MainActivity : Activity() {
     private lateinit var advancedBody: LinearLayout
     private lateinit var advancedToggle: TextView
     private var showingSettings = false
+    private var serviceStateLine: TextView? = null
+    private var serviceStateHint: TextView? = null
+    private var serviceStateFix: View? = null
+    private var diagnosticsText: TextView? = null
     private var pendingStartAfterMicGrant = false
     private var micBlocked = false
 
@@ -388,6 +394,34 @@ class MainActivity : Activity() {
         // ever draws in the margins, the free half of a title row, and the gaps between cards.
         root.background = DivePageGlyphs(root, settingsPage)
         // ---- Section 0: App Language ----
+        // ---- Section 0: is the service really on, and what happened last ----
+        settingsPage.addView(sectionLabel(getString(R.string.section_service_state)), lp(bottom = 8))
+        val stateCard = card()
+        serviceStateLine = rowLabel("").apply { textSize = 16f }
+        stateCard.addView(serviceStateLine, lp(bottom = 4))
+        serviceStateHint = mutedText("")
+        stateCard.addView(serviceStateHint, lp(bottom = 8))
+        serviceStateFix = pillButton(getString(R.string.service_state_fix_battery), accentBlue) {
+            requestUnrestrictedBattery()
+        }
+        stateCard.addView(serviceStateFix, lp(top = 2))
+        settingsPage.addView(stateCard, lp(bottom = 18))
+
+        settingsPage.addView(sectionLabel(getString(R.string.section_diagnostics)), lp(bottom = 8))
+        val diagCard = card()
+        diagnosticsText = TextView(this).apply {
+            textSize = 12f
+            typeface = Typeface.MONOSPACE
+            setTextColor(textMuted)
+            setLineSpacing(dp(3f).toFloat(), 1f)
+        }
+        diagCard.addView(diagnosticsText, lp(bottom = 10))
+        diagCard.addView(
+            pillButton(getString(R.string.diag_share), accentBlue) { shareDiagnostics() },
+            lp(top = 2),
+        )
+        settingsPage.addView(diagCard, lp(bottom = 18))
+
         settingsPage.addView(sectionLabel(getString(R.string.section_app_language)), lp(bottom = 8))
         val appLangCard = card()
         appLangCard.addView(rowLabel(getString(R.string.label_app_language)), lp(bottom = 6))
@@ -774,6 +808,80 @@ class MainActivity : Activity() {
     }
 
     /** Opens the Accessibility settings. The service brings Dalil back when the user turns it on. */
+    /**
+     * The honest answer to «دليل شغال؟».
+     *
+     * Three different things look the same from outside: the service is running, the system stopped it and
+     * it is coming back, or the battery saver will stop it at any moment. Each gets its own line.
+     */
+    private fun refreshServiceState() {
+        val line = serviceStateLine ?: return
+        val hint = serviceStateHint ?: return
+        val wanted = prefs.sessionWanted
+        val on = AgentService.instance?.sessionOn == true
+        val batteryOk = isBatteryUnrestricted()
+        val shown = ServiceState.of(sessionOn = on, wanted = wanted, batteryUnrestricted = batteryOk)
+        line.text = getString(
+            when (shown) {
+                ServiceState.Shown.RUNNING -> R.string.service_state_on
+                ServiceState.Shown.RUNNING_ON_BORROWED_TIME -> R.string.service_state_battery
+                ServiceState.Shown.STOPPED_BUT_WANTED -> R.string.service_state_system
+                ServiceState.Shown.STOPPED -> R.string.service_state_off
+            },
+        )
+        hint.text = if (batteryOk) getString(R.string.service_state_ok) else getString(R.string.service_state_battery)
+        serviceStateFix?.visibility = if (ServiceState.offersFix(shown)) View.VISIBLE else View.GONE
+        refreshDiagnostics()
+    }
+
+    /** The last 20 things Dalil did, with the reason for the ones that failed. */
+    private fun refreshDiagnostics() {
+        val view = diagnosticsText ?: return
+        val entries = runCatching { AgentService.instance?.ledger?.all()?.takeLast(20) }.getOrNull().orEmpty()
+        if (entries.isEmpty()) {
+            view.text = getString(R.string.diag_empty)
+            return
+        }
+        val fmt = SimpleDateFormat("HH:mm:ss", Locale.US)
+        view.text = entries.asReversed().joinToString("\n") { e ->
+            val why = if (e.ok) "ok" else (Failure.classify(e.text)?.name?.lowercase() ?: "failed")
+            "${fmt.format(Date(e.at))}  ${e.kind.take(10)}  $why  ${e.text.take(70)}"
+        }
+    }
+
+    /** A report the user can send instead of describing the problem: state first, then the events. */
+    private fun shareDiagnostics() {
+        val svc = AgentService.instance
+        val batteryOk = isBatteryUnrestricted()
+        val entries = runCatching { svc?.ledger?.all()?.takeLast(20) }.getOrNull().orEmpty()
+        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+        val header = buildString {
+            appendLine(getString(R.string.diag_share_title))
+            appendLine("app ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            appendLine("session ${if (svc?.sessionOn == true) "on" else "off"} / wanted ${prefs.sessionWanted}")
+            appendLine("provider ${prefs.provider}, mic ${prefs.micMode}")
+            appendLine("battery unrestricted: $batteryOk")
+            appendLine("accessibility: ${AccessibilityState.isEnabled(this@MainActivity)}")
+            appendLine("notifications: ${PhoneBrain.connected}")
+            appendLine("events:")
+        }
+        val body = if (entries.isEmpty()) {
+            getString(R.string.diag_empty)
+        } else {
+            entries.asReversed().joinToString("\n") { e ->
+                val why = if (e.ok) "ok" else (Failure.classify(e.text)?.name?.lowercase() ?: "failed")
+                "${fmt.format(Date(e.at))}\t${e.kind}\t$why\t${e.text.take(160)}"
+            }
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.diag_share_title))
+            putExtra(Intent.EXTRA_TEXT, header + body)
+        }
+        runCatching { startActivity(Intent.createChooser(intent, getString(R.string.diag_share))) }
+            .onFailure { Toast.makeText(this, it.message ?: "…", Toast.LENGTH_SHORT).show() }
+    }
+
     private fun openAccessibilitySettings() {
         prefs.accessSetupAt = System.currentTimeMillis()
         // These extras make the Settings app scroll to the Dalil entry and highlight it.
@@ -828,6 +936,7 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
+        refreshServiceState()
         val access = AccessibilityState.isEnabled(this)
         val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val on = AgentService.instance?.sessionOn == true
