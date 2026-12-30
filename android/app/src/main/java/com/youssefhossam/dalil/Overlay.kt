@@ -50,6 +50,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+import com.youssefhossam.dalil.ink.InkCompose
 
 /** Minimal, clear pill states — IDLE and WAKE collapse into a sleek 44dp orb with zero text clutter. */
 enum class AgentState(val color: Int, val labelRes: Int) {
@@ -687,7 +688,7 @@ class Overlay(private val svc: AgentService) {
     private var saveChipParams: WindowManager.LayoutParams? = null
     private var paperIdle: Runnable? = null
     /** The last finished drawing, so "save the drawing" still works after the sheet is gone. */
-    private var lastDrawing: com.youssefhossam.dalil.ink.InkDrawing? = null
+    internal var lastDrawing: com.youssefhossam.dalil.ink.InkDrawing? = null
 
     private fun paperFrame(): RectF? {
         val (w, h) = svc.screen.size()
@@ -806,13 +807,17 @@ class Overlay(private val svc: AgentService) {
             closePaper()
             return@post
         }
-        session.end {
+        val finished = {
             lastDrawing = session.drawing()
             session.save(svc, gallery = false) { ok ->
                 done?.invoke(ok)
                 if (keep) showPaperControls() else main.postDelayed({ if (ink === session) closePaper() }, 600L)
             }
         }
+        // A drawing that arrived small or off to one side is re-placed before the user sees it settle:
+        // centred, and large enough to fill the page, with the same pen width.
+        val corrected = session.drawing()?.let { InkCompose.corrected(it) }
+        if (corrected != null) session.replace(corrected, finished) else session.end(finished)
     }
 
     /** "Save the drawing": puts the finished picture in the phone's gallery. */

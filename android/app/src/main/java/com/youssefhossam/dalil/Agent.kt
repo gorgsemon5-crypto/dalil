@@ -25,6 +25,7 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
+import com.youssefhossam.dalil.ink.InkCompose
 
 /**
  * Dalil 10x Execution Engine:
@@ -1750,6 +1751,23 @@ class Agent(private val svc: AgentService) {
             "paper_end" -> {
                 svc.overlay.finishPaper { saved -> log("paper kept: $saved") }
                 task.log += "paper end -> kept in Dalil"
+                // A drawing of two strokes in one colour is not what was asked for. Say why, once or twice,
+                // and let the model draw it again instead of showing the user a poor picture.
+                val drawn = svc.overlay.lastDrawing
+                val thin = drawn?.let { InkCompose.thinness(it) } ?: InkCompose.Thin.NONE
+                if (thin != InkCompose.Thin.NONE && task.inkRetries < 2) {
+                    task.inkRetries++
+                    val why = if (thin == InkCompose.Thin.FEW_STROKES) {
+                        "only ${drawn?.strokeCount ?: 0} strokes"
+                    } else {
+                        "one colour only"
+                    }
+                    task.extraContext = "The drawing you just finished is too poor: $why. Draw the same subject again " +
+                        "on a new paper: at least 12 pen strokes, 3-4 colours with a meaning (outline, shading or fill, " +
+                        "title), labels and arrows that connect the parts, and fill the page."
+                    task.log += "paper end -> asked for a richer drawing ($why, try ${task.inkRetries})"
+                    return End.CONTINUE
+                }
                 return null
             }
             "paper_save" -> {

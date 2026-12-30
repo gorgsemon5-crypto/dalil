@@ -23,6 +23,9 @@ internal class InkSession private constructor(val view: InkView, private val lin
 
     fun end(finished: () -> Unit) = view.post { view.play(finished = finished) }
 
+    /** Replays the drawing from a re-composed stroke set. */
+    fun replace(drawing: InkDrawing, finished: () -> Unit) = view.post { view.replace(drawing, finished) }
+
     /** Re-fit the sheet after a rotation, or to move it clear of the answer card. */
     fun relayout(frame: RectF, controls: RectF?) = view.post { view.avoid(controls) { frame } }
 

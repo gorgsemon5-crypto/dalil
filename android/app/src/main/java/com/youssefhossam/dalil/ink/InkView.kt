@@ -93,6 +93,30 @@ internal class InkView(
         return true
     }
 
+    /**
+     * Replays the sheet from a different stroke set.
+     *
+     * Used once a finished drawing is re-composed: the pen draws it again centred and full-size instead of
+     * leaving a small sketch in the corner of the page.
+     */
+    fun replace(drawing: InkDrawing, finished: () -> Unit): Boolean {
+        if (drawing.strokeCount == 0) return false
+        playback?.cancel()
+        playback = null
+        ink.clear()
+        index = 0
+        progress = 0f
+        played = 0L
+        recorded = -1
+        endOfInk = 0L
+        drawing.strokes.forEach(::addLine)
+        streaming = false
+        completed = finished
+        seek(0)
+        advance()
+        return true
+    }
+
     fun play(previousStrokes: Int = 0, finished: () -> Unit) {
         if (previousStrokes in 1 until ink.size) {
             played = starts[previousStrokes]

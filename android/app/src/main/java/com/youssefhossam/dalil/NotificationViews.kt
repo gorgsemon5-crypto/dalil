@@ -65,7 +65,7 @@ object NotificationViews {
         open: PendingIntent?,
     ): RemoteViews {
         val v = RemoteViews(context.packageName, layout)
-        v.setTextViewText(R.id.notif_title, title)
+        // One line only: the app's name is already in the notification header, so it is not repeated here.
         v.setTextViewText(R.id.notif_status, status)
         if (end != null) {
             v.setTextViewText(R.id.notif_action, context.getString(R.string.notif_action_end))
@@ -106,7 +106,7 @@ object NotificationViews {
         open: PendingIntent?,
     ): RemoteViews {
         val v = RemoteViews(context.packageName, layout)
-        v.setTextViewText(R.id.notif_title, title)
+        // One line only: the app's name is already in the notification header, so it is not repeated here.
         v.setTextViewText(R.id.notif_status, status)
         v.setInt(R.id.notif_dot, "setBackgroundResource", dotFor(state))
         if (detail.isNullOrBlank()) {

@@ -42,6 +42,9 @@ internal data class InkStroke(val colorIndex: Int, val width: Int, val points: L
 internal class InkDrawing private constructor(val strokes: List<InkStroke>) {
     val strokeCount get() = strokes.size
 
+    /** The same drawing with every stroke replaced, keeping the row limits already enforced. */
+    fun rebuilt(map: (InkStroke) -> InkStroke): InkDrawing = InkDrawing(strokes.map(map))
+
     fun append(detail: InkDrawing): InkDrawing? {
         if (strokeCount + detail.strokeCount > MAX_STROKES) return null
         val combined = strokes + detail.strokes

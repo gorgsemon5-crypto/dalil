@@ -13,6 +13,9 @@ class Task(val id: String, var text: String) {
     var lookNext = false
     var stuck = 0
     var extraContext: String? = null
+
+    /** How many times a poor drawing was sent back. Two is enough; after that it is what it is. */
+    var inkRetries: Int = 0
     var lastAgentMessage: String? = null
     var lastApp: String = ""
 }
