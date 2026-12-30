@@ -477,10 +477,18 @@ class MainActivity : Activity() {
             runCatching { VisualMemory.of(this).all().size }.getOrDefault(0) +
             runCatching { StandingTaskStore.of(this).all().size }.getOrDefault(0)
         memoryCard.addView(setupLink(getString(R.string.btn_forget_memory, remembered)) {
-            // The row counts facts, remembered screens and standing tasks, so the button clears all three.
-            Wipe.all(this)
-            Toast.makeText(this, R.string.toast_memory_cleared, Toast.LENGTH_SHORT).show()
-            refresh()
+            // One confirmation, because this does not come back: it clears the facts, the screens Dalil
+            // remembered and the standing tasks together.
+            AlertDialog.Builder(this, dialogTheme)
+                .setTitle(R.string.wipe_confirm_title)
+                .setMessage(R.string.wipe_confirm_body)
+                .setPositiveButton(R.string.wipe_confirm_yes) { _, _ ->
+                    Wipe.all(this)
+                    Toast.makeText(this, R.string.toast_memory_cleared, Toast.LENGTH_SHORT).show()
+                    refresh()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
         }, lp(bottom = 4))
         memorySection.addView(memoryCard, lp(bottom = 6))
 

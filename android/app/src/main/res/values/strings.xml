@@ -606,4 +606,7 @@
     <string name="footer_copyright">© 2027 Youssef Hossam Ezzeldin</string>
     <string name="section_app">App</string>
     <string name="perms_all_set">Every permission is set.</string>
+    <string name="wipe_confirm_title">Erase everything Dalil knows?</string>
+    <string name="wipe_confirm_body">This clears the facts, the screens it remembered and the standing tasks. It cannot be undone.</string>
+    <string name="wipe_confirm_yes">Erase</string>
 </resources>

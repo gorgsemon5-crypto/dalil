@@ -606,4 +606,7 @@
     <string name="footer_copyright">© ٢٠٢٧ يوسف حسام عزالدين</string>
     <string name="section_app">التطبيق</string>
     <string name="perms_all_set">كل الأذونات مظبوطة.</string>
+    <string name="wipe_confirm_title">امسح كل اللي دليل يعرفه؟</string>
+    <string name="wipe_confirm_body">ده بيمسح الحقائق والشاشات اللي دليل فاكرها والمهام الشغالة. مش هينفع ترجّعه.</string>
+    <string name="wipe_confirm_yes">امسح</string>
 </resources>
