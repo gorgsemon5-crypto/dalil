@@ -1458,7 +1458,7 @@ class MainActivity : Activity() {
             clipChildren = false
             clipToPadding = false
         }
-        // The model sits in the option bar itself, in the slot «تلقائي» used to take, at the same size.
+        // Two chips only: the model, in the slot «تلقائي» used to take, and the microphone mode.
         row.addView(chip(Assistants.currentName(prefs), assistant.icon) { showModelSheet() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
         val modes = listOf(
@@ -1478,18 +1478,6 @@ class MainActivity : Activity() {
             })
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
 
-        val yolo = prefs.yoloMode
-        row.addView(chip(getString(if (yolo) R.string.badge_yolo else R.string.confirm_ask), if (yolo) R.drawable.ic_bolt else R.drawable.ic_shield) { anchor ->
-            fun set(on: Boolean) {
-                prefs.yoloMode = on
-                AgentService.instance?.applySettings()
-                refresh()
-            }
-            showChoices(anchor, listOf(
-                Choice(getString(R.string.confirm_ask), getString(R.string.confirm_ask_about), R.drawable.ic_shield, !yolo) { set(false) },
-                Choice(getString(R.string.badge_yolo), getString(R.string.confirm_yolo_about), R.drawable.ic_bolt, yolo) { set(true) },
-            ))
-        })
         heroChips.addView(row)
     }
 
