@@ -1,6 +1,7 @@
 package com.youssefhossam.dalil
 
 import android.annotation.SuppressLint
+import android.media.AudioManager
 import android.os.PowerManager
 import android.content.Context
 import android.media.AudioFormat
@@ -24,7 +25,7 @@ import kotlin.math.sqrt
  *     -> embedding_model.onnx on [1, 76, 32, 1] -> 96-dim speech embedding
  *     -> dalil_dalil.onnx on [1, 16, 96] -> score [0..1], fired at 0.9 on two frames in a row
  */
-class WakeWord(private val context: Context, private val onWake: () -> Unit) {
+class WakeWord(private val context: Context, private val onWake: (WakeReport) -> Unit) {
     private val main = Handler(Looper.getMainLooper())
     private var pipeline: WakePipeline? = null
     private var kwFrames = 16
@@ -33,6 +34,11 @@ class WakeWord(private val context: Context, private val onWake: () -> Unit) {
     @Volatile private var released = false
     private var worker: Thread? = null
     private var lastTriggerAt = 0L
+    private val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    /** Every refusal is counted here, so the report can say how many times it said no and why. */
+    @Volatile var lastRefusal: String = ""
+        private set
+    @Volatile private var lastWordRms: Double = 0.0
 
     val active get() = running
 
@@ -160,16 +166,22 @@ class WakeWord(private val context: Context, private val onWake: () -> Unit) {
         var logPeakScore = 0f
         var logPeakRms = 0.0
         var triggered = false
-        var streak = 0
+        var verdict = WakeGate.Verdict(false, "", 0f)
+        var screenOffLogged = false
+        var lastRefuseLog = 0L
+        val scores = ArrayDeque<Float>(WakeGate.WINDOW + 1)
+        val levels = ArrayDeque<Double>(WakeGate.WINDOW + 1)
 
         val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         rec.startRecording()
-        L.i(TAG, "«دليل» wake armed (threshold=$THRESHOLD, screen off pauses it)")
+        L.i(TAG, "«دليل» wake armed (threshold=$THRESHOLD, strict: whole word, near, clear mic)")
         try {
             while (running && !released) {
-                if (power?.isInteractive == false) {
-                    L.i(TAG, "«دليل» wake paused: screen is off")
-                    break
+                // The screen being off used to stop the listener, which is why «دليل» did nothing once the
+                // phone went dark. It now keeps listening; the service is already foreground with a mic.
+                if (power?.isInteractive == false && !screenOffLogged) {
+                    screenOffLogged = true
+                    L.i(TAG, "«دليل» wake kept on with the screen off")
                 }
                 var read = 0
                 while (read < step && running && !released) {
@@ -212,11 +224,29 @@ class WakeWord(private val context: Context, private val onWake: () -> Unit) {
                     lastLogAt = now; logPeakScore = 0f; logPeakRms = 0.0
                 }
 
-                streak = WakeGate.nextStreak(streak, score)
-                if (WakeGate.shouldFire(streak, now - lastTriggerAt)) {
+                scores.addLast(score)
+                if (scores.size > WakeGate.WINDOW) scores.removeFirst()
+                levels.addLast(rms)
+                if (levels.size > WakeGate.WINDOW) levels.removeFirst()
+
+                val v = WakeGate.decide(
+                    scores = scores.toList(),
+                    rms = levels.toList(),
+                    sinceLastFireMs = now - lastTriggerAt,
+                    micBusy = otherRecorder(),
+                )
+                // Only the interesting refusals are written down, and at most one every four seconds:
+                // the report needs the numbers, not a line per frame of room noise.
+                if (!v.fire && v.why.isNotEmpty() && v.confidence >= WakeGate.SUPPORT && now - lastRefuseLog > 4000) {
+                    lastRefuseLog = now
+                    lastRefusal = "${v.why} · ${"%.2f".format(v.confidence)}"
+                    L.i(TAG, "«دليل» said no: ${v.why} (score=${"%.2f".format(v.confidence)}, rms=${rms.toInt()})")
+                }
+                if (v.fire) {
+                    lastWordRms = levels.maxOrNull() ?: 0.0
                     lastTriggerAt = now
-                    streak = 0
-                    L.i(TAG, "«دليل» wake fired (score=${"%.3f".format(score)}, rms=${rms.toInt()})")
+                    verdict = v
+                    L.i(TAG, "«دليل» wake fired (score=${"%.3f".format(v.confidence)}, rms=${rms.toInt()})")
                     triggered = true
                     running = false
                     break
@@ -228,7 +258,24 @@ class WakeWord(private val context: Context, private val onWake: () -> Unit) {
             runCatching { rec.stop(); rec.release() }
             L.i(TAG, "WakeWord mic released (triggered=$triggered)")
         }
-        if (triggered && !released) main.post { onWake() }
+        if (triggered && !released) {
+            val report = WakeReport("wake-word", verdict.confidence, lastWordRms)
+            main.post { onWake(report) }
+        }
+    }
+
+    /**
+     * The package recording from the microphone right now, if it is not us. Android lists every active
+     * capture; a keyboard's dictation shows up here, which is exactly the case that fired by mistake.
+     */
+    private fun otherRecorder(): String? {
+        if (android.os.Build.VERSION.SDK_INT < 29) return null
+        return runCatching {
+            // We hold one capture of our own, so a second active recording belongs to another app: a
+            // keyboard dictating, a call, a recorder. Its audio must never count as «دليل».
+            val list = audio?.activeRecordingConfigurations ?: return@runCatching null
+            if (list != null && list.size > 1) "تطبيق تاني" else null
+        }.getOrNull()
     }
 
     private fun runMel(window1760: FloatArray): List<FloatArray>? = pipeline?.mel(window1760)
@@ -240,6 +287,8 @@ class WakeWord(private val context: Context, private val onWake: () -> Unit) {
     companion object {
         private const val TAG = "Dalil"
         private const val THRESHOLD = WakeGate.THRESHOLD
-        private const val COOLDOWN_MS = WakeGate.COOLDOWN_MS
     }
 }
+
+/** What a wake looked like when it fired: where it came from, how sure the model was, and how loud. */
+data class WakeReport(val source: String, val confidence: Float, val rms: Double)

@@ -82,8 +82,45 @@ class ReportActivity : Activity() {
         val yesterdayStart = LogEntry.startOfDaysAgo(1)
         val today = all.filter { it.at >= todayStart }.asReversed()
         val yesterday = all.filter { it.at in yesterdayStart until todayStart }.asReversed()
+        wakeSummary(all)
         section(getString(R.string.report_today_h), today)
         section(getString(R.string.report_yesterday_h), yesterday)
+    }
+
+    /**
+     * The numbers the wake word is tuned by: how many times it opened, how many of those were followed by
+     * an actual request within half a minute, and the confidence it fired at. A wake with no request after
+     * it is the count that matters: that is the false activation.
+     */
+    private fun wakeSummary(all: List<LogEntry>) {
+        val wakes = all.filter { it.kind == "wake" && it.ok }
+        if (wakes.isEmpty()) return
+        val todayStart = LogEntry.startOfDaysAgo(0)
+        val withCommand = wakes.count { w ->
+            all.any { it.kind == "said" && it.at >= w.at && it.at - w.at <= 30_000L }
+        }
+        val scores = wakes.mapNotNull { Regex("ثقة ([0-9.]+)").find(it.text)?.groupValues?.get(1)?.toFloatOrNull() }
+        val avg = if (scores.isEmpty()) 0f else scores.average().toFloat()
+        val todayCount = wakes.count { it.at >= todayStart }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = diveCardDrawable(resources.displayMetrics.density, radiusDp = 18f)
+            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+        }
+        card.addView(TextView(this).apply {
+            text = getString(R.string.report_wake_title)
+            textSize = 13f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(DivePalette.DETAIL)
+        })
+        card.addView(TextView(this).apply {
+            text = getString(R.string.report_wake_counts, todayCount, wakes.size, withCommand, wakes.size - withCommand, avg)
+            textSize = 12.5f
+            setTextColor(DivePalette.INK)
+            setLineSpacing(dp(2f).toFloat(), 1f)
+            setPadding(0, dp(4f), 0, 0)
+        })
+        body.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8f) })
     }
 
     private fun section(title: String, list: List<LogEntry>) {

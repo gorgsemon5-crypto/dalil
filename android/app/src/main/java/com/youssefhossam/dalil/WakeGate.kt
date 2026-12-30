@@ -1,21 +1,64 @@
 package com.youssefhossam.dalil
 
 /**
- * The decision that turns model scores into one wake: 0.9 on two frames in a row, then a 0.6 s cooldown.
+ * The one decision that turns model scores into a wake, and the reasons it says no.
  *
- * The measured numbers behind it: at 0.9 with the two-frame rule the model made no false activations in
- * 80 minutes of held-out Egyptian speech while still catching about 85% of spoken «دليل». A single frame
- * at 0.9 accepted 1.5 times an hour on its own, which is why the second frame is required.
+ * Accuracy beats sensitivity, by the owner's own rule: a miss costs him saying «دليل» again, a false wake
+ * costs him trusting the phone. So every rule here is written to refuse when in doubt, and each refusal
+ * carries a reason that goes into the report so the thresholds can be tuned with numbers, not guesses.
+ *
+ * A wake needs all of these at once:
+ *  - a frame at [THRESHOLD] (0.93): a single frame of the word, not a near miss;
+ *  - [SUPPORT_FRAMES] frames at [SUPPORT] or better in the last [WINDOW] frames: the whole word, not a click;
+ *  - [SPEECH_FRAMES] frames of real speech energy: the voice activity check, so a knock or a hum never counts;
+ *  - a near-field voice: a loudness floor on the peak and on the average of the word's frames, which is what
+ *    a whisper and a television across the room fail;
+ *  - a microphone no other app is recording from (keyboard dictation, a call, a voice note);
+ *  - the cooldown since the last wake.
  */
 object WakeGate {
-    const val THRESHOLD = 0.9f
-    const val FRAMES = 2
-    const val COOLDOWN_MS = 600L
+    /** How many classifier frames the decision looks back over (80 ms each). */
+    const val WINDOW = 16
 
-    /** Counts how many frames in a row cleared the threshold; anything below resets the run. */
-    fun nextStreak(streak: Int, score: Float): Int = if (score >= THRESHOLD) streak + 1 else 0
+    const val THRESHOLD = 0.93f
+    const val SUPPORT = 0.60f
+    const val SUPPORT_FRAMES = 6
 
-    /** True when the run is long enough and the last wake is old enough. */
-    fun shouldFire(streak: Int, sinceLastFireMs: Long): Boolean =
-        streak >= FRAMES && sinceLastFireMs >= COOLDOWN_MS
+    /** Speech energy, in int16 RMS. Below this a frame is room noise. */
+    const val SPEECH_RMS = 220.0
+    const val SPEECH_FRAMES = 8
+
+    /** A voice close to the phone. A whisper lands far under this; so does a voice from across the room. */
+    const val NEAR_FIELD_PEAK_RMS = 700.0
+    const val NEAR_FIELD_MEAN_RMS = 450.0
+
+    const val COOLDOWN_MS = 1_500L
+
+    /** One decision, with the reason kept for the report. */
+    data class Verdict(val fire: Boolean, val why: String, val confidence: Float)
+
+    fun decide(
+        scores: List<Float>,
+        rms: List<Double>,
+        sinceLastFireMs: Long,
+        micBusy: String? = null,
+    ): Verdict {
+        val recent = scores.takeLast(WINDOW)
+        val levels = rms.takeLast(WINDOW)
+        val peak = recent.maxOrNull() ?: 0f
+        if (recent.size < WINDOW / 2) return Verdict(false, "لسه بيسمع", peak)
+        if (peak < THRESHOLD) return Verdict(false, "الثقة قليلة", peak)
+        if (micBusy != null) return Verdict(false, "المايك مع $micBusy", peak)
+        if (sinceLastFireMs < COOLDOWN_MS) return Verdict(false, "قريب من تفعيل قبله", peak)
+        val support = recent.count { it >= SUPPORT }
+        if (support < SUPPORT_FRAMES) return Verdict(false, "الكلمة ناقصة ($support إطار)", peak)
+        val speech = levels.count { it >= SPEECH_RMS }
+        if (speech < SPEECH_FRAMES) return Verdict(false, "مفيش كلام واضح ($speech إطار)", peak)
+        val wordLevels = levels.filterIndexed { i, _ -> (recent.getOrNull(i) ?: 0f) >= SUPPORT }
+        val wordPeak = wordLevels.maxOrNull() ?: 0.0
+        val wordMean = if (wordLevels.isEmpty()) 0.0 else wordLevels.average()
+        if (wordPeak < NEAR_FIELD_PEAK_RMS) return Verdict(false, "صوت بعيد أو همس (${wordPeak.toInt()})", peak)
+        if (wordMean < NEAR_FIELD_MEAN_RMS) return Verdict(false, "طاقة قليلة (${wordMean.toInt()})", peak)
+        return Verdict(true, "واضحة", peak)
+    }
 }

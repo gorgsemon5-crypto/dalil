@@ -599,4 +599,6 @@
     <string name="hint_summaries">سطر واحد الصبح، سطر واحد بالليل، وتقرير آخر الأسبوع — كل واحد مرة واحدة بس.</string>
     <string name="summaries_day_label">ملخص الصبح والليل</string>
     <string name="summaries_week_label">ملخص الأسبوع</string>
+    <string name="report_wake_title">«دليل» — أرقام التفعيل</string>
+    <string name="report_wake_counts">النهاردة %1$d · الإجمالي %2$d · منهم %3$d جابوا طلب · %4$d من غير طلب · متوسط الثقة %.2f</string>
 </resources>

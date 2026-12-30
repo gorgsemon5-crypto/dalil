@@ -143,7 +143,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         voice = Voice(this, prefs, this)
         overlay.speechActive = { voice.tts.speaking }
         overlay.userTalking = { voice.listening }
-        wake = WakeWord(this) { onWakeWordDetected() }
+        wake = WakeWord(this) { report -> onWakeWordDetected(report) }
         agent = Agent(this)
         instance = this
         // During study the phone stays quiet: a nudge landing then would break the promise it just made.
@@ -930,6 +930,11 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     prefs.micMode == "live" ||
                         (prefs.micMode == "smart" && prefs.followUpSeconds > 0)
                     )
+                // The wake listener is a capability of the session, not a one-shot: if the microphone
+                // closed and nothing re-armed it, this brings «دليل» back within five seconds.
+                if (prefs.micMode == "wake" && !voice.listening && !agent.busy && !agent.waiting && !voice.tts.speaking && !wake.active) {
+                    armWakeIfEnabled()
+                }
                 when (SessionHealth.actionFor(snapshot, wantsListening)) {
                     SessionHealth.Action.NONE -> {}
                     SessionHealth.Action.STOP_TTS -> {
@@ -991,8 +996,36 @@ class AgentService : AccessibilityService(), Voice.Listener {
     /** Called by [BootReceiver]: the phone restarted, so a session the user wanted comes back. */
     fun resumeAfterBoot() = resumeIfWanted("boot")
 
-    private fun onWakeWordDetected() {
-        if (!sessionOn || agent.busy || agent.waiting) return
+    private fun onWakeWordDetected(report: WakeReport) {
+        // Every activation is written with its confidence and loudness: the report turns those into numbers.
+        if (::ledger.isInitialized) {
+            ledger.add(
+                LogEntry(
+                    System.currentTimeMillis(),
+                    "wake",
+                    "${report.source} · ثقة ${"%.2f".format(report.confidence)} · مستوى ${report.rms.toInt()}",
+                    true,
+                )
+            )
+        }
+        if (!sessionOn) {
+            // The session was closed while the microphone was shut: «دليل» brings it back, by the same rule.
+            if (prefs.sessionWanted || prefs.micMode == "wake") {
+                startSession()
+                return
+            }
+            if (::ledger.isInitialized) {
+                ledger.add(LogEntry(System.currentTimeMillis(), "wake", "${report.source} ignored: الجلسة مقفولة", false))
+            }
+            return
+        }
+        if (agent.busy || agent.waiting) {
+            if (::ledger.isInitialized) {
+                ledger.add(LogEntry(System.currentTimeMillis(), "wake", "${report.source} ignored: مشغول", false))
+            }
+            armWakeIfEnabled()
+            return
+        }
         // The wake model must not be listening while the cue plays, or it hears the speaker as a new wake.
         stopWake()
         // No spoken reply at all: a short chime, then the microphone. «موجود» is gone.
