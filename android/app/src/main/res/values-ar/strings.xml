@@ -600,7 +600,7 @@
     <string name="summaries_day_label">ملخص الصبح والليل</string>
     <string name="summaries_week_label">ملخص الأسبوع</string>
     <string name="report_wake_title">«دليل» — أرقام التفعيل</string>
-    <string name="report_wake_counts">النهاردة %1$d · الإجمالي %2$d · منهم %3$d جابوا طلب · %4$d من غير طلب · متوسط الثقة %.2f</string>
+    <string name="report_wake_counts">النهاردة %1$d · الإجمالي %2$d · منهم %3$d جابوا طلب · %4$d من غير طلب · متوسط الثقة %5$.2f</string>
     <string name="section_routines_notes">الروتينات والملاحظات</string>
     <string name="hint_routines_by_voice">قول «سجّل روتين» وإنت بتعمله، ودليل يسجّله ويمشي عليه بعد كده.</string>
     <string name="footer_copyright">© 2027 يوسف حسام عزالدين</string>

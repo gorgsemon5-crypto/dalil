@@ -468,18 +468,33 @@ class DiveCloudView(context: Context) : View(context) {
             live -> 0x550D9488
             else -> 0x55218DFA
         }
-        val haloR = side * (0.60f + 0.055f * wave)
+        val haloR = side * (0.62f + 0.075f * wave)
         glowPaint.shader = RadialGradient(
             cx, cy, haloR,
             intArrayOf(haloColor, 0x00218DFA), null, Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, haloR, glowPaint)
 
-        // A whisper of parallax: the orb tilts as it bobs, which reads as depth.
+        // No rotation at all: the orb stays upright, and life comes from light instead. A soft highlight
+        // travels across the glass once every few seconds, clipped to the orb so it reads as a reflection
+        // rather than a moving sticker.
         val save = canvas.save()
-        canvas.rotate(2.4f * wave, cx, cy)
         artworkBox.set(cx - side * 0.5f, cy - side * 0.5f, cx + side * 0.5f, cy + side * 0.5f)
         canvas.drawBitmap(art, null, artworkBox, artworkPaint)
+
+        val sweep = ((phase / (Math.PI * 2.0)).toFloat()) // 0..1 over one slow turn of the animator
+        val travel = cx - side * 0.9f + sweep * side * 1.8f
+        val sweepPaint = glowPaint
+        sweepPaint.shader = LinearGradient(
+            travel - side * 0.22f, cy - side * 0.55f,
+            travel + side * 0.22f, cy + side * 0.55f,
+            intArrayOf(0x00FFFFFF, 0x5AFFFFFF, 0x00FFFFFF),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        val orb = Path().apply { addCircle(cx, cy, side * 0.49f, Path.Direction.CW) }
+        canvas.clipPath(orb)
+        canvas.drawRect(cx - side * 0.5f, cy - side * 0.5f, cx + side * 0.5f, cy + side * 0.5f, sweepPaint)
         canvas.restoreToCount(save)
     }
 

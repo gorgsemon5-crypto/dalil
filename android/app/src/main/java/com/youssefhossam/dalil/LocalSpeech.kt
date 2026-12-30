@@ -125,10 +125,77 @@ object LocalSpeech {
         return runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull()
     }
 
-    /** Ask Android to download the language pack for this language, when it can. */
-    fun requestDownload(recognizer: SpeechRecognizer?, intent: Intent): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
-        return runCatching { recognizer?.triggerModelDownload(intent) != null }.getOrDefault(false)
+    /** What happened when the user asked for the language pack, in words. */
+    data class DownloadResult(val started: Boolean, val message: String)
+
+    /**
+     * Ask Android to download the on-device language pack, and say what happened at every step.
+     *
+     * The pack is not a file Dalil writes: Android's own speech service owns it, downloads it and keeps it.
+     * So the work is to make the request correctly (an on-device recogniser, the exact language), to hand
+     * the progress back to the screen, and to say out loud when the platform refuses instead of leaving a
+     * button that looks dead.
+     */
+    fun download(context: Context, language: String, onEvent: (DownloadResult) -> Unit): DownloadResult {
+        fun fail(why: String): DownloadResult {
+            noteFallback(why)
+            L.w("Dalil", "local speech download refused: $why")
+            onEvent(DownloadResult(false, why))
+            return DownloadResult(false, why)
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return fail("تنزيل حزمة السمع محتاج أندرويد 13 أو أحدث، والجهاز ده أقدم.")
+        }
+        if (!runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)) {
+            return fail("الجهاز مفيهوش محرك سمع على الجهاز، فمفيش حزمة تتنزّل.")
+        }
+        val recognizer = runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull()
+            ?: return fail("مش قادر أفتح محرك السمع على الجهاز.")
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+        if (Build.VERSION.SDK_INT < 34) {
+            // Android 13 can only download from inside a recognition request, not from a button, so the
+            // honest answer is the screen that owns it instead of a button that does nothing.
+            runCatching { recognizer.destroy() }
+            return fail("التنزيل من الزرار محتاج أندرويد 14. هفتحلك إعدادات السمع تنزّلها من هناك.")
+        }
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val started = runCatching {
+            recognizer.triggerModelDownload(intent, executor, object : android.speech.ModelDownloadListener {
+                override fun onProgress(percent: Int) {
+                    onEvent(DownloadResult(true, "بينزّل… $percent%"))
+                }
+
+                override fun onScheduled() {
+                    onEvent(DownloadResult(true, "أندرويد قبل الطلب وهينزّل الحزمة."))
+                }
+
+                override fun onSuccess() {
+                    // The phone reports the pack installed: ask it again so the screen shows «محمّل».
+                    probe(context, language)
+                    L.i("Dalil", "local speech pack installed for $language")
+                    onEvent(DownloadResult(true, "خلص التنزيل — السمع المحلي بالعربي شغال."))
+                    runCatching { executor.shutdown() }
+                    runCatching { recognizer.destroy() }
+                }
+
+                override fun onError(error: Int) {
+                    L.w("Dalil", "local speech download error $error")
+                    onEvent(DownloadResult(false, "التنزيل وقف بخطأ من أندرويد ($error). جرّب من إعدادات السمع."))
+                    runCatching { executor.shutdown() }
+                    runCatching { recognizer.destroy() }
+                }
+            })
+        }
+        if (started.isFailure) {
+            runCatching { recognizer.destroy() }
+            return fail("مش قادر أطلب التنزيل: ${started.exceptionOrNull()?.message ?: "خطأ غير معروف"}")
+        }
+        L.i("Dalil", "local speech download requested for $language")
+        val out = DownloadResult(true, "طلبت حزمة العربي ($language) من أندرويد.")
+        onEvent(out)
+        return out
     }
 
     fun localeName(language: String): String = runCatching { Locale.forLanguageTag(language).displayName }.getOrDefault(language)

@@ -1436,9 +1436,6 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             clipChildren = false
             clipToPadding = false
-            // Pinned, not inherited: in Arabic the row reads right to left, so the model sits on the right
-            // and the microphone chip on its left, whatever language the phone is set to.
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         // Two chips only: the model, in the slot «تلقائي» used to take, and the microphone mode.
         row.addView(chip(Assistants.currentName(prefs), assistant.icon) { showModelSheet() },
@@ -2020,37 +2017,36 @@ class MainActivity : Activity() {
         }
         addView(progress)
         val button = smallButton(getString(R.string.local_speech_download), accentBlue) {
-            val recognizer = LocalSpeech.recognizer(this@MainActivity)
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, prefs.language)
-            val started = LocalSpeech.requestDownload(recognizer, intent)
-            if (!started) {
-                Toast.makeText(this@MainActivity, R.string.local_speech_unavailable, Toast.LENGTH_SHORT).show()
-                return@smallButton
-            }
+            val language = SpeechNote.listeningLanguage(prefs)
             progress.visibility = View.VISIBLE
             progress.isIndeterminate = true
             state.text = getString(R.string.local_speech_working)
-            // Android owns the download; Dalil asks again until the language shows up as installed.
-            var tries = 0
-            val poll = object : Runnable {
-                override fun run() {
-                    tries++
-                    LocalSpeech.probe(this@MainActivity, prefs.language)
-                    val now = LocalSpeech.status()
-                    val done = now.installed.any { it.startsWith("ar", true) }
-                    if (done || tries > 60) {
+            // The platform reports the download itself (progress, then success or an error), so the screen
+            // shows what Android said instead of guessing from a cached probe.
+            val update: (LocalSpeech.DownloadResult) -> Unit = { r ->
+                runOnUiThread {
+                    state.text = Num.digits(r.message)
+                    progress.visibility = if (r.started && !r.message.contains("خلص")) View.VISIBLE else View.GONE
+                    if (!r.started) {
                         progress.visibility = View.GONE
-                        state.text = if (done) getString(R.string.local_speech_installed)
-                        else getString(R.string.local_speech_missing) + " · " + getString(R.string.local_speech_size)
-                        if (done) Toast.makeText(this@MainActivity, R.string.local_speech_installed, Toast.LENGTH_SHORT).show()
-                        return
+                        Toast.makeText(this@MainActivity, r.message, Toast.LENGTH_LONG).show()
+                    } else if (r.message.contains("خلص")) {
+                        Toast.makeText(this@MainActivity, r.message, Toast.LENGTH_LONG).show()
                     }
-                    pageScroll.postDelayed(this, 2_000L)
                 }
             }
-            pageScroll.postDelayed(poll, 2_000L)
+            val result = LocalSpeech.download(this@MainActivity, language, update)
+            runCatching {
+                ActionLog.of(this@MainActivity).add(
+                    LogEntry(System.currentTimeMillis(), "speech", "تنزيل $language: ${result.message}", result.started)
+                )
+            }
+            if (!result.started) {
+                progress.visibility = View.GONE
+                // A dead button is worse than a detour: offer the system screen that owns this download.
+                runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                return@smallButton
+            }
         }
         addView(button)
         val status = LocalSpeech.status()
