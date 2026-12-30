@@ -185,7 +185,14 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
-        brandRow.addView(DiveGliderView(this), LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { marginEnd = dp(8f) })
+        // The brand mark is the app's own logo, the same artwork as the icon and the notification,
+        // instead of the old paper-plane glyph.
+        brandRow.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.blob)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            contentDescription = null
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { marginEnd = dp(8f) })
         brandRow.addView(TextView(this).apply {
             text = getString(R.string.app_name)
             textSize = 22f
@@ -270,10 +277,10 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             clipChildren = false
             clipToPadding = false
-            setPadding(0, dp(4f), 0, dp(4f))
+            setPadding(0, dp(2f), 0, dp(2f))
         }
         heroCloud = DiveCloudView(this)
-        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(184f), dp(184f)).apply { bottomMargin = dp(6f) })
+        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(172f), dp(172f)).apply { bottomMargin = dp(4f) })
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
@@ -283,7 +290,7 @@ class MainActivity : Activity() {
             setTextColor(textPrimary)
             setTypeface(typeface, Typeface.BOLD)
         }
-        heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16f) })
+        heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
 
         // What the next session uses. Each chip changes its own setting.
         heroChips = LinearLayout(this).apply {
@@ -292,7 +299,7 @@ class MainActivity : Activity() {
             clipChildren = false
             clipToPadding = false
         }
-        heroStage.addView(heroChips, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(22f) })
+        heroStage.addView(heroChips, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(20f) })
 
         startButton = pillButton(getString(R.string.btn_start_diving), accentBlue, large = true) { handleStartOrStopTap() }
         heroStage.addView(startButton, LinearLayout.LayoutParams(-1, -2))
@@ -314,18 +321,6 @@ class MainActivity : Activity() {
             clipToPadding = false
             setPadding(0, dp(4f), 0, 0)
         }
-        suggestionRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            clipChildren = false
-            clipToPadding = false
-            setPaddingRelative(dp(20f), dp(4f), dp(12f), dp(6f))
-        }
-        dock.addView(HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            clipChildren = false
-            clipToPadding = false
-            addView(suggestionRow)
-        }, lp(bottom = 8))
         val runWrap = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -912,8 +907,7 @@ class MainActivity : Activity() {
         dock.visibility = if (homeReady && !showingSettings) View.VISIBLE else View.GONE
         renderFaultCard()
         renderShortcutTip(access, mic)
-        renderSuggestions()
-        privacyLine.text = getString(R.string.privacy_short_fmt, Assistants.provider(prefs.provider).title)
+        privacyLine.text = getString(R.string.footer_copyright)
         renderAppLanguageControls()
         renderProviders()
         renderVoiceControls()
@@ -1420,26 +1414,11 @@ class MainActivity : Activity() {
     }
 
     /** One row of requests to tap. The practice task comes first until the user tried it. */
-    private fun renderSuggestions() {
-        suggestionRow.removeAllViews()
-        if (!prefs.finishedPractice) {
-            val label = getString(if (practiceStarted) R.string.practice_next else R.string.practice_first)
-            suggestionRow.addView(suggestion(label, R.drawable.ic_calculate) {
-                if (practiceStarted) prefs.finishedPractice = true else practiceStarted = true
-            })
-        }
-        suggestionRow.addView(suggestion(getString(R.string.starter_battery), R.drawable.ic_battery))
-        suggestionRow.addView(suggestion(getString(R.string.starter_open_youtube), R.drawable.ic_play))
-        suggestionRow.addView(suggestion(getString(R.string.starter_open_whatsapp), R.drawable.ic_chat))
-        suggestionRow.addView(suggestion(getString(R.string.starter_open_settings), R.drawable.ic_settings))
-    }
-
     private fun suggestion(prompt: String, icon: Int, onSent: () -> Unit = {}) = chip(prompt, icon, menu = false) {
         AgentService.instance?.let { svc ->
             onSent()
             submitRequest(svc, prompt)
-            renderSuggestions()
-        } ?: openAccessibilitySettings()
+            } ?: openAccessibilitySettings()
     }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) } }
 
     // ---- Home chips: the current choice is also the control for it ----
@@ -1473,15 +1452,15 @@ class MainActivity : Activity() {
     private fun renderHeroChips() {
         heroChips.removeAllViews()
         val assistant = Assistants.provider(prefs.provider)
-        heroChips.addView(chip(Assistants.currentName(prefs), assistant.icon, primary = true) { showModelSheet() },
-            LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(10f) })
-
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             clipChildren = false
             clipToPadding = false
         }
+        // The model sits in the option bar itself, in the slot «تلقائي» used to take, at the same size.
+        row.addView(chip(Assistants.currentName(prefs), assistant.icon) { showModelSheet() },
+            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
         val modes = listOf(
             Triple("live", R.string.mic_live_full, R.string.mic_live_about) to R.drawable.ic_mic,
             Triple("smart", R.string.mic_smart_name, R.string.mic_smart_about) to R.drawable.ic_tap,
@@ -1497,18 +1476,6 @@ class MainActivity : Activity() {
                     refresh()
                 }
             })
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
-
-        val autoLabel = getString(R.string.lang_auto)
-        row.addView(chip(VoiceLanguages.displayName(prefs.languageMode, autoLabel), R.drawable.ic_language) { anchor ->
-            val current = prefs.languageMode
-            showChoices(anchor, VoiceLanguages.presets.map { opt ->
-                Choice(if (opt.code == VoiceLanguages.AUTO_CODE) autoLabel else opt.nativeName, selected = opt.code == current) {
-                    prefs.languageMode = opt.code
-                    AgentService.instance?.applySettings()
-                    refresh()
-                }
-            } + Choice(getString(R.string.option_other_language), selected = VoiceLanguages.presets.none { it.code == current }) { askCustomVoiceLanguage() })
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
 
         val yolo = prefs.yoloMode

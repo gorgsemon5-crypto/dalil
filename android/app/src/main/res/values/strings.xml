@@ -603,4 +603,5 @@
     <string name="report_wake_counts">today %1$d · total %2$d · %3$d with a request · %4$d with none · mean confidence %.2f</string>
     <string name="section_routines_notes">Routines and notes</string>
     <string name="hint_routines_by_voice">Say «record this routine» while you do it, and Dalil keeps it.</string>
+    <string name="footer_copyright">© 2027 Youssef Hossam Ezzeldin</string>
 </resources>
