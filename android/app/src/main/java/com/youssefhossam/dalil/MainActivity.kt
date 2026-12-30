@@ -386,6 +386,9 @@ class MainActivity : Activity() {
             letterSpacing = 0.09f
             setTextColor(0x8A69819E.toInt())
             gravity = Gravity.CENTER
+            // The app face has no © glyph, so this one line is set in the system font: the sign is part of
+            // the copyright, not decoration to drop.
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
         }
         footerRow.addView(privacyLine)
         footer.addView(footerRow)
