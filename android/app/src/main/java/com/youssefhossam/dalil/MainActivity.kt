@@ -481,7 +481,8 @@ class MainActivity : Activity() {
             runCatching { VisualMemory.of(this).all().size }.getOrDefault(0) +
             runCatching { StandingTaskStore.of(this).all().size }.getOrDefault(0)
         memoryCard.addView(setupLink(getString(R.string.btn_forget_memory, remembered)) {
-            LongMemory.of(this).clear()
+            // The row counts facts, remembered screens and standing tasks, so the button clears all three.
+            Wipe.all(this)
             Toast.makeText(this, R.string.toast_memory_cleared, Toast.LENGTH_SHORT).show()
             refresh()
         }, lp(bottom = 4))
@@ -864,7 +865,8 @@ class MainActivity : Activity() {
     /** The last 20 things Dalil did, with the reason for the ones that failed. */
     private fun refreshDiagnostics() {
         val view = diagnosticsText ?: return
-        val all = runCatching { AgentService.instance?.ledger?.all()?.takeLast(20) }.getOrNull().orEmpty()
+        // Read the file, not the service: the report must work while the service is stopped.
+        val all = runCatching { ActionLog.of(this).all().takeLast(20) }.getOrNull().orEmpty()
         val entries = if (showAllDiagnostics) all else all.takeLast(3)
         diagMore?.text = getString(if (showAllDiagnostics) R.string.diag_show_less else R.string.diag_show_more)
         if (entries.isEmpty()) {
@@ -882,7 +884,7 @@ class MainActivity : Activity() {
     private fun shareDiagnostics() {
         val svc = AgentService.instance
         val batteryOk = isBatteryUnrestricted()
-        val entries = runCatching { svc?.ledger?.all()?.takeLast(20) }.getOrNull().orEmpty()
+        val entries = runCatching { ActionLog.of(this).all().takeLast(20) }.getOrNull().orEmpty()
         val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val header = buildString {
             appendLine(getString(R.string.diag_share_title))

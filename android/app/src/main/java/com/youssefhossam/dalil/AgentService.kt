@@ -48,6 +48,8 @@ class AgentService : AccessibilityService(), Voice.Listener {
     private val uncaught = CoroutineExceptionHandler { _, e -> L.w(TAG, "uncaught service coroutine error: ${e.message ?: e.javaClass.simpleName}") }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + uncaught)
     private var healthJob: kotlinx.coroutines.Job? = null
+    /** Last time each sender was written down as "no rule matched", so the report stays readable. */
+    private val ar2Seen = HashMap<String, Long>()
     private var resumeJob: kotlinx.coroutines.Job? = null
     @Volatile private var lastActivityAt = SystemClock.uptimeMillis()
 
@@ -565,12 +567,22 @@ class AgentService : AccessibilityService(), Voice.Listener {
         // A standing task about this person answers first: it is the promise the user made.
         val task = standingTaskFor(title) ?: standingTaskFor(body)
         if (task == null && (standingTasks.active().isNotEmpty() || autoReplies.all().isNotEmpty())) {
-            // There is a rule, and this notification is not it: the report should show what was compared.
-            note("AR-2", "no rule matched «${title.take(24)}» / «${body.take(24)}»", false)
+            // There is a rule and this notification is not it. Once per sender per minute is enough to
+            // see what was compared without burying the report in every message.
+            val who = title.ifBlank { pkg }
+            val now = System.currentTimeMillis()
+            val last = ar2Seen[who] ?: 0L
+            if (now - last > 60_000L) {
+                ar2Seen[who] = now
+                note("AR-2", "no rule matched «${title.take(24)}» / «${body.take(24)}»", false)
+            }
         }
         if (task != null) {
             val now = System.currentTimeMillis()
-            if (!StandingGoal.allowed(task, now)) return
+            if (!StandingGoal.allowed(task, now)) {
+                note("AR-7", "${task.goal.take(40)}: the daily cap stopped it (${task.runs}/${task.perDay})", false)
+                return
+            }
             if (!autoReplySeen.first(once(key, body))) return
             val reply = task.action.removePrefix("reply:")
             if (reply.isBlank()) {

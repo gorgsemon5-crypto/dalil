@@ -53,10 +53,42 @@ object LocalSpeech {
             cached.set(Status(supported = false, checked = true))
             return
         }
-        // The language list needs a recogniser instance and a callback whose shape differs between SDK
-        // levels; the honest answer is whether on-device recognition exists at all, plus the reason the
-        // last attempt left the phone.
-        cached.set(Status(supported = true, checked = true))
+        // Android 13+ answers which languages are installed and which can be downloaded. Asking needs a
+        // recogniser instance and a callback, so the answer is cached and the recogniser is released.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            cached.set(Status(supported = true, checked = true))
+            return
+        }
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+        val recognizer = runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull()
+        if (recognizer == null) {
+            cached.set(Status(supported = true, checked = true))
+            return
+        }
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        runCatching {
+            recognizer.checkRecognitionSupport(intent, executor, object : android.speech.RecognitionSupportCallback {
+                override fun onSupportResult(support: android.speech.RecognitionSupport) {
+                    val installed = runCatching { support.installedOnDeviceLanguages.orEmpty() }.getOrDefault(emptyList())
+                    val pending = runCatching { support.pendingOnDeviceLanguages.orEmpty() }.getOrDefault(emptyList())
+                    cached.set(Status(supported = true, installed = installed, downloadable = pending, checked = true))
+                    runCatching { recognizer.destroy() }
+                    executor.shutdown()
+                }
+
+                override fun onError(error: Int) {
+                    cached.set(Status(supported = true, checked = true))
+                    runCatching { recognizer.destroy() }
+                    executor.shutdown()
+                }
+            })
+        }.onFailure {
+            cached.set(Status(supported = true, checked = true))
+            runCatching { recognizer.destroy() }
+            executor.shutdown()
+        }
     }
 
     /** The line for the settings screen and the log: what the phone can do, and what it did last time. */

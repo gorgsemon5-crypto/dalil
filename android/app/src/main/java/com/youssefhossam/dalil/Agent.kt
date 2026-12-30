@@ -98,6 +98,13 @@ class Agent(private val svc: AgentService) {
         val onUserCb: (String) -> Unit = { txt ->
             if (Words.hasArabic(txt)) userArabic = true
             svc.overlay.userText(txt)
+            // «لو محمد بعت رُد عليه» is a promise only this code can keep: the live model can say it saved
+            // something it cannot. A sentence the local parsers recognise is handed to them as well.
+            if (txt.split(' ').size > 2 &&
+                (StandingGoal.parse(txt, System.currentTimeMillis()) != null || AutoReplyRules.parse(txt) != null)
+            ) {
+                scope.launch { handleWithPatterns(txt, typedByUser = false) }
+            }
         }
         val onAgentCb: (String) -> Unit = { txt ->
             svc.overlay.showAnswer(txt, anchorBounds = null, onFollowUp = { sendFollowUp(it) })
@@ -789,11 +796,32 @@ class Agent(private val svc: AgentService) {
                 return true
             }
             Understand.REMINDER -> {
-                if (u.task.isBlank() || u.time.isBlank()) {
-                    sayAndShow("أفكرك بإيه وفي أي وقت؟")
+                if (u.task.isBlank()) {
+                    sayAndShow("أفكرك بإيه؟")
                     return true
                 }
-                sayAndShow("التذكيرات بتحتاج وقت محدد: «${u.task}» الساعة ${u.time}. قولّي وأنا أظبطها")
+                val now = System.currentTimeMillis()
+                val at = u.time.takeIf { it.isNotBlank() }?.let { Reminders.at(it, now) }
+                if (at == null) {
+                    sayAndShow("أفكرك بـ«${u.task}» في أي وقت؟ قول الساعة وأنا أظبطها")
+                    return true
+                }
+                val cal = java.util.Calendar.getInstance().apply { timeInMillis = at }
+                val task = StandingTask(
+                    id = "r$now",
+                    goal = "فكرني: ${u.task}",
+                    trigger = "time:${cal.get(java.util.Calendar.HOUR_OF_DAY)}:${cal.get(java.util.Calendar.MINUTE)}",
+                    action = "say:تذكير: ${u.task}",
+                    perDay = 1,
+                    // One shot: it stops being valid an hour after the moment it was set for.
+                    until = at + 60 * 60_000L,
+                )
+                val saved = svc.standingTasks.save(task)
+                sayAndShow(
+                    if (saved) "تمام، هفكرك بـ«${u.task}» ${Reminders.describe(at)}"
+                    else "معرفتش أحفظ التذكير",
+                )
+                if (saved) log("reminder saved for ${Reminders.describe(at)}: ${u.task.take(40)}")
                 return true
             }
             Understand.ACTION -> {
@@ -1142,8 +1170,15 @@ class Agent(private val svc: AgentService) {
         prefetch?.cancel(); prefetch = null
         taskRunning = true
         taskJob = scope.launch {
+            var wokeScreen = false
             try {
                 val t0 = SystemClock.uptimeMillis()
+                // A quick command has to reach a screen that is off or locked, exactly like a longer task.
+                if (prefs.screenControl) {
+                    val woke = runCatching { ScreenWake(svc).on() }.getOrNull()
+                    wokeScreen = woke?.ok == true && woke.note == "the screen is on and ready"
+                    if (woke != null && !woke.ok) log("screen: ${woke.note}")
+                }
                 val obs = svc.screen.tree()
                 svc.overlay.state(AgentState.ACTING)
                 for (line in lines) {
@@ -1158,6 +1193,7 @@ class Agent(private val svc: AgentService) {
                     if (!out.ok) svc.overlay.agentText(out.note, 2500)
                 }
             } finally {
+                if (wokeScreen && prefs.screenControl) runCatching { ScreenWake(svc).off() }
                 taskRunning = false
             }
             svc.overlay.state(AgentState.DONE)
@@ -1442,6 +1478,14 @@ class Agent(private val svc: AgentService) {
             else -> task == null || task.lookNext || task.stuck > 0 || obs.labelled < 6 ||
                 Prompt.isVisualApp(obs.pkg, obs.app) ||
                 Prompt.drawing(task.text) || (n == 1 && Prompt.visual(task.text))
+        }
+        task?.photoPath?.let { path ->
+            val bytes = runCatching { java.io.File(path).readBytes() }.getOrNull()
+            if (bytes != null && bytes.size < 4_000_000) {
+                obs.image = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                obs.somAnnotated = false
+                task.photoPath = null
+            }
         }
         if (wantImage) {
             val useSom = prefs.setOfMarks && (obs.labelled < 8 || (task?.stuck ?: 0) > 0)

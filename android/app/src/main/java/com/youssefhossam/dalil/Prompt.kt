@@ -16,6 +16,9 @@ class Task(val id: String, var text: String) {
 
     /** How many times a poor drawing was sent back. Two is enough; after that it is what it is. */
     var inkRetries: Int = 0
+
+    /** A photo the user asked for: the next turn shows it to the model instead of a path to read. */
+    var photoPath: String? = null
     var lastAgentMessage: String? = null
     var lastApp: String = ""
 }
