@@ -844,7 +844,7 @@ class MainActivity : Activity() {
         hint.text = getString(
             when (shown) {
                 ServiceState.Shown.RUNNING -> R.string.service_state_ok
-                ServiceState.Shown.RUNNING_ON_BORROWED_TIME -> R.string.service_state_battery
+                ServiceState.Shown.RUNNING_ON_BORROWED_TIME -> R.string.service_state_hint_battery
                 ServiceState.Shown.STOPPED_BUT_WANTED -> R.string.service_state_hint_system
                 ServiceState.Shown.STOPPED -> R.string.service_state_hint_stopped
             },

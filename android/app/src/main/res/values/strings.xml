@@ -565,7 +565,7 @@
     <string name="section_service_state">Is Dalil on?</string>
     <string name="service_state_on">The service is running</string>
     <string name="service_state_off">The service is stopped</string>
-    <string name="service_state_system">The system stopped it — it comes back on its own</string>
+    <string name="service_state_system">The system stopped it and it comes back by itself</string>
     <string name="service_state_battery">The service is on, but the battery saver can stop it</string>
     <string name="service_state_fix_battery">Allow it to keep running</string>
     <string name="service_state_ok">Nothing to do: the system will not stop it.</string>
@@ -575,8 +575,9 @@
     <string name="diag_empty">Nothing recorded yet.</string>
     <string name="service_state_start">Start Dalil</string>
     <string name="service_state_restart">Bring it back</string>
-    <string name="service_state_hint_stopped">Stopped — press start.</string>
+    <string name="service_state_hint_stopped">Stopped. Press start to bring it back.</string>
     <string name="service_state_hint_system">The system stopped it. It comes back by itself, or press the button.</string>
     <string name="diag_show_more">Show the rest</string>
     <string name="diag_show_less">Show less</string>
+    <string name="service_state_hint_battery">Let it keep running so it stays on.</string>
 </resources>
