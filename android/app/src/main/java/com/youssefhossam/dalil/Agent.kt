@@ -414,6 +414,22 @@ class Agent(private val svc: AgentService) {
             if (handleQuickCommand(qc)) return
         }
 
+        // The model reads a request about a person or a time first, and answers in one JSON shape. The
+        // patterns in handleWithPatterns stay as the fallback: no network, no key, or nothing usable back.
+        if (looksLikeARule(trimmed)) {
+            scope.launch {
+                val u = understandWithModel(trimmed)
+                if (u == null || !applyUnderstanding(u)) handleWithPatterns(trimmed, typedByUser)
+            }
+            return
+        }
+    }
+
+    /**
+     * The rest of the pipeline: what Dalil does with a sentence once it is not a model-read request.
+     * Unchanged on purpose - this is the path every working command already takes.
+     */
+    private fun handleWithPatterns(trimmed: String, typedByUser: Boolean) {
         // A fact or a standing task is handled here and now, even while a Live session runs: the model must
         // never answer "saved" for something only this code can actually save.
         val localFirst = LongMemory.saidFact(trimmed) != null ||
@@ -631,17 +647,6 @@ class Agent(private val svc: AgentService) {
             return
         }
 
-        // The patterns did not match. The model reads the sentence instead: same facts, asked for once,
-        // and the rules above stay as the fallback when there is no network or no key.
-        if (looksLikeARule(trimmed)) {
-            scope.launch {
-                val u = understandWithModel(trimmed)
-                if (u != null) applyUnderstanding(u)
-                else log("understanding: the model gave nothing for «${trimmed.take(40)}»")
-            }
-            return
-        }
-
         // «قوللي لما السماعة تفصل»: a watch on the phone's own connect/disconnect broadcast.
         if (prefs.deviceWatches) {
             DeviceEvent.parse(trimmed, System.currentTimeMillis())?.let { watch ->
@@ -733,21 +738,25 @@ class Agent(private val svc: AgentService) {
         }
     }
 
-    /** Acts on what the model understood: one question when a piece is missing, a confirmation before saving. */
-    private suspend fun applyUnderstanding(u: Understanding) {
+    /**
+     * Acts on what the model understood: one question when a piece is missing, a confirmation before
+     * anything is saved. Returns false when this sentence was not a request the model could act on, so the
+     * caller can hand it to the patterns instead.
+     */
+    private suspend fun applyUnderstanding(u: Understanding): Boolean {
         when (u.kind) {
             Understand.RULE, Understand.TASK -> {
                 if (u.missing == "person") {
                     sayAndShow("مين الشخص اللي أرد عليه؟")
-                    return
+                    return true
                 }
                 if (u.missing == "reply") {
                     sayAndShow("أرد على «${u.person}» بإيه؟ قولي النص وأنا أحفظها")
-                    return
+                    return true
                 }
-                val rule = Understand.toRule(u) ?: return
+                val rule = Understand.toRule(u) ?: return false
                 val yes = confirmWithUser("أخليها قاعدة دائمة؟ ${Understand.describe(u)}")
-                if (yes != ConfirmOutcome.APPROVED) return
+                if (yes != ConfirmOutcome.APPROVED) return true
                 val task = StandingTask(
                     id = "t" + System.currentTimeMillis(),
                     goal = Understand.describe(u),
@@ -758,16 +767,26 @@ class Agent(private val svc: AgentService) {
                 val saved = svc.standingTasks.save(task) || svc.autoReplies.save(rule)
                 sayAndShow(if (saved) "تمام، هرد على ${rule.who} بـ«${rule.text}»" else "معرفتش أحفظ القاعدة")
                 if (saved) log("understanding: saved a rule from the model for ${rule.who}")
+                return true
             }
             Understand.REMINDER -> {
                 if (u.task.isBlank() || u.time.isBlank()) {
                     sayAndShow("أفكرك بإيه وفي أي وقت؟")
-                    return
+                    return true
                 }
                 sayAndShow("التذكيرات بتحتاج وقت محدد: «${u.task}» الساعة ${u.time}. قولّي وأنا أظبطها")
+                return true
             }
-            Understand.ACTION -> startTask(u.task.ifBlank { u.reply })
-            else -> log("understanding: nothing to do (${u.kind})")
+            Understand.ACTION -> {
+                val task = u.task.ifBlank { u.reply }
+                if (task.isBlank()) return false
+                startTask(task)
+                return true
+            }
+            else -> {
+                log("understanding: nothing to act on (${u.kind}); the patterns take it")
+                return false
+            }
         }
     }
 
