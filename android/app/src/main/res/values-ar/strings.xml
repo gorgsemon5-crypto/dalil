@@ -580,4 +580,5 @@
     <string name="diag_show_more">شوف الباقي</string>
     <string name="diag_show_less">اقفل</string>
     <string name="service_state_hint_battery">اسمح لها تكمل عشان تفضل شغالة.</string>
+    <string name="notif_reminder_title">تذكير من دليل</string>
 </resources>

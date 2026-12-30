@@ -580,4 +580,5 @@
     <string name="diag_show_more">Show the rest</string>
     <string name="diag_show_less">Show less</string>
     <string name="service_state_hint_battery">Let it keep running so it stays on.</string>
+    <string name="notif_reminder_title">تذكير من دليل</string>
 </resources>

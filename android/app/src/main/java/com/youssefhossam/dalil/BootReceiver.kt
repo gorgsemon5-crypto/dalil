@@ -23,6 +23,8 @@ class BootReceiver : BroadcastReceiver() {
         }
         val prefs = Prefs(context)
         L.init(context.filesDir)
+        // Alarms do not survive a restart; every reminder still inside its window is armed again.
+        runCatching { ReminderAlarm.rescheduleAll(context) }
         L.i("Dalil", "boot: $action received; the session was ${if (prefs.sessionWanted) "wanted" else "off"}")
         val service = AgentService.instance ?: run {
             L.i("Dalil", "boot: the accessibility service is not up yet; its watcher will resume the session")

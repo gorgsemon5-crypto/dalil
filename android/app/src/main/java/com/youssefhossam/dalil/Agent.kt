@@ -817,6 +817,8 @@ class Agent(private val svc: AgentService) {
                     until = at + 60 * 60_000L,
                 )
                 val saved = svc.standingTasks.save(task)
+                // The ticker only runs while Dalil does; the alarm is what makes the promise hold.
+                if (saved) runCatching { ReminderAlarm.schedule(svc, task.id, at, u.task) }
                 sayAndShow(
                     if (saved) "تمام، هفكرك بـ«${u.task}» ${Reminders.describe(at)}"
                     else "معرفتش أحفظ التذكير",

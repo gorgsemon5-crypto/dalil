@@ -56,6 +56,8 @@ object ResultNotifier {
             .setContentText(text.take(160))
             .setStyle(Notification.BigTextStyle().bigText(text.take(400)))
             .setAutoCancel(true)
+            // A reminder is worth seeing on a locked screen, which is where the phone usually is.
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .apply { pending?.let { setContentIntent(it) } }
             .apply {
                 views?.let { setCustomContentView(it.content) }
