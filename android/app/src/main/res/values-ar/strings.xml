@@ -573,4 +573,10 @@
     <string name="diag_share">شارك التقرير</string>
     <string name="diag_share_title">تقرير دليل</string>
     <string name="diag_empty">لسه مفيش حاجة متسجلة.</string>
+    <string name="service_state_start">شغّل دليل</string>
+    <string name="service_state_restart">شغّلها دلوقتي</string>
+    <string name="service_state_hint_stopped">واقفة — اضغط تشغيل.</string>
+    <string name="service_state_hint_system">النظام وقفها. بترجع لوحدها، أو اضغط الزرار.</string>
+    <string name="diag_show_more">شوف الباقي</string>
+    <string name="diag_show_less">اقفل</string>
 </resources>

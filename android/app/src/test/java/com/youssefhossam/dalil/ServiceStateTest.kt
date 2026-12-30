@@ -26,4 +26,14 @@ class ServiceStateTest {
     @Test fun stoppedBecauseTheUserStoppedIt() {
         assertEquals(ServiceState.Shown.STOPPED, ServiceState.of(sessionOn = false, wanted = false, batteryUnrestricted = true))
     }
+
+    @Test fun aStoppedServiceOffersToStartItAgain() {
+        assertEquals(ServiceState.Fix.START, ServiceState.fixFor(ServiceState.Shown.STOPPED))
+        assertEquals(ServiceState.Fix.START, ServiceState.fixFor(ServiceState.Shown.STOPPED_BUT_WANTED))
+    }
+
+    @Test fun onlyBorrowedTimeOffersTheBatteryFix() {
+        assertEquals(ServiceState.Fix.BATTERY, ServiceState.fixFor(ServiceState.Shown.RUNNING_ON_BORROWED_TIME))
+        assertEquals(ServiceState.Fix.NONE, ServiceState.fixFor(ServiceState.Shown.RUNNING))
+    }
 }

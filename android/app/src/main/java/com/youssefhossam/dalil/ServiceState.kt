@@ -20,4 +20,13 @@ object ServiceState {
 
     /** True when the screen should offer the battery exemption. */
     fun offersFix(shown: Shown): Boolean = shown == Shown.RUNNING_ON_BORROWED_TIME
+
+    /** What the one button on the card should do: nothing, fix the battery, or start the service. */
+    enum class Fix { NONE, BATTERY, START }
+
+    fun fixFor(shown: Shown): Fix = when (shown) {
+        Shown.RUNNING -> Fix.NONE
+        Shown.RUNNING_ON_BORROWED_TIME -> Fix.BATTERY
+        Shown.STOPPED_BUT_WANTED, Shown.STOPPED -> Fix.START
+    }
 }

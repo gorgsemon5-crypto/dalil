@@ -115,6 +115,9 @@ class MainActivity : Activity() {
     private var serviceStateHint: TextView? = null
     private var serviceStateFix: View? = null
     private var diagnosticsText: TextView? = null
+    private var showAllDiagnostics = false
+    private var lastServiceState = ServiceState.Shown.STOPPED
+    private var diagMore: TextView? = null
     private var pendingStartAfterMicGrant = false
     private var micBlocked = false
 
@@ -394,34 +397,6 @@ class MainActivity : Activity() {
         // ever draws in the margins, the free half of a title row, and the gaps between cards.
         root.background = DivePageGlyphs(root, settingsPage)
         // ---- Section 0: App Language ----
-        // ---- Section 0: is the service really on, and what happened last ----
-        settingsPage.addView(sectionLabel(getString(R.string.section_service_state)), lp(bottom = 8))
-        val stateCard = card()
-        serviceStateLine = rowLabel("").apply { textSize = 16f }
-        stateCard.addView(serviceStateLine, lp(bottom = 4))
-        serviceStateHint = mutedText("")
-        stateCard.addView(serviceStateHint, lp(bottom = 8))
-        serviceStateFix = pillButton(getString(R.string.service_state_fix_battery), accentBlue) {
-            requestUnrestrictedBattery()
-        }
-        stateCard.addView(serviceStateFix, lp(top = 2))
-        settingsPage.addView(stateCard, lp(bottom = 18))
-
-        settingsPage.addView(sectionLabel(getString(R.string.section_diagnostics)), lp(bottom = 8))
-        val diagCard = card()
-        diagnosticsText = TextView(this).apply {
-            textSize = 12f
-            typeface = Typeface.MONOSPACE
-            setTextColor(textMuted)
-            setLineSpacing(dp(3f).toFloat(), 1f)
-        }
-        diagCard.addView(diagnosticsText, lp(bottom = 10))
-        diagCard.addView(
-            pillButton(getString(R.string.diag_share), accentBlue) { shareDiagnostics() },
-            lp(top = 2),
-        )
-        settingsPage.addView(diagCard, lp(bottom = 18))
-
         settingsPage.addView(sectionLabel(getString(R.string.section_app_language)), lp(bottom = 8))
         val appLangCard = card()
         appLangCard.addView(rowLabel(getString(R.string.label_app_language)), lp(bottom = 6))
@@ -634,6 +609,42 @@ class MainActivity : Activity() {
         settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(top = 6, bottom = 8))
         settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 12))
         settingsPage.addView(aboutCard())
+        // ---- Section 0: is the service really on, and what happened last ----
+        settingsPage.addView(sectionLabel(getString(R.string.section_service_state)), lp(bottom = 8))
+        val stateCard = card()
+        serviceStateLine = rowLabel("").apply { textSize = 16f }
+        stateCard.addView(serviceStateLine, lp(bottom = 4))
+        serviceStateHint = mutedText("")
+        stateCard.addView(serviceStateHint, lp(bottom = 8))
+        serviceStateFix = smallButton(getString(R.string.service_state_fix_battery), accentBlue) {
+            if (ServiceState.fixFor(lastServiceState) == ServiceState.Fix.START) startFromCard() else requestUnrestrictedBattery()
+        }
+        stateCard.addView(serviceStateFix, lp(top = 2))
+        settingsPage.addView(stateCard, lp(bottom = 18))
+
+        settingsPage.addView(sectionLabel(getString(R.string.section_diagnostics)), lp(bottom = 8))
+        val diagCard = card()
+        diagnosticsText = TextView(this).apply {
+            textSize = 11f
+            typeface = Typeface.MONOSPACE
+            setTextColor(textMuted)
+            setLineSpacing(dp(3f).toFloat(), 1f)
+        }
+        diagCard.addView(diagnosticsText, lp(bottom = 8))
+        val diagRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+        }
+        val more = smallButton(getString(R.string.diag_show_more), accentBlue) {
+            showAllDiagnostics = !showAllDiagnostics
+            refreshDiagnostics()
+        }
+        diagMore = more
+        diagRow.addView(more)
+        diagRow.addView(smallButton(getString(R.string.diag_share), accentBlue) { shareDiagnostics() })
+        diagCard.addView(diagRow)
+        settingsPage.addView(diagCard, lp(bottom = 18))
+
         root.addView(settingsPage)
 
         pageScroll = ScrollView(this).apply {
@@ -821,6 +832,7 @@ class MainActivity : Activity() {
         val on = AgentService.instance?.sessionOn == true
         val batteryOk = isBatteryUnrestricted()
         val shown = ServiceState.of(sessionOn = on, wanted = wanted, batteryUnrestricted = batteryOk)
+        lastServiceState = shown
         line.text = getString(
             when (shown) {
                 ServiceState.Shown.RUNNING -> R.string.service_state_on
@@ -829,15 +841,32 @@ class MainActivity : Activity() {
                 ServiceState.Shown.STOPPED -> R.string.service_state_off
             },
         )
-        hint.text = if (batteryOk) getString(R.string.service_state_ok) else getString(R.string.service_state_battery)
-        serviceStateFix?.visibility = if (ServiceState.offersFix(shown)) View.VISIBLE else View.GONE
+        hint.text = getString(
+            when (shown) {
+                ServiceState.Shown.RUNNING -> R.string.service_state_ok
+                ServiceState.Shown.RUNNING_ON_BORROWED_TIME -> R.string.service_state_battery
+                ServiceState.Shown.STOPPED_BUT_WANTED -> R.string.service_state_hint_system
+                ServiceState.Shown.STOPPED -> R.string.service_state_hint_stopped
+            },
+        )
+        // One button, and what it says is what it does: fix the battery, or start the service again.
+        (serviceStateFix as? TextView)?.text = getString(
+            when (ServiceState.fixFor(shown)) {
+                ServiceState.Fix.BATTERY -> R.string.service_state_fix_battery
+                ServiceState.Fix.START -> if (wanted) R.string.service_state_restart else R.string.service_state_start
+                ServiceState.Fix.NONE -> R.string.service_state_fix_battery
+            },
+        )
+        serviceStateFix?.visibility = if (ServiceState.fixFor(shown) == ServiceState.Fix.NONE) View.GONE else View.VISIBLE
         refreshDiagnostics()
     }
 
     /** The last 20 things Dalil did, with the reason for the ones that failed. */
     private fun refreshDiagnostics() {
         val view = diagnosticsText ?: return
-        val entries = runCatching { AgentService.instance?.ledger?.all()?.takeLast(20) }.getOrNull().orEmpty()
+        val all = runCatching { AgentService.instance?.ledger?.all()?.takeLast(20) }.getOrNull().orEmpty()
+        val entries = if (showAllDiagnostics) all else all.takeLast(3)
+        diagMore?.text = getString(if (showAllDiagnostics) R.string.diag_show_less else R.string.diag_show_more)
         if (entries.isEmpty()) {
             view.text = getString(R.string.diag_empty)
             return
@@ -2195,6 +2224,33 @@ class MainActivity : Activity() {
             textSize = 13f
             setTextColor(textMuted)
         }, lp(top = 2))
+    }
+
+    /** A small pill that hugs its words: the card's actions are not full-width banners. */
+    private fun smallButton(label: String, color: Int, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = 13f
+        setTextColor(Color.WHITE)
+        setTypeface(typeface, Typeface.BOLD)
+        minHeight = 0
+        minWidth = 0
+        background = diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP)
+        setPadding(dp(16f), dp(7f), dp(16f), dp(7f))
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { marginStart = dp(8f) }
+        setOnClickListener { onClick() }
+    }
+
+    /** «شغّل دليل» من الكارت: نفس مسار زرار التشغيل، بدون ما يفتح شاشة تانية. */
+    private fun startFromCard() {
+        val svc = AgentService.instance ?: run { openAccessibilitySettings(); return }
+        prefs.sessionWanted = true
+        runCatching { svc.resumeAfterBoot() }
+            .onFailure { Toast.makeText(this, it.message ?: "…", Toast.LENGTH_SHORT).show() }
+        refresh()
     }
 
     private fun card() = LinearLayout(this).apply {

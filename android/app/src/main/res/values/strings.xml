@@ -573,4 +573,10 @@
     <string name="diag_share">Share the report</string>
     <string name="diag_share_title">Dalil report</string>
     <string name="diag_empty">Nothing recorded yet.</string>
+    <string name="service_state_start">Start Dalil</string>
+    <string name="service_state_restart">Bring it back</string>
+    <string name="service_state_hint_stopped">Stopped — press start.</string>
+    <string name="service_state_hint_system">The system stopped it. It comes back by itself, or press the button.</string>
+    <string name="diag_show_more">Show the rest</string>
+    <string name="diag_show_less">Show less</string>
 </resources>
