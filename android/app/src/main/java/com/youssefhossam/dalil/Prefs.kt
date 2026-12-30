@@ -191,12 +191,27 @@ class Prefs(context: Context) {
     var fileTranscribe: Boolean get() = bool("file_transcribe", true); set(v) = put("file_transcribe", v)
 
     // On by default: the user turns a gate off only if they want that kind of action to run straight away.
-    var confirmDelete: Boolean get() = bool("confirm_delete", true); set(v) = put("confirm_delete", v)
+    var confirmDelete: Boolean get() = bool("confirm_delete", false); set(v) = put("confirm_delete", v)
     var confirmMoney: Boolean get() = bool("confirm_money", true); set(v) = put("confirm_money", v)
-    var confirmMessage: Boolean get() = bool("confirm_message", true); set(v) = put("confirm_message", v)
-    var confirmCall: Boolean get() = bool("confirm_call", true); set(v) = put("confirm_call", v)
-    var confirmShare: Boolean get() = bool("confirm_share", true); set(v) = put("confirm_share", v)
-    var confirmUninstall: Boolean get() = bool("confirm_uninstall", true); set(v) = put("confirm_uninstall", v)
+
+    /**
+     * Older builds turned every confirmation on, and a stored value survives a new default. This moves an
+     * existing install to the rule the owner asked for: money asks, everything else just runs. It runs once.
+     */
+    fun migrateConfirmDefaults() {
+        if (bool("confirm_defaults_v2", false)) return
+        put("confirm_delete", false)
+        put("confirm_message", false)
+        put("confirm_call", false)
+        put("confirm_share", false)
+        put("confirm_uninstall", false)
+        put("confirm_money", true)
+        put("confirm_defaults_v2", true)
+    }
+    var confirmMessage: Boolean get() = bool("confirm_message", false); set(v) = put("confirm_message", v)
+    var confirmCall: Boolean get() = bool("confirm_call", false); set(v) = put("confirm_call", v)
+    var confirmShare: Boolean get() = bool("confirm_share", false); set(v) = put("confirm_share", v)
+    var confirmUninstall: Boolean get() = bool("confirm_uninstall", false); set(v) = put("confirm_uninstall", v)
 
     /** Off until the user turns it on: «اشرح ده» / «ترجم ده» reading the screen as text, not as an image. */
     var screenExplain: Boolean get() = bool("screen_explain", true); set(v) = put("screen_explain", v)

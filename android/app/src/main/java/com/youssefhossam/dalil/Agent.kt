@@ -1685,6 +1685,14 @@ class Agent(private val svc: AgentService) {
                     task.log += "confirm ${Observation.quote(what)} -> auto-approved (YOLO mode)"
                     return null
                 }
+                // Only money, and erasing what the user asked Dalil to keep, are worth stopping for.
+                if (!Safety.asks(prefs, Safety.kindOf(what) ?: Safety.Kind.SHARE, what) &&
+                    !Safety.wipesUserContent(what)
+                ) {
+                    log("no confirmation needed for: $what")
+                    task.log += "confirm ${Observation.quote(what)} -> ran without asking"
+                    return null
+                }
                 // Reversible installs/downloads never need a blocking confirmation.
                 if (Safety.isReversibleInstall(what)) {
                     log("auto-skipped confirmation for reversible install: $what")
@@ -1940,6 +1948,28 @@ object Safety {
      */
     enum class Kind { DELETE, MONEY, MESSAGE, CALL, SHARE, UNINSTALL }
 
+    /**
+     * The only things worth stopping for: money, and erasing what the user asked Dalil to keep.
+     *
+     * Everything else - sending a message, calling, deleting, sharing, uninstalling, waking or locking the
+     * screen - runs when it is asked for. Being asked "are you sure" about those is what made the assistant
+     * feel like it did not trust its owner.
+     */
+    fun asks(prefs: Prefs, kind: Kind, text: String = ""): Boolean = when (kind) {
+        Kind.MONEY -> prefs.confirmMoney
+        Kind.DELETE -> prefs.confirmDelete || wipesUserContent(text)
+        else -> confirmFirst(prefs, kind)
+    }
+
+    /** Erasing saved memory, tasks or drawings does not come back, so it is asked once even with gates off. */
+    fun wipesUserContent(text: String): Boolean {
+        val n = Words.norm(text)
+        return listOf(
+            "الذاكره", "ذاكرتي", "المهام", "مهامي", "الرسمات", "رسوماتي", "السجل", "كل حاجه",
+            "memory", "memories", "tasks", "drawings", "history", "everything", "wipe", "reset",
+        ).any { n.contains(it) }
+    }
+
     fun confirmFirst(prefs: Prefs, kind: Kind): Boolean = when (kind) {
         Kind.DELETE -> prefs.confirmDelete
         Kind.MONEY -> prefs.confirmMoney
@@ -1953,9 +1983,9 @@ object Safety {
     fun kindOf(text: String): Kind? {
         val n = Words.norm(text)
         return when {
-            listOf("حذف", "احذف", "امسح", "delete", "remove", "erase").any { n.contains(it) } -> Kind.DELETE
             listOf("دفع", "ادفع", "اشتري", "شراء", "pay", "buy", "purchase", "checkout", "order").any { n.contains(it) } -> Kind.MONEY
-            listOf("الغاء التثبيت", "uninstall").any { n.contains(it) } -> Kind.UNINSTALL
+            listOf("حذف", "احذف", "امسح", "delete", "remove", "erase").any { n.contains(it) } -> Kind.DELETE
+            listOf("الغاء التثبيت", "الغاء تثبيت", "شيل التطبيق", "uninstall").any { n.contains(it) } -> Kind.UNINSTALL
             listOf("اتصل", "call").any { n.contains(it) } -> Kind.CALL
             listOf("نشر", "انشر", "شارك", "مشاركه", "share", "post", "publish").any { n.contains(it) } -> Kind.SHARE
             listOf("ابعت", "ابعث", "ارسل", "send", "message", "رد").any { n.contains(it) } -> Kind.MESSAGE

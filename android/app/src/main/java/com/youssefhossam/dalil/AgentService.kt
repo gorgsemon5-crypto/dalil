@@ -131,6 +131,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
     override fun onServiceConnected() {
         L.init(filesDir)
         prefs = Prefs(this)
+        prefs.migrateConfirmDefaults()
         memory = Memory(this)
         screen = Screen(this)
         executor = Executor(this)

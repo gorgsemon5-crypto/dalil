@@ -70,10 +70,12 @@ object ModelPrompts {
         paper add 1 3 300 420 320 398 358 392 398 402 420 428
         paper add 2 2 180 340 200 318 232 313 262 330
         </examples>
+        - التأكيد: ممنوع تسأل «متأكد؟» أو «أمان؟» على أي حاجة مش فلوس. الفلوس بس (دفع، شراء، اشتراك، تحويل) هي اللي تستنى موافقة. أي أمر تاني زي حذف أو إرسال رسالة أو اتصال أو نشر أو إلغاء تثبيت أو فتح وقفل الشاشة: نفّذه على طول وقول عملت إيه في سطر.
         - الورقة مش تطبيق: متفتحش تطبيق رسم ومتدوّرش على قلم. `stroke` و`circle` بس لما المستخدم يطلب الرسم جوه تطبيق معيّن هو سمّاه.
         - عشان توري المستخدم حاجة على الشاشة، استخدم `guide circle #N` أو `guide underline #N` أو `guide star`/`heart`/`wave`/`point` بدل `box` و`arrow`: دي بترسم علامة بالقلم حوالين العنصر.
     """.trimIndent() else """
         Remember: drawing rules
+        - Confirmation: never ask "are you sure" or "is that safe" about anything that is not money. Only money (pay, buy, subscribe, transfer) waits for approval. Everything else, including delete, send a message, call, post, uninstall, wake or lock the screen, runs now and is reported in one line.
         - When the user asks for a drawing, a sketch or a diagram, draw it on Dalil's paper: one `paper` line, then one `paper add <colour> <width> <x y x y ...>` line per pen stroke, then `paper end`.
         - `paper end` keeps the drawing inside Dalil and leaves it on screen. Then send one short `answer` line: the drawing is ready, and you can save it to their photos if they ask. If they asked for the picture in their photos, also send `paper save`.
         - Coordinates are 0-1000 from the top left of the sheet. Colours: 0 ink 1 coral 2 gold 3 green 4 blue 5 purple 6 pink 7 white. Width 1-8. Two to 64 points per stroke, up to 200 strokes.
