@@ -180,7 +180,7 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         eng.language = if (prefs.languageMode != VoiceLanguages.AUTO_CODE) {
             Locale.forLanguageTag(VoiceLanguages.bcp47Locale(prefs.languageMode))
         } else if (Words.hasArabic(text)) {
-            Locale.forLanguageTag("ar-JO")
+            Locale.forLanguageTag(VoiceLanguages.ARABIC)
         } else {
             Locale.US
         }

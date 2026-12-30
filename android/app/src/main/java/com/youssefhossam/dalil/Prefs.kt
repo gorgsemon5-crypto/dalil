@@ -105,13 +105,13 @@ class Prefs(context: Context) {
         set(v) = put("mic_mode", v)
     var followUpSeconds: Int get() = int("follow_up_sec", 20); set(v) = put("follow_up_sec", v.coerceIn(0, 60))
     var volumePtt: Boolean get() = bool("volume_ptt", true); set(v) = put("volume_ptt", v)
-    var languages: String get() = str("languages", "en-US,ar-JO"); set(v) = put("languages", v)
+    var languages: String get() = str("languages", "ar-EG,ar"); set(v) = put("languages", v)
     /** Strict spoken/audio-input & reply language mode: "en" (default, "auto" on an Arabic phone), or any preset/custom BCP-47 code. */
     var languageMode: String
         get() = VoiceLanguages.normalize(sp.getString("language_mode", null) ?: if (Strings.deviceDefault() == Strings.LANG_AR) "auto" else null)
         set(v) = put("language_mode", VoiceLanguages.normalize(v))
     val language get() = languageList.first()
-    val languageList get() = languages.split(',').map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("en-US", "ar-JO") }
+    val languageList get() = languages.split(',').map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("ar-EG", "ar") }
     var onDeviceSpeech: Boolean get() = bool("on_device_speech", true); set(v) = put("on_device_speech", v)
     /** Android 13+ hardware AEC pipe for SpeechRecognizer so voice works while videos/TTS play out loud. */
     var nativeAecEnabled: Boolean get() = bool("native_aec_enabled", true); set(v) = put("native_aec_enabled", v)

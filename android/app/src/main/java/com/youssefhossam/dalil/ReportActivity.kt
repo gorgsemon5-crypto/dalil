@@ -120,6 +120,12 @@ class ReportActivity : Activity() {
             setLineSpacing(dp(2f).toFloat(), 1f)
             setPadding(0, dp(4f), 0, 0)
         })
+        card.addView(TextView(this).apply {
+            text = WakeCalibration.summary(this@ReportActivity, arabic = true)
+            textSize = 12f
+            setTextColor(DivePalette.MUTED)
+            setPadding(0, dp(6f), 0, 0)
+        })
         body.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8f) })
     }
 

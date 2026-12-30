@@ -431,6 +431,7 @@ class MainActivity : Activity() {
         voiceCard.addView(busyHint, lp(bottom = 14))
 
         voiceCard.addView(rowLabel(getString(R.string.label_voice_language)), lp(bottom = 6))
+        voiceCard.addView(mutedText(SpeechNote.line(this, prefs)), lp(bottom = 8))
         langBar = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         voiceCard.addView(langBar, lp(bottom = 6))
         langHint = mutedText("")

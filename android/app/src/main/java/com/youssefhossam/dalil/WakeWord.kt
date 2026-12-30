@@ -169,6 +169,7 @@ class WakeWord(private val context: Context, private val onWake: (WakeReport) ->
         var verdict = WakeGate.Verdict(false, "", 0f)
         var screenOffLogged = false
         var lastRefuseLog = 0L
+        var utterancePeak = 0.0
         val scores = ArrayDeque<Float>(WakeGate.WINDOW + 1)
         val levels = ArrayDeque<Double>(WakeGate.WINDOW + 1)
 
@@ -200,8 +201,17 @@ class WakeWord(private val context: Context, private val onWake: (WakeReport) ->
                 }
                 val rms = sqrt(sumSq / step)
                 if (rms > logPeakRms) logPeakRms = rms
-                if (rms >= 90.0) activeHangover = 32 // 32 * 80ms = ~2.5s hangover after voice activity!
-                else if (activeHangover > 0) activeHangover--
+                if (rms >= 90.0) {
+                    activeHangover = 32 // 32 * 80ms = ~2.5s hangover after voice activity!
+                    if (rms > utterancePeak) utterancePeak = rms
+                } else if (activeHangover > 0) {
+                    activeHangover--
+                    // The burst is over: its peak is one sample of how loud this person speaks.
+                    if (activeHangover == 0 && utterancePeak > 0) {
+                        WakeCalibration.record(context, utterancePeak)
+                        utterancePeak = 0.0
+                    }
+                }
 
                 val mels = runMel(rawWindow) ?: continue
                 for (row in mels) {
@@ -234,6 +244,8 @@ class WakeWord(private val context: Context, private val onWake: (WakeReport) ->
                     rms = levels.toList(),
                     sinceLastFireMs = now - lastTriggerAt,
                     micBusy = otherRecorder(),
+                    peakFloor = WakeCalibration.peakFloor(context),
+                    meanFloor = WakeCalibration.meanFloor(context),
                 )
                 // Only the interesting refusals are written down, and at most one every four seconds:
                 // the report needs the numbers, not a line per frame of room noise.

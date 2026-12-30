@@ -34,9 +34,18 @@ class WakeGateTest {
     }
 
     @Test fun aVoiceAcrossTheRoomNeverFires() {
-        val far = loud(400.0, 520.0, 600.0, 560.0, 500.0, 470.0, 430.0, 410.0, 380.0, 350.0)
+        val far = loud(180.0, 260.0, 330.0, 300.0, 280.0, 250.0, 230.0, 210.0, 190.0, 170.0)
         val v = WakeGate.decide(clearWord(), far, sinceLastFireMs = 60_000)
         assertFalse(v.fire)
+    }
+
+    @Test fun aCalibratedFloorAcceptsAQuieterVoice() {
+        // After a day of samples the floor follows his own voice, so an ordinary speaking level is enough.
+        val quiet = loud(300.0, 380.0, 420.0, 400.0, 360.0, 330.0, 310.0, 300.0, 280.0, 260.0)
+        val strict = WakeGate.decide(clearWord(), quiet, sinceLastFireMs = 60_000)
+        val calibrated = WakeGate.decide(clearWord(), quiet, sinceLastFireMs = 60_000, peakFloor = 300.0, meanFloor = 200.0)
+        assertFalse(strict.fire)
+        assertTrue(calibrated.why, calibrated.fire)
     }
 
     @Test fun aQuietRoomWithOneKnockNeverFires() {
@@ -63,7 +72,7 @@ class WakeGateTest {
     }
 
     @Test fun aNearMissScoreNeverFires() {
-        val almost = scores(0.90f, 0.89f, 0.88f, 0.87f, 0.86f, 0.85f, 0.84f, 0.83f, 0.82f, 0.81f)
+        val almost = scores(0.86f, 0.85f, 0.84f, 0.83f, 0.82f, 0.81f, 0.80f, 0.79f, 0.78f, 0.77f)
         val v = WakeGate.decide(almost, nearVoice(), sinceLastFireMs = 60_000)
         assertFalse(v.fire)
         assertEquals(true, v.confidence < WakeGate.THRESHOLD)

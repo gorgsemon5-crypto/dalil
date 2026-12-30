@@ -20,17 +20,17 @@ object WakeGate {
     /** How many classifier frames the decision looks back over (80 ms each). */
     const val WINDOW = 16
 
-    const val THRESHOLD = 0.93f
+    const val THRESHOLD = 0.88f
     const val SUPPORT = 0.60f
-    const val SUPPORT_FRAMES = 6
+    const val SUPPORT_FRAMES = 4
 
     /** Speech energy, in int16 RMS. Below this a frame is room noise. */
     const val SPEECH_RMS = 220.0
     const val SPEECH_FRAMES = 8
 
     /** A voice close to the phone. A whisper lands far under this; so does a voice from across the room. */
-    const val NEAR_FIELD_PEAK_RMS = 700.0
-    const val NEAR_FIELD_MEAN_RMS = 450.0
+    const val NEAR_FIELD_PEAK_RMS = 450.0
+    const val NEAR_FIELD_MEAN_RMS = 280.0
 
     const val COOLDOWN_MS = 1_500L
 
@@ -42,6 +42,9 @@ object WakeGate {
         rms: List<Double>,
         sinceLastFireMs: Long,
         micBusy: String? = null,
+        /** Calibrated from this person's own voice; the constants above are only the starting point. */
+        peakFloor: Double = NEAR_FIELD_PEAK_RMS,
+        meanFloor: Double = NEAR_FIELD_MEAN_RMS,
     ): Verdict {
         val recent = scores.takeLast(WINDOW)
         val levels = rms.takeLast(WINDOW)
@@ -57,8 +60,8 @@ object WakeGate {
         val wordLevels = levels.filterIndexed { i, _ -> (recent.getOrNull(i) ?: 0f) >= SUPPORT }
         val wordPeak = wordLevels.maxOrNull() ?: 0.0
         val wordMean = if (wordLevels.isEmpty()) 0.0 else wordLevels.average()
-        if (wordPeak < NEAR_FIELD_PEAK_RMS) return Verdict(false, "صوت بعيد أو همس (${wordPeak.toInt()})", peak)
-        if (wordMean < NEAR_FIELD_MEAN_RMS) return Verdict(false, "طاقة قليلة (${wordMean.toInt()})", peak)
+        if (wordPeak < peakFloor) return Verdict(false, "صوت بعيد أو همس (${wordPeak.toInt()})", peak)
+        if (wordMean < meanFloor) return Verdict(false, "طاقة قليلة (${wordMean.toInt()})", peak)
         return Verdict(true, "واضحة", peak)
     }
 }

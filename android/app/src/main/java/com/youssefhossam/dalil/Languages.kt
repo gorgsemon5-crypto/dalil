@@ -14,13 +14,16 @@ data class VoiceLanguageOption(
 )
 
 object VoiceLanguages {
-    const val DEFAULT_CODE = "en"
+    const val DEFAULT_CODE = "ar"
     const val AUTO_CODE = "auto"
+
+    /** Egyptian Arabic is the language Dalil listens in. `ar` is the fallback when a device lacks `ar-EG`. */
+    const val ARABIC = "ar-EG"
 
     val presets: List<VoiceLanguageOption> = listOf(
         VoiceLanguageOption("en", "English", "English", "en-US"),
-        VoiceLanguageOption("auto", "Auto", "Auto", "en-US"),
-        VoiceLanguageOption("ar", "العربية", "Arabic", "ar-SA"),
+        VoiceLanguageOption("auto", "Auto", "Auto", "ar-EG"),
+        VoiceLanguageOption("ar", "العربية", "Arabic", "ar-EG"),
         VoiceLanguageOption("es", "Español", "Spanish", "es-ES"),
         VoiceLanguageOption("fr", "Français", "French", "fr-FR"),
         VoiceLanguageOption("de", "Deutsch", "German", "de-DE"),
@@ -59,7 +62,7 @@ object VoiceLanguages {
     }
 
     /** Best BCP-47 locale for Android SpeechRecognizer & TTS. */
-    fun bcp47Locale(raw: String?, fallback: String = "en-US"): String {
+    fun bcp47Locale(raw: String?, fallback: String = ARABIC): String {
         val code = normalize(raw)
         if (code == AUTO_CODE) return fallback
         if ('-' in code) return code

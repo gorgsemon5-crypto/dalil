@@ -64,7 +64,8 @@ class ModelPromptsTest {
         assertEquals("es", VoiceLanguages.iso639Code("es-MX"))
         assertEquals("es-ES", VoiceLanguages.bcp47Locale("es"))
         assertEquals(null, VoiceLanguages.iso639Code("auto"))
-        assertEquals("en", VoiceLanguages.normalize(null))
+        // The default is Egyptian Arabic now: an empty language must not mean English.
+        assertEquals("ar", VoiceLanguages.normalize(null))
         for (live in listOf(ModelPromptProfile.GEMINI_LIVE, ModelPromptProfile.OPENAI_REALTIME)) {
             val quiet = ModelPrompts.systemPrompt(live, "en", quietAfterActions = true)
             val talk = ModelPrompts.systemPrompt(live, "en", quietAfterActions = false)

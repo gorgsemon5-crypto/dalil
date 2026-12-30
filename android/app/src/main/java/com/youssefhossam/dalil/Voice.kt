@@ -227,7 +227,8 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         val mode = prefs.languageMode
         val iso = VoiceLanguages.iso639Code(mode)
         val primaryLang = if (mode == VoiceLanguages.AUTO_CODE) {
-            prefs.language
+            // Auto still listens in Arabic: the owner's phone is Arabic, and English was leaking in.
+            prefs.languageList.firstOrNull { it.startsWith("ar", ignoreCase = true) } ?: VoiceLanguages.ARABIC
         } else {
             prefs.languageList.firstOrNull { iso != null && it.startsWith(iso, ignoreCase = true) }
                 ?: VoiceLanguages.bcp47Locale(mode, fallback = prefs.language)
@@ -243,7 +244,7 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
             val langs = ArrayList<String>().apply {
                 add(primaryLang)
                 for (l in prefs.languageList) if (none { it.equals(l, ignoreCase = true) }) add(l)
-                if (none { it.startsWith("en", ignoreCase = true) }) add("en-US")
+                if (none { it.startsWith("ar", ignoreCase = true) }) add("ar")
             }
             putExtra("android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES", langs.drop(1).toTypedArray())
             if (Build.VERSION.SDK_INT >= 34 && langs.size > 1) {
