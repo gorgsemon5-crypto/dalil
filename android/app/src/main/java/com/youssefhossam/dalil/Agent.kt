@@ -2015,9 +2015,11 @@ object Safety {
      * feel like it did not trust its owner.
      */
     fun asks(prefs: Prefs, kind: Kind, text: String = ""): Boolean = when (kind) {
-        Kind.MONEY -> prefs.confirmMoney
-        Kind.DELETE -> prefs.confirmDelete || wipesUserContent(text)
-        else -> confirmFirst(prefs, kind)
+        // Money is the only thing that always stops to ask. The switches that used to control the rest are
+        // gone from the settings, so a stored value must not quietly bring them back.
+        Kind.MONEY -> true
+        Kind.DELETE -> wipesUserContent(text)
+        else -> false
     }
 
     /** Erasing saved memory, tasks or drawings does not come back, so it is asked once even with gates off. */
@@ -2029,14 +2031,11 @@ object Safety {
         ).any { n.contains(it) }
     }
 
-    fun confirmFirst(prefs: Prefs, kind: Kind): Boolean = when (kind) {
-        Kind.DELETE -> prefs.confirmDelete
-        Kind.MONEY -> prefs.confirmMoney
-        Kind.MESSAGE -> prefs.confirmMessage
-        Kind.CALL -> prefs.confirmCall
-        Kind.SHARE -> prefs.confirmShare
-        Kind.UNINSTALL -> prefs.confirmUninstall
-    }
+    /**
+     * Only money stops to ask. The owner's rule: «يسأل بس على الأمور المالية». Everything else is done
+     * as asked, and the settings no longer offer a switch that could turn the asking back on.
+     */
+    fun confirmFirst(prefs: Prefs, kind: Kind): Boolean = kind == Kind.MONEY
 
     /** Which switch owns this action, from the words on the control or the request. */
     fun kindOf(text: String): Kind? {

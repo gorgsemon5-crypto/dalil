@@ -110,7 +110,6 @@ class MainActivity : Activity() {
     private lateinit var macrosContainer: LinearLayout
     private lateinit var notesContainer: LinearLayout
     private lateinit var advancedBody: LinearLayout
-    private lateinit var advancedToggle: TextView
     private var showingSettings = false
     private var serviceStateLine: TextView? = null
     private var serviceStateHint: TextView? = null
@@ -510,18 +509,10 @@ class MainActivity : Activity() {
         optAccessCard.addView(optionalPermList)
         settingsPage.addView(optAccessCard, lp(bottom = 18))
 
-        // ---- Section 4: Routines & More ----
-        advancedToggle = markedLabel(getString(R.string.advanced_toggle_closed))
-        settingsPage.addView(sectionRow(advancedToggle), lp(top = 6, bottom = 10))
-
+        // ---- Section 4: Routines, notes and options: a normal section, always open ----
+        settingsPage.addView(sectionLabel(getString(R.string.section_routines_notes)), lp(top = 6, bottom = 8))
         advancedBody = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-        }
-        advancedToggle.setOnClickListener {
-            val show = advancedBody.visibility != View.VISIBLE
-            advancedBody.visibility = if (show) View.VISIBLE else View.GONE
-            advancedToggle.text = getString(if (show) R.string.advanced_toggle_open else R.string.advanced_toggle_closed)
         }
 
         // Capabilities card inside collapsible section
@@ -549,79 +540,24 @@ class MainActivity : Activity() {
             mutedText(getString(R.string.wipe_row)).apply { setOnClickListener { wipeEverything() } },
             lp(bottom = 8),
         )
-        capCard.addView(switchRow(getString(R.string.gate_message), prefs.confirmMessage) { prefs.confirmMessage = it })
-        capCard.addView(switchRow(getString(R.string.gate_delete), prefs.confirmDelete) { prefs.confirmDelete = it })
-        capCard.addView(switchRow(getString(R.string.gate_money), prefs.confirmMoney) { prefs.confirmMoney = it })
-        capCard.addView(switchRow(getString(R.string.gate_call), prefs.confirmCall) { prefs.confirmCall = it })
-        capCard.addView(switchRow(getString(R.string.gate_share), prefs.confirmShare) { prefs.confirmShare = it })
-        capCard.addView(switchRow(getString(R.string.gate_uninstall), prefs.confirmUninstall) { prefs.confirmUninstall = it })
-        capCard.addView(mutedText(getString(R.string.hint_gates)), lp(bottom = 8))
-        capCard.addView(setupLink(getString(R.string.setup_help)) { showHelpDialog() }, lp(bottom = 8))
-        val langField = cleanInput(getString(R.string.hint_speech_languages), prefs.languages)
-        langField.setOnFocusChangeListener { _, has ->
-            if (!has) prefs.languages = langField.text.toString().replace(" ", "").ifEmpty { "en-US,ar-JO" }
-        }
-        capCard.addView(langField, lp(top = 8))
         advancedBody.addView(capCard, lp(bottom = 14))
 
-        // Teach-by-Showing card
+        // Routines: Dalil records them by voice. The list is here; the recording UI is not.
         val routineCard = card()
         routineCard.addView(rowLabel(getString(R.string.label_routines)), lp(bottom = 8))
-        val recRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val macroName = cleanInput(getString(R.string.hint_name), "")
-        val recBtn = TextView(this).apply {
-            text = getString(R.string.btn_record); textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
-            setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
-            background = rounded(accentRed, 12f)
-            setOnClickListener {
-                val svc = AgentService.instance ?: run {
-                    Toast.makeText(this@MainActivity, getString(R.string.toast_enable_controls_first), Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-                val name = macroName.text.toString().trim().ifEmpty { getString(R.string.routine_default_name, memory.allMacros().size + 1) }
-                macroName.setText("")
-                svc.startRecordingMacro(name)
-                moveTaskToBack(true)
-            }
-        }
-        recRow.addView(macroName, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8f) })
-        recRow.addView(recBtn)
-        routineCard.addView(recRow, lp(bottom = 8))
+        routineCard.addView(mutedText(getString(R.string.hint_routines_by_voice)), lp(bottom = 8))
         macrosContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         routineCard.addView(macrosContainer)
         settingsPage.addView(routineCard, lp(top = 6, bottom = 14))
 
-        // Per-App Notes card
+        // Notes Dalil keeps about apps: shown, not typed in here.
         val noteCard = card()
         noteCard.addView(rowLabel(getString(R.string.label_app_notes)), lp(bottom = 8))
-        val noteApp = cleanInput(getString(R.string.hint_app_or_global), "global")
-        val noteText = cleanInput(getString(R.string.hint_note), "")
-        noteCard.addView(noteApp, lp(bottom = 6))
-        val saveNoteRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val saveNoteBtn = TextView(this).apply {
-            text = getString(R.string.btn_add); textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
-            setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
-            background = rounded(accentBlue, 12f)
-            setOnClickListener {
-                memory.setAppNote(noteApp.text.toString(), noteText.text.toString())
-                noteText.setText("")
-                renderMemory()
-            }
-        }
-        saveNoteRow.addView(noteText, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8f) })
-        saveNoteRow.addView(saveNoteBtn)
-        noteCard.addView(saveNoteRow, lp(bottom = 8))
         notesContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         noteCard.addView(notesContainer)
         advancedBody.addView(noteCard)
 
         settingsPage.addView(advancedBody)
-        // «تقرير اليوم»: one button, straight above «عن دليل». Nothing of the record itself is shown here.
-        settingsPage.addView(smallButton(getString(R.string.report_today), accentBlue) {
-            startActivity(Intent(this@MainActivity, ReportActivity::class.java))
-        }, lp(top = 6, bottom = 14))
-        settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(bottom = 8))
-        settingsPage.addView(aboutCard(), lp(bottom = 12))
         // Updates stay the very last thing on the page.
         settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 14))
         root.addView(settingsPage)
