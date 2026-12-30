@@ -16,4 +16,23 @@ object Num {
     fun localize(text: String, arabicUi: Boolean): String = text
 
     fun version(name: String, arabicUi: Boolean): String = name
+
+    /**
+     * Any text that came out of a formatter, with Arabic-Indic digits turned back into 0-9. A safety net
+     * under the app's Latin-digit locale, for formatters built before the app started.
+     */
+    fun digits(text: String): String {
+        if (text.isEmpty()) return text
+        val sb = StringBuilder(text.length)
+        for (ch in text) {
+            sb.append(
+                when (ch) {
+                    in '\u0660'..'\u0669' -> '0' + (ch - '\u0660')
+                    in '\u06F0'..'\u06F9' -> '0' + (ch - '\u06F0')
+                    else -> ch
+                }
+            )
+        }
+        return sb.toString()
+    }
 }

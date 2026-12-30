@@ -38,7 +38,7 @@
         <intent><action android:name="android.intent.action.DIAL"/></intent>
     </queries>
 
-    <application android:label="@string/app_name" android:supportsRtl="true"
+    <application android:name=".DalilApp" android:label="@string/app_name" android:supportsRtl="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.Dalil" android:allowBackup="false"

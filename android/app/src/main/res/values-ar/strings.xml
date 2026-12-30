@@ -511,7 +511,7 @@
     <string name="gate_money">اسألني قبل أي دفع</string>
     <string name="hint_gates">دي مش قاعدة عن دليل بيعمل إيه - هو بينفّذ اللي تطلبه. دي بس بتخلي الغلطة تتلحق: الكلام بالحرف أو المبلغ بالظبط بيتعرض عليك الأول. اقفل واحدة، والنوع ده بيتنفذ على طول.</string>
     <string name="cap_standing_tasks">مهام دائمة</string>
-    <string name="hint_standing_tasks">قول الهدف بكلامك — «كل ما محمد يبعت رُد عليه إني مشغول» أو «كل يوم ٨ الصبح ابعتلي ملخص» — ودليل يفضل منفّذه ويقولك لما يعمل حاجة. «إيه المهام الشغالة؟» بيعرضهم، و«وقف المهمة دي» بيوقفها. كل مهمة ليها حد يومي، وكل تنفيذ في السجل، وكله بيقف لما المفتاح ده يتقفل.</string>
+    <string name="hint_standing_tasks">قول الهدف بكلامك — «كل ما محمد يبعت رُد عليه إني مشغول» أو «كل يوم 8 الصبح ابعتلي ملخص» — ودليل يفضل منفّذه ويقولك لما يعمل حاجة. «إيه المهام الشغالة؟» بيعرضهم، و«وقف المهمة دي» بيوقفها. كل مهمة ليها حد يومي، وكل تنفيذ في السجل، وكله بيقف لما المفتاح ده يتقفل.</string>
     <string name="cap_screen_control">صحّي واقفل الشاشة</string>
     <string name="hint_screen_control">«صحّي الشاشة» بيفتح الشاشة ويعدّي قفل السحب لو الموبايل مفيهوش PIN. القفل الآمن مفيش تطبيق يقدر يعديه، فلو فيه PIN الشغل هيستنى عند شاشة القفل. «اقفل الشاشة» محتاج دليل يكون device admin، من قايمة الصلاحيات تحت.</string>
     <string name="cap_auto_reply">رد تلقائي على شخص</string>
@@ -535,7 +535,7 @@
     <string name="switch_teach_routines">اتعلّم روتيناتي</string>
     <string name="hint_teach_routines">لما يكون مفتوح، دليل بيلاقي الزرار اللي علّمته عليه حتى لو التطبيق نقله أو غيّر اسمه، بدل ما يسأل الموديل تاني. ولما يكون مقفول، الروتين بيشتغل بس لو الشاشة زي ما هي بالظبط.</string>
     <string name="switch_proactive_nudges">يتكلم الأول لما رسالة محتاجة رد</string>
-    <string name="hint_proactive_nudges">لما يكون مفتوح، دليل ممكن يعرض كارت صغير لما رسالة مهمة بتسألك حاجة — ٣ مرات في اليوم بالكتير، ومش في مواعيد الهدوء، ومش بيعمل حاجة لوحده أبدًا. ولو رفضت نوع ٣ مرات بيقف خالص.</string>
+    <string name="hint_proactive_nudges">لما يكون مفتوح، دليل ممكن يعرض كارت صغير لما رسالة مهمة بتسألك حاجة — 3 مرات في اليوم بالكتير، ومش في مواعيد الهدوء، ومش بيعمل حاجة لوحده أبدًا. ولو رفضت نوع 3 مرات بيقف خالص.</string>
     <string name="perm_camera">الكاميرا (عشان الكشاف)</string>
     <string name="perm_calendar">التقويم (قراية بس)</string>
     <string name="switch_day_routines">سطر قصير الصبح عن النهاردة، وسطر بالليل عن اللي خلص — مرة واحدة لكل واحد، وبس لما تفتح ده.</string>
@@ -549,15 +549,15 @@
     <string name="switch_result_notify">قوللي لما المهمة تخلص</string>
     <string name="hint_result_notify">لما يكون مفتوح، المهمة اللي تخلص والشاشة مقفولة بتوصلك كإشعار كمان، فالنتيجة مش بتضيع.</string>
     <string name="switch_style_memory">اكتب بأسلوبي</string>
-    <string name="hint_style_memory">لما يكون مفتوح، دليل بيتعلم أسلوبك من الردود اللي توافق عليها، وبيكتب الجديد بنفس الطريقة. ومش بيقول حاجة قبل ٣ رسايل.</string>
+    <string name="hint_style_memory">لما يكون مفتوح، دليل بيتعلم أسلوبك من الردود اللي توافق عليها، وبيكتب الجديد بنفس الطريقة. ومش بيقول حاجة قبل 3 رسايل.</string>
     <string name="switch_visual_memory">افتكر اللي شفته</string>
     <string name="hint_visual_memory">لما يكون مفتوح، نص الشاشة اللي تسأل عنها بيتحفظ أسبوع عشان «فاكر حاجة عن…» يجاوب. كلام بس، مش صورة، ومش حقول كلمات السر.</string>
     <string name="switch_study_mode">وضع المذاكرة</string>
-    <string name="hint_study_mode">لما يكون مفتوح، «ذاكرة ٢٥ دقيقة» بيخلّي دليل ساكت المدة دي — مفيش تنبيهات ولا مراقبات ولا سطر الصبح — ولو سألته حاجة بيرد عادي.</string>
+    <string name="hint_study_mode">لما يكون مفتوح، «ذاكرة 25 دقيقة» بيخلّي دليل ساكت المدة دي — مفيش تنبيهات ولا مراقبات ولا سطر الصبح — ولو سألته حاجة بيرد عادي.</string>
     <string name="switch_router_suggest">اقترح أمر لما متفهمش</string>
     <string name="hint_router_suggest">لما يكون مفتوح، ولو دليل مفهمش الطلب، موديل صغير على الجهاز ممكن يقترح اللي فهمه. وهو مش بينفّذ حاجة أبدًا: بتشوف الأمر وتقول أيوه ولا لأ.</string>
     <string name="switch_brain_suggest">مخ صغير محلي (اقتراح بس)</string>
-    <string name="hint_brain_suggest">لما يكون مفتوح، ولو دليل مفهمش الطلب، موديل ١ ميجا على الجهاز يقترح الأمر كامل — التطبيق والشخص واللوحة — ويستنى موافقتك. مفيش حاجة بتتنفّذ من غيره.</string>
+    <string name="hint_brain_suggest">لما يكون مفتوح، ولو دليل مفهمش الطلب، موديل 1 ميجا على الجهاز يقترح الأمر كامل — التطبيق والشخص واللوحة — ويستنى موافقتك. مفيش حاجة بتتنفّذ من غيره.</string>
     <string name="notif_state_listening">بيسمع</string>
     <string name="notif_state_thinking">بيفكر</string>
     <string name="notif_state_done">خلص</string>
@@ -582,7 +582,7 @@
     <string name="service_state_hint_battery">اسمح لها تكمل عشان تفضل شغالة.</string>
     <string name="notif_reminder_title">تذكير من دليل</string>
     <string name="local_speech_row">السمع المحلي</string>
-    <string name="local_speech_size">حوالي ٧٥ ميجا</string>
+    <string name="local_speech_size">حوالي 75 ميجا</string>
     <string name="local_speech_download">تحميل</string>
     <string name="local_speech_installed">محمّل</string>
     <string name="local_speech_missing">مش محمّل</string>
@@ -603,7 +603,7 @@
     <string name="report_wake_counts">النهاردة %1$d · الإجمالي %2$d · منهم %3$d جابوا طلب · %4$d من غير طلب · متوسط الثقة %.2f</string>
     <string name="section_routines_notes">الروتينات والملاحظات</string>
     <string name="hint_routines_by_voice">قول «سجّل روتين» وإنت بتعمله، ودليل يسجّله ويمشي عليه بعد كده.</string>
-    <string name="footer_copyright">© ٢٠٢٧ يوسف حسام عزالدين</string>
+    <string name="footer_copyright">© 2027 يوسف حسام عزالدين</string>
     <string name="section_app">التطبيق</string>
     <string name="perms_all_set">كل الأذونات مظبوطة.</string>
     <string name="wipe_confirm_title">امسح كل اللي دليل يعرفه؟</string>

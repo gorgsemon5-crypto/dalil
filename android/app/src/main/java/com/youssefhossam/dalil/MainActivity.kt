@@ -363,13 +363,33 @@ class MainActivity : Activity() {
         runWrap.addView(quickInput, LinearLayout.LayoutParams(0, -2, 1f))
         runWrap.addView(runBtn, LinearLayout.LayoutParams(dp(44f), dp(44f)))
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
-        privacyLine = TextView(this).apply {
-            textSize = 11.5f
-            setTextColor(textMuted)
-            gravity = Gravity.CENTER
-            setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
+        // The footer is a brand mark, not a sentence: a hairline, the small logo, then the copyright in
+        // small letterspaced type that sits quietly under everything else.
+        val footer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16f), dp(6f), dp(16f), dp(10f))
         }
-        dock.addView(privacyLine)
+        footer.addView(View(this).apply { setBackgroundColor(0x140C1E38) },
+            LinearLayout.LayoutParams(dp(64f), dp(1f)).apply { bottomMargin = dp(8f) })
+        val footerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        footerRow.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.blob)
+            alpha = 0.55f
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(13f), dp(13f)).apply { marginEnd = dp(6f) })
+        privacyLine = TextView(this).apply {
+            textSize = 10f
+            letterSpacing = 0.09f
+            setTextColor(0x8A69819E.toInt())
+            gravity = Gravity.CENTER
+        }
+        footerRow.addView(privacyLine)
+        footer.addView(footerRow)
+        dock.addView(footer)
 
         cockpitPage.addView(cockpitMain)
         // The hero sits in the middle of the free space on a tall screen.
@@ -1413,6 +1433,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             clipChildren = false
             clipToPadding = false
+            // Pinned, not inherited: in Arabic the row reads right to left, so the model sits on the right
+            // and the microphone chip on its left, whatever language the phone is set to.
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         // Two chips only: the model, in the slot «تلقائي» used to take, and the microphone mode.
         row.addView(chip(Assistants.currentName(prefs), assistant.icon) { showModelSheet() },

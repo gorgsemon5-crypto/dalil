@@ -28,6 +28,34 @@ class ReportActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try {
+            build()
+        } catch (t: Throwable) {
+            // Whatever goes wrong here, the phone keeps running and the screen says what happened. The
+            // stack also goes into the action log, so the next report carries the real reason.
+            runCatching {
+                ActionLog.of(this).add(
+                    LogEntry(System.currentTimeMillis(), "report", "خطأ في شاشة التقرير: ${t.javaClass.simpleName}: ${t.message}", false)
+                )
+            }
+            showFault(t)
+        }
+    }
+
+    /** The fault, on screen and in words, instead of a closed app. */
+    private fun showFault(t: Throwable) {
+        val view = TextView(this).apply {
+            text = "معلش، التقرير مفتحش.\n${t.javaClass.simpleName}: ${t.message.orEmpty()}"
+            textSize = 15f
+            setTextColor(DivePalette.INK)
+            setPadding(dp(20f), dp(40f), dp(20f), dp(20f))
+        }
+        val wrap = ScrollView(this).apply { addView(view) }
+        wrap.setBackgroundColor(DivePalette.SKY_CALM_TOP)
+        setContentView(wrap)
+    }
+
+    private fun build() {
         window.statusBarColor = DivePalette.SKY_TOP
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
@@ -121,7 +149,7 @@ class ReportActivity : Activity() {
             setPadding(0, dp(4f), 0, 0)
         })
         card.addView(TextView(this).apply {
-            text = WakeCalibration.summary(this@ReportActivity, arabic = true)
+            text = Num.digits(WakeCalibration.summary(this@ReportActivity, arabic = true))
             textSize = 12f
             setTextColor(DivePalette.MUTED)
             setPadding(0, dp(6f), 0, 0)
@@ -132,7 +160,7 @@ class ReportActivity : Activity() {
     private fun section(title: String, list: List<LogEntry>) {
         if (list.isEmpty()) return
         body.addView(TextView(this).apply {
-            text = "$title · ${list.size}"
+            text = Num.digits("$title · ${list.size}")
             textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(DivePalette.DETAIL)
@@ -159,7 +187,7 @@ class ReportActivity : Activity() {
             if (code != null) " [$code]" else ""
         }
         return TextView(this).apply {
-            text = "${time.format(Date(e.at))}  ${label(e.kind)}$why\n${e.text}"
+            text = Num.digits("${time.format(Date(e.at))}  ${label(e.kind)}$why\n${e.text}")
             textSize = 12.5f
             setTextColor(colour)
             setLineSpacing(dp(2f).toFloat(), 1f)
