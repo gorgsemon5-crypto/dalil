@@ -27,6 +27,9 @@ data class NotifItem(
 class DalilNotificationService : NotificationListenerService() {
 
     companion object {
+        /** The last time a missing agent service was written down, so the report is not flooded. */
+        @Volatile private var lastMissingHookLog = 0L
+
         /** The live listener, so a reply can read the actions the app itself published. */
         @Volatile var instance: DalilNotificationService? = null
             private set
@@ -78,7 +81,21 @@ class DalilNotificationService : NotificationListenerService() {
         }.getOrDefault(pkg)
         PhoneBrain.add(NotifItem(sbn.key, pkg, app, title.take(80), body.take(260), sbn.postTime))
         runCatching { PhoneBrain.onNotification?.invoke(pkg, title, body) }
-        runCatching { PhoneBrain.onNotificationKey?.invoke(sbn.key, pkg, title, body) }
+        val hook = PhoneBrain.onNotificationKey
+        if (hook == null) {
+            // Nothing can fire without the agent service, and that is worth seeing in the report.
+            val now = System.currentTimeMillis()
+            if (now - lastMissingHookLog > 60_000L) {
+                lastMissingHookLog = now
+                runCatching {
+                    ActionLog.of(this).add(
+                        LogEntry(now, "autoreply", "AR-0 the agent service is not running; no rule can fire", false),
+                    )
+                }
+            }
+        } else {
+            runCatching { hook.invoke(sbn.key, pkg, title, body) }
+        }
         // Off by default: a card that suggests an answer, never one that sends it.
         val importance = runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 26) {

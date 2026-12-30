@@ -551,25 +551,37 @@ class AgentService : AccessibilityService(), Voice.Listener {
      */
     private fun checkAutoReply(key: String, pkg: String, title: String, body: String) {
         if (!::prefs.isInitialized) return
+        fun note(code: String, text: String, ok: Boolean) {
+            if (::ledger.isInitialized) ledger.add(LogEntry(System.currentTimeMillis(), "autoreply", "$code $text", ok))
+        }
         // Two capabilities share this hook: a standing task answers even when only that switch is on.
         if (!prefs.autoReply && !prefs.standingTasks) return
-        if (studying()) return
+        if (studying()) {
+            note("AR-1", "held: a study session is on", false)
+            return
+        }
         if (pkg == packageName) return
         // A standing task about this person answers first: it is the promise the user made.
         val task = standingTaskFor(title) ?: standingTaskFor(body)
+        if (task == null && (standingTasks.active().isNotEmpty() || autoReplies.all().isNotEmpty())) {
+            // There is a rule, and this notification is not it: the report should show what was compared.
+            note("AR-2", "no rule matched «${title.take(24)}» / «${body.take(24)}»", false)
+        }
         if (task != null) {
             val now = System.currentTimeMillis()
             if (!StandingGoal.allowed(task, now)) return
             if (!autoReplySeen.first(once(key, body))) return
             val reply = task.action.removePrefix("reply:")
             if (reply.isBlank()) {
-                if (::ledger.isInitialized) {
-                    ledger.add(LogEntry(now, "task", "${task.goal.take(60)}: no reply words saved", false))
-                }
+                note("AR-4", "${task.goal.take(50)}: the task has no reply words", false)
                 return
             }
             val out = runCatching { NotifReply(this).replyTo(key, reply, requireAutoSwitch = false) }
-                .getOrNull() ?: return
+                .getOrNull() ?: run {
+                    note("AR-3", "the reply call threw", false)
+                    return
+                }
+            note(if (out.ok) "AR-6" else "AR-5", "${task.goal.take(30)}: ${out.note.take(80)}", out.ok)
             standingTasks.save(StandingGoal.afterRun(task, now))
             if (::ledger.isInitialized) ledger.add(LogEntry(now, "task", "${task.goal.take(60)}: ${out.note.take(70)}", out.ok))
             if (::overlay.isInitialized) overlay.agentText(if (out.ok) "رديت على ${title.take(20)}" else out.note.take(90), 4000)
@@ -579,7 +591,11 @@ class AgentService : AccessibilityService(), Voice.Listener {
         val rule = autoReplies.forSender(title) ?: autoReplies.forSender(body) ?: return
         if (!AutoReplyRules.matches(rule, title, body)) return
         if (!autoReplySeen.first(once(key, body))) return
-        val out = runCatching { NotifReply(this).replyTo(key, rule.text) }.getOrNull() ?: return
+        val out = runCatching { NotifReply(this).replyTo(key, rule.text) }.getOrNull() ?: run {
+            note("AR-3", "the reply call threw for ${rule.who}", false)
+            return
+        }
+        note(if (out.ok) "AR-6" else "AR-5", "${rule.who}: ${out.note.take(80)}", out.ok)
         val now = System.currentTimeMillis()
         if (::ledger.isInitialized) ledger.add(LogEntry(now, "autoreply", "${rule.who}: ${out.note.take(80)}", out.ok))
         if (::overlay.isInitialized) overlay.agentText(if (out.ok) "رديت على ${rule.who}" else out.note.take(90), 4000)

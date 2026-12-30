@@ -26,12 +26,42 @@ import kotlinx.coroutines.delay
  */
 class ScreenWake(private val svc: AgentService) {
 
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    /**
+     * A wake lock is not enough on its own to light a panel, but with ACQUIRE_CAUSES_WAKEUP it is what
+     * turns the screen on when the phone is asleep and the work starts from a notification or a service.
+     */
+    private fun holdAwake() {
+        runCatching {
+            if (wakeLock?.isHeld == true) return@runCatching
+            val power = svc.getSystemService(PowerManager::class.java) ?: return@runCatching
+            @Suppress("DEPRECATION")
+            wakeLock = power.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                "Dalil:wake",
+            ).apply {
+                setReferenceCounted(false)
+                acquire(12_000L)
+            }
+            L.i("Dalil", "screen: wake lock held to bring the screen up")
+        }.onFailure { L.w("Dalil", "screen: wake lock refused (${it.message})") }
+    }
+
+    fun releaseAwake() {
+        runCatching {
+            if (wakeLock?.isHeld == true) wakeLock?.release()
+            wakeLock = null
+        }
+    }
+
     /** Turn the screen on and get past a non-secure keyguard, then wait until it is really usable. */
     suspend fun on(timeoutMs: Long = 5_000L): Outcome {
         if (!svc.prefs.screenControl) return Outcome(false, "screen control is off in Dalil settings")
         val power = runCatching { svc.getSystemService(PowerManager::class.java) }.getOrNull()
             ?: return Outcome(false, "this phone did not give Dalil a power service")
         if (ready(power.isInteractive, locked())) return Outcome(true, "the screen is already on")
+        holdAwake()
 
         val started = runCatching {
             svc.startActivity(
@@ -41,7 +71,11 @@ class ScreenWake(private val svc: AgentService) {
             true
         }.getOrDefault(false)
 
-        if (awaitReady(timeoutMs)) return Outcome(true, "the screen is on and ready")
+        if (awaitReady(timeoutMs)) {
+            releaseAwake()
+            return Outcome(true, "the screen is on and ready")
+        }
+        releaseAwake()
 
         return Outcome(
             false,

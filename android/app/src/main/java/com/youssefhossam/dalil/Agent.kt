@@ -1280,7 +1280,15 @@ class Agent(private val svc: AgentService) {
             var finished = false
             var ignored = false
             var stalled = false
+            var wokeScreen = false
             try {
+                // The work has to be seen: a screen that is off or locked is woken first, and put back
+                // afterwards, so the user is not left with a phone lit up in their pocket.
+                if (prefs.screenControl) {
+                    val woke = runCatching { ScreenWake(svc).on() }.getOrNull()
+                    wokeScreen = woke?.ok == true && woke.note == "the screen is on and ready"
+                    if (woke != null && !woke.ok) log("screen: ${woke.note}")
+                }
                 if (openFirst != null) {
                     svc.overlay.state(AgentState.ACTING)
                     val cmd = Grammar.parse("open ${Observation.quote(openFirst)}")!!
@@ -1388,6 +1396,9 @@ class Agent(private val svc: AgentService) {
                     ))
                 }
                 scope.launch(Dispatchers.IO) { p.end(task.id) }
+                if (wokeScreen && prefs.screenControl) {
+                    runCatching { ScreenWake(svc).off() }
+                }
                 // A stopped or paused task is cancelled. It does not start the queue.
                 if (isActive) startNextInQueue(ok = finished || ignored, showsAnswer = !task.lastAgentMessage.isNullOrBlank())
                 log("task ${task.id.take(8)} ended (finished=$finished, ignored=$ignored) after $turn turns in ${SystemClock.uptimeMillis() - started} ms")
