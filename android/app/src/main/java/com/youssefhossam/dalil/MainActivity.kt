@@ -92,7 +92,6 @@ class MainActivity : Activity() {
     private lateinit var shortcutTipBox: LinearLayout
     private lateinit var startButton: Button
     private lateinit var permList: LinearLayout
-    private lateinit var optionalPermList: LinearLayout
     private lateinit var appLangBar: LinearLayout
     private lateinit var appLangHint: TextView
     private lateinit var providerChips: LinearLayout
@@ -107,9 +106,6 @@ class MainActivity : Activity() {
     private lateinit var pauseHint: TextView
     private lateinit var ttsBar: LinearLayout
     private lateinit var ttsExtra: LinearLayout
-    private lateinit var macrosContainer: LinearLayout
-    private lateinit var notesContainer: LinearLayout
-    private lateinit var advancedBody: LinearLayout
     private var showingSettings = false
     private var serviceStateLine: TextView? = null
     private var serviceStateHint: TextView? = null
@@ -389,29 +385,27 @@ class MainActivity : Activity() {
         // The engraved glyph sheet behind the settings: measured against the real children, so it only
         // ever draws in the margins, the free half of a title row, and the gaps between cards.
         root.background = DivePageGlyphs(root, settingsPage)
-        // ---- 1: one button, top of the page, and nothing else ----
-        settingsPage.addView(smallButton(getString(R.string.report_today), accentBlue) {
-            startActivity(Intent(this@MainActivity, ReportActivity::class.java))
-        }, lp(top = 4, bottom = 16))
-        // ---- 2: «عن دليل», straight under the button ----
-        settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(bottom = 8))
-        settingsPage.addView(aboutCard(), lp(bottom = 18))
-        // ---- 3: the rest of the settings ----
-        // ---- Section 0: App Language ----
-        settingsPage.addView(sectionLabel(getString(R.string.section_app_language)), lp(bottom = 8))
+        // The page is built in sections and then placed in the owner's order at the bottom:
+        // الصوت → الذاكرة → الصلاحيات → التطبيق → تقرير اليوم → عن دليل → التحديثات.
+        val appSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val voiceSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val memorySection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val accessSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        // ---- App: language and the model, one section ----
+        appSection.addView(sectionLabel(getString(R.string.section_app)), lp(bottom = 8))
+
         val appLangCard = card()
         appLangCard.addView(rowLabel(getString(R.string.label_app_language)), lp(bottom = 6))
         appLangBar = segmentedContainer()
         appLangCard.addView(appLangBar, lp(bottom = 6))
         appLangHint = mutedText("")
         appLangCard.addView(appLangHint)
-        settingsPage.addView(appLangCard, lp(bottom = 18))
+        appSection.addView(appLangCard, lp(bottom = 10))
 
         // ---- Section 1: Models ----
         // The main screen keeps its one-tap shortcut; the full picture (every provider, its state and its
         // key or account) lives here. Same rows and same logic as before 1.0.27, grouped under one heading.
-        settingsPage.addView(sectionLabel(getString(R.string.section_models)), lp(bottom = 4))
-        settingsPage.addView(mutedText(getString(R.string.hint_models_section)), lp(bottom = 8))
         providerChips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         providerConfig = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -420,10 +414,10 @@ class MainActivity : Activity() {
         val modelCard = card()
         modelCard.addView(providerChips)
         modelCard.addView(providerConfig)
-        settingsPage.addView(modelCard, lp(bottom = 18))
+        appSection.addView(modelCard, lp(bottom = 6))
 
         // ---- Section 2: Voice & Input ----
-        settingsPage.addView(sectionLabel(getString(R.string.section_voice)), lp(bottom = 8))
+        voiceSection.addView(sectionLabel(getString(R.string.section_voice)), lp(bottom = 8))
         val voiceCard = card()
         voiceCard.addView(rowLabel(getString(R.string.label_listening)), lp(bottom = 6))
         micBar = segmentedContainer()
@@ -469,15 +463,14 @@ class MainActivity : Activity() {
         voiceCard.addView(mutedText(getString(R.string.hint_quiet_auto_end)), lp(bottom = 8))
         voiceCard.addView(divider(), lp(top = 4, bottom = 6))
         voiceCard.addView(localSpeechRow())
-        settingsPage.addView(voiceCard, lp(bottom = 18))
+        voiceSection.addView(voiceCard, lp(bottom = 6))
 
         // ---- Section: what Dalil keeps between sessions ----
-        settingsPage.addView(sectionLabel(getString(R.string.section_memory)), lp(bottom = 8))
+        memorySection.addView(sectionLabel(getString(R.string.section_memory)), lp(bottom = 8))
         val memoryCard = card()
         memoryCard.addView(switchRow(getString(R.string.switch_long_memory), prefs.longMemory) {
             prefs.longMemory = it
         })
-        memoryCard.addView(mutedText(getString(R.string.hint_long_memory)), lp(bottom = 8))
         // The number is everything Dalil keeps, not only the facts: screens it remembered and standing
         // tasks are the same promise, and a row that says 0 while three things are stored is a lie.
         val remembered = LongMemory.of(this).all().size +
@@ -489,70 +482,25 @@ class MainActivity : Activity() {
             Toast.makeText(this, R.string.toast_memory_cleared, Toast.LENGTH_SHORT).show()
             refresh()
         }, lp(bottom = 4))
-        settingsPage.addView(memoryCard, lp(bottom = 14))
+        memorySection.addView(memoryCard, lp(bottom = 6))
 
         // ---- Section 3: Access (Required + Keep Alive) ----
-        settingsPage.addView(sectionLabel(getString(R.string.section_required_access)), lp(bottom = 8))
+        accessSection.addView(sectionLabel(getString(R.string.section_required_access)), lp(bottom = 8))
         val accessCard = card()
         permList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         accessCard.addView(permList)
-        settingsPage.addView(accessCard, lp(bottom = 14))
+        accessSection.addView(accessCard, lp(bottom = 6))
 
-        settingsPage.addView(sectionLabel(getString(R.string.section_optional_shortcuts)), lp(top = 2, bottom = 8))
-        val optAccessCard = card()
-        optionalPermList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        optAccessCard.addView(optionalPermList)
-        settingsPage.addView(optAccessCard, lp(bottom = 18))
-
-        // ---- Section 4: Routines, notes and options: a normal section, always open ----
-        settingsPage.addView(sectionLabel(getString(R.string.section_routines_notes)), lp(top = 6, bottom = 8))
-        advancedBody = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-
-        // Capabilities card inside collapsible section
-        val capCard = card()
-        // No capability switches here any more: they are on. What is left is the safety gates for things
-        // that do not come back, and the few facts a person may want to read.
-        LocalSpeech.probe(this, prefs.language)
-        val speechStatus = mutedText(LocalSpeech.line(LocalSpeech.status(), LocalSpeech.lastFallback, prefs.language.startsWith("ar")))
-        speechStatus.setOnClickListener { LocalSpeech.probe(this, prefs.language); refresh() }
-        capCard.addView(speechStatus, lp(bottom = 8))
-        val turn = Timing.lastTurnMs
-        if (turn >= 0) capCard.addView(mutedText(getString(R.string.speed_turn_fmt, turn)), lp(bottom = 8))
-        val last = Timing.lastInstantMs
-        capCard.addView(
-            mutedText(if (last >= 0) getString(R.string.speed_last_fmt, last) else getString(R.string.speed_none)),
-            lp(bottom = 8),
-        )
-        val back = runCatching { Rollback.available(this) }.getOrNull()
-        capCard.addView(
-            mutedText(if (back != null) getString(R.string.rollback_row_fmt, back.length() / 1_048_576) else getString(R.string.rollback_none))
-                .apply { if (back != null) setOnClickListener { rollBackToPrevious() } },
-            lp(bottom = 8),
-        )
-        capCard.addView(
-            mutedText(getString(R.string.wipe_row)).apply { setOnClickListener { wipeEverything() } },
-            lp(bottom = 8),
-        )
-        advancedBody.addView(capCard, lp(bottom = 14))
-
-        // Routines: Dalil records them by voice. The list is here; the recording UI is not.
-        val routineCard = card()
-        routineCard.addView(rowLabel(getString(R.string.label_routines)), lp(bottom = 8))
-        routineCard.addView(mutedText(getString(R.string.hint_routines_by_voice)), lp(bottom = 8))
-        macrosContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        routineCard.addView(macrosContainer)
-        settingsPage.addView(routineCard, lp(top = 6, bottom = 14))
-
-        // Notes Dalil keeps about apps: shown, not typed in here.
-        val noteCard = card()
-        noteCard.addView(rowLabel(getString(R.string.label_app_notes)), lp(bottom = 8))
-        notesContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        noteCard.addView(notesContainer)
-        advancedBody.addView(noteCard)
-
-        settingsPage.addView(advancedBody)
+        settingsPage.addView(voiceSection, lp(bottom = 14))
+        settingsPage.addView(memorySection, lp(bottom = 14))
+        settingsPage.addView(accessSection, lp(bottom = 14))
+        settingsPage.addView(appSection, lp(bottom = 18))
+        // The end of the page, in the owner's order: the report, then «عن دليل», then updates.
+        settingsPage.addView(smallButton(getString(R.string.report_today), accentBlue) {
+            startActivity(Intent(this@MainActivity, ReportActivity::class.java))
+        }, lp(top = 6, bottom = 14))
+        settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(bottom = 8))
+        settingsPage.addView(aboutCard(), lp(bottom = 12))
         // Updates stay the very last thing on the page.
         settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 14))
         root.addView(settingsPage)
@@ -912,7 +860,6 @@ class MainActivity : Activity() {
         renderProviders()
         renderVoiceControls()
         renderPermissions()
-        renderMemory()
     }
 
     private fun renderAppLanguageControls() {
@@ -1936,121 +1883,28 @@ class MainActivity : Activity() {
 
     private fun renderPermissions() {
         permList.removeAllViews()
-        optionalPermList.removeAllViews()
-        val access = AccessibilityState.isEnabled(this)
-        val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        val battery = isBatteryUnrestricted()
-        val assist = getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
-        val notif = PhoneBrain.isEnabled(this)
-
-        permList.addView(accessRow(getString(R.string.perm_accessibility), access) {
+        var first = true
+        fun add(title: String, granted: Boolean, onClick: () -> Unit) {
+            if (granted) return
+            if (!first) permList.addView(divider())
+            first = false
+            permList.addView(accessRow(title, false, onClick))
+        }
+        // Only what is still missing. A permission that is already on is not shown at all.
+        add(getString(R.string.perm_accessibility), AccessibilityState.isEnabled(this)) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        })
-        permList.addView(divider())
-        permList.addView(accessRow(getString(R.string.perm_microphone), mic) {
+        }
+        add(getString(R.string.perm_microphone), checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
-        })
-        permList.addView(divider())
-        permList.addView(accessRow(getString(R.string.perm_battery), battery) {
+        }
+        add(getString(R.string.perm_battery), isBatteryUnrestricted()) {
             requestUnrestrictedBattery()
-        })
-
-        optionalPermList.addView(accessRow(getString(R.string.allow_screens), prefs.screenshotConsent) {
-            if (prefs.screenshotConsent) {
-                prefs.screenshotConsent = false
-                AgentService.instance?.takeIf { it.sessionOn && prefs.provider == "skydive" }?.endSession("permission revoked")
-                refresh()
-            } else {
-                AlertDialog.Builder(this, dialogTheme).setTitle(R.string.allow_screens).setMessage(R.string.allow_screens_hint)
-                    .setPositiveButton(R.string.btn_allow) { _, _ -> prefs.screenshotConsent = true; refresh() }
-                    .setNegativeButton(android.R.string.cancel, null).show()
-            }
-        })
-        optionalPermList.addView(divider())
-        optionalPermList.addView(accessRow(
-            getString(R.string.perm_contacts),
-            checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED,
-        ) { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS) })
-        optionalPermList.addView(divider())
-        optionalPermList.addView(accessRow(
-            getString(R.string.perm_location),
-            // Approximate is still a permission the user gave: showing it as "off" is what sent them looking
-            // for a problem that was not there.
-            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED,
-        ) {
-            requestPermissions(
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-                REQ_LOCATION,
-            )
-        })
-        optionalPermList.addView(divider())
-        optionalPermList.addView(accessRow(
-            getString(R.string.perm_admin),
-            AgentService.instance?.let { runCatching { ScreenWake(it).adminActive() }.getOrDefault(false) } ?: false,
-        ) {
-            val svc = AgentService.instance ?: return@accessRow
-            runCatching { startActivity(ScreenWake(svc).adminRequest()) }
-        })
-        optionalPermList.addView(divider())
-        optionalPermList.addView(accessRow(
-            getString(R.string.perm_camera),
-            checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED,
-        ) { requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA) })
-        optionalPermList.addView(divider())
-        optionalPermList.addView(accessRow(
-            getString(R.string.perm_calendar),
-            checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED,
-        ) { requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), REQ_CALENDAR) })
-        optionalPermList.addView(divider())
-        optionalPermList.addView(accessRow(getString(R.string.perm_assistant), assist) {
-            val rm = getSystemService(RoleManager::class.java)
-            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
-                startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT), 42)
-            } else startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
-        })
-        optionalPermList.addView(divider())
-        optionalPermList.addView(accessRow(getString(R.string.perm_notifications), notif) {
+        }
+        add(getString(R.string.perm_notifications), PhoneBrain.isEnabled(this)) {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        })
-    }
-
-    private fun renderMemory() {
-        macrosContainer.removeAllViews()
-        val macros = memory.allMacros()
-        if (macros.isEmpty()) macrosContainer.addView(mutedText(getString(R.string.empty_routines)))
-        else macros.take(8).forEach { m ->
-            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(4f), 0, dp(4f)) }
-            r.addView(TextView(this).apply {
-                text = "${m.name} (${m.steps.size})"; textSize = 13f; setTextColor(textPrimary)
-                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-            })
-            r.addView(TextView(this).apply {
-                text = "✕"; textSize = 13f; setTextColor(accentRed); setPaddingRelative(dp(8f), dp(2f), dp(4f), dp(2f))
-                setOnClickListener { memory.deleteMacro(m.name); renderMemory() }
-            })
-            macrosContainer.addView(r)
         }
-
-        notesContainer.removeAllViews()
-        val notes = memory.allAppNotes()
-        if (notes.isEmpty()) notesContainer.addView(mutedText(getString(R.string.empty_notes)))
-        else notes.forEach { (k, v) ->
-            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(4f), 0, dp(4f)) }
-            r.addView(TextView(this).apply {
-                text = "$k: $v"; textSize = 13f; setTextColor(textPrimary)
-                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-            })
-            r.addView(TextView(this).apply {
-                text = "✕"; textSize = 13f; setTextColor(accentRed); setPaddingRelative(dp(8f), dp(2f), dp(4f), dp(2f))
-                setOnClickListener { memory.setAppNote(k, ""); renderMemory() }
-            })
-            notesContainer.addView(r)
-        }
+        if (first) permList.addView(mutedText(getString(R.string.perms_all_set)))
     }
-
-    // ---- Sunlit Frosted UI Building Blocks ----
-
     private fun rounded(color: Int, radiusDp: Float, stroke: Int = 0) = GradientDrawable().apply {
         setColor(color); cornerRadius = dp(radiusDp).toFloat()
         if (stroke != 0) setStroke(dp(1f), stroke)

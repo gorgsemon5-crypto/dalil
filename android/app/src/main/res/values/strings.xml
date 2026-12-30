@@ -604,4 +604,6 @@
     <string name="section_routines_notes">Routines and notes</string>
     <string name="hint_routines_by_voice">Say «record this routine» while you do it, and Dalil keeps it.</string>
     <string name="footer_copyright">© 2027 Youssef Hossam Ezzeldin</string>
+    <string name="section_app">App</string>
+    <string name="perms_all_set">Every permission is set.</string>
 </resources>

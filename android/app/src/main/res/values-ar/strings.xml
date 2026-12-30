@@ -604,4 +604,6 @@
     <string name="section_routines_notes">الروتينات والملاحظات</string>
     <string name="hint_routines_by_voice">قول «سجّل روتين» وإنت بتعمله، ودليل يسجّله ويمشي عليه بعد كده.</string>
     <string name="footer_copyright">© ٢٠٢٧ يوسف حسام عزالدين</string>
+    <string name="section_app">التطبيق</string>
+    <string name="perms_all_set">كل الأذونات مظبوطة.</string>
 </resources>
