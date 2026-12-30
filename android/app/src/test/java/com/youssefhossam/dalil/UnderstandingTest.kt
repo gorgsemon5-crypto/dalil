@@ -3,6 +3,7 @@ package com.youssefhossam.dalil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The model's answer, read strictly: the person is a person, and no words means no rule yet. */
@@ -40,5 +41,18 @@ class UnderstandingTest {
     @Test fun theConfirmationShowsTheWholeRule() {
         val u = Understanding("auto_reply", person = "محمد", app = "واتساب", reply = "مشغول هكلمك")
         assertEquals("لما محمد يبعت على واتساب، أرد: «مشغول هكلمك»", Understand.describe(u))
+    }
+
+    @Test fun aKnownCommandIsRunWithoutAskingTheModel() {
+        assertTrue(!Understand.readFirst("افتح واتساب", knownCommand = true))
+    }
+
+    @Test fun aShortAnswerStaysLocal() {
+        assertTrue(!Understand.readFirst("أيوه", knownCommand = false))
+    }
+
+    @Test fun aSentenceThatIsNotACommandGoesToTheModelFirst() {
+        assertTrue(Understand.readFirst("لو محمد بعت على الواتساب رد عليه تلقائي", knownCommand = false))
+        assertTrue(Understand.readFirst("خلي بالك من موضوع الشغل بكرة", knownCommand = false))
     }
 }

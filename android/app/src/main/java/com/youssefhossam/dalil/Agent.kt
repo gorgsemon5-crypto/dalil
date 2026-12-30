@@ -22,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
@@ -417,9 +418,10 @@ class Agent(private val svc: AgentService) {
             if (handleQuickCommand(qc)) return
         }
 
-        // The model reads a request about a person or a time first, and answers in one JSON shape. The
-        // patterns in handleWithPatterns stay as the fallback: no network, no key, or nothing usable back.
-        if (looksLikeARule(trimmed)) {
+        // The model reads the sentence first and answers in one JSON shape. Only a command Dalil already
+        // knows how to run - a phone verb, a quick command, a sum, a yes/no - skips it. The patterns in
+        // handleWithPatterns stay as the fallback: no network, no key, or nothing usable back.
+        if (needsModelFirst(trimmed)) {
             scope.launch {
                 val u = understandWithModel(trimmed)
                 if (u == null || !applyUnderstanding(u)) handleWithPatterns(trimmed, typedByUser)
@@ -718,13 +720,21 @@ class Agent(private val svc: AgentService) {
         startTask(trimmed, Instant.leadingOpen(trimmed, svc.apps))
     }
 
-    /** Sentences that ask for something to happen later or on someone else's message: worth a model read. */
-    private fun looksLikeARule(text: String): Boolean {
-        val t = Words.norm(text)
-        val trigger = listOf("كل ما", "كل مره", "كل يوم", "لما", "لو", "whenever", "every time", "remind", "فكرني")
-            .any { t.contains(it) } || t.split(" ").contains("لو")
-        val wants = listOf("رد", "ابعت", "قول", "reply", "send", "tell", "بلغ", "فكر").any { t.contains(it) }
-        return trigger && wants
+    /**
+     * Does the model read this sentence before anything else?
+     *
+     * Everything does, except what Dalil can already run without thinking: a phone verb, a quick command,
+     * a sum, a yes/no answer to a question on screen, and a two-word utterance. Words like «لما» or «لو»
+     * are no longer the condition for asking the model - they only made the same sentence fail when it was
+     * worded differently.
+     */
+    private fun needsModelFirst(text: String): Boolean {
+        if (liveClient != null) return false // the live model is already the reader
+        val known = Words.isStop(text) || Words.yesNo(text) != null ||
+            QuickCommandMatcher.match(text) != null || Grammar.parse(text) != null ||
+            LongMemory.saidFact(text) != null ||
+            runCatching { LocalTools.answer(svc, text) }.getOrNull() != null
+        return Understand.readFirst(text, known)
     }
 
     /** One question to the model, one JSON object back. Null when there is no provider or no answer. */
@@ -1270,6 +1280,7 @@ class Agent(private val svc: AgentService) {
                     val cmd = Grammar.parse("open ${Observation.quote(openFirst)}")!!
                     val out = svc.executor.run(cmd, svc.screen.tree())
                     task.log += "${cmd.raw} -> ${out.note}"
+                    runCatching { withContext(Dispatchers.IO) { requests.step(cmd.raw) } }
                     if (out.ok) task.trace += MacroStep(pkg = "", verb = "open", text = openFirst)
                     prefetch?.cancel(); prefetch = null
                     val pkg = out.note.removePrefix("opened ").takeIf { out.ok }
@@ -1595,6 +1606,10 @@ class Agent(private val svc: AgentService) {
     }
 
     private suspend fun execute(cmd: Cmd, obs: Observation, task: Task): End? {
+        // Written down as it runs, so «كمّل» continues from this step instead of from the start.
+        if (cmd.verb !in READ_ONLY_VERBS) {
+            runCatching { withContext(Dispatchers.IO) { requests.step(cmd.raw) } }
+        }
         val arabic = userArabic
         when (cmd.verb) {
             "answer" -> {
@@ -1873,6 +1888,11 @@ class Agent(private val svc: AgentService) {
         const val MAX_TURNS = 30
         const val MAX_TASK_MS = 15 * 60_000L
         const val EARLY_OPEN_STABLE_MS = 300L
+
+        /** Verbs that only read: they are not steps of the request and are not written down. */
+        val READ_ONLY_VERBS = setOf(
+            "look", "answer", "done", "read_notifs", "read_clip", "list_apps", "device_info", "screenshot",
+        )
     }
 }
 

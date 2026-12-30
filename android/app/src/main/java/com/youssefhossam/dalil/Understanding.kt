@@ -77,6 +77,15 @@ object Understand {
         return AutoReplyRule(u.person, u.reply)
     }
 
+    /**
+     * Does the model read this sentence before the patterns do?
+     *
+     * Anything that is not a command Dalil already knows how to run. The length check keeps two-word
+     * answers ("أيوه"، "كمّل") out of a model round trip they do not need.
+     */
+    fun readFirst(text: String, knownCommand: Boolean): Boolean =
+        !knownCommand && text.trim().split(' ').count { it.isNotBlank() } > 2
+
     /** The sentence a rule is shown back as, before anything is saved. */
     fun describe(u: Understanding): String {
         val where = if (u.app.isBlank()) "" else " على ${u.app}"
