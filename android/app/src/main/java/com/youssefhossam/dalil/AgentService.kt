@@ -173,6 +173,12 @@ class AgentService : AccessibilityService(), Voice.Listener {
             LocalSpeech.probe(this, prefs.language)
             L.i(TAG, "speech: " + LocalSpeech.line(LocalSpeech.status(), LocalSpeech.lastFallback, prefs.language.startsWith("ar")))
         }
+        // The on-device engine reads a 47 MB model: load it now, in the background, so the first sentence is not
+        // the one that pays for it.
+        runCatching {
+            L.i(TAG, "tinyasr: " + TinyAsrModel.line(this) + if (prefs.tinyAsr) "" else " · متوقف من الإعدادات")
+            if (prefs.tinyAsr) TinyAsrSpeech.warmUp(this)
+        }
         if (prefs.deviceWatches) registerDeviceWatches()
         onStateChanged?.invoke()
         if (BuildConfig.DEBUG) {

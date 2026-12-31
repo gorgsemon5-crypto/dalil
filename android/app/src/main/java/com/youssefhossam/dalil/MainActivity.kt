@@ -486,6 +486,7 @@ class MainActivity : Activity() {
         voiceCard.addView(switchRow(getString(R.string.switch_quiet_auto_end), prefs.quietAutoEnd) { prefs.quietAutoEnd = it })
         voiceCard.addView(mutedText(getString(R.string.hint_quiet_auto_end)), lp(bottom = 8))
         voiceCard.addView(divider(), lp(top = 4, bottom = 6))
+        voiceCard.addView(tinyAsrRow())
         voiceCard.addView(localSpeechRow())
         voiceSection.addView(voiceCard, lp(bottom = 6))
 
@@ -1995,6 +1996,119 @@ class MainActivity : Activity() {
      * «السمع المحلي» in one collapsed line: what it is, how big, and one button. The pack is downloaded
      * once, kept by Android, and used from then on with no key and no network.
      */
+    /**
+     * «السمع على الجهاز»: tinyasr, the engine that really hears Arabic on this phone. The Android pack above it
+     * does not exist for Arabic on this class of device (the phone answers error 12), so this row is the one that
+     * turns the microphone into something that works without a network.
+     *
+     * Everything on it is the truth of the files on disk: whether the model is there, how big it is, which
+     * library version reads it, and how far a download got before it stopped.
+     */
+    private fun tinyAsrRow(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(switchRow(getString(R.string.switch_tiny_asr), prefs.tinyAsr) {
+            prefs.tinyAsr = it
+            if (!it) TinyAsrSpeech.forget()
+            AgentService.instance?.applySettings()
+        })
+        addView(mutedText(getString(R.string.hint_tiny_asr)), lp(bottom = 6))
+        val state = TextView(this@MainActivity).apply {
+            text = num(tinyAsrState())
+            textSize = 12f
+            setTextColor(textMuted)
+        }
+        addView(state, lp(bottom = 6))
+        val progress = android.widget.ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            visibility = View.GONE
+        }
+        addView(progress, lp(bottom = 6))
+        val buttons = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
+        fun refresh() {
+            val info = TinyAsrModel.info(this@MainActivity)
+            state.text = num(tinyAsrState())
+            progress.visibility = View.GONE
+            buttons.getChildAt(0)?.visibility = if (info.state == TinyAsrModel.State.READY) View.GONE else View.VISIBLE
+            buttons.getChildAt(1)?.visibility = if (info.state == TinyAsrModel.State.MISSING) View.GONE else View.VISIBLE
+        }
+        val download = smallButton(getString(R.string.tiny_asr_download), accentBlue) {
+            progress.visibility = View.VISIBLE
+            progress.isIndeterminate = false
+            progress.progress = 0
+            state.text = getString(R.string.tiny_asr_working, 0)
+            // 31 MB over a phone connection: off the main thread, with the byte count the server actually sent.
+            Thread({
+                val result = TinyAsrModel.download(this@MainActivity) { p ->
+                    runOnUiThread {
+                        when (p.stage) {
+                            TinyAsrModel.STAGE_VERIFY -> {
+                                progress.isIndeterminate = true
+                                state.text = getString(R.string.tiny_asr_verifying)
+                            }
+                            TinyAsrModel.STAGE_UNPACK -> {
+                                progress.isIndeterminate = true
+                                state.text = getString(R.string.tiny_asr_unpacking)
+                            }
+                            else -> {
+                                progress.isIndeterminate = false
+                                progress.progress = p.percent
+                                state.text = getString(R.string.tiny_asr_working, p.percent)
+                            }
+                        }
+                    }
+                }
+                runOnUiThread {
+                    refresh()
+                    val message = if (result.ok) getString(R.string.tiny_asr_done) else tinyAsrFailure(result)
+                    Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+                    runCatching {
+                        ActionLog.of(this@MainActivity).add(
+                            LogEntry(System.currentTimeMillis(), "speech", "تنزيل موديل tinyasr: ${result.code} ${result.detail}".trim(), result.ok)
+                        )
+                    }
+                    if (result.ok) {
+                        TinyAsrSpeech.forget()
+                        TinyAsrSpeech.warmUp(this@MainActivity)
+                    }
+                }
+            }, "Dalil-tinyasr-download").start()
+        }
+        val remove = smallButton(getString(R.string.tiny_asr_delete), accentBlueDeep) {
+            TinyAsrSpeech.forget()
+            TinyAsrModel.delete(this@MainActivity)
+            runCatching {
+                ActionLog.of(this@MainActivity).add(LogEntry(System.currentTimeMillis(), "speech", "مسح موديل tinyasr", true))
+            }
+            refresh()
+        }
+        buttons.addView(download)
+        buttons.addView(remove)
+        addView(buttons, lp(bottom = 4))
+        refresh()
+    }
+
+    /** The state of the on-device engine, in the words of the screen's language. */
+    private fun tinyAsrState(): String {
+        if (!TinyAsr.available) return getString(R.string.tiny_asr_unavailable, TinyAsr.loadError ?: "?")
+        val info = TinyAsrModel.info(this)
+        return when (info.state) {
+            TinyAsrModel.State.MISSING -> getString(R.string.tiny_asr_missing)
+            TinyAsrModel.State.BROKEN -> getString(R.string.tiny_asr_broken, info.bytes)
+            TinyAsrModel.State.READY ->
+                getString(R.string.tiny_asr_ready, (info.bytes / (1024 * 1024)).toInt(), TinyAsr.version())
+        }
+    }
+
+    /** Why a download stopped, said as what happened rather than as an error number. */
+    private fun tinyAsrFailure(result: TinyAsrModel.Result): String = when (result.code) {
+        "offline" -> getString(R.string.tiny_asr_failed_offline)
+        "http" -> getString(R.string.tiny_asr_failed_http, result.detail)
+        "short" -> getString(R.string.tiny_asr_failed_short)
+        "checksum" -> getString(R.string.tiny_asr_failed_checksum)
+        "unpack" -> getString(R.string.tiny_asr_failed_unpack)
+        else -> getString(R.string.tiny_asr_failed_io, result.detail)
+    }
+
     private fun localSpeechRow(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL

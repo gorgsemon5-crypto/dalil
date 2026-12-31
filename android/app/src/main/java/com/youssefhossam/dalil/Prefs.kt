@@ -126,6 +126,12 @@ class Prefs(context: Context) {
     val language get() = languageList.first()
     val languageList get() = languages.split(',').map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("ar-EG", "ar") }
     var onDeviceSpeech: Boolean get() = bool("on_device_speech", true); set(v) = put("on_device_speech", v)
+    /**
+     * Hearing with tinyasr: the phone recognises the Arabic words itself, with no key and no network. On by
+     * default — it is the only on-device engine that has Arabic on this class of phone — and it falls back to
+     * the old engines by itself when the model is missing or the libraries will not load.
+     */
+    var tinyAsr: Boolean get() = bool("tiny_asr", true); set(v) = put("tiny_asr", v)
     /** Android 13+ hardware AEC pipe for SpeechRecognizer so voice works while videos/TTS play out loud. */
     var nativeAecEnabled: Boolean get() = bool("native_aec_enabled", true); set(v) = put("native_aec_enabled", v)
     /** Speech-to-text: "gemini" (Arabic + English; falls back to Android with no key or no network) | "android". */
