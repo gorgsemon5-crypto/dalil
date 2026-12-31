@@ -37,7 +37,7 @@ class LogoOrb(context: Context) : View(context) {
     }
     private val foldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0xCCEAF4FF.toInt()
+        color = 0xCCF7F5F0.toInt()
     }
     private val plane = Path()
     private val fold = Path()
@@ -113,8 +113,8 @@ class LogoOrb(context: Context) : View(context) {
             cx, cy, glowR,
             intArrayOf(
                 (0x40 + (0x30 * pulse).toInt()) shl 24 or 0x45C4FB,
-                0x1A45C4FB,
-                0x0045C4FB,
+                0x1A5FCFA8,
+                0x005FCFA8,
             ),
             floatArrayOf(0.42f, 0.62f, 1f),
             Shader.TileMode.CLAMP,
@@ -124,7 +124,7 @@ class LogoOrb(context: Context) : View(context) {
         // The orb: deep blue at the bottom right, cyan at the top left, exactly like the icon.
         body.shader = RadialGradient(
             cx - r * 0.34f, cy - r * 0.42f, r * 1.55f,
-            intArrayOf(0xFF6FD6FE.toInt(), 0xFF2A8CFB.toInt(), 0xFF0B4FE0.toInt(), 0xFF0639B4.toInt()),
+            intArrayOf(0xFF5FCFA8.toInt(), 0xFF0B7F5F.toInt(), 0xFF0B7F5F.toInt(), 0xFF063A2C.toInt()),
             floatArrayOf(0f, 0.42f, 0.78f, 1f),
             Shader.TileMode.CLAMP,
         )
@@ -133,7 +133,7 @@ class LogoOrb(context: Context) : View(context) {
         // The warm bloom the icon carries in its lower corner.
         bloom.shader = RadialGradient(
             cx + r * 0.62f, cy + r * 0.66f, r * 0.95f,
-            intArrayOf(0x8CFFB07A.toInt(), 0x4DFF8FA3.toInt(), 0x00FF8FA3),
+            intArrayOf(0x8CB08A4F.toInt(), 0x4DFF8FA3.toInt(), 0x00FF8FA3),
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP,
         )
@@ -162,12 +162,12 @@ class LogoOrb(context: Context) : View(context) {
                 planeBox,
                 Matrix.ScaleToFit.CENTER,
             )
-            planePaint.setShadowLayer(r * 0.10f, 0f, r * 0.05f, 0x33003366)
+            planePaint.setShadowLayer(r * 0.10f, 0f, r * 0.05f, 0x330B0F14)
             canvas.drawBitmap(art, planeMatrix, planePaint)
             planePaint.clearShadowLayer()
         } else {
             buildPlane(s)
-            planePaint.setShadowLayer(r * 0.10f, 0f, r * 0.05f, 0x33003366)
+            planePaint.setShadowLayer(r * 0.10f, 0f, r * 0.05f, 0x330B0F14)
             canvas.drawPath(plane, planePaint)
             planePaint.clearShadowLayer()
             canvas.drawPath(fold, foldPaint)

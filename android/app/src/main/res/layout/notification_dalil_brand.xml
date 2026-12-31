@@ -38,7 +38,7 @@
             android:ellipsize="end"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="@color/dalil_notif_title" />
+            android:textColor="@color/text_primary" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -62,7 +62,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textSize="13sp"
-                android:textColor="@color/dalil_notif_brand" />
+                android:textColor="@color/brand_primary" />
         </LinearLayout>
     </LinearLayout>
 
@@ -77,5 +77,5 @@
         android:background="@drawable/notif_chip_soft"
         android:textSize="13sp"
         android:textStyle="bold"
-        android:textColor="@color/dalil_notif_brand" />
+        android:textColor="@color/brand_primary" />
 </LinearLayout>
