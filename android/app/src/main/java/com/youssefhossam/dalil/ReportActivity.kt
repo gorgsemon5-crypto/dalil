@@ -47,21 +47,21 @@ class ReportActivity : Activity() {
         val view = TextView(this).apply {
             text = "معلش، التقرير مفتحش.\n${t.javaClass.simpleName}: ${t.message.orEmpty()}"
             textSize = 15f
-            setTextColor(DivePalette.INK)
+            setTextColor(DalilPalette.INK)
             setPadding(dp(20f), dp(40f), dp(20f), dp(20f))
         }
         val wrap = ScrollView(this).apply { addView(view) }
-        wrap.setBackgroundColor(DivePalette.SKY_CALM_TOP)
+        wrap.setBackgroundColor(DalilPalette.CANVAS)
         setContentView(wrap)
     }
 
     private fun build() {
-        window.statusBarColor = DivePalette.SKY_TOP
+        window.statusBarColor = DalilPalette.SUNKEN
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(DivePalette.SKY_CALM_TOP)
+            setBackgroundColor(DalilPalette.CANVAS)
             setPadding(dp(18f), dp(18f), dp(18f), 0)
         }
         val head = LinearLayout(this).apply {
@@ -72,13 +72,13 @@ class ReportActivity : Activity() {
             text = getString(R.string.report_title)
             textSize = 20f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(DivePalette.INK)
+            setTextColor(DalilPalette.INK)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         head.addView(TextView(this).apply {
             text = getString(R.string.report_share)
             textSize = 14f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(DivePalette.SKY_BLUE)
+            setTextColor(DalilPalette.BRAND)
             setPadding(dp(10f), dp(6f), 0, dp(6f))
             setOnClickListener { share() }
         })
@@ -132,26 +132,26 @@ class ReportActivity : Activity() {
         val todayCount = wakes.count { it.at >= todayStart }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = diveCardDrawable(resources.displayMetrics.density, radiusDp = 18f)
+            background = dalilCardDrawable(resources.displayMetrics.density, radiusDp = 18f)
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
         }
         card.addView(TextView(this).apply {
             text = getString(R.string.report_wake_title)
             textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(DivePalette.DETAIL)
+            setTextColor(DalilPalette.DETAIL)
         })
         card.addView(TextView(this).apply {
             text = getString(R.string.report_wake_counts, todayCount, wakes.size, withCommand, wakes.size - withCommand, avg)
             textSize = 12.5f
-            setTextColor(DivePalette.INK)
+            setTextColor(DalilPalette.INK)
             setLineSpacing(dp(2f).toFloat(), 1f)
             setPadding(0, dp(4f), 0, 0)
         })
         card.addView(TextView(this).apply {
             text = Num.digits(WakeCalibration.summary(this@ReportActivity, arabic = true))
             textSize = 12f
-            setTextColor(DivePalette.MUTED)
+            setTextColor(DalilPalette.MUTED)
             setPadding(0, dp(6f), 0, 0)
         })
         body.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8f) })
@@ -163,14 +163,14 @@ class ReportActivity : Activity() {
             text = Num.digits("$title · ${list.size}")
             textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(DivePalette.DETAIL)
+            setTextColor(DalilPalette.DETAIL)
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(10f)
             bottomMargin = dp(6f)
         })
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = diveCardDrawable(resources.displayMetrics.density, radiusDp = 18f)
+            background = dalilCardDrawable(resources.displayMetrics.density, radiusDp = 18f)
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
         }
         val time = SimpleDateFormat("HH:mm", Locale.US)
@@ -181,7 +181,7 @@ class ReportActivity : Activity() {
     }
 
     private fun line(e: LogEntry, time: SimpleDateFormat): TextView {
-        val colour = if (e.ok) DivePalette.INK else DivePalette.DETAIL
+        val colour = if (e.ok) DalilPalette.INK else DalilPalette.DETAIL
         val why = if (e.ok) "" else {
             val code = runCatching { Failure.classify(e.text)?.name }.getOrNull()
             if (code != null) " [$code]" else ""
@@ -217,7 +217,7 @@ class ReportActivity : Activity() {
     private fun muted(text: String) = TextView(this).apply {
         this.text = text
         textSize = 13f
-        setTextColor(DivePalette.MUTED)
+        setTextColor(DalilPalette.MUTED)
     }
 
     private fun share() {

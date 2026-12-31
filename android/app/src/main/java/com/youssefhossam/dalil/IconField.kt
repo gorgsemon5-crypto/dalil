@@ -21,7 +21,7 @@ import kotlin.math.max
  * ever lands under a word or behind a card, and the pattern follows the content as it changes with
  * language, font size or new settings. One stroke weight, one ink, sizes 16-28dp, varied angles.
  */
-class DivePageGlyphs(
+class DalilPageGlyphs(
     private val host: ViewGroup,
     private val content: ViewGroup,
 ) : Drawable() {
@@ -30,7 +30,7 @@ class DivePageGlyphs(
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
-        color = DivePalette.DETAIL
+        color = DalilPalette.DETAIL
     }
     private val path = Path()
 

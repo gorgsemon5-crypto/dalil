@@ -53,7 +53,7 @@ class ScreenshotTest {
         root.findViewById<android.widget.TextView>(R.id.notif_status).text = "بسمعك…"
         root.findViewById<android.widget.TextView>(R.id.notif_detail).text = "قول اللي عايزه"
         root.findViewById<android.widget.TextView>(R.id.notif_action).text = context.getString(R.string.notif_action_end)
-        root.setBackgroundColor(context.getColor(R.color.dalil_notif_bg_bottom))
+        root.setBackgroundColor(context.getColor(R.color.notif_gradient_bottom))
         return root
     }
 
@@ -64,7 +64,7 @@ class ScreenshotTest {
     @Test fun theNotificationCardAtNight() {
         // Robolectric picks values-night by itself when the configuration says night.
         val root = inflate()
-        root.setBackgroundColor(root.context.getColor(R.color.dalil_notif_bg_bottom))
+        root.setBackgroundColor(root.context.getColor(R.color.notif_gradient_bottom))
         capture(root, 900, 400, "notification-night")
     }
 }

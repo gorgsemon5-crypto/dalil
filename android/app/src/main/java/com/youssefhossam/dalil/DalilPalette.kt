@@ -1,67 +1,60 @@
 package com.youssefhossam.dalil
 
 /**
- * GENERATED from DESIGN.md by tools/gen_tokens.py. Do not edit by hand.
+ * Dalil's design tokens for Android, from identity kit v2 (31 December 2026).
  *
- * The same colours as res/values/colors.xml, as compile-time constants so drawing code does not need
- * a Context. `DesignTokensTest` keeps this file, colors.xml and DESIGN.md in agreement.
+ * Every constant mirrors a token in res/values/colors.xml, the source of truth; the token name is
+ * in the comment. DalilTokensTest fails the build if a value drifts from the XML.
+ *
+ * The identity: warm ivory paper, deep ink, one loud emerald, brass for touch only.
+ */
+/**
+ * Dalil's design tokens for Android, from identity kit v2 (31 December 2026).
+ *
+ * Every constant mirrors a token in res/values/colors.xml, the source of truth; the token name is
+ * in the comment. DalilTokensTest fails the build if a value drifts from the XML. The helpers below
+ * build views from those tokens: a card, a field, a pill, a badge, the page canvas and the orb.
+ *
+ * The identity: warm ivory paper, deep ink, one loud emerald, brass for touch only.
  */
 object DalilPalette {
-    /** body text; the navy inside the orb's shadow */
-    const val INK = 0xFF0C1E38.toInt()
-    /** secondary text, labels, numbers */
-    const val DETAIL = 0xFF47607F.toInt()
-    /** metadata, hints, footer; never below 10sp */
-    const val MUTED = 0xFF69819E.toInt()
-    /** 9% ink: dividers and card strokes */
-    const val HAIRLINE = 0x180C1E38.toInt()
-    /** the page gradient's top */
-    const val PAGE = 0xFFCEEAFF.toInt()
-    /** settings and sheets: quieter than home */
-    const val PAGE_CALM = 0xFFE2F2FF.toInt()
-    /** card interiors and fields */
-    const val PAGE_SHEET = 0xFFEFF7FE.toInt()
-    /** 86% white card over the sky */
-    const val SURFACE_GLASS = 0xDCFFFFFF.toInt()
-    /** 93% white, for inputs and pills */
-    const val SURFACE_FIELD = 0xEEFFFFFF.toInt()
-    /** deepest shadow in the artwork */
-    const val BLUE_900 = 0xFF021758.toInt()
-    /** the dominant glass body (23.7%) */
-    const val BLUE_700 = 0xFF143390.toInt()
-    const val BLUE_600 = 0xFF2C54BD.toInt()
-    /** the one "press me" accent (logo rim light, adjusted for contrast) */
-    const val BLUE_500 = 0xFF1D7DFA.toInt()
-    /** rim light and glow */
-    const val BLUE_400 = 0xFF45C4FB.toInt()
-    /** the gradient's light end on the main button */
-    const val BLUE_START = 0xFF2A8CFB.toInt()
-    /** the gradient's deep end on the main button */
-    const val BLUE_DEEP = 0xFF0B4FE0.toInt()
-    /** palest edge, disabled fills */
-    const val BLUE_200 = 0xFFBCDEF5.toInt()
-    /** the paper plane: on-brand white, used for text on blue */
-    const val PAPER = 0xFFF4F3F8.toInt()
-    /** warmth / attention, never a button */
-    const val GOLD = 0xFFF5AD3D.toInt()
-    const val GOLD_SOFT = 0xFFFFE4AD.toInt()
-    /** warning */
-    const val CORAL = 0xFFFF7A6B.toInt()
-    /** destructive action */
-    const val CORAL_DEEP = 0xFFD93F41.toInt()
-    /** the warm corner of the logo; ambient only */
-    const val EMBER = 0xFFB77F5D.toInt()
-    /** the soft warm glow the icon carries in its lower corner */
-    const val BLOOM = 0xFFFFB07A.toInt()
-    /** live / listening */
-    const val SEA = 0xFF0D9488.toInt()
-    const val SEA_LIGHT = 0xFF14B8A6.toInt()
-    const val NOTIF_TITLE = 0xFF0C1E38.toInt()
-    const val NOTIF_DETAIL = 0xFF47607F.toInt()
-    const val NOTIF_BRAND = 0xFF1D7DFA.toInt()
-    const val NOTIF_BRAND_SOFT = 0x1A1D7DFA.toInt()
-    const val NOTIF_TILE = 0xFFECF5FF.toInt()
-    const val NOTIF_BG_TOP = 0xFFEAF4FF.toInt()
-    const val NOTIF_BG_BOTTOM = 0xFFFFFFFF.toInt()
-    const val NOTIF_ON_BRAND = 0xFFFFFFFF.toInt()
+    // Ink: deep, not black.
+    const val INK = 0xFF0B0F14.toInt()            // text_primary
+    const val DETAIL = 0xFF46525C.toInt()         // text_secondary
+    const val MUTED = 0xFF7E8894.toInt()          // text_muted
+    const val FAINT = 0xFFC9CFD6.toInt()          // text_faint
+    const val LINE = 0x140B0F14                   // border_hairline
+    const val LINE_STRONG = 0x260B0F14            // border_strong
+
+    // Paper: ivory canvas, one pure white surface.
+    const val CANVAS = 0xFFF7F5F0.toInt()         // surface_page
+    const val SUNKEN = 0xFFEEEBE2.toInt()         // surface_page_top
+    const val SURFACE = 0xFFFFFFFF.toInt()        // surface_page_bottom
+    const val CARD_FILL = 0xFFFFFFFF.toInt()      // surface_card
+    const val FIELD_FILL = 0xFFEEEBE2.toInt()     // surface_field
+
+    // Brand: one emerald, one brass.
+    const val BRAND = 0xFF0E9C74.toInt()          // brand_primary
+    const val BRAND_STRONG = 0xFF0B7F5F.toInt()   // brand_primary_strong
+    const val BRAND_DEEP = 0xFF063A2C.toInt()     // brand_primary_deep
+    const val BRAND_LIGHT = 0xFF5FCFA8.toInt()    // brand_accent
+    const val BRASS = 0xFFB08A4F.toInt()          // brand_warm
+    const val BRASS_DEEP = 0xFF8A6A38.toInt()     // brass_deep
+    const val BRASS_SOFT = 0xFFE4D3B4.toInt()     // brass_soft
+
+    // Status: muted, never neon.
+    const val SUCCESS = 0xFF1E8E5F.toInt()        // status_success
+    const val SUCCESS_LIGHT = 0xFF35D491.toInt()  // status_success, the light-on-dark value
+    const val WARNING = 0xFFB57614.toInt()        // status_warning
+    const val DANGER = 0xFFC0392B.toInt()         // status_error
+    const val DANGER_DEEP = 0xFF8F2A1F.toInt()    // status_error darkened for the alert keel
+    const val INFO = 0xFF4A5A66.toInt()           // status_info
+
+    enum class Hue(val start: Int, val end: Int) {
+        SKY(0xFFE7F5EF.toInt(), 0xFF5FCFA8.toInt()),
+        SUN(0xFFE4D3B4.toInt(), 0xFFB08A4F.toInt()),
+        CORAL(0xFFF0D3CE.toInt(), 0xFFC0392B.toInt()),
+        CLOUD(0xFFF7F5F0.toInt(), 0xFFC9CFD6.toInt()),
+        TEAL(0xFFE7F5EF.toInt(), 0xFF0E9C74.toInt()),
+    }
 }

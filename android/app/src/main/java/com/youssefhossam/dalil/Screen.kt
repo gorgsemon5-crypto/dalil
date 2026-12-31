@@ -480,7 +480,7 @@ class Screen(private val svc: AgentService) {
         val canvas = Canvas(bmp)
         val sx = bmp.width.toFloat() / obs.width
         val sy = bmp.height.toFloat() / obs.height
-        val box = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f; color = 0xCCFF3B30.toInt() }
+        val box = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f; color = 0xCCC0392B.toInt() }
         val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xE6111827.toInt() }
         val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 13f; isFakeBoldText = true }
         var drawn = 0
