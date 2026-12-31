@@ -973,6 +973,7 @@ class GeminiLiveClient(
             val ns = if (comm && NoiseSuppressor.isAvailable()) NoiseSuppressor.create(rec.audioSessionId)?.apply { enabled = true } else null
             L.i(TAG, "live: microphone open (source=${if (comm) "comm" else "mic"})")
             val buf = ByteArray(chunkBytes)
+            var micMutedByTtsAt = 0L
             var peak = 0.0
             var lastLogAt = SystemClock.uptimeMillis()
             try {
@@ -1000,7 +1001,13 @@ class GeminiLiveClient(
                     // neither the audio it streams back nor the replies spoken by the phone's own
                     // text-to-speech, which is how the «موجود» wake reply comes out.
                     if (!comm && now < playbackEndsAt + 350) continue
-                    if (!comm && svc.voice.tts.speaking) continue
+                    // A speaking flag that never clears must not mute the session for good: past the
+                    // longest sentence the app speaks, the microphone streams regardless.
+                    if (!comm && svc.voice.tts.speaking && now - micMutedByTtsAt < 30_000) {
+                        if (micMutedByTtsAt == 0L) micMutedByTtsAt = now
+                        continue
+                    }
+                    if (!svc.voice.tts.speaking) micMutedByTtsAt = 0L
                     val b64 = Base64.encodeToString(buf, 0, n, Base64.NO_WRAP)
                     send("{\"realtimeInput\":{\"audio\":{\"mimeType\":\"audio/pcm;rate=16000\",\"data\":\"$b64\"}}}")
                 }

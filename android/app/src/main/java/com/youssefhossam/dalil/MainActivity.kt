@@ -136,7 +136,7 @@ class MainActivity : Activity() {
     private val strokeSubtle = DalilPalette.LINE
     private val textPrimary = DalilPalette.INK
     private val textMuted = DalilPalette.DETAIL
-    private val textHint = DalilPalette.MUTED
+    private val textHint = DalilPalette.HINT
     // Interactive is copper in this identity; the emerald is the marble, never a control.
     private val accentBlue = DalilPalette.BRASS
     private val accentBlueDeep = DalilPalette.BRASS_DEEP
@@ -555,14 +555,13 @@ class MainActivity : Activity() {
         settingsPage.addView(memorySection, lp(bottom = 14))
         settingsPage.addView(accessSection, lp(bottom = 14))
         settingsPage.addView(appSection, lp(bottom = 18))
-        // The end of the page, in the owner's order: the report, then «عن دليل», then updates.
-        settingsPage.addView(smallButton(getString(R.string.report_today), accentBlue) {
-            startActivity(Intent(this@MainActivity, ReportActivity::class.java))
-        }, lp(top = 6, bottom = 14))
+        // The end of the page: «عن دليل», then updates. The report lives beside «الرئيسية» in the bar,
+        // so it is not repeated here.
         settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(bottom = 8))
         settingsPage.addView(aboutCard(), lp(bottom = 12))
-        // Updates stay the very last thing on the page.
-        settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 40))
+        // Updates are a row you can press, not a line of text: the version it is on, and one copper
+        // button that checks. The card carries its own title, so it needs no section label above it.
+        settingsPage.addView(updatesCard(), lp(top = 4, bottom = 40))
         root.addView(settingsPage)
 
         pageScroll = ScrollView(this).apply {
@@ -596,6 +595,10 @@ class MainActivity : Activity() {
             v.setPadding(0, bars.top, 0, maxOf(bars.bottom, keyboard))
             insets
         }
+        // Edge to edge: the marble is drawn behind the status and navigation bars, so the system
+        // icons sit on the artwork instead of on a black strip. The insets listener above keeps the
+        // content itself clear of the bars.
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(frame)
         setSettingsVisible(showingSettings, sync = false)
     }
@@ -2285,6 +2288,38 @@ class MainActivity : Activity() {
         else -> getString(R.string.tiny_asr_failed_io, result.detail)
     }
 
+    /**
+     * «التحديثات» as a real element: the current version, what pressing does, and one copper button.
+     * The whole card is pressable, so a thumb that lands anywhere on it starts the check.
+     */
+    private fun updatesCard() = card().apply {
+        setOnClickListener { checkForUpdate(asked = true) }
+        val row = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val titles = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        }
+        titles.addView(TextView(this@MainActivity).apply {
+            text = getString(R.string.settings_updates_title)
+            textSize = 15f
+            setTextColor(textPrimary)
+            setTypeface(typeface, Typeface.BOLD)
+        })
+        titles.addView(TextView(this@MainActivity).apply {
+            text = getString(R.string.settings_updates_body, num(BuildConfig.VERSION_NAME))
+            textSize = 13f
+            setTextColor(textMuted)
+        }, lp(top = 3))
+        row.addView(titles)
+        row.addView(pillButton(getString(R.string.settings_updates_action), accentBlue) {
+            checkForUpdate(asked = true)
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
+        addView(row)
+    }
+
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
@@ -2295,7 +2330,7 @@ class MainActivity : Activity() {
     /** One heading style for the whole screen: the marker pen behind the words, hugging the text. */
     private fun markedLabel(s: String) = TextView(this).apply {
         text = s
-        textSize = 13f
+        textSize = 14f
         letterSpacing = 0.03f
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(DalilPalette.INK)
@@ -2755,18 +2790,18 @@ class MainActivity : Activity() {
         setOnClickListener { onClick() }
         addView(TextView(this@MainActivity).apply {
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-            text = value; textSize = 14f; setTextColor(textPrimary)
+            text = value; textSize = 15f; setTextColor(textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         addView(TextView(this@MainActivity).apply { text = "▾"; textSize = 14f; setTextColor(textMuted) })
     }
 
     private fun rowLabel(s: String) = TextView(this).apply {
-        text = s; textSize = 13f; setTextColor(textMuted); setTypeface(typeface, Typeface.BOLD)
+        text = s; textSize = 14.5f; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
     }
 
     private fun mutedText(s: String) = TextView(this).apply {
-        text = s; textSize = 12f; setTextColor(textHint)
+        text = s; textSize = 13f; setTextColor(textMuted); setLineSpacing(0f, 1.2f)
     }
 
     private fun divider() = View(this).apply {
@@ -2781,7 +2816,7 @@ class MainActivity : Activity() {
     }
 
     private fun segmentBtn(label: String, active: Boolean, onClick: () -> Unit) = TextView(this).apply {
-        text = label; textSize = 13f; gravity = Gravity.CENTER
+        text = label; textSize = 14f; gravity = Gravity.CENTER
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(if (active) onWarm else textPrimary)
         setPadding(0, dp(9f), 0, dp(9f))
@@ -2797,7 +2832,7 @@ class MainActivity : Activity() {
         setOnClickListener { onClick() }
         addView(TextView(this@MainActivity).apply {
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-                text = title; textSize = 14f; setTextColor(textPrimary)
+                text = title; textSize = 15f; setTextColor(textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         addView(TextView(this@MainActivity).apply {
@@ -2863,7 +2898,7 @@ class MainActivity : Activity() {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(2f), dp(6f), dp(2f), dp(6f))
         addView(TextView(this@MainActivity).apply {
-            text = title; textSize = 14f; setTextColor(textPrimary)
+            text = title; textSize = 15f; setTextColor(textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         addView(Switch(this@MainActivity).apply {

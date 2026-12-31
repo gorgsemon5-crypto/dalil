@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
@@ -42,6 +43,7 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
     private var activeTrack: AudioTrack? = null
 
     @Volatile var speaking = false
+    private var watchdogJob: kotlinx.coroutines.Job? = null
         private set
     private var onDone: (() -> Unit)? = null
 
@@ -149,6 +151,7 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
 
     fun stop(reason: String = "stopped") {
         if (speaking) L.i(TAG, "speech cut: $reason")
+        watchdogJob?.cancel(); watchdogJob = null
         dropFocus()
         playJob?.cancel(); playJob = null
         runCatching { activeTrack?.stop(); activeTrack?.release() }; activeTrack = null
@@ -161,6 +164,23 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         stop()
         runCatching { sysTts?.shutdown() }; sysTts = null
         scope.cancel()
+    }
+
+    /**
+     * The utterance listener is the only thing that clears `speaking`, and some engines never call it
+     * for a cut or an unsupported language. The watchdog clears the flag on an estimate of how long
+     * the words take, so a stuck flag can never mute the microphone for good.
+     */
+    private fun startSpeechWatchdog(text: String) {
+        watchdogJob?.cancel()
+        val estimate = (1200L + 90L * text.length).coerceIn(2_500L, 30_000L)
+        watchdogJob = scope.launch {
+            delay(estimate)
+            if (speaking) {
+                L.w(TAG, "the voice never reported finishing; clearing the speaking flag after ${estimate} ms")
+                finish()
+            }
+        }
     }
 
     private fun finish() {
@@ -184,7 +204,18 @@ class TtsEngine(private val context: Context, private val prefs: Prefs) {
         } else {
             Locale.US
         }
-        eng.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u" + System.nanoTime())
+        // A failed speak() never calls the utterance listener, and `speaking` would stay true for
+        // ever. That is not a cosmetic flag: the Live mic drops every frame while it is set, so the
+        // assistant goes deaf. Clear it here, and let the watchdog below catch the rest.
+        val queued = runCatching {
+            eng.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u" + System.nanoTime())
+        }.getOrDefault(TextToSpeech.ERROR)
+        if (queued == TextToSpeech.ERROR) {
+            L.w(TAG, "the system voice refused to speak; clearing the speaking flag")
+            finish()
+            return
+        }
+        startSpeechWatchdog(text)
     }
 
     /** Calls `gemini-3.8-flash-tts` over pooled OkHttp and plays raw 24kHz PCM directly on AudioTrack. */

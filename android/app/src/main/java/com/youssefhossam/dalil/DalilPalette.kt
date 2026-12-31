@@ -21,7 +21,9 @@ object DalilPalette {
     // Ink: deep, not black.
     const val INK = 0xFF1A1410.toInt()            // text_primary
     const val DETAIL = 0xFF46525C.toInt()         // text_secondary
-    const val MUTED = 0xFF7E8894.toInt()          // text_muted
+    const val MUTED = 0xFF7E8894.toInt()          // text_muted, for text that is not body copy
+    /** Hint text on the cream surface: warm and dark enough to read, not a grey wash. */
+    const val HINT = 0xFF5A5148.toInt()
     const val FAINT = 0xFFC9CFD6.toInt()          // text_faint
     const val LINE = 0x140B0F14                   // border_hairline
     const val LINE_STRONG = 0x260B0F14            // border_strong
