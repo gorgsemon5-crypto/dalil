@@ -133,6 +133,8 @@ class MainActivity : Activity() {
     private val bgPage = DalilPalette.SURFACE
     private val bgCard = DalilPalette.CARD_FILL
     private val bgField = DalilPalette.FIELD_FILL
+    /** The warm cream every raised surface uses: never the pure white that broke the marble. */
+    private val cream = 0xFFFBF7F0.toInt()
     private val strokeSubtle = DalilPalette.LINE
     private val textPrimary = DalilPalette.INK
     private val textMuted = DalilPalette.DETAIL
@@ -356,7 +358,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPaddingRelative(dp(20f), dp(6f), dp(6f), dp(6f))
-            background = dalilCardDrawable(d, 999f, Color.WHITE, bgField)
+            background = dalilCardDrawable(d, 999f, cream, bgField)
             applySkyElevation(6f)
         }
         val quickInput = EditText(this).apply {
@@ -572,15 +574,22 @@ class MainActivity : Activity() {
         }
         val frame = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            // The owner's marble, drawn as it is: centre-crop, no tint, no filter on top of it.
+            // The owner's marble, centre-crop and untinted, with one scrim over it: the veins are
+            // the identity, but they were competing with the small type at the top and the bottom.
+            // The scrim is heaviest where that type sits, so the artwork stays and the reading wins.
             background = runCatching {
-                android.graphics.drawable.BitmapDrawable(
+                val marble = android.graphics.drawable.BitmapDrawable(
                     resources,
                     android.graphics.BitmapFactory.decodeResource(resources, R.drawable.page_bg),
                 ).apply {
                     gravity = Gravity.FILL
                     setFilterBitmap(true)
                 }
+                val scrim = GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(0x59000000, 0x3A000000, 0x33000000, 0x4D000000, 0x7A000000),
+                )
+                android.graphics.drawable.LayerDrawable(arrayOf(marble, scrim))
             }.getOrElse { skyDrawable }
             addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(dock, LinearLayout.LayoutParams(-1, -2))
@@ -926,11 +935,11 @@ class MainActivity : Activity() {
         })
         renderHeroChips()
 
-        startButton.text = getString(when {
+        startButton.text = startLabel(getString(when {
             !access -> R.string.btn_enable_controls
             on -> R.string.btn_stop_session
             else -> R.string.btn_start
-        })
+        }), mic = !on && access)
         startButton.background = when {
             !access -> dalilGradientPill(d, 0xFF46525C.toInt(), 0xFF46525C.toInt())
             on -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
@@ -1469,7 +1478,7 @@ class MainActivity : Activity() {
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(if (primary) 46f else 42f)
         setPaddingRelative(dp(if (primary) 16f else 13f), 0, dp(if (menu) 9f else 15f), 0)
-        background = dalilCardDrawable(d, 999f, Color.WHITE, if (primary) Color.WHITE else bgCard)
+        background = dalilCardDrawable(d, 999f, cream, if (primary) cream else bgCard)
         applySkyElevation(if (primary) 5f else 2f, 0x260B0F14)
         val iconSize = dp(if (primary) 20f else 17f)
         addView(iconView(icon, if (primary) accentBlueDeep else textMuted), LinearLayout.LayoutParams(iconSize, iconSize).apply { marginEnd = dp(8f) })
@@ -2794,6 +2803,22 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         addView(TextView(this@MainActivity).apply { text = "▾"; textSize = 14f; setTextColor(textMuted) })
+    }
+
+    /**
+     * The start button's label, with the microphone inside the words: the button is the voice, the
+     * field under it is the typing. The icon is an image span rather than a compound drawable so it
+     * centres with the text instead of sitting at the button's edge.
+     */
+    private fun startLabel(text: String, mic: Boolean): CharSequence {
+        if (!mic) return text
+        val icon = runCatching { getDrawable(R.drawable.ic_mic)?.mutate() }.getOrNull() ?: return text
+        icon.setTint(onWarm)
+        val size = dp(19f)
+        icon.setBounds(0, 0, size, size)
+        val span = android.text.SpannableString("\u00A0$text")
+        span.setSpan(android.text.style.ImageSpan(icon), 0, 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return span
     }
 
     private fun rowLabel(s: String) = TextView(this).apply {
