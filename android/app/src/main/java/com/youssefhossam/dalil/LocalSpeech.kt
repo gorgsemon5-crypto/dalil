@@ -125,6 +125,35 @@ object LocalSpeech {
         return runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull()
     }
 
+    /** Android's own answer for «this phone has no on-device model for that language». */
+    const val ERROR_LANGUAGE_NOT_SUPPORTED = 12
+    const val ERROR_LANGUAGE_UNAVAILABLE = 13
+
+    private fun flag(context: Context) = java.io.File(context.filesDir, "local_speech_unsupported")
+
+    /** True once the phone itself said it has no on-device Arabic: the button stops pretending. */
+    fun knownUnsupported(context: Context): Boolean = flag(context).exists()
+
+    private fun markUnsupported(context: Context, reason: String) {
+        runCatching { flag(context).writeText(reason) }
+    }
+
+    /**
+     * The words for a recogniser error, so the screen says what happened instead of a number.
+     * 12 and 13 are the two that mean «there is no on-device Arabic on this phone at all».
+     */
+    fun errorMessage(code: Int, arabic: Boolean = true): String = when (code) {
+        ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE ->
+            if (arabic) "الجهاز ده مفيهوش عربي على الجهاز نفسه — محرك الكلام بتاع أندرويد بيعمل العربي على السحاب بس."
+            else "this phone has no on-device Arabic; Android's engine does Arabic in the cloud only."
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+            if (arabic) "النت قطع أثناء التنزيل." else "the network dropped during the download."
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
+            if (arabic) "محتاج إذن المايك الأول." else "the microphone permission is missing."
+        else ->
+            if (arabic) "أندرويد رفض التنزيل (كود $code)." else "Android refused the download (code $code)."
+    }
+
     /** What happened when the user asked for the language pack, in words. */
     data class DownloadResult(val started: Boolean, val message: String)
 
@@ -148,6 +177,9 @@ object LocalSpeech {
         }
         if (!runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)) {
             return fail("الجهاز مفيهوش محرك سمع على الجهاز، فمفيش حزمة تتنزّل.")
+        }
+        if (knownUnsupported(context)) {
+            return fail(errorMessage(ERROR_LANGUAGE_NOT_SUPPORTED))
         }
         val recognizer = runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull()
             ?: return fail("مش قادر أفتح محرك السمع على الجهاز.")
@@ -182,7 +214,12 @@ object LocalSpeech {
 
                 override fun onError(error: Int) {
                     L.w("Dalil", "local speech download error $error")
-                    onEvent(DownloadResult(false, "التنزيل وقف بخطأ من أندرويد ($error). جرّب من إعدادات السمع."))
+                    if (error == ERROR_LANGUAGE_NOT_SUPPORTED || error == ERROR_LANGUAGE_UNAVAILABLE) {
+                        // The phone has no local Arabic at all: remember it, so the row stops offering a
+                        // download that cannot happen on this device.
+                        markUnsupported(context, "error $error")
+                    }
+                    onEvent(DownloadResult(false, errorMessage(error)))
                     runCatching { executor.shutdown() }
                     runCatching { recognizer.destroy() }
                 }

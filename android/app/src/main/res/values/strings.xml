@@ -609,4 +609,5 @@
     <string name="wipe_confirm_title">Erase everything Dalil knows?</string>
     <string name="wipe_confirm_body">This clears the facts, the screens it remembered and the standing tasks. It cannot be undone.</string>
     <string name="wipe_confirm_yes">Erase</string>
+    <string name="local_speech_no_arabic_engine">This phone has no on-device Arabic; Android does Arabic in the cloud only.</string>
 </resources>

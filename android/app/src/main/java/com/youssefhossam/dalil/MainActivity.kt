@@ -2016,6 +2016,7 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(dp(56f), dp(4f)).apply { marginEnd = dp(8f) }
         }
         addView(progress)
+        var hideButton: () -> Unit = {}
         val button = smallButton(getString(R.string.local_speech_download), accentBlue) {
             val language = SpeechNote.listeningLanguage(prefs)
             progress.visibility = View.VISIBLE
@@ -2027,12 +2028,7 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     state.text = Num.digits(r.message)
                     progress.visibility = if (r.started && !r.message.contains("خلص")) View.VISIBLE else View.GONE
-                    if (!r.started) {
-                        progress.visibility = View.GONE
-                        Toast.makeText(this@MainActivity, r.message, Toast.LENGTH_LONG).show()
-                    } else if (r.message.contains("خلص")) {
-                        Toast.makeText(this@MainActivity, r.message, Toast.LENGTH_LONG).show()
-                    }
+                    if (!r.started) progress.visibility = View.GONE
                 }
             }
             val result = LocalSpeech.download(this@MainActivity, language, update)
@@ -2043,17 +2039,37 @@ class MainActivity : Activity() {
             }
             if (!result.started) {
                 progress.visibility = View.GONE
-                // A dead button is worse than a detour: offer the system screen that owns this download.
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                if (LocalSpeech.knownUnsupported(this@MainActivity)) {
+                    // The phone said it has no local Arabic: no button, no detour, just the fact.
+                    state.text = getString(R.string.local_speech_no_arabic_engine)
+                    hideButton()
+                } else {
+                    // A dead button is worse than a detour: offer the screen that owns this download.
+                    runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                }
                 return@smallButton
             }
         }
         addView(button)
+        hideButton = { button.visibility = View.GONE }
         val status = LocalSpeech.status()
         val installed = status.installed.any { it.startsWith("ar", true) }
-        state.text = if (installed) getString(R.string.local_speech_installed)
-        else getString(R.string.local_speech_missing) + " · " + getString(R.string.local_speech_size)
-        button.visibility = if (installed) View.GONE else View.VISIBLE
+        // Three honest states, and only one of them has a button: installed, impossible on this phone,
+        // or possible but not downloaded yet.
+        when {
+            installed -> {
+                state.text = getString(R.string.local_speech_installed)
+                button.visibility = View.GONE
+            }
+            LocalSpeech.knownUnsupported(this@MainActivity) -> {
+                state.text = getString(R.string.local_speech_no_arabic_engine)
+                button.visibility = View.GONE
+            }
+            else -> {
+                state.text = getString(R.string.local_speech_missing) + " · " + getString(R.string.local_speech_size)
+                button.visibility = View.VISIBLE
+            }
+        }
     }
 
     private fun card() = LinearLayout(this).apply {
