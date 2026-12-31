@@ -1,11 +1,13 @@
 <resources>
     <style name="Theme.Dalil" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">#218DFA</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorSecondary">#0D9488</item>
-        <item name="colorSurface">#EFF7FE</item>
-        <item name="colorOnSurface">#0C1E38</item>
-        <item name="android:windowBackground">#CEEAFF</item>
+        <!-- Every colour here is a token from res/values/colors.xml; no literal hex in this file. -->
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorOnPrimary">@color/text_on_brand</item>
+        <item name="colorSecondary">@color/status_success</item>
+        <item name="colorSurface">@color/surface_page</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorError">@color/status_error</item>
+        <item name="android:windowBackground">@color/surface_page</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>

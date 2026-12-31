@@ -30,44 +30,49 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Dalil Sky & Origami design system for Android.
- * Applies Mobile Dive's dreamy sky gradient canvas, floating 6-lobe glass cloud,
- * frosted cloud-white cards, and capsule buttons — recolored from Dalil's own App Icon
- * (sky blue #218DFA -> cyan #4CC2F9, sunlit golden glow #FFE4AD, origami amber-coral #F5AD3D -> #F0654A).
+ * Dalil's own design tokens for Android, read from the logo (res/drawable-nodpi/blob.png).
+ *
+ * Every constant here mirrors a token in res/values/colors.xml, which is the source of truth; the
+ * names in the comments are the token each one stands for. DalilTokensTest fails the build if a
+ * value drifts from the XML, so a colour is only ever changed in one place. The shapes and helpers
+ * below build views out of those tokens: a frosted card, a field, a pill, a badge, the sky canvas
+ * and the orb.
  */
-object DivePalette {
-    // Typography & surfaces
-    const val INK = 0xFF0C1E38.toInt()
-    const val DETAIL = 0xFF47607F.toInt()
-    const val MUTED = 0xFF69819E.toInt()
-    const val HAIRLINE = 0x180C1E38
+object DalilPalette {
+    // Ink: the deep navy of the glass, measured at its darkest (#021758).
+    const val INK = 0xFF021758.toInt()            // text_primary
+    const val DETAIL = 0xFF0F2C84.toInt()         // text_secondary
+    const val MUTED = 0xFF3A71DC.toInt()          // text_muted
+    const val HAIRLINE = 0x1A082888               // border_hairline
 
-    // Sky canvas
-    const val SKY_TOP = 0xFFCEEAFF.toInt()
-    const val SKY_CALM_TOP = 0xFFE2F2FF.toInt()
-    const val SKY_SHEET = 0xFFEFF7FE.toInt()
-    const val CARD_FILL = 0xDCFFFFFF.toInt()
-    const val FIELD_FILL = 0xEEFFFFFF.toInt()
+    // Surfaces: the glass from its lit top to its floor.
+    const val SKY_TOP = 0xFFB7D3F1.toInt()        // surface_page_top
+    const val SKY_CALM_TOP = 0xFFDDF0F9.toInt()   // surface_page
+    const val SKY_SHEET = 0xFFEFF0F7.toInt()      // surface_page_bottom
+    const val CARD_FILL = 0xDCFFFFFF              // surface_card
+    const val FIELD_FILL = 0xEEFFFFFF             // surface_field
 
-    // App icon brand accents
-    const val SKY_BLUE = 0xFF1D7DFA.toInt()
-    const val SKY_START = 0xFF2A8CFB.toInt()
-    const val SKY_DEEP = 0xFF0B4FE0.toInt()
-    const val SKY_CYAN = 0xFF45C4FB.toInt()
-    const val SUN_GOLD = 0xFFF5AD3D.toInt()
-    const val SUN_GLOW = 0xFFFFE4AD.toInt()
-    const val CORAL = 0xFFFF7A6B.toInt()
-    const val CORAL_DEEP = 0xFFD93F41.toInt()
-    /** The warm bloom the icon carries in its lower corner. */
-    const val BLOOM = 0xFFFFB07A.toInt()
-    const val SEA = 0xFF0D9488.toInt()
-    const val SEA_LIGHT = 0xFF14B8A6.toInt()
+    // Brand: the blue body of the logo, its sheen, and the warm bloom in its corner.
+    const val SKY_BLUE = 0xFF1B50D3.toInt()       // brand_primary
+    const val SKY_START = 0xFF3A71DC.toInt()      // brand_blue_500
+    const val SKY_DEEP = 0xFF082888.toInt()       // brand_primary_strong
+    const val SKY_CYAN = 0xFF78C0F8.toInt()       // brand_accent
+    const val SUN_GOLD = 0xFFB9825F.toInt()       // brand_warm
+    const val SUN_GLOW = 0xFFE3CDBF.toInt()       // brand_warm, lightened to 82% for glows
+    const val CORAL = 0xFFDC6A7B.toInt()          // status_error, the light-on-dark value
+    const val CORAL_DEEP = 0xFFAE293D.toInt()     // status_error
+    /** The warm bloom the logo carries in its lower corner. */
+    const val BLOOM = 0xFFB9825F.toInt()          // brand_warm
+    const val SEA = 0xFF0D9488.toInt()            // status_success
+    const val SEA_LIGHT = 0xFF14B8A6.toInt()      // status_success, the light-on-dark value
+    const val WARN = 0xFFA7511B.toInt()           // status_warning
+    const val ERROR = 0xFFAE293D.toInt()          // status_error
 
     enum class Hue(val start: Int, val end: Int) {
-        SKY(0xFFBDE6FF.toInt(), 0xFF78C4FC.toInt()),
-        SUN(0xFFFFEDBD.toInt(), 0xFFFCBC78.toInt()),
-        CORAL(0xFFFFDBCF.toInt(), 0xFFFA9F8E.toInt()),
-        CLOUD(0xFFCCF5FF.toInt(), 0xFF8CDDFB.toInt()),
+        SKY(0xFFB7D3F1.toInt(), 0xFF569CF7.toInt()),
+        SUN(0xFFE3CDBF.toInt(), 0xFFB9825F.toInt()),
+        CORAL(0xFFEFE3DC.toInt(), 0xFFDC6A7B.toInt()),
+        CLOUD(0xFFDDF0F9.toInt(), 0xFF78C0F8.toInt()),
         TEAL(0xFFC2F7ED.toInt(), 0xFF7FE0D4.toInt()),
     }
 }
@@ -106,34 +111,34 @@ fun View.applySkyElevation(elevationDp: Float, spotTint: Int = 0x330C1E38) {
     }
 }
 
-fun diveCardDrawable(d: Float, radiusDp: Float = 24f, strokeColor: Int = Color.WHITE, fillColor: Int = DivePalette.CARD_FILL): GradientDrawable =
+fun dalilCardDrawable(d: Float, radiusDp: Float = 24f, strokeColor: Int = Color.WHITE, fillColor: Int = DalilPalette.CARD_FILL): GradientDrawable =
     GradientDrawable().apply {
         setColor(fillColor)
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
 
-fun diveFieldDrawable(d: Float, radiusDp: Float = 16f, strokeColor: Int = DivePalette.HAIRLINE): GradientDrawable =
+fun dalilFieldDrawable(d: Float, radiusDp: Float = 16f, strokeColor: Int = DalilPalette.HAIRLINE): GradientDrawable =
     GradientDrawable().apply {
-        setColor(DivePalette.FIELD_FILL)
+        setColor(DalilPalette.FIELD_FILL)
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
 
-fun diveGradientPill(d: Float, startColor: Int, endColor: Int, radiusDp: Float = 999f, strokeColor: Int = 0x45FFFFFF): GradientDrawable =
+fun dalilGradientPill(d: Float, startColor: Int, endColor: Int, radiusDp: Float = 999f, strokeColor: Int = 0x45FFFFFF): GradientDrawable =
     GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(startColor, endColor)).apply {
         cornerRadius = radiusDp * d
         if (strokeColor != 0) setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
 
-fun diveQuietPill(d: Float, radiusDp: Float = 999f): GradientDrawable =
+fun dalilQuietPill(d: Float, radiusDp: Float = 999f): GradientDrawable =
     GradientDrawable().apply {
-        setColor(DivePalette.FIELD_FILL)
+        setColor(DalilPalette.FIELD_FILL)
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), 0x1D0C1E38)
     }
 
-fun diveBadgeDrawable(d: Float, hue: DivePalette.Hue, radiusDp: Float = 11f): GradientDrawable =
+fun dalilBadgeDrawable(d: Float, hue: DalilPalette.Hue, radiusDp: Float = 11f): GradientDrawable =
     GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(hue.start, hue.end)).apply {
         cornerRadius = radiusDp * d
     }
@@ -142,7 +147,7 @@ fun diveBadgeDrawable(d: Float, hue: DivePalette.Hue, radiusDp: Float = 11f): Gr
  * Full-bleed atmospheric sky canvas matching Mobile Dive's FlightSky architecture,
  * colored from Dalil's own App Icon (azure zenith, warm sunlight halo, lower cyan mist, whisper of coral).
  */
-class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
+class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
     private val basePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bloomPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var lastW = 0
@@ -159,10 +164,10 @@ class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
         val w = bounds.width().toFloat().coerceAtLeast(1f)
         val h = bounds.height().toFloat().coerceAtLeast(1f)
         val r = min(w, h * 0.72f).coerceAtLeast(1f)
-        val topColor = if (calm) DivePalette.SKY_CALM_TOP else DivePalette.SKY_TOP
+        val topColor = if (calm) DalilPalette.SKY_CALM_TOP else DalilPalette.SKY_TOP
         baseShader = LinearGradient(
             0f, 0f, 0f, h,
-            intArrayOf(topColor, Color.WHITE, DivePalette.SKY_SHEET),
+            intArrayOf(topColor, Color.WHITE, DalilPalette.SKY_SHEET),
             floatArrayOf(0f, 0.56f, 1f),
             Shader.TileMode.CLAMP,
         )
@@ -177,7 +182,7 @@ class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
         )
         bloomSun = RadialGradient(
             w * 0.58f, h * (if (calm) -0.02f else 0.04f), r * 0.68f,
-            intArrayOf(alphaColor(DivePalette.SUN_GLOW, 0.68f), 0x00FFE4AD),
+            intArrayOf(alphaColor(DalilPalette.SUN_GLOW, 0.68f), 0x00FFE4AD),
             null, Shader.TileMode.CLAMP,
         )
         bloomCyan = RadialGradient(
@@ -235,7 +240,7 @@ class DiveSkyDrawable(var calm: Boolean = false) : Drawable() {
 }
 
 /** Shared Origami Paper Glider vector painter (directly matching Dalil's App Icon). */
-internal object DiveGliderPainter {
+internal object DalilGliderPainter {
     private val path = Path()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -330,11 +335,11 @@ internal object DiveGliderPainter {
 }
 
 /** Crisp vector header wordmark emblem showing Dalil's Origami Glider. */
-class DiveGliderView(context: Context) : View(context) {
+class DalilGliderView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         val side = min(width, height).toFloat()
         if (side <= 0f) return
-        DiveGliderPainter.draw(canvas, (width - side) / 2f, (height - side) / 2f, side, outlined = true)
+        DalilGliderPainter.draw(canvas, (width - side) / 2f, (height - side) / 2f, side, outlined = true)
     }
 }
 
@@ -343,7 +348,7 @@ class DiveGliderView(context: Context) : View(context) {
  * rendered in Dalil's AppIcon sky-blue, sunlit gold, and coral-amber palette with
  * the Origami Paper Glider floating inside. Gently hovers at rest and spins on tap.
  */
-class DiveCloudView(context: Context) : View(context) {
+class DalilCloudView(context: Context) : View(context) {
     var live: Boolean = false
         set(value) {
             if (field != value) {
@@ -586,9 +591,9 @@ class DiveCloudView(context: Context) : View(context) {
         canvas.clipPath(cloudPath)
 
         val baseColors = when {
-            alert -> intArrayOf(DivePalette.SUN_GOLD, DivePalette.CORAL, DivePalette.CORAL_DEEP)
-            live -> intArrayOf(0xFF4CEBD6.toInt(), DivePalette.SEA_LIGHT, DivePalette.SKY_BLUE, DivePalette.SUN_GOLD)
-            else -> intArrayOf(0xFF62D8FF.toInt(), DivePalette.SKY_BLUE, DivePalette.SKY_DEEP, 0xFFFCAB70.toInt())
+            alert -> intArrayOf(DalilPalette.SUN_GOLD, DalilPalette.CORAL, DalilPalette.CORAL_DEEP)
+            live -> intArrayOf(0xFF4CEBD6.toInt(), DalilPalette.SEA_LIGHT, DalilPalette.SKY_BLUE, DalilPalette.SUN_GOLD)
+            else -> intArrayOf(0xFF62D8FF.toInt(), DalilPalette.SKY_BLUE, DalilPalette.SKY_DEEP, 0xFFFCAB70.toInt())
         }
         fillPaint.shader = LinearGradient(left, top, left + side, top + side, baseColors, null, Shader.TileMode.CLAMP)
         canvas.drawRect(left, top, left + side, top + side, fillPaint)
@@ -665,7 +670,7 @@ class DiveCloudView(context: Context) : View(context) {
             canvas.drawLine(cx + dx, cy - h3, cx + dx, cy + h3, symbolPaint)
         } else {
             val gliderSize = side * 0.60f
-            DiveGliderPainter.draw(canvas, cx - gliderSize / 2f - side * 0.01f, cy - gliderSize / 2f + side * 0.01f, gliderSize, outlined = false)
+            DalilGliderPainter.draw(canvas, cx - gliderSize / 2f - side * 0.01f, cy - gliderSize / 2f + side * 0.01f, gliderSize, outlined = false)
         }
         canvas.restoreToCount(rootSave)
     }

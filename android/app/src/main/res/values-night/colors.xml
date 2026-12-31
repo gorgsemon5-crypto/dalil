@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dalil design tokens: dark. Same names as values/colors.xml. -->
+<!-- Source of truth for Dalil's colours. Every other colour in the app is one of these
+     names; see DESIGN.md. Do not add a literal hex value outside this file. -->
+<resources>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_50">#DDF0F9</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_100">#B7D3F1</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_200">#94D9FD</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_300">#78C0F8</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_400">#569CF7</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_500">#3A71DC</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_600">#1B50D3</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_700">#214DB2</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_800">#0F2C84</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_900">#082888</color>
+
+    <!-- Logo ramp: measured from blob.png (dark) -->
+    <color name="brand_blue_950">#021758</color>
+
+    <!-- Royal blue of the glass body: buttons, links, selected state (dark) -->
+    <color name="brand_primary">#5898ED</color>
+
+    <!-- Pressed/active shade of the same blue, also the deep glass (dark) -->
+    <color name="brand_primary_strong">#6DB3F2</color>
+
+    <!-- 12% brand for chips, soft fills and the notification chip (dark) -->
+    <color name="brand_primary_soft">#335898ED</color>
+
+    <!-- Light cyan sheen from the top of the glass: highlights and dividers on brand (dark) -->
+    <color name="brand_accent">#94D9FD</color>
+
+    <!-- Warm bloom in the logo corner: decorative warmth, never text (dark) -->
+    <color name="brand_warm">#E28850</color>
+
+    <!-- Deepest glass navy: body and headings (16.6:1 on white) (dark) -->
+    <color name="text_primary">#EFF0F7</color>
+
+    <!-- Second-level text (12.2:1 on white) (dark) -->
+    <color name="text_secondary">#B7D3F1</color>
+
+    <!-- Hints, timestamps, disabled labels (4.6:1 on white) (dark) -->
+    <color name="text_muted">#78C0F8</color>
+
+    <!-- Text and icons drawn on brand_primary (dark) -->
+    <color name="text_on_brand">#FFFFFF</color>
+
+    <!-- Top of the page gradient, from the glass highlight (dark) -->
+    <color name="surface_page_top">#0F2C84</color>
+
+    <!-- The page itself (dark) -->
+    <color name="surface_page">#082888</color>
+
+    <!-- Bottom of the page gradient, from the glass floor (dark) -->
+    <color name="surface_page_bottom">#021758</color>
+
+    <!-- Frosted card fill, 86% white (dark) -->
+    <color name="surface_card">#DC0F2C84</color>
+
+    <!-- Input field fill, 93% white (dark) -->
+    <color name="surface_field">#EE0F2C84</color>
+
+    <!-- Notification logo tile and neutral blocks (dark) -->
+    <color name="surface_tile">#0F2C84</color>
+
+    <!-- 10% ink: 1dp hairlines and quiet pill outlines (dark) -->
+    <color name="border_hairline">#33B7D3F1</color>
+
+    <!-- 50% white: the specular rim on glass surfaces (dark) -->
+    <color name="border_glass">#4DB7D3F1</color>
+
+    <!-- Success: the app teal carried over, the logo has no green (dark) -->
+    <color name="status_success">#14B8A6</color>
+
+    <!-- Warning: logo bloom hue 23 raised to 72% saturation for readable text (dark) -->
+    <color name="status_warning">#E28850</color>
+
+    <!-- Error: logo rose hue 351 raised to 62% saturation for readable text (dark) -->
+    <color name="status_error">#DC6A7B</color>
+
+    <!-- 10% success for backgrounds and dots (dark) -->
+    <color name="status_success_soft">#2614B8A6</color>
+
+    <!-- 10% warning for backgrounds and dots (dark) -->
+    <color name="status_warning_soft">#26E28850</color>
+
+    <!-- 10% error for backgrounds and dots (dark) -->
+    <color name="status_error_soft">#26DC6A7B</color>
+
+    <!-- Notification card top, the page colour (dark) -->
+    <color name="notif_gradient_top">#0F2C84</color>
+
+    <!-- Notification card bottom, so the card reads as paper (dark) -->
+    <color name="notif_gradient_bottom">#021758</color>
+</resources>

@@ -61,8 +61,8 @@ class MainActivity : Activity() {
     private lateinit var skydiveAuth: SkydiveAuth
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    private lateinit var skyDrawable: DiveSkyDrawable
-    private lateinit var heroCloud: DiveCloudView
+    private lateinit var skyDrawable: DalilSkyDrawable
+    private lateinit var heroCloud: DalilCloudView
     private lateinit var heroHeadline: TextView
     private lateinit var statusDot: View
     private lateinit var statusBadge: TextView
@@ -119,17 +119,17 @@ class MainActivity : Activity() {
     private fun dp(v: Float) = (v * d).toInt()
 
     // Dalil AppIcon-derived sunlit Sky & Origami Palette
-    private val bgPage = DivePalette.SKY_SHEET
-    private val bgCard = DivePalette.CARD_FILL
-    private val bgField = DivePalette.FIELD_FILL
-    private val strokeSubtle = DivePalette.HAIRLINE
-    private val textPrimary = DivePalette.INK
-    private val textMuted = DivePalette.DETAIL
-    private val textHint = DivePalette.MUTED
-    private val accentBlue = DivePalette.SKY_BLUE
-    private val accentBlueDeep = DivePalette.SKY_DEEP
-    private val accentGreen = DivePalette.SEA
-    private val accentRed = DivePalette.CORAL_DEEP
+    private val bgPage = DalilPalette.SKY_SHEET
+    private val bgCard = DalilPalette.CARD_FILL
+    private val bgField = DalilPalette.FIELD_FILL
+    private val strokeSubtle = DalilPalette.HAIRLINE
+    private val textPrimary = DalilPalette.INK
+    private val textMuted = DalilPalette.DETAIL
+    private val textHint = DalilPalette.MUTED
+    private val accentBlue = DalilPalette.SKY_BLUE
+    private val accentBlueDeep = DalilPalette.SKY_DEEP
+    private val accentGreen = DalilPalette.SEA
+    private val accentRed = DalilPalette.CORAL_DEEP
     private val dialogTheme = android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
 
     override fun attachBaseContext(newBase: Context) {
@@ -160,7 +160,7 @@ class MainActivity : Activity() {
         val isRtl = Strings.isRtl(prefs.appLanguage)
         window.decorView.layoutDirection = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
 
-        skyDrawable = DiveSkyDrawable(calm = showingSettings)
+        skyDrawable = DalilSkyDrawable(calm = showingSettings)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
@@ -202,7 +202,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(11f), dp(6f), dp(13f), dp(6f))
-            background = diveCardDrawable(d, 999f)
+            background = dalilCardDrawable(d, 999f)
             applySkyElevation(3f)
         }
         statusDot = View(this).apply {
@@ -226,7 +226,7 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(accentBlueDeep)
             setPadding(dp(18f), 0, dp(18f), 0)
-            background = diveCardDrawable(d, 999f)
+            background = dalilCardDrawable(d, 999f)
             applySkyElevation(3f)
             setOnClickListener { setSettingsVisible(false) }
         }
@@ -235,7 +235,7 @@ class MainActivity : Activity() {
             contentDescription = getString(R.string.action_settings)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
-            background = diveCardDrawable(d, 999f)
+            background = dalilCardDrawable(d, 999f)
             applySkyElevation(3f)
             layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
             setOnClickListener { setSettingsVisible(true) }
@@ -267,7 +267,7 @@ class MainActivity : Activity() {
             clipToPadding = false
         }
 
-        // Airy Hero Stage (floating DiveCloud + Origami Glider + crisp headline + capsule CTA)
+        // Airy Hero Stage (floating DalilCloudView + Origami Glider + crisp headline + capsule CTA)
         val heroStage = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -275,7 +275,7 @@ class MainActivity : Activity() {
             clipToPadding = false
             setPadding(0, dp(2f), 0, dp(2f))
         }
-        heroCloud = DiveCloudView(this)
+        heroCloud = DalilCloudView(this)
         heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(172f), dp(172f)).apply { bottomMargin = dp(4f) })
 
         heroHeadline = TextView(this).apply {
@@ -321,7 +321,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPaddingRelative(dp(20f), dp(6f), dp(6f), dp(6f))
-            background = diveCardDrawable(d, 999f, Color.WHITE, bgField)
+            background = dalilCardDrawable(d, 999f, Color.WHITE, bgField)
             applySkyElevation(6f)
         }
         val quickInput = EditText(this).apply {
@@ -407,7 +407,7 @@ class MainActivity : Activity() {
         }
         // The engraved glyph sheet behind the settings: measured against the real children, so it only
         // ever draws in the margins, the free half of a title row, and the gaps between cards.
-        root.background = DivePageGlyphs(root, settingsPage)
+        root.background = DalilPageGlyphs(root, settingsPage)
         // The page is built in sections and then placed in the owner's order at the bottom:
         // الصوت → الذاكرة → الصلاحيات → التطبيق → تقرير اليوم → عن دليل → التحديثات.
         val appSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -870,9 +870,9 @@ class MainActivity : Activity() {
             else -> R.string.btn_start_diving
         })
         startButton.background = when {
-            !access -> diveGradientPill(d, 0xFF47607F.toInt(), 0xFF2E425B.toInt())
-            on -> diveGradientPill(d, DivePalette.CORAL, DivePalette.CORAL_DEEP)
-            else -> diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP)
+            !access -> dalilGradientPill(d, 0xFF47607F.toInt(), 0xFF2E425B.toInt())
+            on -> dalilGradientPill(d, DalilPalette.CORAL, DalilPalette.CORAL_DEEP)
+            else -> dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP)
         }
         startButton.applySkyElevation(6f, when {
             !access -> 0x260C1E38
@@ -955,7 +955,7 @@ class MainActivity : Activity() {
         setupBanner.visibility = View.VISIBLE
         val box = card()
         val setupHead = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        setupHead.addView(DiveCloudView(this), LinearLayout.LayoutParams(dp(64f), dp(64f)).apply { marginEnd = dp(12f) })
+        setupHead.addView(DalilCloudView(this), LinearLayout.LayoutParams(dp(64f), dp(64f)).apply { marginEnd = dp(12f) })
         val setupTitles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
         setupTitles.addView(TextView(this).apply {
             text = getString(R.string.setup_title); textSize = 19f; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
@@ -971,7 +971,7 @@ class MainActivity : Activity() {
             bar.addView(View(this).apply {
                 background = when {
                     done -> rounded(accentGreen, 999f)
-                    i == current -> diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP)
+                    i == current -> dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP)
                     else -> rounded(strokeSubtle, 999f)
                 }
             }, LinearLayout.LayoutParams(0, dp(5f), 1f).apply { if (i < steps.size - 1) marginEnd = dp(6f) })
@@ -995,7 +995,7 @@ class MainActivity : Activity() {
     private fun currentStepView(step: SetupStep) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(15f), dp(14f), dp(15f), dp(14f))
-        background = diveFieldDrawable(d, 18f, 0x45218DFA)
+        background = dalilFieldDrawable(d, 18f, 0x45218DFA)
         addView(TextView(this@MainActivity).apply {
             text = getString(step.titleRes); textSize = 16f; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
         }, lp(bottom = 4))
@@ -1005,7 +1005,7 @@ class MainActivity : Activity() {
                 val target = Button(this@MainActivity).apply {
                     text = getString(R.string.test_target); isAllCaps = false; textSize = 14.5f
                     setTextColor(accentBlueDeep); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
-                    background = diveQuietPill(d, 16f)
+                    background = dalilQuietPill(d, 16f)
                     setPadding(dp(16f), dp(13f), dp(16f), dp(13f))
                 }
                 var touchedAt: Long? = null
@@ -1407,7 +1407,7 @@ class MainActivity : Activity() {
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(if (primary) 46f else 42f)
         setPaddingRelative(dp(if (primary) 16f else 13f), 0, dp(if (menu) 9f else 15f), 0)
-        background = diveCardDrawable(d, 999f, Color.WHITE, if (primary) Color.WHITE else bgCard)
+        background = dalilCardDrawable(d, 999f, Color.WHITE, if (primary) Color.WHITE else bgCard)
         applySkyElevation(if (primary) 5f else 2f, 0x260C1E38)
         val iconSize = dp(if (primary) 20f else 17f)
         addView(iconView(icon, if (primary) accentBlueDeep else textMuted), LinearLayout.LayoutParams(iconSize, iconSize).apply { marginEnd = dp(8f) })
@@ -1480,7 +1480,7 @@ class MainActivity : Activity() {
         val cardBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
-            background = diveCardDrawable(d, 22f, 0x66D93F41, 0xEEFFFFFF.toInt())
+            background = dalilCardDrawable(d, 22f, 0x66D93F41, 0xEEFFFFFF.toInt())
             applySkyElevation(4f, 0x33D93F41)
         }
         val titleRes = when (fault.code) {
@@ -1549,7 +1549,7 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-            background = diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP)
+            background = dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP)
             setOnClickListener { actionClick() }
         })
         cardBox.addView(btnRow)
@@ -1942,12 +1942,12 @@ class MainActivity : Activity() {
         if (stroke != 0) setStroke(dp(1f), stroke)
     }
 
-    private fun iconBadge(glyph: String, hue: DivePalette.Hue, sizeDp: Float = 34f) = TextView(this).apply {
+    private fun iconBadge(glyph: String, hue: DalilPalette.Hue, sizeDp: Float = 34f) = TextView(this).apply {
         text = glyph
         textSize = (sizeDp * 0.44f).coerceIn(12f, 16f)
         gravity = Gravity.CENTER
         setTextColor(textPrimary)
-        background = diveBadgeDrawable(d, hue, sizeDp * 0.32f)
+        background = dalilBadgeDrawable(d, hue, sizeDp * 0.32f)
     }
 
     /** The app name, who made it and the version. The notices of the original project live in NOTICE.md. */
@@ -1973,7 +1973,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD)
         minHeight = 0
         minWidth = 0
-        background = diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP)
+        background = dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP)
         setPadding(dp(16f), dp(7f), dp(16f), dp(7f))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -2111,7 +2111,7 @@ class MainActivity : Activity() {
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
-        background = diveCardDrawable(d, 24f)
+        background = dalilCardDrawable(d, 24f)
         applySkyElevation(4f)
     }
 
@@ -2121,7 +2121,7 @@ class MainActivity : Activity() {
         textSize = 13f
         letterSpacing = 0.03f
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(DivePalette.INK)
+        setTextColor(DalilPalette.INK)
         background = MarkerHighlight()
         setPadding(dp(10f), dp(4f), dp(12f), dp(4f))
     }
@@ -2574,7 +2574,7 @@ class MainActivity : Activity() {
     private fun pickerField(value: String, onClick: () -> Unit) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(13f), dp(11f), dp(13f), dp(11f))
-        background = diveFieldDrawable(d, 14f)
+        background = dalilFieldDrawable(d, 14f)
         setOnClickListener { onClick() }
         addView(TextView(this@MainActivity).apply {
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
@@ -2608,7 +2608,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(if (active) Color.WHITE else textPrimary)
         setPadding(0, dp(9f), 0, dp(9f))
-        background = if (active) diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP, 11f) else null
+        background = if (active) dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP, 11f) else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         setOnClickListener { onClick() }
     }
@@ -2698,7 +2698,7 @@ class MainActivity : Activity() {
         this.hint = hint; setText(value); isSingleLine = true
         setHintTextColor(textHint); setTextColor(textPrimary); textSize = 14f
         setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
-        background = diveFieldDrawable(d, 14f)
+        background = dalilFieldDrawable(d, 14f)
         if (secret) maskSecret()
     }
 
@@ -2708,7 +2708,7 @@ class MainActivity : Activity() {
         addView(TextView(this@MainActivity).apply {
             text = btnLabel; textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             setPadding(dp(15f), dp(10f), dp(15f), dp(10f))
-            background = diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP, 14f)
+            background = dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP, 14f)
             setOnClickListener { onSave() }
         })
     }
@@ -2718,9 +2718,9 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
         minHeight = dp(if (large) 58f else 50f)
         background = when (color) {
-            accentBlue -> diveGradientPill(d, DivePalette.SKY_START, DivePalette.SKY_DEEP)
-            accentRed -> diveGradientPill(d, DivePalette.CORAL, DivePalette.CORAL_DEEP)
-            accentGreen -> diveGradientPill(d, DivePalette.SEA_LIGHT, DivePalette.SEA)
+            accentBlue -> dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP)
+            accentRed -> dalilGradientPill(d, DalilPalette.CORAL, DalilPalette.CORAL_DEEP)
+            accentGreen -> dalilGradientPill(d, DalilPalette.SEA_LIGHT, DalilPalette.SEA)
             else -> rounded(color, 999f)
         }
         applySkyElevation(if (large) 5f else 3f, if (color == accentRed) 0x45D93F41 else 0x45218DFA)

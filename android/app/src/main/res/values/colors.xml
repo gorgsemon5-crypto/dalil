@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dalil design tokens: light. -->
+<!-- Source of truth for Dalil's colours. Every other colour in the app is one of these
+     names; see DESIGN.md. Do not add a literal hex value outside this file. -->
+<resources>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_50">#DDF0F9</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_100">#B7D3F1</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_200">#94D9FD</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_300">#78C0F8</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_400">#569CF7</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_500">#3A71DC</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_600">#1B50D3</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_700">#214DB2</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_800">#0F2C84</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_900">#082888</color>
+
+    <!-- Logo ramp: measured from blob.png -->
+    <color name="brand_blue_950">#021758</color>
+
+    <!-- Royal blue of the glass body: buttons, links, selected state -->
+    <color name="brand_primary">#1B50D3</color>
+
+    <!-- Pressed/active shade of the same blue, also the deep glass -->
+    <color name="brand_primary_strong">#082888</color>
+
+    <!-- 12% brand for chips, soft fills and the notification chip -->
+    <color name="brand_primary_soft">#1A1B50D3</color>
+
+    <!-- Light cyan sheen from the top of the glass: highlights and dividers on brand -->
+    <color name="brand_accent">#78C0F8</color>
+
+    <!-- Warm bloom in the logo corner: decorative warmth, never text -->
+    <color name="brand_warm">#B9825F</color>
+
+    <!-- Deepest glass navy: body and headings (16.6:1 on white) -->
+    <color name="text_primary">#021758</color>
+
+    <!-- Second-level text (12.2:1 on white) -->
+    <color name="text_secondary">#0F2C84</color>
+
+    <!-- Hints, timestamps, disabled labels (4.6:1 on white) -->
+    <color name="text_muted">#3A71DC</color>
+
+    <!-- Text and icons drawn on brand_primary -->
+    <color name="text_on_brand">#FFFFFF</color>
+
+    <!-- Top of the page gradient, from the glass highlight -->
+    <color name="surface_page_top">#B7D3F1</color>
+
+    <!-- The page itself -->
+    <color name="surface_page">#DDF0F9</color>
+
+    <!-- Bottom of the page gradient, from the glass floor -->
+    <color name="surface_page_bottom">#EFF0F7</color>
+
+    <!-- Frosted card fill, 86% white -->
+    <color name="surface_card">#DCFFFFFF</color>
+
+    <!-- Input field fill, 93% white -->
+    <color name="surface_field">#EEFFFFFF</color>
+
+    <!-- Notification logo tile and neutral blocks -->
+    <color name="surface_tile">#EFF0F7</color>
+
+    <!-- 10% ink: 1dp hairlines and quiet pill outlines -->
+    <color name="border_hairline">#1A082888</color>
+
+    <!-- 50% white: the specular rim on glass surfaces -->
+    <color name="border_glass">#80FFFFFF</color>
+
+    <!-- Success: the app teal carried over, the logo has no green -->
+    <color name="status_success">#0D9488</color>
+
+    <!-- Warning: logo bloom hue 23 raised to 72% saturation for readable text -->
+    <color name="status_warning">#A7511B</color>
+
+    <!-- Error: logo rose hue 351 raised to 62% saturation for readable text -->
+    <color name="status_error">#AE293D</color>
+
+    <!-- 10% success for backgrounds and dots -->
+    <color name="status_success_soft">#1A0D9488</color>
+
+    <!-- 10% warning for backgrounds and dots -->
+    <color name="status_warning_soft">#1AA7511B</color>
+
+    <!-- 10% error for backgrounds and dots -->
+    <color name="status_error_soft">#1AAE293D</color>
+
+    <!-- Notification card top, the page colour -->
+    <color name="notif_gradient_top">#DDF0F9</color>
+
+    <!-- Notification card bottom, so the card reads as paper -->
+    <color name="notif_gradient_bottom">#FFFFFF</color>
+</resources>

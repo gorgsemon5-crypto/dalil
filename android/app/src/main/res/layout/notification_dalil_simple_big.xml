@@ -25,7 +25,7 @@
             android:ellipsize="end"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="@color/notif_title" />
+            android:textColor="@color/text_primary" />
 
         <TextView
             android:id="@+id/notif_detail"
@@ -35,7 +35,7 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:textSize="13sp"
-            android:textColor="@color/notif_detail" />
+            android:textColor="@color/text_secondary" />
     </LinearLayout>
 
     <TextView
@@ -50,5 +50,5 @@
         android:background="@drawable/notif_pill_outline"
         android:textSize="12sp"
         android:textStyle="bold"
-        android:textColor="@color/notif_brand" />
+        android:textColor="@color/brand_primary" />
 </LinearLayout>
