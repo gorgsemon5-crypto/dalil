@@ -4,7 +4,6 @@ import androidx.annotation.RequiresApi
 import java.util.Locale
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.StatusBarManager
 import android.app.role.RoleManager
 import android.content.ComponentName
@@ -148,7 +147,6 @@ class MainActivity : Activity() {
     private val onMarbleSoft = 0xCCF5F0E6.toInt()
     private val accentGreen = DalilPalette.SUCCESS
     private val accentRed = DalilPalette.DANGER_DEEP
-    private val dialogTheme = android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
 
     override fun attachBaseContext(newBase: Context) {
         val lang = Prefs(newBase).appLanguage
@@ -534,7 +532,7 @@ class MainActivity : Activity() {
         memoryCard.addView(setupLink(getString(R.string.btn_forget_memory, remembered)) {
             // One confirmation, because this does not come back: it clears the facts, the screens Dalil
             // remembered and the standing tasks together.
-            AlertDialog.Builder(this, dialogTheme)
+            DalilAlert(this)
                 .setTitle(R.string.wipe_confirm_title)
                 .setMessage(R.string.wipe_confirm_body)
                 .setPositiveButton(R.string.wipe_confirm_yes) { _, _ ->
@@ -1442,7 +1440,7 @@ class MainActivity : Activity() {
     }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) } }
 
     private fun showHelpDialog() {
-        AlertDialog.Builder(this, dialogTheme).setTitle(R.string.setup_help).setMessage(R.string.setup_help_body)
+        DalilAlert(this).setTitle(R.string.setup_help).setMessage(R.string.setup_help_body)
             .setPositiveButton(R.string.btn_open_app_settings) { _, _ -> openAppInfo() }
             .setNeutralButton(R.string.help_preview) { _, _ ->
                 val report = "Dalil " + num(BuildConfig.VERSION_NAME) + " · Android API " + Num.localize(android.os.Build.VERSION.SDK_INT.toString(), prefs.appLanguage == Strings.LANG_AR) +
@@ -1451,7 +1449,7 @@ class MainActivity : Activity() {
                     "\nType only: " + (prefs.micMode == "type") + "\nTap verified: " + prefs.tapChecked +
                     (AgentService.lastFault?.let { "\nLast code: ${it.label}" } ?: "") +
                     if (prefs.verifiedTapMs >= 0) "\nPD_METRIC test_tap_ms=" + prefs.verifiedTapMs + " ok=1" else ""
-                AlertDialog.Builder(this, dialogTheme).setTitle(R.string.help_preview).setMessage(report)
+                DalilAlert(this).setTitle(R.string.help_preview).setMessage(report)
                     .setPositiveButton(R.string.help_copy) { _, _ ->
                         getSystemService(android.content.ClipboardManager::class.java)
                             .setPrimaryClip(android.content.ClipData.newPlainText("Dalil", report))
@@ -2028,7 +2026,7 @@ class MainActivity : Activity() {
                 }
             } + getString(R.string.option_other_language)
             val checked = presets.indexOfFirst { it.code == currentLangCode }
-            AlertDialog.Builder(this, dialogTheme)
+            DalilAlert(this)
                 .setTitle(getString(R.string.dialog_voice_language_title))
                 .setSingleChoiceItems(labels.toTypedArray(), checked) { d, which ->
                     d.dismiss()
@@ -2459,7 +2457,7 @@ class MainActivity : Activity() {
             addView(listContainer)
         }
 
-        lateinit var dialog: AlertDialog
+        lateinit var dialog: DalilAlert
 
         fun renderFilterAndList() {
             filterBar.removeAllViews()
@@ -2542,7 +2540,7 @@ class MainActivity : Activity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        dialog = AlertDialog.Builder(this, dialogTheme)
+        dialog = DalilAlert(this)
             .setTitle(getString(if (isBackup) R.string.label_backup_model else R.string.dialog_openrouter_model_title))
             .setView(container)
             .setNegativeButton(getString(R.string.btn_cancel), null)
@@ -2594,7 +2592,7 @@ class MainActivity : Activity() {
     private fun askCustomOpenRouterModel(isBackup: Boolean) {
         val current = if (isBackup) prefs.openrouterBackupModel else prefs.openrouterModel
         val field = cleanInput("provider/model-id", current)
-        AlertDialog.Builder(this, dialogTheme)
+        DalilAlert(this)
             .setTitle(getString(R.string.dialog_other_model_title))
             .setView(field)
             .setPositiveButton(getString(R.string.btn_use)) { _, _ ->
@@ -2627,7 +2625,7 @@ class MainActivity : Activity() {
         providerConfig.addView(pickerField(currentLabel) {
             val labels = options.map { it.second }.toTypedArray()
             val idx = options.indexOfFirst { it.first == prefs.backupProvider }
-            AlertDialog.Builder(this, dialogTheme)
+            DalilAlert(this)
                 .setTitle(getString(R.string.dialog_backup_provider_title))
                 .setSingleChoiceItems(labels, idx) { d, which ->
                     d.dismiss()
@@ -2651,7 +2649,7 @@ class MainActivity : Activity() {
         providerConfig.addView(rowLabel(getString(R.string.label_model)), lp(top = 4, bottom = 6))
         providerConfig.addView(pickerField(info?.name ?: model) {
             val names = models.map { it.name } + getString(R.string.option_other_model)
-            AlertDialog.Builder(this, dialogTheme)
+            DalilAlert(this)
                 .setTitle(getString(R.string.dialog_chatgpt_model_title))
                 .setSingleChoiceItems(names.toTypedArray(), models.indexOfFirst { it.id == model }) { d, which ->
                     d.dismiss()
@@ -2674,7 +2672,7 @@ class MainActivity : Activity() {
 
         providerConfig.addView(rowLabel(getString(R.string.label_reasoning)), lp(bottom = 6))
         providerConfig.addView(pickerField(effortLabel(effort)) {
-            AlertDialog.Builder(this, dialogTheme)
+            DalilAlert(this)
                 .setTitle(getString(R.string.dialog_reasoning_title))
                 .setSingleChoiceItems(efforts.map { effortLabel(it) }.toTypedArray(), efforts.indexOf(effort)) { d, which ->
                     d.dismiss()
@@ -2707,7 +2705,7 @@ class MainActivity : Activity() {
     private fun askCustomVoiceLanguage() {
         val initial = if (prefs.languageMode == VoiceLanguages.AUTO_CODE) "" else prefs.languageMode
         val field = cleanInput(getString(R.string.hint_custom_language_code), initial)
-        AlertDialog.Builder(this, dialogTheme)
+        DalilAlert(this)
             .setTitle(getString(R.string.dialog_other_language_title))
             .setView(field)
             .setPositiveButton(getString(R.string.btn_use)) { _, _ ->
@@ -2724,7 +2722,7 @@ class MainActivity : Activity() {
 
     private fun askCustomChatGptModel() {
         val field = cleanInput(getString(R.string.hint_custom_model_id), prefs.chatGptModel)
-        AlertDialog.Builder(this, dialogTheme)
+        DalilAlert(this)
             .setTitle(getString(R.string.dialog_other_model_title))
             .setView(field)
             .setPositiveButton(getString(R.string.btn_use)) { _, _ ->
@@ -2831,7 +2829,7 @@ class MainActivity : Activity() {
 
     /** «رجّعني للنسخة اللي فاتت»: the kept APK goes to the system installer, which asks the user. */
     private fun rollBackToPrevious() {
-        AlertDialog.Builder(this, dialogTheme)
+        DalilAlert(this)
             .setTitle(R.string.rollback_title)
             .setMessage(R.string.rollback_message)
             .setPositiveButton(R.string.rollback_yes) { _, _ ->
@@ -2846,7 +2844,7 @@ class MainActivity : Activity() {
 
     /** «امسح كل حاجة»: one confirmation, then Dalil forgets everything it wrote about the user. */
     private fun wipeEverything() {
-        AlertDialog.Builder(this, dialogTheme)
+        DalilAlert(this)
             .setTitle(R.string.wipe_title)
             .setMessage(R.string.wipe_message)
             .setPositiveButton(R.string.wipe_yes) { _, _ ->

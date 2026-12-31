@@ -219,4 +219,51 @@ class ArabicShotsTest {
         if (v is ViewGroup) for (i in 0 until v.childCount) findMark(v.getChildAt(i))?.let { return it }
         return null
     }
+
+    /**
+     * The model sheet and a dialog, on the identity's own motion. Both are real components: the sheet
+     * is the one the provider chip opens, the dialog is the app's help dialog.
+     */
+    @Test fun theSheetAndTheDialogInArabic() {
+        arabic()
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        // The overlays are siblings of the page inside the content frame, so the shot is the frame.
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val w = 411 * 3
+        val h = 891 * 3
+        fun layout() {
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+            )
+            root.layout(0, 0, w, h)
+        }
+        layout()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        // The provider chip on the home screen opens the sheet.
+        // The same method the provider chip calls.
+        MainActivity::class.java.getDeclaredMethod("showModelSheet").apply { isAccessible = true }.invoke(activity)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(600))
+        layout()
+        val sheet = DalilOverlays.anyShowing()
+        assertTrue("the sheet never opened", sheet)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        File(out, "ar-sheet.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // It closes on the back gesture, on the same curve.
+        assertTrue("back did not reach the sheet", DalilOverlays.dismissTop())
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400))
+        assertTrue("the sheet stayed on screen", !DalilOverlays.anyShowing())
+
+        // The help dialog, through the activity's own method.
+        val showHelp = MainActivity::class.java.getDeclaredMethod("showHelpDialog").apply { isAccessible = true }
+        showHelp.invoke(activity)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400))
+        layout()
+        val dialogShot = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(dialogShot))
+        File(out, "ar-dialog.png").outputStream().use { dialogShot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
 }
