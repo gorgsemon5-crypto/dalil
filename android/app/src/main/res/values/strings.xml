@@ -581,13 +581,6 @@
     <string name="diag_show_less">Show less</string>
     <string name="service_state_hint_battery">Let it keep running so it stays on.</string>
     <string name="notif_reminder_title">تذكير من دليل</string>
-    <string name="local_speech_row">On-device speech</string>
-    <string name="local_speech_size">about 75 MB</string>
-    <string name="local_speech_download">Download</string>
-    <string name="local_speech_installed">Installed</string>
-    <string name="local_speech_missing">Not installed</string>
-    <string name="local_speech_working">Downloading…</string>
-    <string name="local_speech_unavailable">This phone cannot download it</string>
     <string name="switch_tiny_asr">On-device hearing (tinyasr)</string>
     <string name="hint_tiny_asr">Arabic speech is recognised on the phone itself: no key, no network, and the words never leave the device. Numbers, Latin names and unsure endings are heard again by Google when a connection is up.</string>
     <string name="tiny_asr_download">Download the model</string>

@@ -532,8 +532,6 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
                 SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> {
                     if (onDevice) {
-                        // The pack is missing: ask the platform for it, and say what happened.
-                        LocalSpeech.download(context, SpeechNote.listeningLanguage(prefs)) { }
                         LocalSpeech.noteFallback("the on-device model for this language is not installed")
                         onDevice = false
                         if (wanted) restart(100, recreate = true)
