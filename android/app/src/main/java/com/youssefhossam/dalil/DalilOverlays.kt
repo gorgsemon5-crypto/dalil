@@ -27,6 +27,9 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -145,6 +148,7 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
     private val panel: LinearLayout = LinearLayout(activity)
     private val content = FrameLayout(activity)
     private val scroller = CappedScroll(activity)
+    private val band: View = View(activity)
     private var cancelSpring: Runnable? = null
     private var closing = false
     private var backCallback: Any? = null
@@ -161,10 +165,14 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
         wrap.gravity = Gravity.BOTTOM
         // The shadow band: 20dp above the panel's top edge and nothing else. No box shadow, no
         // border around the sheet.
-        wrap.addView(View(activity).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0x00000000, 0x70000000))
-        }, LinearLayout.LayoutParams(-1, dp(activity, 20f)))
+        band.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x00000000, 0x70000000))
+        // The shadow lifts faster than the panel: while the sheet rises the band stretches 1.5x
+        // vertically and fades in, which is what makes the rise read as a lift.
+        band.pivotY = 0f
+        band.scaleY = 1.5f
+        band.alpha = 0.35f
+        wrap.addView(band, LinearLayout.LayoutParams(-1, dp(activity, 20f)))
 
         panel.orientation = LinearLayout.VERTICAL
         // The dark panel is the sheet's own surface; a caller whose content is already a cream
@@ -210,6 +218,20 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
         })
         wrap.addView(panel, LinearLayout.LayoutParams(-1, -2))
         root.addView(wrap, FrameLayout.LayoutParams(-1, -1))
+        // The keyboard is a guideline, not a jump: the overlay pads itself by the ime inset and the
+        // animation callback keeps that padding in step with the keyboard's own animation.
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            if (v.paddingBottom != ime) v.setPadding(0, 0, 0, ime)
+            insets
+        }
+        ViewCompat.setWindowInsetsAnimationCallback(root,
+            object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                override fun onProgress(insets: WindowInsetsCompat, running: MutableList<WindowInsetsAnimationCompat>): WindowInsetsCompat {
+                    root.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+                    return insets
+                }
+            })
         dragToDismiss()
     }
 
@@ -233,7 +255,12 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
             cancelSpring?.run()
             // The scrim and the panel move together, never the scrim first.
             scrim.animate().alpha(0.46f).setDuration(200).setInterpolator(DalilMotion.easeOut).start()
-            cancelSpring = DalilMotion.spring(from = h, to = 0f, onFrame = { y -> wrap.translationY = y })
+            cancelSpring = DalilMotion.spring(from = h, to = 0f, onFrame = { y ->
+                wrap.translationY = y
+                val progress = (1f - (y / h)).coerceIn(0f, 1f)
+                band.scaleY = 1f + 0.5f * (1f - progress)
+                band.alpha = 0.35f + 0.65f * progress
+            })
         }
     }
 
@@ -243,6 +270,26 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
         closing = true
         cancelSpring?.run()
         unregisterBack()
+        if (keyboardIsUp()) {
+            // The dialog must not close while the keyboard is still sliding down: wait out the
+            // keyboard's own ~300ms and only then run the close.
+            hideKeyboard()
+            root.postDelayed({ closeNow() }, 350)
+            return
+        }
+        closeNow()
+    }
+
+    private fun keyboardIsUp(): Boolean =
+        ViewCompat.getRootWindowInsets(root)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+
+    private fun hideKeyboard() {
+        val imm = activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+        imm?.hideSoftInputFromWindow(root.windowToken, 0)
+    }
+
+    private fun closeNow() {
+        if (!isShowing) return
         val h = wrap.height.toFloat().coerceAtLeast(1f)
         val start = wrap.translationY
         val scrimStart = scrim.alpha
@@ -456,6 +503,20 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
 
         root.addView(card, FrameLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER })
         placeCard()
+        // The keyboard is a guideline: the card pads itself by the ime inset and follows the
+        // keyboard's animation instead of jumping when it appears.
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            if (v.paddingBottom != ime) v.setPadding(0, 0, 0, ime)
+            insets
+        }
+        ViewCompat.setWindowInsetsAnimationCallback(root,
+            object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                override fun onProgress(insets: WindowInsetsCompat, running: MutableList<WindowInsetsAnimationCompat>): WindowInsetsCompat {
+                    root.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+                    return insets
+                }
+            })
     }
 
     private fun cardWidth(): Int {
@@ -574,9 +635,29 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
         if (!isShowing || closing) return
         closing = true
         unregisterBack()
+        if (keyboardIsUp()) {
+            // Close only once the keyboard has finished leaving, so the card does not fade while the
+            // window is still sliding.
+            hideKeyboard()
+            root.postDelayed({ fadeOut() }, 350)
+            return
+        }
+        fadeOut()
+    }
+
+    private fun fadeOut() {
+        if (!isShowing) return
         card.animate().alpha(0f).setDuration(140).start()
         scrim.animate().alpha(0f).setDuration(140).start()
         root.postDelayed({ finish() }, 150)
+    }
+
+    private fun keyboardIsUp(): Boolean =
+        ViewCompat.getRootWindowInsets(root)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+
+    private fun hideKeyboard() {
+        val imm = activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+        imm?.hideSoftInputFromWindow(root.windowToken, 0)
     }
 
     override fun closeWithMotion(): Boolean {
