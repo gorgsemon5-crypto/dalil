@@ -302,7 +302,7 @@ class MainActivity : Activity() {
             clipToPadding = false
         }
 
-        // Airy Hero Stage (floating DalilCloudView + Origami Glider + crisp headline + capsule CTA)
+        // Hero stage: the mark, the headline and the capsule action.
         val heroStage = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -369,8 +369,7 @@ class MainActivity : Activity() {
             background = null
             setPaddingRelative(0, dp(9f), dp(8f), dp(9f))
         }
-        // The send button is Dalil's own logo, drawn in paths: the icon's orb, its warm bloom and its
-        // paper plane, with a breathing glow and a pulse when it sends.
+        // The send button is the mark itself, with a pulse when it sends.
         val runBtn = RingMarkView(this).apply {
             contentDescription = getString(R.string.btn_run)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES

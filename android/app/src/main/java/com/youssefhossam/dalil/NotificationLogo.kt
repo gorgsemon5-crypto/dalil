@@ -8,8 +8,7 @@ import android.graphics.BitmapFactory
  * The logo, in colour, for the body of a notification.
  *
  * The status bar only takes a monochrome silhouette, and that is the small icon. The picture beside the
- * app name is a normal bitmap, so it carries the real mark: the blue orb, the white plane and the warm
- * bloom, the same artwork as the launcher icon, decoded once and reused.
+ * app name is a normal bitmap, so it carries the real mark: the ring artwork, decoded once and reused.
  */
 object NotificationLogo {
 
