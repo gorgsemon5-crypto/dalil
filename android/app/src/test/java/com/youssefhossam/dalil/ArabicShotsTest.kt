@@ -6,8 +6,6 @@ import android.graphics.Canvas
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ScrollView
-import android.widget.TextView
 import java.io.File
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,69 +67,5 @@ class ArabicShotsTest {
             AccessibilityState.component(ctx).flattenToString(),
         )
         shoot("ar-home")
-    }
-
-    /** The suggestions now live in the settings, so this is the screen that has to show them. */
-    @Test fun theSuggestionsLiveInTheSettings() {
-        arabic { putString("provider", "claude"); putBoolean("finished_practice", true) }
-        shadowOf(RuntimeEnvironment.getApplication())
-            .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
-        val ctx = RuntimeEnvironment.getApplication()
-        Settings.Secure.putString(
-            ctx.contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-            AccessibilityState.component(ctx).flattenToString(),
-        )
-        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        val open = MainActivity::class.java.getDeclaredMethod(
-            "setSettingsVisible",
-            Boolean::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType,
-        )
-        open.isAccessible = true
-        open.invoke(activity, true, false)
-
-        val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
-        val w = 411 * 3
-        val h = 891 * 3
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
-        )
-        root.layout(0, 0, w, h)
-
-        // Scroll to the section so the picture is the suggestions, not the top of the page.
-        val scroll = findScroll(root)
-        val label = findText(root, "اقتراحات")
-        if (scroll != null && label != null) {
-            var y = 0
-            var v: View? = label
-            while (v != null && v !== scroll) {
-                y += v.top
-                v = v.parent as? View
-            }
-            scroll.scrollTo(0, (y - 24).coerceAtLeast(0))
-            root.measure(
-                View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
-            )
-            root.layout(0, 0, w, h)
-        }
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        root.draw(Canvas(bitmap))
-        File(out, "ar-settings-suggestions.png").outputStream()
-            .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
-
-    private fun findScroll(v: View): ScrollView? {
-        if (v is ScrollView) return v
-        if (v is ViewGroup) for (i in 0 until v.childCount) findScroll(v.getChildAt(i))?.let { return it }
-        return null
-    }
-
-    private fun findText(v: View, text: String): TextView? {
-        if (v is TextView && v.text?.toString() == text) return v
-        if (v is ViewGroup) for (i in 0 until v.childCount) findText(v.getChildAt(i), text)?.let { return it }
-        return null
     }
 }

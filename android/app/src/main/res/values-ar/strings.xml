@@ -621,6 +621,4 @@
     <string name="wipe_confirm_body">ده بيمسح الحقائق والشاشات اللي دليل فاكرها والمهام الشغالة. مش هينفع ترجّعه.</string>
     <string name="wipe_confirm_yes">امسح</string>
     <string name="local_speech_no_arabic_engine">الجهاز ده مفيهوش عربي على الجهاز — محرك أندرويد بيعمل العربي على السحاب بس.</string>
-    <string name="section_suggestions">اقتراحات</string>
-    <string name="hint_suggestions">حاجات تقدر تقولها. اضغط واحدة ودليل ينفّذها بنفس الطريقة اللي بينفّذها بيها لما تقولها.</string>
 </resources>
