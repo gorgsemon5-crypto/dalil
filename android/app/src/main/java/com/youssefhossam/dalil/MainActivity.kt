@@ -138,6 +138,10 @@ class MainActivity : Activity() {
     private val textHint = DalilPalette.MUTED
     private val accentBlue = DalilPalette.BRAND
     private val accentBlueDeep = DalilPalette.BRAND_DEEP
+
+    /** On the marble: ivory. Inside a white card: the dark ink. Two colours, one rule. */
+    private val onMarble = 0xFFF7F5F0.toInt()
+    private val onMarbleSoft = 0xCCF7F5F0.toInt()
     private val accentGreen = DalilPalette.SUCCESS
     private val accentRed = DalilPalette.DANGER_DEEP
     private val dialogTheme = android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
@@ -191,19 +195,12 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
-        // The brand mark is the app's own logo, the same artwork as the icon and the notification,
-        // instead of the old paper-plane glyph.
-        brandRow.addView(android.widget.ImageView(this).apply {
-            setImageResource(R.drawable.blob)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            contentDescription = null
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { marginEnd = dp(8f) })
+        // The header is the word alone; the mark is on the home screen, not beside the name.
         brandRow.addView(TextView(this).apply {
             text = getString(R.string.app_name)
             textSize = 22f
             letterSpacing = -0.025f
-            setTextColor(textPrimary)
+            setTextColor(onMarble)
             setTypeface(typeface, Typeface.BOLD)
         })
         header.addView(brandRow)
@@ -323,7 +320,7 @@ class MainActivity : Activity() {
             textSize = 28f
             letterSpacing = -0.03f
             gravity = Gravity.CENTER
-            setTextColor(textPrimary)
+            setTextColor(onMarble)
             setTypeface(typeface, Typeface.BOLD)
         }
         heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
@@ -424,7 +421,7 @@ class MainActivity : Activity() {
         privacyLine = TextView(this).apply {
             textSize = 10f
             letterSpacing = 0.09f
-            setTextColor(0x8A7E8894.toInt())
+            setTextColor(0xD0F7F5F0.toInt())
             gravity = Gravity.CENTER
             // The app face has no © glyph, so this one line is set in the system font: the sign is part of
             // the copyright, not decoration to drop.
@@ -1521,7 +1518,7 @@ class MainActivity : Activity() {
                 contentDescription = getString(label)
                 setOnClickListener { onNavTap(index) }
             }
-            val glyph = iconView(icon, textMuted).apply {
+            val glyph = iconView(icon, onMarbleSoft).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(22f), dp(22f))
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }
@@ -1529,7 +1526,7 @@ class MainActivity : Activity() {
                 text = getString(label)
                 textSize = 11f
                 gravity = Gravity.CENTER
-                setTextColor(textMuted)
+                setTextColor(onMarbleSoft)
                 includeFontPadding = false
             }
             item.addView(glyph)
@@ -1573,8 +1570,8 @@ class MainActivity : Activity() {
     private fun paintNav(active: Int, pop: Boolean = true) {
         navIcons.forEachIndexed { i, glyph ->
             val on = i == active
-            glyph.setColorFilter(if (on) DalilPalette.BRASS else textMuted)
-            navLabels.getOrNull(i)?.setTextColor(if (on) textPrimary else textMuted)
+            glyph.setColorFilter(if (on) DalilPalette.BRASS else onMarbleSoft)
+            navLabels.getOrNull(i)?.setTextColor(if (on) onMarble else onMarbleSoft)
         }
         if (pop) navIcons.getOrNull(active)?.let { glyph ->
             glyph.animate().scaleX(1.06f).scaleY(1.06f).setDuration(110).withEndAction {
