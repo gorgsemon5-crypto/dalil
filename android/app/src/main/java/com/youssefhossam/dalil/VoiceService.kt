@@ -44,7 +44,7 @@ class VoiceService : Service() {
             open,
         )
         val notification = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification_logo)
+            .setSmallIcon(R.drawable.ic_stat_mark)
             .apply { NotificationLogo.bitmap(this@VoiceService)?.let { setLargeIcon(it) } }
             .setContentTitle(res.getString(R.string.notif_listening_title))
             .setContentText(res.getString(R.string.notif_listening_text))

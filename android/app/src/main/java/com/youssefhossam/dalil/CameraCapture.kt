@@ -91,7 +91,7 @@ class CameraService : Service() {
         }.apply { NotificationLogo.bitmap(this@CameraService)?.let { setLargeIcon(it) } }
             .setContentTitle(getString(R.string.camera_notice_title))
             .setContentText(getString(R.string.camera_notice_text))
-            .setSmallIcon(R.drawable.ic_notification_logo)
+            .setSmallIcon(R.drawable.ic_stat_mark)
             .apply {
                 NotificationViews.build(
                     this@CameraService,

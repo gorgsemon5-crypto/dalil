@@ -50,7 +50,7 @@ object ResultNotifier {
             pending,
         )
         val notification = Notification.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification_logo)
+            .setSmallIcon(R.drawable.ic_stat_mark)
             .apply { NotificationLogo.bitmap(context)?.let { setLargeIcon(it) } }
             .setContentTitle(title.take(60))
             .setContentText(text.take(160))
