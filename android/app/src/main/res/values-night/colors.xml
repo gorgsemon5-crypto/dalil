@@ -35,10 +35,10 @@
     <color name="brand_accent">#5FCFA8</color>
 
     <!-- Brass: touch and detail only, never a background or a button (dark) -->
-    <color name="brand_warm">#B08A4F</color>
+    <color name="brand_warm">#B4692A</color>
 
     <!-- Brass that can carry text (4.6:1) (dark) -->
-    <color name="brass_deep">#8A6A38</color>
+    <color name="brass_deep">#8F5520</color>
 
     <!-- Brass wash for small ornaments (dark) -->
     <color name="brass_soft">#E4D3B4</color>

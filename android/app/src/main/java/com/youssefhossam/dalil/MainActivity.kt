@@ -64,6 +64,8 @@ class MainActivity : Activity() {
     private lateinit var skyDrawable: DalilSkyDrawable
     private lateinit var heroCloud: RingMarkView
     private lateinit var readyDot: View
+    private lateinit var footerBar: LinearLayout
+    private lateinit var readyRow: LinearLayout
     private lateinit var readyLabel: TextView
     private lateinit var heroHeadline: TextView
     private lateinit var statusDot: View
@@ -227,7 +229,7 @@ class MainActivity : Activity() {
         statusPill.addView(statusBadge)
         header.addView(statusPill, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
         // «جاهز» sits in the header row itself: it does not move when anything below it changes.
-        val readyRow = LinearLayout(this).apply {
+        readyRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LTR
@@ -371,7 +373,7 @@ class MainActivity : Activity() {
         }
         // The send button is Dalil's own logo, drawn in paths: the icon's orb, its warm bloom and its
         // paper plane, with a breathing glow and a pulse when it sends.
-        val runBtn = LogoOrb(this).apply {
+        val runBtn = RingMarkView(this).apply {
             contentDescription = getString(R.string.btn_run)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             alpha = 0.4f
@@ -400,12 +402,12 @@ class MainActivity : Activity() {
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
         // The footer is the copyright in small letterspaced type under a hairline, and nothing else:
         // no mark, no monogram beside it.
-        val footer = LinearLayout(this).apply {
+        footerBar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(16f), dp(6f), dp(16f), dp(10f))
         }
-        footer.addView(View(this).apply { setBackgroundColor(0x140B0F14) },
+        footerBar.addView(View(this).apply { setBackgroundColor(0x140B0F14) },
             LinearLayout.LayoutParams(dp(64f), dp(1f)).apply { bottomMargin = dp(8f) })
         val footerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -421,7 +423,7 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
         }
         footerRow.addView(privacyLine)
-        footer.addView(footerRow)
+        footerBar.addView(footerRow)
 
         cockpitPage.addView(cockpitMain)
         // The hero sits in the middle of the free space on a tall screen.
@@ -563,7 +565,7 @@ class MainActivity : Activity() {
         settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(bottom = 8))
         settingsPage.addView(aboutCard(), lp(bottom = 12))
         // Updates stay the very last thing on the page.
-        settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 14))
+        settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 40))
         root.addView(settingsPage)
 
         pageScroll = ScrollView(this).apply {
@@ -587,7 +589,7 @@ class MainActivity : Activity() {
             addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(dock, LinearLayout.LayoutParams(-1, -2))
             // The copyright is above the bar, so the bar is the last thing on the screen.
-            addView(footer, LinearLayout.LayoutParams(-1, -2))
+            addView(footerBar, LinearLayout.LayoutParams(-1, -2))
             addView(buildNavBar(), LinearLayout.LayoutParams(-1, -2))
         }
         frame.setOnApplyWindowInsetsListener { v, insets ->
@@ -614,6 +616,10 @@ class MainActivity : Activity() {
         settingsPage.visibility = if (show) View.VISIBLE else View.GONE
         settingsToggleBtn.visibility = if (show) View.GONE else View.VISIBLE
         settingsDoneBtn.visibility = if (show) View.VISIBLE else View.GONE
+        // The settings page is a full cover: the bar and the ready pill step aside while it is open.
+        if (this::navHost.isInitialized) navHost.visibility = if (show) View.GONE else View.VISIBLE
+        if (this::footerBar.isInitialized) footerBar.visibility = if (show) View.GONE else View.VISIBLE
+        if (this::readyRow.isInitialized) readyRow.visibility = if (show) View.GONE else View.VISIBLE
         if (Build.VERSION.SDK_INT < 33) {
             // onBackPressed closes the settings.
         } else if (show && !backCallbackRegistered) {
@@ -928,7 +934,7 @@ class MainActivity : Activity() {
         startButton.background = when {
             !access -> dalilGradientPill(d, 0xFF46525C.toInt(), 0xFF46525C.toInt())
             on -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
-            else -> dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
+            else -> dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
         }
         startButton.setTextColor(if (on) Color.WHITE else onWarm)
         startButton.applySkyElevation(6f, when {
@@ -1028,7 +1034,7 @@ class MainActivity : Activity() {
             bar.addView(View(this).apply {
                 background = when {
                     done -> rounded(accentGreen, 999f)
-                    i == current -> dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
+                    i == current -> dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
                     else -> rounded(strokeSubtle, 999f)
                 }
             }, LinearLayout.LayoutParams(0, dp(5f), 1f).apply { if (i < steps.size - 1) marginEnd = dp(6f) })
@@ -1720,7 +1726,7 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-            background = dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
+            background = dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
             setOnClickListener { actionClick() }
         })
         cardBox.addView(btnRow)
@@ -2144,7 +2150,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD)
         minHeight = 0
         minWidth = 0
-        background = dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
+        background = dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
         setPadding(dp(16f), dp(7f), dp(16f), dp(7f))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -2780,7 +2786,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(if (active) onWarm else textPrimary)
         setPadding(0, dp(9f), 0, dp(9f))
-        background = if (active) dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP, 11f) else null
+        background = if (active) dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS, 11f) else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         setOnClickListener { onClick() }
     }
@@ -2892,7 +2898,7 @@ class MainActivity : Activity() {
         addView(TextView(this@MainActivity).apply {
             text = btnLabel; textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             setPadding(dp(15f), dp(10f), dp(15f), dp(10f))
-            background = dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP, 14f)
+            background = dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS, 14f)
             setOnClickListener { onSave() }
         })
     }
@@ -2903,7 +2909,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
         minHeight = dp(if (large) 58f else 50f)
         background = when (color) {
-            accentBlue -> dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
+            accentBlue -> dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
             accentRed -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
             accentGreen -> dalilGradientPill(d, DalilPalette.SUCCESS_LIGHT, DalilPalette.SUCCESS)
             else -> rounded(color, 999f)

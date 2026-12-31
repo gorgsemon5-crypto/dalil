@@ -55,6 +55,10 @@ class RingMarkView(context: Context) : View(context) {
     /** Where the copper is: a luminance cut of the artwork, so the shine only lands on metal. */
     private val copper: Bitmap? = mark?.let { cutCopper(it) }
 
+    /** Where the ring really is inside the artwork: the PNG has transparent margins, and the bars
+     *  have to measure themselves against the ring, not against the file's square. */
+    private val ringFraction: Float = mark?.let { visibleFraction(it) } ?: 1f
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val shinePaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -116,7 +120,7 @@ class RingMarkView(context: Context) : View(context) {
     private fun drawMark(canvas: Canvas, t: Float, dt: Float) {
         val bmp = mark ?: return
         // The artwork is drawn exactly as it is; only its alpha answers the microphone.
-        paint.alpha = (255 * (1f - 0.7f * listen)).toInt().coerceIn(0, 255)
+        paint.alpha = (255 * (1f - 0.6f * listen)).toInt().coerceIn(0, 255)
         canvas.drawBitmap(bmp, null, dst, paint)
         if (listen > 0.98f) return
 
@@ -150,12 +154,13 @@ class RingMarkView(context: Context) : View(context) {
 
     private fun drawBars(canvas: Canvas, side: Float) {
         val bars = 13
-        val span = side * 0.75f
+        // 78% of the ring's own diameter, so the bars never spill past the mark onto the marble.
+        val span = side * ringFraction * 0.78f
         val gap = span / (bars * 1.9f)
         val step = (span - gap) / (bars - 1)
         val left = width / 2f - span / 2f
         val centreY = height / 2f
-        val maxH = side * 0.34f
+        val maxH = side * ringFraction * 0.34f
         val copper = 0xFFD79E5E.toInt()
         val amber = 0xFFB07A3C.toInt()
         barPaint.strokeWidth = gap
@@ -195,6 +200,31 @@ class RingMarkView(context: Context) : View(context) {
         val b = Color.green(from) + ((Color.green(to) - Color.green(from)) * t).toInt()
         val c = Color.blue(from) + ((Color.blue(to) - Color.blue(from)) * t).toInt()
         return Color.rgb(a, b, c)
+    }
+
+    /** The side of the square that the visible artwork actually fills. */
+    private fun visibleFraction(source: Bitmap): Float {
+        val step = (source.width / 64).coerceAtLeast(1)
+        var minX = source.width
+        var maxX = -1
+        var minY = source.height
+        var maxY = -1
+        var y = 0
+        while (y < source.height) {
+            var x = 0
+            while (x < source.width) {
+                if (android.graphics.Color.alpha(source.getPixel(x, y)) > 24) {
+                    if (x < minX) minX = x
+                    if (x > maxX) maxX = x
+                    if (y < minY) minY = y
+                    if (y > maxY) maxY = y
+                }
+                x += step
+            }
+            y += step
+        }
+        if (maxX < 0) return 1f
+        return (maxOf(maxX - minX, maxY - minY).toFloat() / source.width).coerceIn(0.2f, 1f)
     }
 
     /** The copper, as an alpha cut: warm pixels keep their brightness, everything else goes clear. */

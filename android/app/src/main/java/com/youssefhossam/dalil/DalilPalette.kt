@@ -38,8 +38,10 @@ object DalilPalette {
     const val BRAND_STRONG = 0xFF0B7F5F.toInt()   // brand_primary_strong
     const val BRAND_DEEP = 0xFF063A2C.toInt()     // brand_primary_deep
     const val BRAND_LIGHT = 0xFF5FCFA8.toInt()    // brand_accent
-    const val BRASS = 0xFFB08A4F.toInt()          // brand_warm
-    const val BRASS_DEEP = 0xFF8A6A38.toInt()     // brass_deep
+    const val BRASS = 0xFFB4692A.toInt()          // brand_warm
+    /** The pressed and highlighted copper, taken from the mark. */
+    const val BRASS_LIGHT = 0xFFC87F3A.toInt()
+    const val BRASS_DEEP = 0xFF8F5520.toInt()     // brass_deep
     const val BRASS_SOFT = 0xFFE4D3B4.toInt()     // brass_soft
 
     // Status: muted, never neon.
