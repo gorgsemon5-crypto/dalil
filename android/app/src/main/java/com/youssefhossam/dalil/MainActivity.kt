@@ -16,8 +16,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
-import android.net.ConnectivityManager
-import android.net.Network
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -108,12 +106,12 @@ class MainActivity : Activity() {
     private lateinit var ttsBar: LinearLayout
     private lateinit var ttsExtra: LinearLayout
     private var showingSettings = false
-
-    /** «مفيش إنترنت»: a line that says what still works without a network, not a failed session later. */
-    private lateinit var offlineLine: TextView
-
-    /** The last resort: if every other block on the home page is hidden, this one is not. */
-    private lateinit var homeFallback: LinearLayout
+    private var serviceStateLine: TextView? = null
+    private var serviceStateHint: TextView? = null
+    private var serviceStateFix: View? = null
+    private var diagnosticsText: TextView? = null
+    private var lastServiceState = ServiceState.Shown.STOPPED
+    private lateinit var suggestionRow: LinearLayout
     private var pendingStartAfterMicGrant = false
     private var micBlocked = false
 
@@ -307,11 +305,6 @@ class MainActivity : Activity() {
         faultCardBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         cockpitMain.addView(faultCardBox, lp(bottom = 14))
 
-        // Offline is a state, not an error: the device commands still work, the model does not.
-        offlineLine = mutedText("")
-        offlineLine.visibility = View.GONE
-        cockpitMain.addView(offlineLine, lp(bottom = 10))
-
         // Slim one-time tip: adds the Quick Settings tile
         shortcutTipBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
         cockpitMain.addView(shortcutTipBox, lp())
@@ -402,23 +395,6 @@ class MainActivity : Activity() {
         dock.addView(footer)
 
         cockpitPage.addView(cockpitMain)
-        // A first run must never be an empty screen. The setup card is what fills it; this is the
-        // guarantee behind that, and it only appears if everything else on the page is hidden.
-        homeFallback = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-            setPadding(dp(18f), dp(16f), dp(18f), dp(16f))
-            background = dalilCardDrawable(d, 22f)
-            applySkyElevation(3f)
-            applySkyElevation(3f, 0x1F218DFA)
-        }
-        homeFallback.addView(TextView(this).apply {
-            text = getString(R.string.home_empty_title); textSize = 16f
-            setTypeface(typeface, Typeface.BOLD); setTextColor(textPrimary)
-        })
-        homeFallback.addView(mutedText(getString(R.string.home_empty_hint)), lp(top = 4))
-        homeFallback.addView(setupLink(getString(R.string.home_empty_open)) { setSettingsVisible(true) }, lp(top = 8))
-        cockpitPage.addView(homeFallback)
         // The hero sits in the middle of the free space on a tall screen.
         root.addView(cockpitPage, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -559,14 +535,6 @@ class MainActivity : Activity() {
         settingsPage.addView(aboutCard(), lp(bottom = 12))
         // Updates stay the very last thing on the page.
         settingsPage.addView(setupLink(num(getString(R.string.update_check, BuildConfig.VERSION_NAME))) { checkForUpdate(asked = true) }, lp(bottom = 14))
-        // «رجّعني للنسخة اللي فاتت»: the row exists only when there really is a kept APK to go back to,
-        // so it never promises a way back the phone does not have.
-        Rollback.available(this)?.let { kept ->
-            settingsPage.addView(
-                setupLink(getString(R.string.rollback_row_fmt, kept.length() / (1024 * 1024))) { rollBackToPrevious() },
-                lp(bottom = 14),
-            )
-        }
         root.addView(settingsPage)
 
         pageScroll = ScrollView(this).apply {
@@ -741,6 +709,49 @@ class MainActivity : Activity() {
     }
 
 
+
+    /** Opens the Accessibility settings. The service brings Dalil back when the user turns it on. */
+    /**
+     * The honest answer to «دليل شغال؟».
+     *
+     * Three different things look the same from outside: the service is running, the system stopped it and
+     * it is coming back, or the battery saver will stop it at any moment. Each gets its own line.
+     */
+    private fun refreshServiceState() {
+        val line = serviceStateLine ?: return
+        val hint = serviceStateHint ?: return
+        val wanted = prefs.sessionWanted
+        val on = AgentService.instance?.sessionOn == true
+        val batteryOk = isBatteryUnrestricted()
+        val shown = ServiceState.of(sessionOn = on, wanted = wanted, batteryUnrestricted = batteryOk)
+        lastServiceState = shown
+        line.text = getString(
+            when (shown) {
+                ServiceState.Shown.RUNNING -> R.string.service_state_on
+                ServiceState.Shown.RUNNING_ON_BORROWED_TIME -> R.string.service_state_battery
+                ServiceState.Shown.STOPPED_BUT_WANTED -> R.string.service_state_system
+                ServiceState.Shown.STOPPED -> R.string.service_state_off
+            },
+        )
+        hint.text = getString(
+            when (shown) {
+                ServiceState.Shown.RUNNING -> R.string.service_state_ok
+                ServiceState.Shown.RUNNING_ON_BORROWED_TIME -> R.string.service_state_hint_battery
+                ServiceState.Shown.STOPPED_BUT_WANTED -> R.string.service_state_hint_system
+                ServiceState.Shown.STOPPED -> R.string.service_state_hint_stopped
+            },
+        )
+        // One button, and what it says is what it does: fix the battery, or start the service again.
+        (serviceStateFix as? TextView)?.text = getString(
+            when (ServiceState.fixFor(shown)) {
+                ServiceState.Fix.BATTERY -> R.string.service_state_fix_battery
+                ServiceState.Fix.START -> if (wanted) R.string.service_state_restart else R.string.service_state_start
+                ServiceState.Fix.NONE -> R.string.service_state_fix_battery
+            },
+        )
+        serviceStateFix?.visibility = if (ServiceState.fixFor(shown) == ServiceState.Fix.NONE) View.GONE else View.VISIBLE
+    }
+
     /** A report the user can send instead of describing the problem: state first, then the events. */
     private fun shareDiagnostics() {
         val svc = AgentService.instance
@@ -807,18 +818,12 @@ class MainActivity : Activity() {
         AgentService.onStateChanged = { runOnUiThread { refresh() } }
         UpdateInstaller.listener = { runOnUiThread { renderUpdateCard() } }
         memory.load()
-        // The line has to change the moment the network does, not on the next visit.
-        runCatching {
-            getSystemService(ConnectivityManager::class.java)
-                ?.registerDefaultNetworkCallback(networkCallback)
-        }
         continueRestriction()
         refresh()
         checkForUpdate()
     }
 
     override fun onPause() {
-        runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(networkCallback) }
         AgentService.onStateChanged = null
         UpdateInstaller.listener = null
         super.onPause()
@@ -834,6 +839,7 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
+        refreshServiceState()
         val access = AccessibilityState.isEnabled(this)
         val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val on = AgentService.instance?.sessionOn == true
@@ -882,12 +888,7 @@ class MainActivity : Activity() {
         cockpitMain.visibility = if (homeReady) View.VISIBLE else View.GONE
         dock.visibility = if (homeReady && !showingSettings) View.VISIBLE else View.GONE
         renderFaultCard()
-        renderOffline()
         renderShortcutTip(access, mic)
-        // Last, because it asks the question the whole refresh answers: is anything on the page?
-        val anyContent = listOf(setupBanner, updateBox, cockpitMain, dock)
-            .any { it.visibility == View.VISIBLE && it.childCount > 0 }
-        homeFallback.visibility = if (anyContent) View.GONE else View.VISIBLE
         privacyLine.text = getString(R.string.footer_copyright)
         renderAppLanguageControls()
         renderProviders()
@@ -1370,6 +1371,34 @@ class MainActivity : Activity() {
     }
 
 
+
+/** One row of requests to tap. The practice task comes first until the user tried it. */
+    private fun suggestion(prompt: String, icon: Int, onSent: () -> Unit = {}) = chip(prompt, icon, menu = false) {
+        AgentService.instance?.let { svc ->
+            onSent()
+            submitRequest(svc, prompt)
+            } ?: openAccessibilitySettings()
+    }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) } }
+
+    private fun showHelpDialog() {
+        AlertDialog.Builder(this, dialogTheme).setTitle(R.string.setup_help).setMessage(R.string.setup_help_body)
+            .setPositiveButton(R.string.btn_open_app_settings) { _, _ -> openAppInfo() }
+            .setNeutralButton(R.string.help_preview) { _, _ ->
+                val report = "Dalil " + num(BuildConfig.VERSION_NAME) + " · Android API " + Num.localize(android.os.Build.VERSION.SDK_INT.toString(), prefs.appLanguage == Strings.LANG_AR) +
+                    "\nControls: " + (AgentService.instance != null) +
+                    "\nMicrophone permission: " + (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) +
+                    "\nType only: " + (prefs.micMode == "type") + "\nTap verified: " + prefs.tapChecked +
+                    (AgentService.lastFault?.let { "\nLast code: ${it.label}" } ?: "") +
+                    if (prefs.verifiedTapMs >= 0) "\nPD_METRIC test_tap_ms=" + prefs.verifiedTapMs + " ok=1" else ""
+                AlertDialog.Builder(this, dialogTheme).setTitle(R.string.help_preview).setMessage(report)
+                    .setPositiveButton(R.string.help_copy) { _, _ ->
+                        getSystemService(android.content.ClipboardManager::class.java)
+                            .setPrimaryClip(android.content.ClipData.newPlainText("Dalil", report))
+                    }.setNegativeButton(android.R.string.cancel, null).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
     // ---- Home chips: the current choice is also the control for it ----
 
     private fun chip(label: String, icon: Int, menu: Boolean = true, primary: Boolean = false, onClick: (View) -> Unit) = LinearLayout(this).apply {
@@ -1437,21 +1466,6 @@ class MainActivity : Activity() {
             onAllOpenRouterModels = { showOpenRouterModelPicker(isBackup = false) },
             onMoreSettings = { setSettingsVisible(true) },
         ).show()
-    }
-
-    /** The model needs a network. The phone commands do not, and the line says so. */
-    private fun renderOffline() {
-        if (!Offline.now(this) || !Offline.providerNeedsNetwork(prefs.provider)) {
-            offlineLine.visibility = View.GONE
-            return
-        }
-        offlineLine.visibility = View.VISIBLE
-        offlineLine.text = getString(R.string.offline_line)
-    }
-
-    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) = runOnUiThread { renderOffline() }
-        override fun onLost(network: Network) = runOnUiThread { renderOffline() }
     }
 
     private fun renderFaultCard() {
@@ -1947,9 +1961,6 @@ class MainActivity : Activity() {
             textSize = 13f
             setTextColor(textMuted)
         }, lp(top = 2))
-        // «شارك التقرير»: the state and the last events in one share sheet, so a bug report is one tap
-        // instead of a description. It was written and never reachable.
-        addView(setupLink(getString(R.string.diag_share)) { shareDiagnostics() }, lp(top = 6))
     }
 
     /** A small pill that hugs its words: the card's actions are not full-width banners. */
@@ -1968,6 +1979,16 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { marginStart = dp(8f) }
         setOnClickListener { onClick() }
+    }
+
+
+    /** «شغّل دليل» من الكارت: نفس مسار زرار التشغيل، بدون ما يفتح شاشة تانية. */
+    private fun startFromCard() {
+        val svc = AgentService.instance ?: run { openAccessibilitySettings(); return }
+        prefs.sessionWanted = true
+        runCatching { svc.resumeAfterBoot() }
+            .onFailure { Toast.makeText(this, it.message ?: "…", Toast.LENGTH_SHORT).show() }
+        refresh()
     }
 
     /**
@@ -2639,6 +2660,22 @@ class MainActivity : Activity() {
                 val ok = runCatching { Rollback.restore(this) }.getOrDefault(false)
                 Toast.makeText(this, if (ok) R.string.rollback_started else R.string.rollback_failed, Toast.LENGTH_LONG).show()
                 refresh()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+
+    /** «امسح كل حاجة»: one confirmation, then Dalil forgets everything it wrote about the user. */
+    private fun wipeEverything() {
+        AlertDialog.Builder(this, dialogTheme)
+            .setTitle(R.string.wipe_title)
+            .setMessage(R.string.wipe_message)
+            .setPositiveButton(R.string.wipe_yes) { _, _ ->
+                val removed = Wipe.all(this)
+                AgentService.instance?.applySettings()
+                refresh()
+                Toast.makeText(this, getString(R.string.wipe_done_fmt, removed), Toast.LENGTH_LONG).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
