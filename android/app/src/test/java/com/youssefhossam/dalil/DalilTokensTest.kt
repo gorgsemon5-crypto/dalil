@@ -12,6 +12,9 @@ import java.io.File
  * that paints on a Canvas, where a resource lookup is not available. This test keeps the mirror
  * honest: change a colour in the XML and this fails until the Kotlin constant follows, so a screen
  * can never quietly drift away from the token it is supposed to use.
+ *
+ * The values come from identity kit v2 (31 December 2026): warm ivory paper, deep ink, one emerald,
+ * brass for touch only.
  */
 class DalilTokensTest {
 
@@ -31,20 +34,26 @@ class DalilTokensTest {
         "text_primary" to DalilPalette.INK,
         "text_secondary" to DalilPalette.DETAIL,
         "text_muted" to DalilPalette.MUTED,
-        "border_hairline" to DalilPalette.HAIRLINE,
-        "surface_page_top" to DalilPalette.SKY_TOP,
-        "surface_page" to DalilPalette.SKY_CALM_TOP,
-        "surface_page_bottom" to DalilPalette.SKY_SHEET,
+        "text_faint" to DalilPalette.FAINT,
+        "border_hairline" to DalilPalette.LINE,
+        "border_strong" to DalilPalette.LINE_STRONG,
+        "surface_page_top" to DalilPalette.SUNKEN,
+        "surface_page" to DalilPalette.CANVAS,
+        "surface_page_bottom" to DalilPalette.SURFACE,
         "surface_card" to DalilPalette.CARD_FILL,
         "surface_field" to DalilPalette.FIELD_FILL,
-        "brand_primary" to DalilPalette.SKY_BLUE,
-        "brand_blue_500" to DalilPalette.SKY_START,
-        "brand_primary_strong" to DalilPalette.SKY_DEEP,
-        "brand_accent" to DalilPalette.SKY_CYAN,
-        "brand_warm" to DalilPalette.SUN_GOLD,
-        "status_error" to DalilPalette.ERROR,
-        "status_warning" to DalilPalette.WARN,
-        "status_success" to DalilPalette.SEA,
+        "brand_primary" to DalilPalette.BRAND,
+        "brand_emerald_500" to DalilPalette.BRAND,
+        "brand_primary_strong" to DalilPalette.BRAND_STRONG,
+        "brand_primary_deep" to DalilPalette.BRAND_DEEP,
+        "brand_accent" to DalilPalette.BRAND_LIGHT,
+        "brand_warm" to DalilPalette.BRASS,
+        "brass_deep" to DalilPalette.BRASS_DEEP,
+        "brass_soft" to DalilPalette.BRASS_SOFT,
+        "status_success" to DalilPalette.SUCCESS,
+        "status_warning" to DalilPalette.WARNING,
+        "status_error" to DalilPalette.DANGER,
+        "status_info" to DalilPalette.INFO,
     )
 
     @Test
@@ -69,20 +78,28 @@ class DalilTokensTest {
         val page = dark.getValue("surface_page").takeLast(6).toLong(16)
         val text = dark.getValue("text_primary").takeLast(6).toLong(16)
         assertTrue("surface_page must be darker than text_primary", luminance(page) < luminance(text))
-        assertTrue("dark page is not dark enough", luminance(page) < 0.06)
+        assertTrue("dark page is not dark enough", luminance(page) < 0.01)
     }
 
     @Test
-    fun theBrandRampGetsLighterTowards50() {
+    fun theEmeraldRampGetsLighterTowards50() {
         val light = readColors("values")
-        val steps = listOf(950, 900, 800, 700, 600, 500, 400, 300, 200, 100, 50)
+        val steps = listOf(900, 700, 500, 300, 50)
         var previous = -1.0
         steps.forEach { step ->
-            val hex = light.getValue("brand_blue_$step").takeLast(6).toLong(16)
+            val hex = light.getValue("brand_emerald_$step").takeLast(6).toLong(16)
             val l = luminance(hex)
-            assertTrue("brand_blue_$step is not lighter than the step below it", l > previous)
+            assertTrue("brand_emerald_$step is not lighter than the step below it", l > previous)
             previous = l
         }
+    }
+
+    /** The paper rule: the page is warm ivory, and pure white is reserved for a raised surface. */
+    @Test
+    fun thePageIsWarmAndTheCardIsWhite() {
+        val light = readColors("values")
+        assertEquals("surface_page must be the ivory canvas", "FFF7F5F0", light.getValue("surface_page"))
+        assertEquals("surface_card must be pure white", "FFFFFFFF", light.getValue("surface_card"))
     }
 
     private fun luminance(rgb: Long): Double {

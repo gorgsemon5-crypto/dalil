@@ -69,7 +69,7 @@ class SpeedCheckActivity : Activity() {
         })
         header.addView(TextView(this).apply {
             text = getString(R.string.action_done)
-            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(DalilPalette.SKY_DEEP)
+            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(DalilPalette.BRAND_DEEP)
             setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
             background = dalilQuietPill(d)
             setOnClickListener { finish() }
@@ -95,8 +95,8 @@ class SpeedCheckActivity : Activity() {
             isAllCaps = false
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
-            background = dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP)
-            applySkyElevation(5f, 0x45218DFA)
+            background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
+            applySkyElevation(5f, 0x450E9C74)
             setOnClickListener { startBenchmark() }
         }
         copyBtn = Button(this).apply {
@@ -195,7 +195,7 @@ class SpeedCheckActivity : Activity() {
             isAllCaps = false
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
-            background = dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP)
+            background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
             setOnClickListener { hits += SystemClock.uptimeMillis() }
         }
         stage.addView(btn, FrameLayout.LayoutParams(dp(200f), dp(64f), Gravity.CENTER))
@@ -274,7 +274,7 @@ class SpeedCheckActivity : Activity() {
             row.addView(TextView(this).apply {
                 text = "Card $i"
                 textSize = 14f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
-                background = dalilGradientPill(d, DalilPalette.SKY_START, DalilPalette.SKY_DEEP, radiusDp = 14f)
+                background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP, radiusDp = 14f)
             }, LinearLayout.LayoutParams(dp(110f), dp(80f)).apply { marginEnd = dp(10f) })
         }
         hScroll.addView(row)

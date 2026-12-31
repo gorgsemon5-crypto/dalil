@@ -1,82 +1,92 @@
 ---
 version: alpha
 name: Dalil
-description: Dalil's identity, measured from the app icon (android/app/src/main/res/drawable-nodpi/blob.png). A glass-blue orb with a paper glider: deep navy ink, one royal blue, one warm bloom, and white paper.
+description: Dalil's identity, from the identity kit of 31 December 2026. Warm ivory paper, deep ink, one loud emerald, brass for touch only. Dalil is a voice-first phone assistant, not a chat app.
 colors:
   brand:
-    blue-50: "#DDF0F9"
-    blue-100: "#B7D3F1"
-    blue-200: "#94D9FD"
-    blue-300: "#78C0F8"
-    blue-400: "#569CF7"
-    blue-500: "#3A71DC"
-    blue-600: "#1B50D3"
-    blue-700: "#214DB2"
-    blue-800: "#0F2C84"
-    blue-900: "#082888"
-    blue-950: "#021758"
-    primary: "#1B50D3"
-    primary-strong: "#082888"
-    primary-soft: "#1A1B50D3"
-    accent: "#78C0F8"
-    warm: "#B9825F"
+    emerald-900: "#063A2C"
+    emerald-700: "#0B7F5F"
+    emerald-500: "#0E9C74"
+    emerald-300: "#5FCFA8"
+    emerald-50: "#E7F5EF"
+    primary: "#0E9C74"
+    primary-strong: "#0B7F5F"
+    primary-deep: "#063A2C"
+    primary-soft: "#E7F5EF"
+    accent: "#5FCFA8"
+  brass:
+    deep: "#8A6A38"
+    base: "#B08A4F"
+    soft: "#E4D3B4"
   ink:
-    primary: "#021758"
-    secondary: "#0F2C84"
-    muted: "#3A71DC"
+    primary: "#0B0F14"
+    secondary: "#46525C"
+    muted: "#7E8894"
+    faint: "#C9CFD6"
     on-brand: "#FFFFFF"
   surface:
-    page-top: "#B7D3F1"
-    page: "#DDF0F9"
-    page-bottom: "#EFF0F7"
-    card: "#DCFFFFFF"
-    field: "#EEFFFFFF"
-    tile: "#EFF0F7"
+    page-top: "#EEEBE2"
+    page: "#F7F5F0"
+    page-bottom: "#FFFFFF"
+    card: "#FFFFFFFF"
+    field: "#FFEEEBE2"
+    tile: "#EEEBE2"
+    line: "#E3DED2"
   border:
-    hairline: "#1A082888"
-    glass: "#80FFFFFF"
+    hairline: "#140B0F14"
+    strong: "#260B0F14"
   status:
-    success: "#0D9488"
-    warning: "#A7511B"
-    error: "#AE293D"
-    success-soft: "#1A0D9488"
-    warning-soft: "#1AA7511B"
-    error-soft: "#1AAE293D"
+    success: "#1E8E5F"
+    warning: "#B57614"
+    error: "#C0392B"
+    info: "#4A5A66"
+    success-soft: "#1A1E8E5F"
+    warning-soft: "#1AB57614"
+    error-soft: "#1AC0392B"
+    info-soft: "#1A4A5A66"
   notif:
-    gradient-top: "#DDF0F9"
+    gradient-top: "#F7F5F0"
     gradient-bottom: "#FFFFFF"
   dark:
     brand:
-      primary: "#5898ED"
-      primary-strong: "#6DB3F2"
-      primary-soft: "#335898ED"
-      accent: "#94D9FD"
-      warm: "#E28850"
+      primary: "#0E9C74"
+      primary-strong: "#5FCFA8"
+      primary-deep: "#063A2C"
+      primary-soft: "#0C2C26"
+      accent: "#5FCFA8"
+    brass:
+      deep: "#8A6A38"
+      base: "#B08A4F"
+      soft: "#E4D3B4"
     ink:
-      primary: "#EFF0F7"
-      secondary: "#B7D3F1"
-      muted: "#78C0F8"
+      primary: "#F2F3F5"
+      secondary: "#AEB6BE"
+      muted: "#8B949E"
+      faint: "#4A525B"
       on-brand: "#FFFFFF"
     surface:
-      page-top: "#0F2C84"
-      page: "#082888"
-      page-bottom: "#021758"
-      card: "#DC0F2C84"
-      field: "#EE0F2C84"
-      tile: "#0F2C84"
+      page-top: "#1E242A"
+      page: "#0A0C0E"
+      page-bottom: "#14181C"
+      card: "#FF14181C"
+      field: "#FF1E242A"
+      tile: "#1E242A"
+      line: "#2A3138"
     border:
-      hairline: "#33B7D3F1"
-      glass: "#4DB7D3F1"
+      hairline: "#33F2F3F5"
+      strong: "#4DF2F3F5"
     status:
-      success: "#14B8A6"
-      warning: "#E28850"
-      error: "#DC6A7B"
-      success-soft: "#2614B8A6"
-      warning-soft: "#26E28850"
-      error-soft: "#26DC6A7B"
+      success: "#35D491"
+      warning: "#E8A030"
+      error: "#DA6458"
+      info: "#A0AFBA"
+      success-soft: "#2635D491"
+      warning-soft: "#26E8A030"
+      error-soft: "#26DA6458"
+      info-soft: "#26A0AFBA"
     notif:
-      gradient-top: "#0F2C84"
-      gradient-bottom: "#021758"
+      gradient-top: "#14181C"
+      gradient-bottom: "#0A0C0E"
 
 typography:
   family:
@@ -148,6 +158,9 @@ motion:
   enter:
     duration: 220ms
     timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  state:
+    duration: 260ms
+    timingFunction: cubic-bezier(0.4, 0, 0.2, 1)
   spin:
     duration: 680ms
     timingFunction: cubic-bezier(0.34, 1.56, 0.64, 1)
@@ -160,55 +173,57 @@ components:
     backgroundColor: "{colors.surface.card}"
     textColor: "{colors.ink.primary}"
     rounded: "{rounded.lg}"
-    border: "1px {colors.border.glass}"
-    shadow: "0 8px 24px rgba(2, 23, 88, 0.10)"
+    border: "1px {colors.surface.line}"
+    shadow: "0 6px 20px rgba(11, 15, 20, 0.06)"
   field:
     backgroundColor: "{colors.surface.field}"
     textColor: "{colors.ink.primary}"
     rounded: "{rounded.md}"
     border: "1px {colors.border.hairline}"
   button-primary:
-    backgroundColor: "{colors.brand.primary}"
+    backgroundColor: "{colors.brand.primary-strong}"
     textColor: "{colors.ink.on-brand}"
     rounded: "{rounded.pill}"
     height: "48px"
   button-quiet:
-    backgroundColor: "{colors.surface.field}"
-    textColor: "{colors.ink.secondary}"
+    backgroundColor: "{colors.surface.card}"
+    textColor: "{colors.ink.primary}"
     rounded: "{rounded.pill}"
-    border: "1px {colors.border.hairline}"
+    border: "1px {colors.border.strong}"
   badge:
     backgroundColor: "{colors.brand.primary-soft}"
-    textColor: "{colors.brand.primary-strong}"
+    textColor: "{colors.brand.primary-deep}"
     rounded: "{rounded.sm}"
     padding: "{spacing.xs} {spacing.sm}"
   status-dot:
     success: "{colors.status.success}"
     warning: "{colors.status.warning}"
     error: "{colors.status.error}"
+    info: "{colors.status.info}"
     size: "8px"
   notification-card:
     backgroundColor: "{colors.notif.gradient-top}"
     textColor: "{colors.ink.primary}"
     rounded: "{rounded.lg}"
-    shadow: "0 4px 16px rgba(2, 23, 88, 0.12)"
+    shadow: "0 4px 16px rgba(11, 15, 20, 0.10)"
   orb:
     size: "{spacing.icon.orb}"
-    idle-halo: "rgba(27, 80, 211, 0.33)"
-    live-halo: "rgba(13, 148, 136, 0.33)"
-    alert-halo: "rgba(217, 63, 65, 0.33)"
-    sweep: "rgba(255, 255, 255, 0.35)"
+    idle: "{colors.ink.muted}"
+    listening: "{colors.brand.primary}"
+    processing: "{colors.brand.accent}"
+    executing: "{colors.brass.base}"
+    speaking: "{colors.brand.primary}"
+    completed: "{colors.status.success}"
+    failed: "{colors.status.error}"
 ---
 
 # Dalil
 
-Dalil is a phone assistant that listens, looks at the screen and does the work. Its identity comes
-from one picture: the app icon, `android/app/src/main/res/drawable-nodpi/blob.png`. That file is the
-source of every colour in this document. Nothing here was picked by eye.
+Dalil is a phone assistant you talk to. It hears a request, looks at the screen, taps and types,
+and reports back. The identity has to say that: quiet, warm, precise, and one thing that is alive.
 
-The icon is a six-lobed glass blob, lit from the top left, filled with a royal blue that sinks to a
-deep navy at the bottom right, with a warm bloom in that corner, a white paper glider inside, and a
-white swoosh behind it. The system reads that as: **navy ink, one blue, one warm accent, white paper.**
+The system is built from one rule and one picture. The rule: **warm paper, deep ink, one loud
+emerald, brass for touch only.** The picture: the new mark, the «د» built as one rounded stroke.
 
 ## Where the values live
 
@@ -217,140 +232,155 @@ white swoosh behind it. The system reads that as: **navy ink, one blue, one warm
 | Tokens | `android/app/src/main/res/values/colors.xml` | The only place a colour is defined. |
 | Tokens, dark | `android/app/src/main/res/values-night/colors.xml` | Same names, dark values. |
 | Kotlin mirror | `DalilPalette` in `DalilTheme.kt` | The same values for code that paints on a `Canvas`, where a resource lookup is not available. |
-| Guard | `DalilTokensTest` | Fails the build when the mirror and the XML disagree, or when a token has no dark value. |
+| Guard | `DalilTokensTest` | Fails the build when the mirror and the XML disagree, when a token has no dark value, or when the paper rule breaks. |
 
-A screen never writes a hex value. It asks for `@color/text_primary` in XML, or `DalilPalette.INK` in
-code. When a colour changes, it changes in `colors.xml` first, and the test tells you every Kotlin
-constant that has to follow.
+A screen never writes a hex value. It asks for `@color/text_primary` in XML, or `DalilPalette.INK`
+in code. Change a colour in `colors.xml` first; the test names every Kotlin constant that has to
+follow.
 
 ## Colors
 
-### How they were measured
+### The one loud colour
 
-`blob.png` is 1024×1024 RGBA. Every opaque pixel (alpha > 200) was sampled, then clustered with
-k-means (k = 12) to find the colours the icon actually spends its area on, then sampled again by
-region (centre, four rings, top and bottom strips, the corner bloom) to see how the glass moves from
-light to dark. The ramp below is read off the lightness percentiles of the blue pixels.
+**`brand.emerald-500 #0E9C74`** is the brand, and it is the only saturated colour in the app. It is
+the mark, the microphone when it is live, focus rings, and the one call to action on a screen.
 
-What the measurement said: 78% of the icon is one blue family at hue 220°; the glass runs from
-`#DDF0F9` in the lit top-left corner to `#021758` at the darkest point of the bottom right; the
-corner bloom is a single warm hue at 23°, desaturated by sitting over navy (`#B9825F` at the
-brightest point of the glow); the paper is white with a slate shadow at `#69869D`.
+It is *not* a text colour on ivory: 3.2:1. When the emerald has to carry words, the value drops to
+**`brand.primary-strong #0B7F5F`** (4.6:1 on canvas, and white on it is 5.0:1). That is why
+`button-primary` is filled with `primary-strong` and not with `primary`: a 16sp white label on
+`primary` would fail AA at 3.5:1.
 
-### Brand blue
+The ramp `emerald-900 … emerald-50` is the kit's: 900 for pressed states, 700 for text and buttons,
+500 for the mark, 300 for highlights on dark, 50 for washes and selected rows.
 
-`brand.blue-50 … blue-950` is the glass, step by step, each value measured:
+### Brass
 
-- **`blue-600 #1B50D3` — primary.** The royal blue of the glass body, and the colour of anything the
-  user is meant to press. 6.7:1 on white, so it carries white text without help.
-- **`blue-900 #082888` — primary-strong.** The deep glass, used for pressed states and for the ink of
-  the orb. 12.6:1 on white.
-- **`blue-950 #021758` — ink.** The darkest pixel in the artwork. Body text, headings, and the dark
-  scheme's floor.
-- **`blue-300 #78C0F8` — accent.** The lit sheen at the top of the glass. Highlights, dividers on
-  brand, the "live" glow.
-- **`blue-50/100`** are the page. **`blue-200/400/500/700/800`** fill in the ramp so a screen can ask
-  for "one step lighter" without inventing a colour.
+**`brass.base #B08A4F`** is for touch only: a badge outline, a small ornament, the executing state's
+ring. Never a background, never a button fill, never body text (2.9:1 on canvas). When brass has to
+carry a word it is **`brass.deep #8A6A38`** (4.6:1).
 
-### Warm
+### Ink
 
-- **`brand.warm #B9825F`** — the bloom in the lower-right corner of the icon. Decoration and the
-  warning family's base. Never body text: 3.3:1 on white.
+- **`ink.primary #0B0F14`** — deep ink, not black. 17.6:1 on canvas. Body, headings, the assistant's
+  answers.
+- **`ink.secondary #46525C`** — the second voice on a screen: values, timestamps, subtitles. 7.4:1.
+- **`ink.muted #7E8894`** — hints, placeholders, disabled glyphs. 3.3:1: graphics and large text only,
+  never a paragraph.
+- **`ink.faint #C9CFD6`** — dividers and dead glyphs. Decoration.
 
-### Ink and surfaces
+### Paper
 
-- **`ink.primary #021758`** on **`surface.page #DDF0F9`** is 14.1:1.
-- **`ink.secondary #0F2C84`** is the second level: subtitles, values, anything under a heading. 12.2:1
-  on white.
-- **`ink.muted #3A71DC`** is hints, timestamps, disabled labels. 4.6:1 on white, the floor for text.
-- **`surface.page-top` → `surface.page` → `surface.page-bottom`** is the page gradient: the lit top of
-  the glass, its body, its floor. It is a gradient, not a flat colour, because the icon is.
-- **`surface.card` (`#DCFFFFFF`)** is frosted paper at 86% white, so the sky shows through the card
-  the way the glider sits inside the glass. **`surface.field`** is 93% for input fields.
-- **`border.hairline #1A082888`** is 10% ink: 1dp lines that group without drawing attention.
-  **`border.glass #80FFFFFF`** is the specular rim on glass surfaces.
+- **`surface.page #F7F5F0`** — the canvas. Warm ivory, never pure white. This one decision is most of
+  the "expensive paper" feeling: a white page reads as a form, an ivory page reads as a sheet.
+- **`surface.card #FFFFFF`** — the only pure white in the app, and only for something raised. If a
+  card is not above the page, it is not white.
+- **`surface.field #EEEBE2`** — a sunken field inside a raised surface.
+- **`surface.page-top #EEEBE2` / `page-bottom #FFFFFF`** — the page's two ends, so a long scroll has a
+  faint fall of light without a gradient band.
+- **`surface.line #E3DED2`** — the hairline drawn on paper.
+- **`border.hairline #140B0F14`** (8% ink) groups without drawing attention. **`border.strong
+  #260B0F14`** (15%) is a border that carries meaning, like a focused field or a quiet button.
 
 ### Status
 
-The icon has no green, and only one warm hue. So:
+All four are muted, so an error never looks like a siren on warm paper.
 
-- **`status.success #0D9488`** is the app's existing teal, kept because the artwork cannot supply a
-  green. 3.7:1 on white: a dot, an icon or 16sp bold, never body text. For a success *message*, use
-  `status.success-soft` behind `ink.primary`.
-- **`status.warning #A7511B`** is the bloom's hue (23°) with saturation raised to 72% and lightness
-  dropped to 38%. The icon's own value is a glow blended over navy at 39% saturation; it is not
-  readable as text. 5.5:1 on white.
-- **`status.error #AE293D`** is the rose that the bloom turns where it meets the navy (measured
-  `#997076`, hue 351°), saturated to 62%. 6.6:1 on white.
-- **`*-soft`** tokens are the same hues at 10% for backgrounds, dots and chips.
+| Token | Value | On canvas | Use |
+| --- | --- | --- | --- |
+| `status.success` | `#1E8E5F` | 3.8:1 | dot, icon, 16sp bold |
+| `status.warning` | `#B57614` | 3.5:1 | dot, icon, banner edge |
+| `status.error` | `#C0392B` | 5.0:1 | safe as text |
+| `status.info` | `#4A5A66` | 6.5:1 | safe as text |
+
+Because success and warning are under 4.5:1, a *message* about them is `ink.primary` on the matching
+`status.*-soft` background, not coloured text. Colour carries the meaning at a glance; ink carries
+the sentence.
 
 ### Dark
 
-The dark scheme is the same tokens with the glass turned inside out: the page is the navy the icon
-ends on (`#021758`), cards sit one step up (`#0F2C84`), text is the light cluster the icon uses for
-its paper highlights (`#EFF0F7`), and the brand blue brightens to `#5898ED` so it still reads against
-navy (4.3:1 on `surface.page`). Same names, so a component written against `{colors.ink.primary}`
-works in both.
+Dark is the same system at night, not a filter over the light one:
 
-The app itself is light-only on purpose: the owner asked for no whole-app dark mode yet. The dark
-tokens exist so that the surfaces that already follow the system (the notification card) are built
-from the same palette, and so that turning dark mode on later is a switch, not a redesign.
+- **`surface.page #0A0C0E`**, with three steps above it: `page-bottom #14181C`, `page-top #1E242A`,
+  `surface.line #2A3138`. Depth in dark comes from steps, not shadows.
+- **`ink.primary #F2F3F5`** (17.6:1), `ink.secondary #AEB6BE` (8.7:1), `ink.muted #8B949E` (5.8:1).
+- The emerald stays `#0E9C74` because on `#14181C` it reads at 5.1:1; where it has to carry text it
+  moves to **`brand.primary-strong #5FCFA8`** (9.3:1). Brass stays `#B08A4F` (5.6:1 on a card).
+- Status colours lift to `#35D491 / #E8A030 / #DA6458 / #A0AFBA`, the same hues at a lightness that
+  survives a dark background (5.0–9.3:1).
+
+Dark mode is a first-class scheme in the tokens and in this document. The screens are not wired to it
+yet: the app still forces the light theme (`Theme.Material3.Light` plus `applyLightEdgeToEdge`), so
+turning it on is the next step, not a redesign.
 
 ## Typography
 
-One face: **Noto Naskh Arabic**, the one Arabic font in the app with full coverage, so no screen falls
-back to boxes. Arabic needs more air than Latin, hence `lineHeight: 1.18` and a small positive
-`letterSpacing` (both already set in `Dalil.TextView`).
+One face, **Noto Naskh Arabic**, the only Arabic font in the app with full coverage, so no screen
+falls back to boxes. Arabic needs more air than Latin: `lineHeight 1.18` and `letterSpacing 0.012em`
+(already in `Dalil.TextView`).
 
-The scale is built from the sizes the app already uses: 11, 12.5, 13.5, 14.5, 16, 20, 28. Existing
-screens keep their current sizes; the scale is what new work snaps to, and what old screens move to
-when they are touched anyway.
+The scale comes from the sizes the app already uses: 11, 12.5, 13.5, 14.5, 16, 20, 28. Existing
+screens keep their sizes; the scale is what new work snaps to.
 
-Numbers are always English digits, never Arabic-Indic. Text is right-aligned in Arabic and
-left-aligned in English.
+Rules: numbers in English digits, never Arabic-Indic. Right-aligned in Arabic, left-aligned in
+English. The assistant's own answer is `body` at `ink.primary`; the user's request is `body` at
+`ink.secondary`, so the screen reads as a conversation without bubbles.
 
 ## Rounded
 
-- **`sm 11px`** — badges and the small pill in the notification.
+- **`sm 11px`** — badges, the small pill in a notification.
 - **`md 16px`** — fields and inner blocks.
-- **`lg 24px`** — cards and sheets, the "frosted paper" corner.
+- **`lg 24px`** — cards and sheets.
 - **`pill 999px`** — buttons, chips, the floating bubble.
+
+The mark's own stroke is fully rounded; nothing in the UI should have a sharp corner except a
+full-bleed media edge.
 
 ## Spacing
 
-A 4px grid, with 2px for optical nudges inside a line of text. Icons are 16/20/24/32; 24 is the grid
-the existing vectors are drawn on. The orb is 184dp, the size at which the artwork's detail survives
-at arm's length.
+A 4px grid, with 2px for optical nudges inside a line of text. Icons are 16/20/24/32 on a 24 grid
+with 1.8px strokes, which is the kit's icon set. The orb is 184dp.
+
+Negative space is the point: the main screen is one assistant element, one greeting, three suggested
+commands and the nav. Nothing else gets to live there.
 
 ## Motion
 
-- **`press 120ms`** — a tap has to feel like it landed, not like it is thinking.
-- **`enter 220ms`** — a card or sheet arriving. Long enough to be seen, short enough not to be waited on.
-- **`spin 680ms`** with an overshoot (`cubic-bezier(0.34, 1.56, 0.64, 1)`) — the orb's reply to a tap.
-- **`orb 3800ms`, linear** — the idle breathing loop. Slow, because it should be noticed only if you
-  look for it.
+- **`press 120ms`** — a tap has to feel like it landed.
+- **`enter 220ms`** — a card or sheet arriving.
+- **`state 260ms`** — a change between voice states. This is the most important one: the orb has to
+  move between idle, listening, processing, executing, speaking, completed and failed without a cut,
+  and each state is a colour change plus a change in the motion of the waveform, not a new widget.
+- **`spin 680ms`** with an overshoot — the orb's reply to a tap.
+- **`orb 3800ms`, linear** — the idle breath. Slow enough that you only notice it if you look.
 
-Motion is the one place where the numbers were already in the code (`DalilCloudView.spin` and its
-idle animator) rather than in the artwork; the two tokens above that are new (`press`, `enter`) are
-the standard for new work and are not retrofitted across the app yet.
+Voice states, in tokens: idle `ink.muted`, listening `brand.primary`, processing `brand.accent`,
+executing `brass.base`, speaking `brand.primary`, completed `status.success`, failed `status.error`.
+Listening and speaking differ by motion, not by hue, so the user never has to decode two greens.
+
+## Icons
+
+24dp grid, 1.8dp stroke, round caps and joins, `currentColor` from the kit, drawn on `ink.primary`
+or `ink.secondary`. Never filled, never two-tone, never emerald unless the icon *is* the action.
 
 ## Components
 
-The component tokens above are the shapes the theme builds: `dalilCardDrawable` (card), `dalilFieldDrawable`
-(field), `dalilGradientPill` (button-primary), `dalilQuietPill` (button-quiet), `dalilBadgeDrawable`
-(badge). Their defaults are these tokens, so a caller that passes nothing gets the identity.
+The theme builds the shapes above: `dalilCardDrawable` (card), `dalilFieldDrawable` (field),
+`dalilGradientPill` (button-primary), `dalilQuietPill` (button-quiet), `dalilBadgeDrawable` (badge).
+A caller that passes nothing gets the identity.
 
-The orb (`DalilCloudView`) is the one component that is a picture rather than a shape: it draws
-`blob.png` at 512px, adds a breathing halo (idle blue, live teal, alert red), a highlight that
-travels across the glass once every few turns, and a three-bar waveform when it is listening.
+The orb (`DalilCloudView`) draws the mark, a halo that follows the voice state, and a waveform while
+listening. It is the one element allowed to move on its own.
 
 ## Rules
 
-1. No hex value outside `colors.xml`. If a screen needs a colour that is not there, it needs a token,
-   and the token needs a reason.
-2. A component asks for a role (`ink.primary`, `surface.card`), never a step (`blue-600`). The steps
-   are for building the roles and for gradients.
-3. Every token gets a dark value, even while the app is light-only.
-4. Contrast floor: 4.5:1 for body text, 3:1 for large text and graphics, 3:1 for a border that
-   carries meaning.
-5. Text is never warm. The bloom is decoration and warning, never a reading colour.
+1. No hex value outside `colors.xml`. A screen that needs a colour needs a token, and the token needs
+   a reason.
+2. A component asks for a role (`ink.primary`, `surface.card`), never a step (`emerald-500`). Steps
+   build roles.
+3. Pure white is a surface, not a page.
+4. Emerald is one colour, not a palette of greens. If two emeralds are on a screen, one of them is
+   wrong.
+5. Contrast floor: 4.5:1 for text, 3:1 for large text, graphics and meaningful borders.
+6. No gradients as decoration, no glassmorphism, no neon, no card grids. Depth is paper, a hairline
+   and one soft shadow.
+7. Every token gets a dark value, even before the screens use it.

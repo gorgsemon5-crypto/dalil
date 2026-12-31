@@ -51,17 +51,17 @@ class ReportActivity : Activity() {
             setPadding(dp(20f), dp(40f), dp(20f), dp(20f))
         }
         val wrap = ScrollView(this).apply { addView(view) }
-        wrap.setBackgroundColor(DalilPalette.SKY_CALM_TOP)
+        wrap.setBackgroundColor(DalilPalette.CANVAS)
         setContentView(wrap)
     }
 
     private fun build() {
-        window.statusBarColor = DalilPalette.SKY_TOP
+        window.statusBarColor = DalilPalette.SUNKEN
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(DalilPalette.SKY_CALM_TOP)
+            setBackgroundColor(DalilPalette.CANVAS)
             setPadding(dp(18f), dp(18f), dp(18f), 0)
         }
         val head = LinearLayout(this).apply {
@@ -78,7 +78,7 @@ class ReportActivity : Activity() {
             text = getString(R.string.report_share)
             textSize = 14f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(DalilPalette.SKY_BLUE)
+            setTextColor(DalilPalette.BRAND)
             setPadding(dp(10f), dp(6f), 0, dp(6f))
             setOnClickListener { share() }
         })
