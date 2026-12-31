@@ -91,9 +91,10 @@ colors:
 typography:
   family:
     arabic:
-      fontFamily: Noto Naskh Arabic
+      fontFamily: IBM Plex Sans Arabic
       lineHeight: 1.18
-      letterSpacing: 0.012em
+      letterSpacing: 0em
+      weights: [400, 500, 600]
   scale:
     caption:
       fontSize: 11px
@@ -121,13 +122,13 @@ typography:
       lineHeight: 1.3
     heading:
       fontSize: 20px
-      fontWeight: 700
+      fontWeight: 600
       lineHeight: 1.25
     display:
       fontSize: 28px
-      fontWeight: 700
+      fontWeight: 600
       lineHeight: 1.15
-      letterSpacing: -0.01em
+      letterSpacing: 0em
 
 rounded:
   sm: 11px
@@ -314,9 +315,21 @@ turning it on is the next step, not a redesign.
 
 ## Typography
 
-One face, **Noto Naskh Arabic**, the only Arabic font in the app with full coverage, so no screen
-falls back to boxes. Arabic needs more air than Latin: `lineHeight 1.18` and `letterSpacing 0.012em`
-(already in `Dalil.TextView`).
+One face: **IBM Plex Sans Arabic** (OFL, bundled in `res/font/`, credited in `NOTICE.md`). Plex
+was drawn for interfaces: a low-contrast grotesque with a large x-height, real Arabic coverage, and
+a voice that reads as engineering rather than calligraphy. On a screen of warm paper it is the one
+modern note.
+
+Three weights, and no more:
+
+- **400 Regular** — body, the assistant's answers, everything the user reads at length.
+- **500 Medium** — labels, buttons, tabs: a half-step up for something you can press.
+- **600 SemiBold** — titles and headings. There is no 700 on purpose; a 700 request resolves to
+  600, so nothing on the screen shouts.
+
+Tracking is zero. Arabic joins letters; added letter-spacing pulls the joins apart and makes a
+careful typeface look broken. Line height stays 1.18 because Arabic sits tall above and below the
+baseline and needs the air (`Dalil.TextView`).
 
 The scale comes from the sizes the app already uses: 11, 12.5, 13.5, 14.5, 16, 20, 28. Existing
 screens keep their sizes; the scale is what new work snaps to.

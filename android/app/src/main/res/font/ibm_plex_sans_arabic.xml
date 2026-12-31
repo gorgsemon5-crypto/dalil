@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dalil's one face. Three weights, all OFL: 400 Regular, 500 Medium, 600 SemiBold.
+     A 700 request resolves to 600 rather than to a synthesised bold, so headings stay clean. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:fontStyle="normal" android:fontWeight="400" android:font="@font/ibm_plex_sans_arabic_regular" />
+    <font android:fontStyle="normal" android:fontWeight="500" android:font="@font/ibm_plex_sans_arabic_medium" />
+    <font android:fontStyle="normal" android:fontWeight="600" android:font="@font/ibm_plex_sans_arabic_semibold" />
+</font-family>
