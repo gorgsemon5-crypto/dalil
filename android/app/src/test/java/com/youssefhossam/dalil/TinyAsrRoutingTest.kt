@@ -64,13 +64,12 @@ class TinyAsrRoutingTest {
     }
 
     @Test fun theRuleNeverAsksForBothPathsAtOnce() {
-        // One decision, one engine: the local text is delivered unless exactly one reason asks for the cloud.
-        val reasons = listOf(
-            decide("افتح واتساب"),
-            decide("نبهني 7"),
-            decide("افتح YouTube"),
-            decide("محمد", speechMs = 3000),
-        ).filter { it.toCloud }
-        assertEquals(2, reasons.size)
+        // One decision, one engine. The old assertion counted two cloud passes for four sentences, which
+        // stopped being true once the one-word rule and the digits rule both fired: three of these four
+        // have a reason to go to the cloud, and the plain command does not.
+        assertFalse(decide("افتح واتساب").toCloud)
+        assertTrue(decide("نبهني 7").toCloud)
+        assertTrue(decide("افتح YouTube").toCloud)
+        assertTrue(decide("محمد", speechMs = 3000).toCloud)
     }
 }

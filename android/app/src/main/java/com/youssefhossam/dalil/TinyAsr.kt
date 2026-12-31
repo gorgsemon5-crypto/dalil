@@ -32,6 +32,30 @@ object TinyAsr {
 
     val available: Boolean get() = loadError == null
 
+    /** Set once the load result has been written to the action log, so it is one line and not one per turn. */
+    private val noted = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Writes the library load into the action log the first time the engine is used: success with the
+     * version, or the exact reason it did not load. A silent `.so` failure would look like «the feature
+     * does nothing», which is the complaint this is meant to prevent.
+     */
+    fun noteLoad(context: android.content.Context) {
+        if (!noted.compareAndSet(false, true)) return
+        runCatching {
+            val log = ActionLog.of(context)
+            val error = loadError
+            if (error == null) {
+                val v = version()
+                L.i(TAG, "tinyasr libraries loaded (version=$v)")
+                log.add(LogEntry(System.currentTimeMillis(), "speech", "tinyasr loaded · version $v", true))
+            } else {
+                L.w(TAG, "tinyasr libraries missing: $error")
+                log.add(LogEntry(System.currentTimeMillis(), "speech", "tinyasr did not load: $error", false))
+            }
+        }
+    }
+
     /** The library's API/model version. A model file of another version is refused by the library itself. */
     fun version(): Int = runCatching { nativeVersion() }.getOrDefault(0)
 

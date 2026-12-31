@@ -407,14 +407,17 @@ class TinyAsrSpeech(private val context: Context, private val prefs: Prefs, priv
         @Volatile private var shared: TinyAsr.Models? = null
 
         /** True when the libraries loaded and the model file is on the phone, i.e. this engine can be used. */
-        fun ready(context: Context): Boolean =
-            TinyAsr.available && TinyAsrModel.info(context).state == TinyAsrModel.State.READY
+        fun ready(context: Context): Boolean {
+            TinyAsr.noteLoad(context)
+            return TinyAsr.available && TinyAsrModel.info(context).state == TinyAsrModel.State.READY
+        }
 
         /**
          * The loaded model, shared by every listen. Loading reads 47 MB and takes a moment, so the service
          * warms it in the background instead of making the first sentence wait.
          */
         fun ensureModels(context: Context): TinyAsr.Models? = synchronized(modelsLock) {
+            TinyAsr.noteLoad(context)
             shared?.let { return it }
             if (!TinyAsr.available) return null
             if (TinyAsrModel.info(context).state != TinyAsrModel.State.READY) return null
