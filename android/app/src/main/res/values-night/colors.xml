@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GENERATED from DESIGN.md by tools/gen_tokens.py. Do not edit by hand. -->
+<resources>
+    <color name="dalil_notif_title">#E8EEF7</color>
+    <color name="dalil_notif_detail">#9AA9BC</color>
+    <color name="dalil_notif_brand">#2A8CFB</color>
+    <color name="dalil_notif_brand_soft">#332A8CFB</color>
+    <color name="dalil_notif_tile">#16243A</color>
+    <color name="dalil_notif_bg_top">#0B1B33</color>
+    <color name="dalil_notif_bg_bottom">#111827</color>
+    <color name="dalil_notif_on_brand">#FFFFFF</color>
+</resources>

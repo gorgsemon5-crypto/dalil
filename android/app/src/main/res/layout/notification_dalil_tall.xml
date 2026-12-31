@@ -29,7 +29,7 @@
         android:ellipsize="end"
         android:textSize="17sp"
         android:textStyle="bold"
-        android:textColor="@color/notif_title" />
+        android:textColor="@color/dalil_notif_title" />
 
     <TextView
         android:id="@+id/notif_status"
@@ -40,7 +40,7 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:textSize="13sp"
-        android:textColor="@color/notif_detail" />
+        android:textColor="@color/dalil_notif_detail" />
 
     <TextView
         android:id="@+id/notif_detail"
@@ -51,7 +51,7 @@
         android:maxLines="3"
         android:ellipsize="end"
         android:textSize="13sp"
-        android:textColor="@color/notif_detail" />
+        android:textColor="@color/dalil_notif_detail" />
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -72,7 +72,7 @@
             android:text="@string/notif_action_open"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="@color/notif_on_brand" />
+            android:textColor="@color/dalil_notif_on_brand" />
 
         <TextView
             android:id="@+id/notif_action"
@@ -86,6 +86,6 @@
             android:background="@drawable/notif_pill_outline"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="@color/notif_brand" />
+            android:textColor="@color/dalil_notif_brand" />
     </LinearLayout>
 </LinearLayout>

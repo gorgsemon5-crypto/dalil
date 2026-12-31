@@ -30,39 +30,42 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Dalil Sky & Origami design system for Android.
- * Applies Mobile Dive's dreamy sky gradient canvas, floating 6-lobe glass cloud,
- * frosted cloud-white cards, and capsule buttons — recolored from Dalil's own App Icon
- * (sky blue #218DFA -> cyan #4CC2F9, sunlit golden glow #FFE4AD, origami amber-coral #F5AD3D -> #F0654A).
+ * Dalil's drawing kit for Android: the sky gradient, the glass orb, the frosted cards and the capsule
+ * buttons. Every colour comes from DESIGN.md through DalilPalette; nothing here decides a colour of its own.
  */
 object DivePalette {
+    // Every value here is the same colour it always was, now taken from the one generated source
+    // (DESIGN.md -> colors.xml -> DalilPalette). The name stays until the rename lands, so this change
+    // touches no call site and no pixel.
+
     // Typography & surfaces
-    const val INK = 0xFF0C1E38.toInt()
-    const val DETAIL = 0xFF47607F.toInt()
-    const val MUTED = 0xFF69819E.toInt()
-    const val HAIRLINE = 0x180C1E38
+    const val INK = DalilPalette.INK
+    const val DETAIL = DalilPalette.DETAIL
+    const val MUTED = DalilPalette.MUTED
+    const val HAIRLINE = DalilPalette.HAIRLINE
 
     // Sky canvas
-    const val SKY_TOP = 0xFFCEEAFF.toInt()
-    const val SKY_CALM_TOP = 0xFFE2F2FF.toInt()
-    const val SKY_SHEET = 0xFFEFF7FE.toInt()
-    const val CARD_FILL = 0xDCFFFFFF.toInt()
-    const val FIELD_FILL = 0xEEFFFFFF.toInt()
+    const val SKY_TOP = DalilPalette.PAGE
+    const val SKY_CALM_TOP = DalilPalette.PAGE_CALM
+    const val SKY_SHEET = DalilPalette.PAGE_SHEET
+    const val CARD_FILL = DalilPalette.SURFACE_GLASS
+    const val FIELD_FILL = DalilPalette.SURFACE_FIELD
 
     // App icon brand accents
-    const val SKY_BLUE = 0xFF1D7DFA.toInt()
-    const val SKY_START = 0xFF2A8CFB.toInt()
-    const val SKY_DEEP = 0xFF0B4FE0.toInt()
-    const val SKY_CYAN = 0xFF45C4FB.toInt()
-    const val SUN_GOLD = 0xFFF5AD3D.toInt()
-    const val SUN_GLOW = 0xFFFFE4AD.toInt()
-    const val CORAL = 0xFFFF7A6B.toInt()
-    const val CORAL_DEEP = 0xFFD93F41.toInt()
+    const val SKY_BLUE = DalilPalette.BLUE_500
+    const val SKY_START = DalilPalette.BLUE_START
+    const val SKY_DEEP = DalilPalette.BLUE_DEEP
+    const val SKY_CYAN = DalilPalette.BLUE_400
+    const val SUN_GOLD = DalilPalette.GOLD
+    const val SUN_GLOW = DalilPalette.GOLD_SOFT
+    const val CORAL = DalilPalette.CORAL
+    const val CORAL_DEEP = DalilPalette.CORAL_DEEP
     /** The warm bloom the icon carries in its lower corner. */
-    const val BLOOM = 0xFFFFB07A.toInt()
-    const val SEA = 0xFF0D9488.toInt()
-    const val SEA_LIGHT = 0xFF14B8A6.toInt()
+    const val BLOOM = DalilPalette.BLOOM
+    const val SEA = DalilPalette.SEA
+    const val SEA_LIGHT = DalilPalette.SEA_LIGHT
 
+    /** The badge hues: two-stop gradients used by small status badges, kept here until they move to tokens. */
     enum class Hue(val start: Int, val end: Int) {
         SKY(0xFFBDE6FF.toInt(), 0xFF78C4FC.toInt()),
         SUN(0xFFFFEDBD.toInt(), 0xFFFCBC78.toInt()),

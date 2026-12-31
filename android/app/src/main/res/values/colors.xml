@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GENERATED from DESIGN.md by tools/gen_tokens.py. Do not edit by hand. -->
+<resources>
+    <!-- body text; the navy inside the orb's shadow -->
+    <color name="dalil_ink">#0C1E38</color>
+    <!-- secondary text, labels, numbers -->
+    <color name="dalil_detail">#47607F</color>
+    <!-- metadata, hints, footer; never below 10sp -->
+    <color name="dalil_muted">#69819E</color>
+    <!-- 9% ink: dividers and card strokes -->
+    <color name="dalil_hairline">#180C1E38</color>
+    <!-- the page gradient's top -->
+    <color name="dalil_page">#CEEAFF</color>
+    <!-- settings and sheets: quieter than home -->
+    <color name="dalil_page_calm">#E2F2FF</color>
+    <!-- card interiors and fields -->
+    <color name="dalil_page_sheet">#EFF7FE</color>
+    <!-- 86% white card over the sky -->
+    <color name="dalil_surface_glass">#DCFFFFFF</color>
+    <!-- 93% white, for inputs and pills -->
+    <color name="dalil_surface_field">#EEFFFFFF</color>
+    <!-- deepest shadow in the artwork -->
+    <color name="dalil_blue_900">#021758</color>
+    <!-- the dominant glass body (23.7%) -->
+    <color name="dalil_blue_700">#143390</color>
+    <color name="dalil_blue_600">#2C54BD</color>
+    <!-- the one "press me" accent (logo rim light, adjusted for contrast) -->
+    <color name="dalil_blue_500">#1D7DFA</color>
+    <!-- rim light and glow -->
+    <color name="dalil_blue_400">#45C4FB</color>
+    <!-- the gradient's light end on the main button -->
+    <color name="dalil_blue_start">#2A8CFB</color>
+    <!-- the gradient's deep end on the main button -->
+    <color name="dalil_blue_deep">#0B4FE0</color>
+    <!-- palest edge, disabled fills -->
+    <color name="dalil_blue_200">#BCDEF5</color>
+    <!-- the paper plane: on-brand white, used for text on blue -->
+    <color name="dalil_paper">#F4F3F8</color>
+    <!-- warmth / attention, never a button -->
+    <color name="dalil_gold">#F5AD3D</color>
+    <color name="dalil_gold_soft">#FFE4AD</color>
+    <!-- warning -->
+    <color name="dalil_coral">#FF7A6B</color>
+    <!-- destructive action -->
+    <color name="dalil_coral_deep">#D93F41</color>
+    <!-- the warm corner of the logo; ambient only -->
+    <color name="dalil_ember">#B77F5D</color>
+    <!-- the soft warm glow the icon carries in its lower corner -->
+    <color name="dalil_bloom">#FFB07A</color>
+    <!-- live / listening -->
+    <color name="dalil_sea">#0D9488</color>
+    <color name="dalil_sea_light">#14B8A6</color>
+    <color name="dalil_notif_title">#0C1E38</color>
+    <color name="dalil_notif_detail">#47607F</color>
+    <color name="dalil_notif_brand">#1D7DFA</color>
+    <color name="dalil_notif_brand_soft">#1A1D7DFA</color>
+    <color name="dalil_notif_tile">#ECF5FF</color>
+    <color name="dalil_notif_bg_top">#EAF4FF</color>
+    <color name="dalil_notif_bg_bottom">#FFFFFF</color>
+    <color name="dalil_notif_on_brand">#FFFFFF</color>
+</resources>
