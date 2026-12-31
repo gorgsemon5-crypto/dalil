@@ -94,12 +94,12 @@ class DalilTokensTest {
         }
     }
 
-    /** The paper rule: the page is warm ivory, and pure white is reserved for a raised surface. */
+    /** The paper rule: warm ivory on the marble, and a warm white for anything raised on it. */
     @Test
-    fun thePageIsWarmAndTheCardIsWhite() {
+    fun thePageIsWarmAndTheCardIsWarmWhite() {
         val light = readColors("values")
         assertEquals("surface_page must be the ivory canvas", "FFF7F5F0", light.getValue("surface_page"))
-        assertEquals("surface_card must be pure white", "FFFFFFFF", light.getValue("surface_card"))
+        assertEquals("surface_card must be the warm white", "FFFBF7F0", light.getValue("surface_card"))
     }
 
     private fun luminance(rgb: Long): Double {

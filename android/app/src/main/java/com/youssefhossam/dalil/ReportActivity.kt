@@ -78,7 +78,7 @@ class ReportActivity : Activity() {
             text = getString(R.string.report_share)
             textSize = 14f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(DalilPalette.BRAND)
+            setTextColor(DalilPalette.BRASS)
             setPadding(dp(10f), dp(6f), 0, dp(6f))
             setOnClickListener { share() }
         })

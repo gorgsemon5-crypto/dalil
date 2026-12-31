@@ -115,7 +115,9 @@ class ArabicShotsTest {
         @Suppress("UNCHECKED_CAST")
         val labels = MainActivity::class.java.getDeclaredField("navLabels").apply { isAccessible = true }
             .get(activity) as ArrayList<android.widget.TextView>
-        assertEquals("the bar did not follow the page", 0xFFF7F5F0.toInt(), labels[2].currentTextColor)
+        val onMarble = MainActivity::class.java.getDeclaredField("onMarble").apply { isAccessible = true }
+            .getInt(activity)
+        assertEquals("the bar did not follow the page", onMarble, labels[2].currentTextColor)
         frame()
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
@@ -179,7 +181,21 @@ class ArabicShotsTest {
         mark!!
         mark.live = true
         mark.level(8f)
-        repeat(20) { frame() }
+        // The cross-fade happens inside onDraw, so the frames have to be drawn, not only laid out.
+        // One scratch bitmap: a fresh full-screen bitmap per frame is what ran the test process out of
+        // memory on this box, and it proved nothing more.
+        val scratch = Canvas(Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888))
+        repeat(24) {
+            frame()
+            root.draw(scratch)
+        }
+        // Prove the picture really is the listening state, not the rest state again.
+        val listen = RingMarkView::class.java.getDeclaredField("listen").apply { isAccessible = true }
+            .getFloat(mark)
+        val level = RingMarkView::class.java.getDeclaredField("level").apply { isAccessible = true }
+            .getFloat(mark)
+        assertTrue("the cross-fade never ran: listen=$listen", listen > 0.8f)
+        assertTrue("the bars have no level: level=$level", level > 0.1f)
         draw("ar-home-listening")
 
         // The mark on its own, in both states, so the artwork can be looked at without the screen.

@@ -1,8 +1,8 @@
 <resources>
     <style name="Theme.Dalil" parent="Theme.Material3.Light.NoActionBar">
         <!-- Every colour here is a token from res/values/colors.xml; no literal hex in this file. -->
-        <item name="colorPrimary">@color/brand_primary</item>
-        <item name="colorOnPrimary">@color/text_on_brand</item>
+        <item name="colorPrimary">@color/brand_warm</item>
+        <item name="colorOnPrimary">@color/text_on_warm</item>
         <item name="colorSecondary">@color/status_success</item>
         <item name="colorSurface">@color/surface_page</item>
         <item name="colorOnSurface">@color/text_primary</item>

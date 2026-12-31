@@ -114,4 +114,5 @@
 
     <!-- Notification card bottom (dark) -->
     <color name="notif_gradient_bottom">#0A0C0E</color>
+    <color name="text_on_warm">#1A1410</color>
 </resources>

@@ -124,7 +124,7 @@ class LogoOrb(context: Context) : View(context) {
         // The orb: deep blue at the bottom right, cyan at the top left, exactly like the icon.
         body.shader = RadialGradient(
             cx - r * 0.34f, cy - r * 0.42f, r * 1.55f,
-            intArrayOf(0xFF5FCFA8.toInt(), 0xFF0B7F5F.toInt(), 0xFF0B7F5F.toInt(), 0xFF063A2C.toInt()),
+            intArrayOf(0xFFD79E5E.toInt(), 0xFFB08A4F.toInt(), 0xFF8A6A38.toInt(), 0xFF5C4522.toInt()),
             floatArrayOf(0f, 0.42f, 0.78f, 1f),
             Shader.TileMode.CLAMP,
         )

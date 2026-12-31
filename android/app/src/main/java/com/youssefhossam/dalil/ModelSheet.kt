@@ -82,7 +82,7 @@ fun Activity.showChoices(anchor: View, choices: List<Choice>) {
             }
         }
         if (choice.icon != 0) {
-            row.addView(iconView(choice.icon, if (choice.selected) DalilPalette.BRAND_DEEP else DalilPalette.DETAIL),
+            row.addView(iconView(choice.icon, if (choice.selected) DalilPalette.BRASS_DEEP else DalilPalette.DETAIL),
                 LinearLayout.LayoutParams(px(20f), px(20f)).apply { marginEnd = px(12f) })
         }
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -101,7 +101,7 @@ fun Activity.showChoices(anchor: View, choices: List<Choice>) {
         row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
         if (choice.selected) {
             checkedRow = row
-            row.addView(iconView(R.drawable.ic_check, DalilPalette.BRAND_DEEP), LinearLayout.LayoutParams(px(20f), px(20f)).apply { marginStart = px(8f) })
+            row.addView(iconView(R.drawable.ic_check, DalilPalette.BRASS_DEEP), LinearLayout.LayoutParams(px(20f), px(20f)).apply { marginStart = px(8f) })
         }
         list.addView(row, LinearLayout.LayoutParams(-1, -2))
     }
@@ -201,7 +201,7 @@ class ModelSheet(
                 contentDescription = p.title
                 isSelected = open
                 if (open) background = dalilCardDrawable(d, 18f, 0x550E9C74, Color.WHITE)
-                addView(activity.iconView(p.icon, if (open || active) DalilPalette.BRAND_DEEP else DalilPalette.DETAIL),
+                addView(activity.iconView(p.icon, if (open || active) DalilPalette.BRASS_DEEP else DalilPalette.DETAIL),
                     LinearLayout.LayoutParams(dp(22f), dp(22f)))
                 addView(TextView(activity).apply {
                     text = p.railTitle
@@ -291,7 +291,7 @@ class ModelSheet(
         texts.addView(text(name, 15f, DalilPalette.INK, bold = selected))
         if (note.isNotBlank()) texts.addView(text(note, 12f, DalilPalette.DETAIL).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
         addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-        if (selected) addView(activity.iconView(R.drawable.ic_check, DalilPalette.BRAND_DEEP), LinearLayout.LayoutParams(dp(20f), dp(20f)))
+        if (selected) addView(activity.iconView(R.drawable.ic_check, DalilPalette.BRASS_DEEP), LinearLayout.LayoutParams(dp(20f), dp(20f)))
         setOnClickListener { performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); onClick() }
     }
 
@@ -478,12 +478,12 @@ class ModelSheet(
         minHeight = dp(48f)
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(Color.WHITE)
-        background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
+        background = dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
         layoutParams = LinearLayout.LayoutParams(-1, -2)
         setOnClickListener { onClick() }
     }
 
-    private fun link(label: String, onClick: () -> Unit) = text(label, 14f, DalilPalette.BRAND_DEEP, bold = true).apply {
+    private fun link(label: String, onClick: () -> Unit) = text(label, 14f, DalilPalette.BRASS_DEEP, bold = true).apply {
         gravity = Gravity.CENTER_VERTICAL
         minHeight = dp(48f)
         setPadding(dp(14f), 0, dp(14f), 0)

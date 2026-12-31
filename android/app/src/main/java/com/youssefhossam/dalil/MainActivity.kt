@@ -136,12 +136,14 @@ class MainActivity : Activity() {
     private val textPrimary = DalilPalette.INK
     private val textMuted = DalilPalette.DETAIL
     private val textHint = DalilPalette.MUTED
-    private val accentBlue = DalilPalette.BRAND
-    private val accentBlueDeep = DalilPalette.BRAND_DEEP
+    // Interactive is copper in this identity; the emerald is the marble, never a control.
+    private val accentBlue = DalilPalette.BRASS
+    private val accentBlueDeep = DalilPalette.BRASS_DEEP
+    private val onWarm = 0xFF1A1410.toInt()
 
     /** On the marble: ivory. Inside a white card: the dark ink. Two colours, one rule. */
-    private val onMarble = 0xFFF7F5F0.toInt()
-    private val onMarbleSoft = 0xCCF7F5F0.toInt()
+    private val onMarble = 0xFFF5F0E6.toInt()
+    private val onMarbleSoft = 0xCCF5F0E6.toInt()
     private val accentGreen = DalilPalette.SUCCESS
     private val accentRed = DalilPalette.DANGER_DEEP
     private val dialogTheme = android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
@@ -224,6 +226,33 @@ class MainActivity : Activity() {
         statusPill.addView(statusDot, LinearLayout.LayoutParams(dp(8f), dp(8f)))
         statusPill.addView(statusBadge)
         header.addView(statusPill, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
+        // «جاهز» sits in the header row itself: it does not move when anything below it changes.
+        val readyRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(999f).toFloat()
+                setColor(0x140B0F14)
+                setStroke(dp(1f), 0x66B08A4F)
+            }
+        }
+        readyDot = View(this).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFD79E5E.toInt()) }
+        }
+        readyLabel = TextView(this).apply {
+            text = getString(R.string.ready_badge)
+            textSize = 12f
+            setTextColor(onMarble)
+            setTypeface(typeface, Typeface.BOLD)
+            includeFontPadding = false
+        }
+        readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(7f), dp(7f)))
+        readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6f) })
+        header.addView(readyRow, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
+
 
         settingsDoneBtn = TextView(this).apply {
             text = getString(R.string.action_done)
@@ -281,37 +310,6 @@ class MainActivity : Activity() {
             clipToPadding = false
             setPadding(0, dp(2f), 0, dp(2f))
         }
-        // «جاهز»: a thin copper pill with one amber dot, top-left as the design has it.
-        val readyRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-            setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(999f).toFloat()
-                setColor(0x140B0F14)
-                setStroke(dp(1f), 0x66B08A4F)
-            }
-        }
-        readyDot = View(this).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFD79E5E.toInt()) }
-        }
-        readyLabel = TextView(this).apply {
-            text = getString(R.string.ready_badge)
-            textSize = 12f
-            setTextColor(0xFFF7F5F0.toInt())
-            setTypeface(typeface, Typeface.BOLD)
-            includeFontPadding = false
-        }
-        readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(7f), dp(7f)))
-        readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6f) })
-        heroStage.addView(readyRow, LinearLayout.LayoutParams(-2, -2).apply {
-            // Absolute, not START: the design puts the pill at the left edge in both languages.
-            gravity = Gravity.LEFT
-            bottomMargin = dp(6f)
-        })
-
         heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
         heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(172f), dp(172f)).apply { bottomMargin = dp(4f) })
 
@@ -400,8 +398,8 @@ class MainActivity : Activity() {
         runWrap.addView(quickInput, LinearLayout.LayoutParams(0, -2, 1f))
         runWrap.addView(runBtn, LinearLayout.LayoutParams(dp(44f), dp(44f)))
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
-        // The footer is a brand mark, not a sentence: a hairline, the small logo, then the copyright in
-        // small letterspaced type that sits quietly under everything else.
+        // The footer is the copyright in small letterspaced type under a hairline, and nothing else:
+        // no mark, no monogram beside it.
         val footer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -413,15 +411,10 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        footerRow.addView(android.widget.ImageView(this).apply {
-            setImageResource(R.drawable.blob)
-            alpha = 0.55f
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(13f), dp(13f)).apply { marginEnd = dp(6f) })
         privacyLine = TextView(this).apply {
             textSize = 10f
             letterSpacing = 0.09f
-            setTextColor(0xD0F7F5F0.toInt())
+            setTextColor(0xD0F5F0E6.toInt())
             gravity = Gravity.CENTER
             // The app face has no © glyph, so this one line is set in the system font: the sign is part of
             // the copyright, not decoration to drop.
@@ -935,12 +928,13 @@ class MainActivity : Activity() {
         startButton.background = when {
             !access -> dalilGradientPill(d, 0xFF46525C.toInt(), 0xFF46525C.toInt())
             on -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
-            else -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
+            else -> dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
         }
+        startButton.setTextColor(if (on) Color.WHITE else onWarm)
         startButton.applySkyElevation(6f, when {
             !access -> 0x260B0F14
             on -> 0x48C0392B
-            else -> 0x520E9C74
+            else -> 0x52B08A4F
         })
 
         renderSetupBanner(access, mic)
@@ -1034,7 +1028,7 @@ class MainActivity : Activity() {
             bar.addView(View(this).apply {
                 background = when {
                     done -> rounded(accentGreen, 999f)
-                    i == current -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
+                    i == current -> dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
                     else -> rounded(strokeSubtle, 999f)
                 }
             }, LinearLayout.LayoutParams(0, dp(5f), 1f).apply { if (i < steps.size - 1) marginEnd = dp(6f) })
@@ -1726,7 +1720,7 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-            background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
+            background = dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
             setOnClickListener { actionClick() }
         })
         cardBox.addView(btnRow)
@@ -2150,7 +2144,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD)
         minHeight = 0
         minWidth = 0
-        background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
+        background = dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
         setPadding(dp(16f), dp(7f), dp(16f), dp(7f))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -2784,9 +2778,9 @@ class MainActivity : Activity() {
     private fun segmentBtn(label: String, active: Boolean, onClick: () -> Unit) = TextView(this).apply {
         text = label; textSize = 13f; gravity = Gravity.CENTER
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
-        setTextColor(if (active) Color.WHITE else textPrimary)
+        setTextColor(if (active) onWarm else textPrimary)
         setPadding(0, dp(9f), 0, dp(9f))
-        background = if (active) dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP, 11f) else null
+        background = if (active) dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP, 11f) else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         setOnClickListener { onClick() }
     }
@@ -2869,6 +2863,17 @@ class MainActivity : Activity() {
         })
         addView(Switch(this@MainActivity).apply {
             isChecked = checked
+            // The track is copper when it is on, hairline when it is off; the thumb stays cream.
+            val on = intArrayOf(android.R.attr.state_checked)
+            val off = intArrayOf()
+            trackTintList = android.content.res.ColorStateList(
+                arrayOf(on, off),
+                intArrayOf(DalilPalette.BRASS, 0x330B0F14),
+            )
+            thumbTintList = android.content.res.ColorStateList(
+                arrayOf(on, off),
+                intArrayOf(0xFFF7F5F0.toInt(), 0xFFE4D3B4.toInt()),
+            )
             setOnCheckedChangeListener { _, v -> onChange(v) }
         })
     }
@@ -2887,22 +2892,23 @@ class MainActivity : Activity() {
         addView(TextView(this@MainActivity).apply {
             text = btnLabel; textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             setPadding(dp(15f), dp(10f), dp(15f), dp(10f))
-            background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP, 14f)
+            background = dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP, 14f)
             setOnClickListener { onSave() }
         })
     }
 
     private fun pillButton(label: String, color: Int, large: Boolean = false, onClick: () -> Unit) = Button(this).apply {
-        text = label; isAllCaps = false; textSize = if (large) 16.5f else 15f; setTextColor(Color.WHITE)
+        text = label; isAllCaps = false; textSize = if (large) 16.5f else 15f
+        setTextColor(if (color == accentRed) Color.WHITE else onWarm)
         setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
         minHeight = dp(if (large) 58f else 50f)
         background = when (color) {
-            accentBlue -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
+            accentBlue -> dalilGradientPill(d, DalilPalette.BRASS, DalilPalette.BRASS_DEEP)
             accentRed -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
             accentGreen -> dalilGradientPill(d, DalilPalette.SUCCESS_LIGHT, DalilPalette.SUCCESS)
             else -> rounded(color, 999f)
         }
-        applySkyElevation(if (large) 5f else 3f, if (color == accentRed) 0x45C0392B else 0x450E9C74)
+        applySkyElevation(if (large) 5f else 3f, if (color == accentRed) 0x45C0392B else 0x45B08A4F)
         setPadding(dp(20f), dp(if (large) 15f else 12f), dp(20f), dp(if (large) 15f else 12f))
         setOnClickListener { onClick() }
     }

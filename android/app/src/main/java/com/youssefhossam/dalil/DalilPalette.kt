@@ -19,7 +19,7 @@ package com.youssefhossam.dalil
  */
 object DalilPalette {
     // Ink: deep, not black.
-    const val INK = 0xFF0B0F14.toInt()            // text_primary
+    const val INK = 0xFF1A1410.toInt()            // text_primary
     const val DETAIL = 0xFF46525C.toInt()         // text_secondary
     const val MUTED = 0xFF7E8894.toInt()          // text_muted
     const val FAINT = 0xFFC9CFD6.toInt()          // text_faint
@@ -29,8 +29,8 @@ object DalilPalette {
     // Paper: ivory canvas, one pure white surface.
     const val CANVAS = 0xFFF7F5F0.toInt()         // surface_page
     const val SUNKEN = 0xFFEEEBE2.toInt()         // surface_page_top
-    const val SURFACE = 0xFFFFFFFF.toInt()        // surface_page_bottom
-    const val CARD_FILL = 0xFFFFFFFF.toInt()      // surface_card
+    const val SURFACE = 0xFFFBF7F0.toInt()        // surface_page_bottom
+    const val CARD_FILL = 0xFFFBF7F0.toInt()      // surface_card
     const val FIELD_FILL = 0xFFEEEBE2.toInt()     // surface_field
 
     // Brand: one emerald, one brass.

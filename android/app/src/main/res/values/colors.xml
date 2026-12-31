@@ -44,7 +44,7 @@
     <color name="brass_soft">#E4D3B4</color>
 
     <!-- Deep ink, not black: body and headings (17.6:1 on canvas) -->
-    <color name="text_primary">#0B0F14</color>
+    <color name="text_primary">#1A1410</color>
 
     <!-- Second level text (7.4:1 on canvas) -->
     <color name="text_secondary">#46525C</color>
@@ -65,10 +65,10 @@
     <color name="surface_page">#F7F5F0</color>
 
     <!-- Bottom of the page gradient, where a card sits -->
-    <color name="surface_page_bottom">#FFFFFF</color>
+    <color name="surface_page_bottom">#FBF7F0</color>
 
     <!-- Raised surface: the only pure white in the app -->
-    <color name="surface_card">#FFFFFFFF</color>
+    <color name="surface_card">#FBF7F0</color>
 
     <!-- Sunken field inside a raised surface -->
     <color name="surface_field">#FFEEEBE2</color>
@@ -114,4 +114,5 @@
 
     <!-- Notification card bottom -->
     <color name="notif_gradient_bottom">#FFFFFF</color>
+    <color name="text_on_warm">#1A1410</color>
 </resources>
