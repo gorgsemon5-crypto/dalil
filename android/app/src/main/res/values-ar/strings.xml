@@ -581,13 +581,6 @@
     <string name="diag_show_less">اقفل</string>
     <string name="service_state_hint_battery">اسمح لها تكمل عشان تفضل شغالة.</string>
     <string name="notif_reminder_title">تذكير من دليل</string>
-    <string name="local_speech_row">السمع المحلي</string>
-    <string name="local_speech_size">حوالي 75 ميجا</string>
-    <string name="local_speech_download">تحميل</string>
-    <string name="local_speech_installed">محمّل</string>
-    <string name="local_speech_missing">مش محمّل</string>
-    <string name="local_speech_working">بينزّل…</string>
-    <string name="local_speech_unavailable">الجهاز مش بيدعم التحميل</string>
     <string name="switch_tiny_asr">السمع على الجهاز (tinyasr)</string>
     <string name="hint_tiny_asr">الكلام العربي بيتحوّل لنص على الجهاز نفسه: مفيش مفتاح ومفيش نت، والكلام مبيخرجش من الموبايل. الأرقام والأسماء اللاتينية والجُمَل اللي آخرها مش مؤكد بتتراجع عند جوجل لما يكون فيه نت.</string>
     <string name="tiny_asr_download">نزّل الموديل</string>

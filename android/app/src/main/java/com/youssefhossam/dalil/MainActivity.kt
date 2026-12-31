@@ -487,7 +487,6 @@ class MainActivity : Activity() {
         voiceCard.addView(mutedText(getString(R.string.hint_quiet_auto_end)), lp(bottom = 8))
         voiceCard.addView(divider(), lp(top = 4, bottom = 6))
         voiceCard.addView(tinyAsrRow())
-        voiceCard.addView(localSpeechRow())
         voiceSection.addView(voiceCard, lp(bottom = 6))
 
         // ---- Section: what Dalil keeps between sessions ----
@@ -2107,67 +2106,6 @@ class MainActivity : Activity() {
         "checksum" -> getString(R.string.tiny_asr_failed_checksum)
         "unpack" -> getString(R.string.tiny_asr_failed_unpack)
         else -> getString(R.string.tiny_asr_failed_io, result.detail)
-    }
-
-    private fun localSpeechRow(): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        val label = TextView(this@MainActivity).apply {
-            text = getString(R.string.local_speech_row)
-            textSize = 14f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(textPrimary)
-        }
-        addView(label)
-        val state = TextView(this@MainActivity).apply {
-            textSize = 12f
-            setTextColor(textMuted)
-        }
-        addView(state, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8f) })
-        val progress = android.widget.ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            visibility = View.GONE
-            layoutParams = LinearLayout.LayoutParams(dp(56f), dp(4f)).apply { marginEnd = dp(8f) }
-        }
-        addView(progress)
-        val button = smallButton(getString(R.string.local_speech_download), accentBlue) {
-            val language = SpeechNote.listeningLanguage(prefs)
-            progress.visibility = View.VISIBLE
-            progress.isIndeterminate = true
-            state.text = getString(R.string.local_speech_working)
-            // The platform reports the download itself (progress, then success or an error), so the screen
-            // shows what Android said instead of guessing from a cached probe.
-            val update: (LocalSpeech.DownloadResult) -> Unit = { r ->
-                runOnUiThread {
-                    state.text = Num.digits(r.message)
-                    progress.visibility = if (r.started && !r.message.contains("خلص")) View.VISIBLE else View.GONE
-                    if (!r.started) {
-                        progress.visibility = View.GONE
-                        Toast.makeText(this@MainActivity, r.message, Toast.LENGTH_LONG).show()
-                    } else if (r.message.contains("خلص")) {
-                        Toast.makeText(this@MainActivity, r.message, Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-            val result = LocalSpeech.download(this@MainActivity, language, update)
-            runCatching {
-                ActionLog.of(this@MainActivity).add(
-                    LogEntry(System.currentTimeMillis(), "speech", "تنزيل $language: ${result.message}", result.started)
-                )
-            }
-            if (!result.started) {
-                progress.visibility = View.GONE
-                // A dead button is worse than a detour: offer the system screen that owns this download.
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
-                return@smallButton
-            }
-        }
-        addView(button)
-        val status = LocalSpeech.status()
-        val installed = status.installed.any { it.startsWith("ar", true) }
-        state.text = if (installed) getString(R.string.local_speech_installed)
-        else getString(R.string.local_speech_missing) + " · " + getString(R.string.local_speech_size)
-        button.visibility = if (installed) View.GONE else View.VISIBLE
     }
 
     private fun card() = LinearLayout(this).apply {
