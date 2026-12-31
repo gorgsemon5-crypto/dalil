@@ -144,24 +144,23 @@ class ModelSheet(
         val railScroll = ScrollView(activity).apply { isVerticalScrollBarEnabled = false; addView(rail) }
         val columns = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(railScroll, LinearLayout.LayoutParams(dp(82f), -1))
+            // The rail scrolls inside a fixed height instead of stretching the sheet to the length
+            // of the provider list: the sheet is only as tall as the content it shows.
+            addView(railScroll, LinearLayout.LayoutParams(dp(82f), dp(300f)))
             addView(View(activity).apply { setBackgroundColor(DalilPalette.LINE) }, LinearLayout.LayoutParams(dp(1f), -1))
             addView(detail, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(14f) })
         }
-        val fullHeight = (activity.resources.displayMetrics.heightPixels * 0.6f).toInt().coerceAtMost(dp(500f))
         val sheet = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = activity.window.decorView.layoutDirection
             setPadding(dp(12f), dp(10f), dp(16f), dp(12f))
-            addView(columns, LinearLayout.LayoutParams(-1, fullHeight))
+            // Wrap the content: the panel is only as tall as what it holds, and the sheet caps it.
+            addView(columns, LinearLayout.LayoutParams(-1, -2))
             setOnApplyWindowInsetsListener { v, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars())
                 val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
                 // The window already ends above the keyboard, so the sheet must not add that height again.
                 v.setPadding(dp(12f), dp(10f), dp(16f), dp(12f) + if (keyboard > 0) 0 else bars.bottom)
-                val room = activity.window.decorView.height - bars.top - maxOf(bars.bottom, keyboard) - dp(60f)
-                val height = fullHeight.coerceAtMost(room.coerceAtLeast(dp(200f)))
-                if (columns.layoutParams.height != height) columns.layoutParams = columns.layoutParams.apply { this.height = height }
                 insets
             }
         }

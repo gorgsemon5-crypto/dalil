@@ -1016,7 +1016,9 @@ class MainActivity : Activity() {
         setupBanner.visibility = View.VISIBLE
         val box = card()
         val setupHead = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        setupHead.addView(DalilCloudView(this), LinearLayout.LayoutParams(dp(64f), dp(64f)).apply { marginEnd = dp(12f) })
+        // The mark, the same view the home screen draws. The old blue blob and its paper plane are
+        // gone from the app.
+        setupHead.addView(RingMarkView(this), LinearLayout.LayoutParams(dp(44f), dp(44f)).apply { marginEnd = dp(12f) })
         val setupTitles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
         setupTitles.addView(TextView(this).apply {
             text = getString(R.string.setup_title); textSize = 19f; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
