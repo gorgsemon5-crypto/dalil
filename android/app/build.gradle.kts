@@ -44,6 +44,15 @@ android {
             }
         }
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("robolectric.graphicsMode", "NATIVE")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // Never package developer credentials in a distributable build.
@@ -66,6 +75,9 @@ dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     implementation("io.getstream:stream-webrtc-android:1.3.10")
     testImplementation("junit:junit:4.13.2")
+    // Real screenshots on the JVM: Robolectric draws the actual view code with the native graphics backend.
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.json:json:20240303")
     // The wake model runs on the JVM in unit tests too, so the pipeline is checked, not just shipped.
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
