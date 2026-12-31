@@ -173,7 +173,7 @@ class ComponentShotsTest {
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(dp(18f), dp(26f), dp(18f), dp(26f))
         addView(ImageView(ctx()).apply {
-            setImageBitmap(BitmapFactory.decodeResource(ctx().resources, R.drawable.blob).let {
+            setImageBitmap(BitmapFactory.decodeResource(ctx().resources, R.drawable.ring_mark).let {
                 Bitmap.createScaledBitmap(it, dp(44f), dp(44f), true)
             })
             alpha = if (dark) 0.9f else 1f

@@ -1,7 +1,6 @@
 package com.youssefhossam.dalil
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -20,8 +19,6 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -136,7 +133,7 @@ class ModelSheet(
     private fun dp(v: Float) = (v * d).toInt()
     private fun str(id: Int, vararg args: Any) = activity.getString(id, *args)
 
-    private val dialog = BottomSheetDialog(activity)
+    private val dialog = DalilSheet(activity, light = true)
     private val rail = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
     private val detail = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
     private var shown = prefs.provider
@@ -147,39 +144,27 @@ class ModelSheet(
         val railScroll = ScrollView(activity).apply { isVerticalScrollBarEnabled = false; addView(rail) }
         val columns = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(railScroll, LinearLayout.LayoutParams(dp(82f), -1))
+            // The rail scrolls inside a fixed height instead of stretching the sheet to the length
+            // of the provider list: the sheet is only as tall as the content it shows.
+            addView(railScroll, LinearLayout.LayoutParams(dp(82f), dp(300f)))
             addView(View(activity).apply { setBackgroundColor(DalilPalette.LINE) }, LinearLayout.LayoutParams(dp(1f), -1))
             addView(detail, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(14f) })
         }
-        val fullHeight = (activity.resources.displayMetrics.heightPixels * 0.6f).toInt().coerceAtMost(dp(500f))
         val sheet = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = activity.window.decorView.layoutDirection
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(DalilPalette.CANVAS, 0xFFF7F5F0.toInt(), Color.WHITE),
-            ).apply { val r = 32f * d; cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
             setPadding(dp(12f), dp(10f), dp(16f), dp(12f))
-            addView(View(activity).apply {
-                background = GradientDrawable().apply { cornerRadius = 99f * d; setColor(0x330B0F14) }
-            }, LinearLayout.LayoutParams(dp(38f), dp(4f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(12f) })
-            addView(columns, LinearLayout.LayoutParams(-1, fullHeight))
+            // Wrap the content: the panel is only as tall as what it holds, and the sheet caps it.
+            addView(columns, LinearLayout.LayoutParams(-1, -2))
             setOnApplyWindowInsetsListener { v, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars())
                 val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
                 // The window already ends above the keyboard, so the sheet must not add that height again.
                 v.setPadding(dp(12f), dp(10f), dp(16f), dp(12f) + if (keyboard > 0) 0 else bars.bottom)
-                val room = activity.window.decorView.height - bars.top - maxOf(bars.bottom, keyboard) - dp(60f)
-                val height = fullHeight.coerceAtMost(room.coerceAtLeast(dp(200f)))
-                if (columns.layoutParams.height != height) columns.layoutParams = columns.layoutParams.apply { this.height = height }
                 insets
             }
         }
         dialog.setContentView(sheet)
-        (sheet.parent as View).setBackgroundColor(Color.TRANSPARENT)
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         render()
         dialog.show()
     }
@@ -433,7 +418,7 @@ class ModelSheet(
      */
     private fun askModelId() {
         val field = modelIdField(Assistants.currentModel(prefs, shown))
-        AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+        DalilAlert(activity)
             .setTitle(R.string.label_model)
             .setView(field)
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -447,7 +432,7 @@ class ModelSheet(
     /** The Gemini speech-to-text model, which the voice modes use to turn speech into text. */
     private fun askSttModel() {
         val field = modelIdField(prefs.sttModel)
-        AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+        DalilAlert(activity)
             .setTitle(R.string.label_stt_model)
             .setView(field)
             .setPositiveButton(android.R.string.ok) { _, _ ->
