@@ -624,4 +624,5 @@
     <string name="home_empty_title">Dalil needs one step first</string>
     <string name="home_empty_hint">Nothing is set up yet, so there is nothing to show here.</string>
     <string name="home_empty_open">Open the setup</string>
+    <string name="local_speech_no_arabic_engine">This phone has no on-device Arabic; Android does Arabic in the cloud only.</string>
 </resources>

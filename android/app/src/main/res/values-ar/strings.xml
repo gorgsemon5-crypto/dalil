@@ -624,4 +624,5 @@
     <string name="home_empty_title">دليل محتاج خطوة قبل ما يبدأ</string>
     <string name="home_empty_hint">لسه مفيش حاجة متظبطة، فمفيش حاجة تتعرض هنا.</string>
     <string name="home_empty_open">افتح الإعداد</string>
+    <string name="local_speech_no_arabic_engine">الجهاز ده مفيهوش عربي على الجهاز — محرك أندرويد بيعمل العربي على السحاب بس.</string>
 </resources>
