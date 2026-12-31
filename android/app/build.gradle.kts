@@ -29,6 +29,12 @@ android {
         jniLibs.useLegacyPackaging = true
         dex.useLegacyPackaging = true
     }
+    testOptions {
+        unitTests {
+            // Roborazzi renders real views, so the tests need the app's resources and its theme.
+            isIncludeAndroidResources = true
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -67,6 +73,9 @@ dependencies {
     implementation("io.getstream:stream-webrtc-android:1.3.10")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    // Motion screenshots: Robolectric renders the views, Roborazzi writes the PNGs.
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.26.0")
     // The wake model runs on the JVM in unit tests too, so the pipeline is checked, not just shipped.
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
 }
