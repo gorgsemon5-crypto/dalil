@@ -408,7 +408,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
             setPadding(dp(18f), dp(16f), dp(18f), dp(16f))
-            background = diveCardDrawable(d, 22f)
+            background = dalilCardDrawable(d, 22f)
+            applySkyElevation(3f)
             applySkyElevation(3f, 0x1F218DFA)
         }
         homeFallback.addView(TextView(this).apply {

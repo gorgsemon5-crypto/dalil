@@ -69,8 +69,8 @@ class ComponentShotsTest {
             setPadding(dp(18f), dp(16f), dp(18f), dp(16f))
             background = GradientDrawable().apply {
                 cornerRadius = 24f * ctx().resources.displayMetrics.density
-                setColor(if (dark) 0xF0111E33.toInt() else c(R.color.dalil_surface_glass))
-                setStroke(dp(1f).coerceAtLeast(1), if (dark) 0x33FFFFFF else c(R.color.dalil_hairline))
+                setColor(if (dark) 0xF0111E33.toInt() else c(R.color.surface_card))
+                setStroke(dp(1f).coerceAtLeast(1), if (dark) 0x33FFFFFF else c(R.color.border_hairline))
             }
         }
         frame.addView(inner)
@@ -82,26 +82,26 @@ class ComponentShotsTest {
         this.text = text
         textSize = 15f
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(if (dark) c(R.color.dalil_paper) else c(R.color.dalil_blue_900))
+        setTextColor(if (dark) c(R.color.surface_page) else c(R.color.text_primary))
     }
 
     private fun body(text: String, dark: Boolean = false) = TextView(ctx()).apply {
         this.text = text
         textSize = 13f
-        setTextColor(if (dark) c(R.color.dalil_blue_200) else c(R.color.dalil_detail))
+        setTextColor(if (dark) c(R.color.brand_primary_soft) else c(R.color.text_secondary))
         setPadding(0, dp(5f), 0, 0)
     }
 
     private fun pill(text: String, pressed: Boolean = false): TextView {
         // Pressing must darken, never lighten: the deep end of the brand, then the shadow navy.
-        val start = if (pressed) c(R.color.dalil_blue_700) else c(R.color.dalil_blue_start)
-        val end = if (pressed) c(R.color.dalil_blue_900) else c(R.color.dalil_blue_deep)
+        val start = if (pressed) c(R.color.brand_primary) else c(R.color.brand_primary)
+        val end = if (pressed) c(R.color.text_primary) else c(R.color.brand_primary_strong)
         return TextView(ctx()).apply {
             this.text = text
             textSize = 15f
             gravity = Gravity.CENTER
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(c(R.color.dalil_paper))
+            setTextColor(c(R.color.surface_page))
             letterSpacing = 0.01f
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply {
                 cornerRadius = 999f
@@ -119,10 +119,10 @@ class ComponentShotsTest {
         setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(
             when {
-                dark && selected -> c(R.color.dalil_blue_200)
-                dark -> c(R.color.dalil_paper)
-                selected -> c(R.color.dalil_blue_700)
-                else -> c(R.color.dalil_detail)
+                dark && selected -> c(R.color.brand_primary_soft)
+                dark -> c(R.color.surface_page)
+                selected -> c(R.color.brand_primary)
+                else -> c(R.color.text_secondary)
             },
         )
         setPadding(dp(16f), 0, dp(16f), 0)
@@ -133,10 +133,10 @@ class ComponentShotsTest {
                     dark && selected -> 0x332A8CFB
                     dark -> 0x1AFFFFFF
                     selected -> 0x1F1D7DFA
-                    else -> c(R.color.dalil_surface_field)
+                    else -> c(R.color.surface_field)
                 },
             )
-            setStroke(dp(if (selected) 1.5f else 1f).coerceAtLeast(1), if (selected) c(R.color.dalil_blue_500) else c(R.color.dalil_hairline))
+            setStroke(dp(if (selected) 1.5f else 1f).coerceAtLeast(1), if (selected) c(R.color.brand_accent) else c(R.color.border_hairline))
         }
         minWidth = dp(64f)
         includeFontPadding = false
@@ -149,7 +149,7 @@ class ComponentShotsTest {
         override fun onDraw(canvas: Canvas) {
             val d = resources.displayMetrics.density
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            p.color = if (on) context.getColor(R.color.dalil_blue_500) else 0x330C1E38
+            p.color = if (on) context.getColor(R.color.brand_accent) else 0x330C1E38
             canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), height / 2f, height / 2f, p)
             p.color = Color.WHITE
             val r = height * 0.40f
@@ -189,13 +189,13 @@ class ComponentShotsTest {
         textSize = 12f
         letterSpacing = 0.06f
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(if (dark) c(R.color.dalil_blue_200) else c(R.color.dalil_muted))
+        setTextColor(if (dark) c(R.color.brand_primary_soft) else c(R.color.text_muted))
         setPadding(0, dp(20f), 0, dp(8f))
     }
 
     private fun sheet(dark: Boolean): LinearLayout = LinearLayout(ctx()).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundColor(if (dark) c(R.color.dalil_blue_900) else c(R.color.dalil_page_calm))
+        setBackgroundColor(if (dark) c(R.color.text_primary) else c(R.color.surface_page_top))
         setPadding(dp(20f), dp(16f), dp(20f), dp(24f))
 
         addView(heading("بطاقة", dark))

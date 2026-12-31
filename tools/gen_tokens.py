@@ -17,6 +17,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DESIGN = ROOT / "DESIGN.md"
+import sys
+
+# DESIGN.md v2 (31 December 2026) writes its tokens as YAML frontmatter, not the fenced block this
+# generator was written for. colors.xml and DalilPalette.kt are now edited together and kept in
+# agreement by DalilTokensTest, so running this script would write the old palette over the new one.
+if '```yaml' not in open(ROOT / "DESIGN.md", encoding="utf-8").read():
+    sys.exit(
+        "DESIGN.md uses the v2 frontmatter format. Do not run this generator: edit colors.xml and "
+        "DalilPalette.kt together, and DalilTokensTest will keep them honest."
+    )
+
 COLORS_XML = ROOT / "android/app/src/main/res/values/colors.xml"
 NIGHT_XML = ROOT / "android/app/src/main/res/values-night/colors.xml"
 PALETTE_KT = ROOT / "android/app/src/main/java/com/youssefhossam/dalil/DalilPalette.kt"

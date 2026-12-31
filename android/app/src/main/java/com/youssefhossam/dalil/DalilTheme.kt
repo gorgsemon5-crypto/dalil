@@ -29,56 +29,6 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/**
- * Dalil's design tokens for Android, from identity kit v2 (31 December 2026).
- *
- * Every constant mirrors a token in res/values/colors.xml, the source of truth; the token name is
- * in the comment. DalilTokensTest fails the build if a value drifts from the XML. The helpers below
- * build views from those tokens: a card, a field, a pill, a badge, the page canvas and the orb.
- *
- * The identity: warm ivory paper, deep ink, one loud emerald, brass for touch only.
- */
-object DalilPalette {
-    // Ink: deep, not black.
-    const val INK = 0xFF0B0F14.toInt()            // text_primary
-    const val DETAIL = 0xFF46525C.toInt()         // text_secondary
-    const val MUTED = 0xFF7E8894.toInt()          // text_muted
-    const val FAINT = 0xFFC9CFD6.toInt()          // text_faint
-    const val LINE = 0x140B0F14                   // border_hairline
-    const val LINE_STRONG = 0x260B0F14            // border_strong
-
-    // Paper: ivory canvas, one pure white surface.
-    const val CANVAS = 0xFFF7F5F0.toInt()         // surface_page
-    const val SUNKEN = 0xFFEEEBE2.toInt()         // surface_page_top
-    const val SURFACE = 0xFFFFFFFF.toInt()        // surface_page_bottom
-    const val CARD_FILL = 0xFFFFFFFF.toInt()      // surface_card
-    const val FIELD_FILL = 0xFFEEEBE2.toInt()     // surface_field
-
-    // Brand: one emerald, one brass.
-    const val BRAND = 0xFF0E9C74.toInt()          // brand_primary
-    const val BRAND_STRONG = 0xFF0B7F5F.toInt()   // brand_primary_strong
-    const val BRAND_DEEP = 0xFF063A2C.toInt()     // brand_primary_deep
-    const val BRAND_LIGHT = 0xFF5FCFA8.toInt()    // brand_accent
-    const val BRASS = 0xFFB08A4F.toInt()          // brand_warm
-    const val BRASS_DEEP = 0xFF8A6A38.toInt()     // brass_deep
-    const val BRASS_SOFT = 0xFFE4D3B4.toInt()     // brass_soft
-
-    // Status: muted, never neon.
-    const val SUCCESS = 0xFF1E8E5F.toInt()        // status_success
-    const val SUCCESS_LIGHT = 0xFF35D491.toInt()  // status_success, the light-on-dark value
-    const val WARNING = 0xFFB57614.toInt()        // status_warning
-    const val DANGER = 0xFFC0392B.toInt()         // status_error
-    const val DANGER_DEEP = 0xFF8F2A1F.toInt()    // status_error darkened for the alert keel
-    const val INFO = 0xFF4A5A66.toInt()           // status_info
-
-    enum class Hue(val start: Int, val end: Int) {
-        SKY(0xFFE7F5EF.toInt(), 0xFF5FCFA8.toInt()),
-        SUN(0xFFE4D3B4.toInt(), 0xFFB08A4F.toInt()),
-        CORAL(0xFFF0D3CE.toInt(), 0xFFC0392B.toInt()),
-        CLOUD(0xFFF7F5F0.toInt(), 0xFFC9CFD6.toInt()),
-        TEAL(0xFFE7F5EF.toInt(), 0xFF0E9C74.toInt()),
-    }
-}
 
 /** Configures transparent sunlit edge-to-edge bars with dark status/navigation glyphs. */
 fun applyLightEdgeToEdge(activity: Activity) {
