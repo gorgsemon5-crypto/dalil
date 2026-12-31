@@ -171,6 +171,30 @@ object MotionEffects {
         }
 
     /**
+     * A tap: a ring leaving the point that was touched. This is the touch mark for the new Dalil cursor,
+     * which replaces the old paper plane. The plane left a trail and sparkles; a ring says the same thing
+     * with one shape, it points at exactly where the tap landed, and it does not need a bitmap.
+     *
+     * The ring starts small and faint and leaves the screen at [peak] size, decelerating, so the eye reads
+     * it as something spreading outwards from the finger rather than a shape growing in place.
+     */
+    fun tapPulse(
+        peak: Float = 1.6f,
+        startAlpha: Float = 0.55f,
+        durationMs: Long = Motion.ms.emphasized,
+    ): MotionSpec = MotionSpec("tapPulse", durationMs, Motion.ease.decelerate) { view, f ->
+        val scale = 0.6f + (peak - 0.6f) * f
+        view.scaleX = scale
+        view.scaleY = scale
+        view.alpha = (startAlpha * (1f - f)).coerceIn(0f, 1f)
+        if (f >= 1f) {
+            view.alpha = 0f
+            view.scaleX = peak
+            view.scaleY = peak
+        }
+    }
+
+    /**
      * The delay for item [index] of a list that arrives together. Capped by [Motion.stagger.limit] so the
      * last row of a long list does not wait for its turn.
      */
@@ -206,6 +230,12 @@ fun View.motionExit(
 fun View.motionStateChange(update: () -> Unit) {
     update()
     MotionPlayer.play(this, MotionEffects.stateChange())
+}
+
+/** The touch mark: call it on the small ring view placed where the assistant just tapped. */
+fun View.motionTapPulse(spec: MotionSpec = MotionEffects.tapPulse()) {
+    alpha = 1f
+    MotionPlayer.play(this, spec)
 }
 
 /** A pulse, for "look here" without moving anything around it. */

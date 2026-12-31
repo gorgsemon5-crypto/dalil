@@ -80,8 +80,17 @@ class MotionScreenshotsTest {
         view.layout(0, 0, w, heightPx)
     }
 
+    /**
+     * Roborazzi needs the view to belong to a real window, so every shot gets a throwaway activity.
+     * That is also closer to the truth: these are the pixels a person sees on a screen.
+     */
+    private var activity: android.app.Activity? = null
+
     private fun shoot(name: String, view: View) {
-        captureRoboImage("build/outputs/roborazzi/$name.png", view)
+        val host = activity ?: org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java)
+            .setup().get().also { activity = it }
+        host.setContentView(view)
+        view.captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
     @Test
@@ -153,7 +162,7 @@ class MotionScreenshotsTest {
         for ((tag, phase) in listOf("25" to 0.25f, "55" to 0.55f)) {
             val shimmer = ShimmerView(context).apply {
                 baseColor = 0x1A0C1E38
-                lightColor = 0x88FFFFFF
+                lightColor = 0x88FFFFFF.toInt()
                 radiusDp = 14f
                 this.phase = phase
             }
@@ -191,5 +200,25 @@ class MotionScreenshotsTest {
         val frame = stage(column(item))
         spec.frame(item, 0.5f)
         shoot("motion-state-change-50", frame)
+    }
+
+    @Test
+    fun tap_pulse_ring() {
+        val spec = MotionEffects.tapPulse()
+        for ((tag, fraction) in listOf("00-start" to 0f, "50-spreading" to 0.5f, "99-gone" to 1f)) {
+            val ring = android.view.View(context).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.TRANSPARENT)
+                    setStroke(6, 0xFF1D7DFA.toInt())
+                }
+            }
+            val holder = FrameLayout(context).apply {
+                addView(ring, FrameLayout.LayoutParams(140, 140, Gravity.CENTER))
+            }
+            val frame = stage(holder, heightPx = 320)
+            spec.frame(ring, fraction)
+            shoot("motion-tap-pulse-$tag", frame)
+        }
     }
 }
