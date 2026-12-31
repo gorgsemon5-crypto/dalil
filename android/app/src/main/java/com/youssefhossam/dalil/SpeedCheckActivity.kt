@@ -96,7 +96,7 @@ class SpeedCheckActivity : Activity() {
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
             background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP)
-            applySkyElevation(5f, 0x450E9C74)
+            applySkyElevation(5f, 0x45B4692A)
             setOnClickListener { startBenchmark() }
         }
         copyBtn = Button(this).apply {

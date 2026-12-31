@@ -5,34 +5,34 @@
 <resources>
 
     <!-- Deep emerald: pressed states and the deep end of the ramp (dark) -->
-    <color name="brand_emerald_900">#063A2C</color>
+    <color name="brand_emerald_900">#3B2414</color>
 
     <!-- Emerald that carries white text at 5.0:1: the button fill (dark) -->
-    <color name="brand_emerald_700">#0B7F5F</color>
+    <color name="brand_emerald_700">#8F5520</color>
 
     <!-- The one loud colour: the mark, icons, focus, large text (dark) -->
-    <color name="brand_emerald_500">#0E9C74</color>
+    <color name="brand_emerald_500">#B4692A</color>
 
     <!-- Light emerald: highlights on dark, quiet accents (dark) -->
-    <color name="brand_emerald_300">#5FCFA8</color>
+    <color name="brand_emerald_300">#C87F3A</color>
 
     <!-- Emerald wash: selected rows, soft chips (dark) -->
-    <color name="brand_emerald_50">#E7F5EF</color>
+    <color name="brand_emerald_50">#F3E9DA</color>
 
     <!-- Primary: the brand emerald (dark) -->
-    <color name="brand_primary">#0E9C74</color>
+    <color name="brand_primary">#B4692A</color>
 
     <!-- Primary for text and for any surface that has to hold white text (dark) -->
-    <color name="brand_primary_strong">#5FCFA8</color>
+    <color name="brand_primary_strong">#C87F3A</color>
 
     <!-- Deepest emerald: pressed and active (dark) -->
-    <color name="brand_primary_deep">#063A2C</color>
+    <color name="brand_primary_deep">#3B2414</color>
 
     <!-- Primary at wash strength: badges, chips, quiet fills (dark) -->
-    <color name="brand_primary_soft">#0C2C26</color>
+    <color name="brand_primary_soft">#241A12</color>
 
     <!-- Second emerald for graphics that sit next to primary (dark) -->
-    <color name="brand_accent">#5FCFA8</color>
+    <color name="brand_accent">#C87F3A</color>
 
     <!-- Brass: touch and detail only, never a background or a button (dark) -->
     <color name="brand_warm">#B4692A</color>
@@ -86,7 +86,7 @@
     <color name="border_strong">#4DF2F3F5</color>
 
     <!-- Success, muted: dots, icons, large text (dark) -->
-    <color name="status_success">#35D491</color>
+    <color name="status_success">#C87F3A</color>
 
     <!-- Warning, muted (dark) -->
     <color name="status_warning">#E8A030</color>
@@ -98,7 +98,7 @@
     <color name="status_info">#A0AFBA</color>
 
     <!-- 10% success for backgrounds (dark) -->
-    <color name="status_success_soft">#2635D491</color>
+    <color name="status_success_soft">#26C87F3A</color>
 
     <!-- 10% warning for backgrounds (dark) -->
     <color name="status_warning_soft">#26E8A030</color>

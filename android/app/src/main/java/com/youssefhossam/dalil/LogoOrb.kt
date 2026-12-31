@@ -113,8 +113,8 @@ class LogoOrb(context: Context) : View(context) {
             cx, cy, glowR,
             intArrayOf(
                 (0x40 + (0x30 * pulse).toInt()) shl 24 or 0x5FCFA8,
-                0x1A5FCFA8,
-                0x005FCFA8,
+                0x1AC87F3A,
+                0x00C87F3A,
             ),
             floatArrayOf(0.42f, 0.62f, 1f),
             Shader.TileMode.CLAMP,

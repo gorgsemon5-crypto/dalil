@@ -130,7 +130,7 @@ class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
 
         bloomAzure = RadialGradient(
             w * 0.02f, h * (if (calm) 0.02f else 0.14f), r * 0.90f,
-            intArrayOf(alphaColor(0x5FCFA8, 0.46f), 0x005FCFA8),
+            intArrayOf(alphaColor(0x5FCFA8, 0.46f), 0x00C87F3A),
             null, Shader.TileMode.CLAMP,
         )
         bloomSun = RadialGradient(
@@ -140,7 +140,7 @@ class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
         )
         bloomCyan = RadialGradient(
             w * 0.08f, h * (if (calm) 0.32f else 0.46f), r * 0.76f,
-            intArrayOf(alphaColor(0x5FCFA8, 0.40f), 0x005FCFA8),
+            intArrayOf(alphaColor(0x5FCFA8, 0.40f), 0x00C87F3A),
             null, Shader.TileMode.CLAMP,
         )
         bloomCoral = RadialGradient(
@@ -423,13 +423,13 @@ class DalilCloudView(context: Context) : View(context) {
         // The halo breathes with the session: idle blue, live teal, alert red.
         val haloColor = when {
             alert -> 0x55C0392B
-            live -> 0x551E8E5F
-            else -> 0x550E9C74
+            live -> 0x55B4692A
+            else -> 0x55B4692A
         }
         val haloR = side * (0.62f + 0.075f * wave)
         glowPaint.shader = RadialGradient(
             cx, cy, haloR,
-            intArrayOf(haloColor, 0x000E9C74), null, Shader.TileMode.CLAMP,
+            intArrayOf(haloColor, 0x00B4692A), null, Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, haloR, glowPaint)
 
@@ -528,12 +528,12 @@ class DalilCloudView(context: Context) : View(context) {
         // Soft colored ambient halo beneath the cloud
         val haloColor = when {
             alert -> 0x48C0392B
-            live -> 0x481E8E5F
-            else -> 0x450E9C74
+            live -> 0x48B4692A
+            else -> 0x45B4692A
         }
         glowPaint.shader = RadialGradient(
             cx, cy + side * 0.08f, side * 0.62f,
-            intArrayOf(haloColor, 0x000E9C74), null, Shader.TileMode.CLAMP,
+            intArrayOf(haloColor, 0x00B4692A), null, Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy + side * 0.08f, side * 0.62f, glowPaint)
 
@@ -545,8 +545,8 @@ class DalilCloudView(context: Context) : View(context) {
 
         val baseColors = when {
             alert -> intArrayOf(DalilPalette.BRASS, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
-            live -> intArrayOf(0xFF5FCFA8.toInt(), DalilPalette.SUCCESS_LIGHT, DalilPalette.BRAND, DalilPalette.BRASS)
-            else -> intArrayOf(0xFF5FCFA8.toInt(), DalilPalette.BRAND, DalilPalette.BRAND_DEEP, 0xFFB08A4F.toInt())
+            live -> intArrayOf(0xFFC87F3A.toInt(), DalilPalette.SUCCESS_LIGHT, DalilPalette.BRAND, DalilPalette.BRASS)
+            else -> intArrayOf(0xFFC87F3A.toInt(), DalilPalette.BRAND, DalilPalette.BRAND_DEEP, 0xFFB08A4F.toInt())
         }
         fillPaint.shader = LinearGradient(left, top, left + side, top + side, baseColors, null, Shader.TileMode.CLAMP)
         canvas.drawRect(left, top, left + side, top + side, fillPaint)
@@ -561,7 +561,7 @@ class DalilCloudView(context: Context) : View(context) {
         // Moving bright sky-cyan internal bloom
         fillPaint.shader = RadialGradient(
             left + side * (0.28f + wave * 0.10f), top + side * 0.42f, side * 0.50f,
-            intArrayOf(if (alert) 0x44E4D3B4 else 0xD45FCFA8.toInt(), 0x005FCFA8), null, Shader.TileMode.CLAMP,
+            intArrayOf(if (alert) 0x44E4D3B4 else 0xD4C87F3A.toInt(), 0x00C87F3A), null, Shader.TileMode.CLAMP,
         )
         canvas.drawRect(left, top, left + side, top + side, fillPaint)
 
@@ -599,7 +599,7 @@ class DalilCloudView(context: Context) : View(context) {
         canvas.restoreToCount(save)
 
         // Delicate specular sky-glass edge flush on the cloud silhouette
-        strokePaint.color = if (alert) 0x3AC0392B else 0x380E9C74
+        strokePaint.color = if (alert) 0x3AC0392B else 0x38B4692A
         strokePaint.strokeWidth = (side * 0.006f).coerceAtLeast(1.2f)
         canvas.drawPath(cloudPath, strokePaint)
 

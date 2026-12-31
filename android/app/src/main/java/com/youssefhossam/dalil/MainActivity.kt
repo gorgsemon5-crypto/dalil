@@ -1058,7 +1058,7 @@ class MainActivity : Activity() {
     private fun currentStepView(step: SetupStep) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(15f), dp(14f), dp(15f), dp(14f))
-        background = dalilFieldDrawable(d, 18f, 0x450E9C74)
+        background = dalilFieldDrawable(d, 18f, 0x45B4692A)
         addView(TextView(this@MainActivity).apply {
             text = getString(step.titleRes); textSize = 16f; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
         }, lp(bottom = 4))
@@ -1754,9 +1754,9 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(12f), dp(11f), dp(12f), dp(11f))
                 background = rounded(
-                    if (active) 0x1D0E9C74 else Color.TRANSPARENT,
+                    if (active) 0x1DB4692A else Color.TRANSPARENT,
                     14f,
-                    if (active) 0x660E9C74 else 0
+                    if (active) 0x66B4692A else 0
                 )
                 setOnClickListener {
                     prefs.provider = id
@@ -1893,7 +1893,7 @@ class MainActivity : Activity() {
             "chatgpt" -> {
                 val btn = pillButton(
                     getString(if (prefs.chatGptSignedIn) R.string.btn_sign_out else R.string.btn_signin_chatgpt),
-                    if (prefs.chatGptSignedIn) 0xFF46525C.toInt() else 0xFF1E8E5F.toInt()
+                    if (prefs.chatGptSignedIn) 0xFF46525C.toInt() else 0xFFB4692A.toInt()
                 ) {
                     if (prefs.chatGptSignedIn) {
                         scope.launch { chatGptAuth.signOut(); refresh() }
@@ -2556,7 +2556,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
             background = rounded(
-                if (active) 0x1D0E9C74 else bgField,
+                if (active) 0x1DB4692A else bgField,
                 12f,
                 if (active) accentBlue else strokeSubtle
             )

@@ -56,15 +56,15 @@ import com.youssefhossam.dalil.ink.InkCompose
 enum class AgentState(val color: Int, val labelRes: Int) {
     IDLE(0xFF475569.toInt(), 0),
     WAKE(0xFF6366F1.toInt(), 0),
-    LISTENING(0xFF0E9C74.toInt(), R.string.state_listening),
+    LISTENING(0xFFB4692A.toInt(), R.string.state_listening),
     FOLLOW_UP(0xFF06B6D4.toInt(), R.string.state_follow_up),
     HEARING(0xFF0EA5E9.toInt(), R.string.state_listening),
     FINISHING(0xFF0EA5E9.toInt(), R.string.state_processing),
     THINKING(0xFFF59E0B.toInt(), R.string.state_thinking),
-    ACTING(0xFF1E8E5F.toInt(), R.string.state_acting),
+    ACTING(0xFFB4692A.toInt(), R.string.state_acting),
     WAITING(0xFFEF4444.toInt(), R.string.state_confirm),
     RECORDING(0xFFDC2626.toInt(), R.string.state_recording),
-    DONE(0xFF1E8E5F.toInt(), R.string.state_done),
+    DONE(0xFFB4692A.toInt(), R.string.state_done),
 }
 
 /**
@@ -214,7 +214,7 @@ class Overlay(private val svc: AgentService) {
             setPadding(pad, dp(10f).toInt(), pad, pad)
             background = GradientDrawable().apply {
                 setColor(0xF5111827.toInt())
-                setStroke(dp(1f).toInt(), 0x550E9C74)
+                setStroke(dp(1f).toInt(), 0x55B4692A)
                 cornerRadius = dp(20f)
             }
             layoutDirection = if (uiRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
@@ -289,7 +289,7 @@ class Overlay(private val svc: AgentService) {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(14f).toInt(), dp(9f).toInt(), dp(14f).toInt(), dp(9f).toInt())
-            background = GradientDrawable().apply { setColor(0xFF0E9C74.toInt()); cornerRadius = dp(14f) }
+            background = GradientDrawable().apply { setColor(0xFFB4692A.toInt()); cornerRadius = dp(14f) }
             setOnClickListener {
                 val q = input.text.toString().trim()
                 if (q.isNotEmpty()) { hideAnswer(); onFollowUp(q) }
@@ -412,7 +412,7 @@ class Overlay(private val svc: AgentService) {
             setPadding(pad, dp(12f).toInt(), pad, pad)
             background = GradientDrawable().apply {
                 setColor(0xF50F172A.toInt())
-                setStroke(dp(1f).toInt(), 0x660E9C74)
+                setStroke(dp(1f).toInt(), 0x66B4692A)
                 cornerRadius = dp(22f)
             }
             layoutDirection = if (uiRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
@@ -428,7 +428,7 @@ class Overlay(private val svc: AgentService) {
                 setTextColor(if (active) Color.WHITE else 0xFF7E8894.toInt())
                 setPadding(dp(10f).toInt(), dp(6f).toInt(), dp(10f).toInt(), dp(6f).toInt())
                 background = GradientDrawable().apply {
-                    setColor(if (active) 0xFF0E9C74.toInt() else 0xFF0B0F14.toInt())
+                    setColor(if (active) 0xFFB4692A.toInt() else 0xFF0B0F14.toInt())
                     cornerRadius = dp(14f)
                 }
                 setOnClickListener {
@@ -474,7 +474,7 @@ class Overlay(private val svc: AgentService) {
             text = uiRes.getString(R.string.btn_run)
             textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             setPadding(dp(16f).toInt(), dp(10f).toInt(), dp(16f).toInt(), dp(10f).toInt())
-            background = GradientDrawable().apply { setColor(0xFF1E8E5F.toInt()); cornerRadius = dp(14f) }
+            background = GradientDrawable().apply { setColor(0xFFB4692A.toInt()); cornerRadius = dp(14f) }
             setOnClickListener {
                 val cmd = input.text.toString().trim()
                 hideCommandBarNow()
@@ -573,7 +573,7 @@ class Overlay(private val svc: AgentService) {
             LinearLayout.LayoutParams(0, dp(44f).toInt(), 1f).apply { marginEnd = dp(10f).toInt() }
         )
         row.addView(
-            button(proceedLabel, if (isAuto) 0xFF1E8E5F.toInt() else 0xFF0E9C74.toInt(), true),
+            button(proceedLabel, if (isAuto) 0xFFB4692A.toInt() else 0xFFB4692A.toInt(), true),
             LinearLayout.LayoutParams(0, dp(44f).toInt(), 1f)
         )
         box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f).toInt() })
@@ -863,7 +863,7 @@ class Overlay(private val svc: AgentService) {
             background = GradientDrawable().apply { setColor(color); cornerRadius = dp(16f) }
             setOnClickListener { onClick() }
         }
-        val save = chip(uiRes.getString(R.string.paper_save), 0xFF0E9C74.toInt()) {
+        val save = chip(uiRes.getString(R.string.paper_save), 0xFFB4692A.toInt()) {
             saveDrawingToGallery { ok ->
                 Toast.makeText(
                     svc,
@@ -1095,7 +1095,7 @@ class Overlay(private val svc: AgentService) {
 
         private fun spawnSparkles(x: Float, y: Float, now: Long) {
             val spread = dp(20f)
-            val colors = intArrayOf(0xFFD79E5E.toInt(), 0xFFC08A4F.toInt(), 0xFF2FBF92.toInt(), 0xFFFFF0D7.toInt())
+            val colors = intArrayOf(0xFFD79E5E.toInt(), 0xFFC08A4F.toInt(), 0xFFC87F3A.toInt(), 0xFFFFF0D7.toInt())
             val angles = doubleArrayOf(-2.45, -1.35, -0.35, 2.35)
             for (i in angles.indices) {
                 val r = spread * (0.85f + (i % 2) * 0.3f)
@@ -1155,7 +1155,7 @@ class Overlay(private val svc: AgentService) {
             "red" -> 0xFFFF383C.toInt()
             "orange" -> 0xFFFF8D28.toInt()
             "yellow", "gold" -> 0xFFFFCC00.toInt()
-            "green" -> 0xFF34C759.toInt()
+            "green" -> 0xFFC87F3A.toInt()
             "cyan", "sky" -> 0xFF00C0E8.toInt()
             "purple", "violet" -> 0xFFCB30E0.toInt()
             "pink" -> 0xFFFF2D55.toInt()
@@ -1183,8 +1183,8 @@ class Overlay(private val svc: AgentService) {
             // 2. Highlight Boxes
             for (b in boxes) {
                 val rf = RectF(b.rect)
-                fill.color = 0x220E9C74; canvas.drawRoundRect(rf, dp(12f), dp(12f), fill)
-                stroke.color = 0xFF0E9C74.toInt(); stroke.strokeWidth = dp(3f)
+                fill.color = 0x22B4692A; canvas.drawRoundRect(rf, dp(12f), dp(12f), fill)
+                stroke.color = 0xFFB4692A.toInt(); stroke.strokeWidth = dp(3f)
                 canvas.drawRoundRect(rf, dp(12f), dp(12f), stroke)
                 b.label?.takeIf { it.isNotBlank() }?.let { pillLabel(canvas, it, rf.centerX(), rf.top - dp(16f)) }
             }

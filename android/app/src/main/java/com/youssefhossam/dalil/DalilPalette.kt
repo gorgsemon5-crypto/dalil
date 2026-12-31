@@ -33,30 +33,31 @@ object DalilPalette {
     const val CARD_FILL = 0xFFFBF7F0.toInt()      // surface_card
     const val FIELD_FILL = 0xFFEEEBE2.toInt()     // surface_field
 
-    // Brand: one emerald, one brass.
-    const val BRAND = 0xFF0E9C74.toInt()          // brand_primary
-    const val BRAND_STRONG = 0xFF0B7F5F.toInt()   // brand_primary_strong
-    const val BRAND_DEEP = 0xFF063A2C.toInt()     // brand_primary_deep
-    const val BRAND_LIGHT = 0xFF5FCFA8.toInt()    // brand_accent
+    // Brand: one copper, taken from the mark. The emerald names stay where the resource names do,
+    // so nothing that reads them breaks; the values are the copper.
+    const val BRAND = 0xFFB4692A.toInt()          // brand_primary
+    const val BRAND_STRONG = 0xFF8F5520.toInt()   // brand_primary_strong
+    const val BRAND_DEEP = 0xFF3B2414.toInt()     // brand_primary_deep, the dark end of the copper
+    const val BRAND_LIGHT = 0xFFC87F3A.toInt()    // brand_accent
     const val BRASS = 0xFFB4692A.toInt()          // brand_warm
     /** The pressed and highlighted copper, taken from the mark. */
     const val BRASS_LIGHT = 0xFFC87F3A.toInt()
     const val BRASS_DEEP = 0xFF8F5520.toInt()     // brass_deep
     const val BRASS_SOFT = 0xFFE4D3B4.toInt()     // brass_soft
 
-    // Status: muted, never neon.
-    const val SUCCESS = 0xFF1E8E5F.toInt()        // status_success
-    const val SUCCESS_LIGHT = 0xFF35D491.toInt()  // status_success, the light-on-dark value
+    // Status: muted, never neon. Success is the copper too — the identity has no second colour.
+    const val SUCCESS = 0xFFB4692A.toInt()        // status_success
+    const val SUCCESS_LIGHT = 0xFFC87F3A.toInt()  // status_success, the light-on-dark value
     const val WARNING = 0xFFB57614.toInt()        // status_warning
     const val DANGER = 0xFFC0392B.toInt()         // status_error
     const val DANGER_DEEP = 0xFF8F2A1F.toInt()    // status_error darkened for the alert keel
     const val INFO = 0xFF4A5A66.toInt()           // status_info
 
     enum class Hue(val start: Int, val end: Int) {
-        SKY(0xFFE7F5EF.toInt(), 0xFF5FCFA8.toInt()),
+        SKY(0xFFF3E9DA.toInt(), 0xFFC87F3A.toInt()),
         SUN(0xFFE4D3B4.toInt(), 0xFFB08A4F.toInt()),
         CORAL(0xFFF0D3CE.toInt(), 0xFFC0392B.toInt()),
         CLOUD(0xFFF7F5F0.toInt(), 0xFFC9CFD6.toInt()),
-        TEAL(0xFFE7F5EF.toInt(), 0xFF0E9C74.toInt()),
+        TEAL(0xFFF3E9DA.toInt(), 0xFFB4692A.toInt()),
     }
 }
