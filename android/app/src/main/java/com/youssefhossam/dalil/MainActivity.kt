@@ -516,6 +516,32 @@ class MainActivity : Activity() {
         }, lp(bottom = 4))
         memorySection.addView(memoryCard, lp(bottom = 6))
 
+        // ---- Suggestions: the starters live inside the app, not on the home screen ----
+        // The owner asked for a clean home: the circle, «اضغط واتكلم» and the field. The examples that
+        // teach what Dalil can do belong here, one tap from the settings, and they run the same path the
+        // field runs — nothing about the command itself changes.
+        val suggestSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        suggestSection.addView(sectionLabel(getString(R.string.section_suggestions)), lp(bottom = 8))
+        val suggestCard = card()
+        suggestCard.addView(mutedText(getString(R.string.hint_suggestions)), lp(bottom = 10))
+        // One pill per line: a horizontal row clipped the third one at the screen edge in Arabic.
+        val starters = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            clipChildren = false
+            clipToPadding = false
+        }
+        listOf(
+            R.string.starter_open_youtube to R.drawable.ic_play,
+            R.string.starter_open_whatsapp to R.drawable.ic_chat,
+            R.string.starter_open_settings to R.drawable.ic_settings,
+            R.string.starter_battery to R.drawable.ic_battery,
+        ).forEach { (text, icon) ->
+            starters.addView(suggestion(getString(text), icon) { setSettingsVisible(false) })
+        }
+        suggestCard.addView(starters)
+        suggestSection.addView(suggestCard, lp(bottom = 6))
+        settingsPage.addView(suggestSection, lp(bottom = 14))
+
         // ---- Section 3: Access (Required + Keep Alive) ----
         accessSection.addView(sectionLabel(getString(R.string.section_required_access)), lp(bottom = 8))
         val accessCard = card()

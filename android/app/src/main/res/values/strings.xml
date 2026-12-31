@@ -621,4 +621,6 @@
     <string name="wipe_confirm_body">This clears the facts, the screens it remembered and the standing tasks. It cannot be undone.</string>
     <string name="wipe_confirm_yes">Erase</string>
     <string name="local_speech_no_arabic_engine">This phone has no on-device Arabic; Android does Arabic in the cloud only.</string>
+    <string name="section_suggestions">Suggestions</string>
+    <string name="hint_suggestions">Things you can say. Tap one and Dalil does it the same way it does when you say it.</string>
 </resources>
