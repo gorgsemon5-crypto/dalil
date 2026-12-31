@@ -55,6 +55,9 @@
     <string name="update_button">تحديث</string>
     <string name="update_none">لديك أحدث نسخة.</string>
     <string name="update_no_answer">تعذّر التحقق الآن. حاول لاحقًا.</string>
+    <string name="settings_updates_title">التحديثات</string>
+    <string name="settings_updates_body">النسخة %1$s · بنتحقق من نسخة أحدث لما تدوس</string>
+    <string name="settings_updates_action">تحقّق من التحديث</string>
     <string name="update_check">النسخة %1$s · تحقق من التحديثات</string>
     <string name="setup_samsung_hint">على هاتف سامسونج · افتح «التطبيقات المثبتة» أولًا.</string>
     <string name="setup_ai_chatgpt_about">يتحدث معك ويرى شاشتك. سجّل الدخول بخطة ChatGPT تتضمن Skydive · مثل Pro.</string>

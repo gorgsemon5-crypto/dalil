@@ -15,8 +15,10 @@
         <item name="android:windowBackground">@color/surface_page</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <!-- The app draws its own dark marble under both bars, so the system icons have to be the
+             light ones: dark icons on that marble are invisible, which reads as a black strip. -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <!-- IBM Plex Sans Arabic: one face, three weights, OFL. See DESIGN.md and NOTICE.md. -->
         <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
         <item name="android:textViewStyle">@style/Dalil.TextView</item>

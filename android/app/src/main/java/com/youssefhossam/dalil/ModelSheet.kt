@@ -142,11 +142,16 @@ class ModelSheet(
 
     fun show() {
         val railScroll = ScrollView(activity).apply { isVerticalScrollBarEnabled = false; addView(rail) }
+        // Tall enough for a whole provider page, short enough to still be a sheet.
+        val railHeight = minOf(
+            (activity.resources.displayMetrics.heightPixels * 0.62f).toInt(),
+            dp(520f),
+        )
         val columns = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             // The rail scrolls inside a fixed height instead of stretching the sheet to the length
             // of the provider list: the sheet is only as tall as the content it shows.
-            addView(railScroll, LinearLayout.LayoutParams(dp(82f), dp(300f)))
+            addView(railScroll, LinearLayout.LayoutParams(dp(82f), railHeight))
             addView(View(activity).apply { setBackgroundColor(DalilPalette.LINE) }, LinearLayout.LayoutParams(dp(1f), -1))
             addView(detail, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(14f) })
         }
@@ -209,8 +214,8 @@ class ModelSheet(
         detail.removeAllViews()
         val p = Assistants.provider(shown)
         val connected = prefs.hasCredentialsFor(shown)
-        detail.addView(text(p.title, 19f, DalilPalette.INK, bold = true))
-        detail.addView(text(str(ABOUT.getValue(shown)), 13f, DalilPalette.DETAIL),
+        detail.addView(text(p.title, 17f, DalilPalette.INK, bold = true))
+        detail.addView(text(str(ABOUT.getValue(shown)), 12.5f, DalilPalette.DETAIL),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2f); bottomMargin = dp(12f) })
 
         val body = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }

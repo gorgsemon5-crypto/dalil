@@ -55,6 +55,9 @@
     <string name="update_button">Update</string>
     <string name="update_none">You have the newest version.</string>
     <string name="update_no_answer">Can\'t check now. Try again later.</string>
+    <string name="settings_updates_title">Updates</string>
+    <string name="settings_updates_body">Version %1$s · checks for a newer build when you tap</string>
+    <string name="settings_updates_action">Check for updates</string>
     <string name="update_check">Version %1$s · Check for updates</string>
     <string name="setup_samsung_hint">On a Samsung phone, open Installed apps first.</string>
     <string name="setup_ai_chatgpt_about">Talks with you and sees your screen. Sign in with a ChatGPT plan that has Skydive, such as Pro.</string>

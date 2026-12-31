@@ -129,6 +129,18 @@ class ArabicShotsTest {
         root.draw(Canvas(bitmap))
         File(out, "ar-settings.png").outputStream()
             .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+        // The end of the page: the updates row, and no report button (it lives in the bar).
+        val scroll = findScroll(root)
+        assertNotNull("the settings page has no scroll view", scroll)
+        scroll!!.scrollTo(0, scroll.getChildAt(0).height)
+        frame()
+        val end = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(end))
+        File(out, "ar-settings-end.png").outputStream()
+            .use { end.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertNull("the report button is still in the settings", findText(root, "تقرير اليوم"))
+        assertNotNull("the updates row is missing", findText(root, "التحديثات"))
     }
 
     private fun findDescription(v: View, text: String): View? {
