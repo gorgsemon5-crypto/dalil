@@ -1120,7 +1120,16 @@ class AgentService : AccessibilityService(), Voice.Listener {
     // Voice.Listener
     override fun onSpeechStart() = agent.onSpeechStart()
     override fun onSpeech(text: String, final: Boolean, nearField: Boolean) = agent.onSpeech(text, final, nearField)
-    override fun onLevel(rms: Float) { overlay.level(rms) }
+    /** The home screen's mark listens to the same microphone the overlay's bars do. */
+    var onLevel: ((Float) -> Unit)? = null
+
+    /** The state the floating bar shows, so the home screen can draw the same one. */
+    val uiState: AgentState get() = overlay.state
+
+    override fun onLevel(rms: Float) {
+        overlay.level(rms)
+        onLevel?.invoke(rms)
+    }
     override fun onSpeechEnd() { if (overlay.state == AgentState.HEARING) overlay.state(AgentState.FINISHING) }
     override fun onListening(on: Boolean, followUp: Boolean) {
         if (!sessionOn || agent.busy || agent.waiting || memory.isRecording) return

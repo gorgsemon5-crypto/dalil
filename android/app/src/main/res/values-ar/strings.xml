@@ -620,4 +620,5 @@
     <string name="nav_home">الرئيسية</string>
     <string name="nav_report">تقرير</string>
     <string name="nav_settings">الإعدادات</string>
+    <string name="ready_badge">جاهز</string>
 </resources>

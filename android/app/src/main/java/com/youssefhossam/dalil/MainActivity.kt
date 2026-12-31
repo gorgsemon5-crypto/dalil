@@ -62,7 +62,9 @@ class MainActivity : Activity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private lateinit var skyDrawable: DalilSkyDrawable
-    private lateinit var heroCloud: DalilCloudView
+    private lateinit var heroCloud: RingMarkView
+    private lateinit var readyDot: View
+    private lateinit var readyLabel: TextView
     private lateinit var heroHeadline: TextView
     private lateinit var statusDot: View
     private lateinit var statusBadge: TextView
@@ -248,7 +250,6 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
             setOnClickListener { setSettingsVisible(true) }
         }
-        header.addView(settingsToggleBtn)
         root.addView(header, lp(bottom = 14))
 
         // ==================== PAGE 1: CLEAN 1-SCREEN SUNLIT COCKPIT ====================
@@ -283,7 +284,38 @@ class MainActivity : Activity() {
             clipToPadding = false
             setPadding(0, dp(2f), 0, dp(2f))
         }
-        heroCloud = DalilCloudView(this)
+        // «جاهز»: a thin copper pill with one amber dot, top-left as the design has it.
+        val readyRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(999f).toFloat()
+                setColor(0x140B0F14)
+                setStroke(dp(1f), 0x66B08A4F)
+            }
+        }
+        readyDot = View(this).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFD79E5E.toInt()) }
+        }
+        readyLabel = TextView(this).apply {
+            text = getString(R.string.ready_badge)
+            textSize = 12f
+            setTextColor(0xFFF7F5F0.toInt())
+            setTypeface(typeface, Typeface.BOLD)
+            includeFontPadding = false
+        }
+        readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(7f), dp(7f)))
+        readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6f) })
+        heroStage.addView(readyRow, LinearLayout.LayoutParams(-2, -2).apply {
+            // Absolute, not START: the design puts the pill at the left edge in both languages.
+            gravity = Gravity.LEFT
+            bottomMargin = dp(6f)
+        })
+
+        heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
         heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(172f), dp(172f)).apply { bottomMargin = dp(4f) })
 
         heroHeadline = TextView(this).apply {
@@ -400,7 +432,6 @@ class MainActivity : Activity() {
         }
         footerRow.addView(privacyLine)
         footer.addView(footerRow)
-        dock.addView(footer)
 
         cockpitPage.addView(cockpitMain)
         // The hero sits in the middle of the free space on a tall screen.
@@ -553,9 +584,20 @@ class MainActivity : Activity() {
         }
         val frame = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = skyDrawable
+            // The owner's marble, drawn as it is: centre-crop, no tint, no filter on top of it.
+            background = runCatching {
+                android.graphics.drawable.BitmapDrawable(
+                    resources,
+                    android.graphics.BitmapFactory.decodeResource(resources, R.drawable.page_bg),
+                ).apply {
+                    gravity = Gravity.FILL
+                    setFilterBitmap(true)
+                }
+            }.getOrElse { skyDrawable }
             addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(dock, LinearLayout.LayoutParams(-1, -2))
+            // The copyright is above the bar, so the bar is the last thing on the screen.
+            addView(footer, LinearLayout.LayoutParams(-1, -2))
             addView(buildNavBar(), LinearLayout.LayoutParams(-1, -2))
         }
         frame.setOnApplyWindowInsetsListener { v, insets ->
@@ -831,6 +873,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         AgentService.onStateChanged = { runOnUiThread { refresh() } }
+        AgentService.instance?.onLevel = { rms -> heroCloud.level(rms) }
         UpdateInstaller.listener = { runOnUiThread { renderUpdateCard() } }
         memory.load()
         continueRestriction()
@@ -839,6 +882,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        AgentService.instance?.onLevel = null
         AgentService.onStateChanged = null
         UpdateInstaller.listener = null
         super.onPause()
@@ -872,7 +916,12 @@ class MainActivity : Activity() {
         // "Ready" is already the headline, so the pill shows only the other states.
         statusPill.visibility = if (on || setupRequired(access, mic)) View.VISIBLE else View.GONE
 
-        heroCloud.live = on
+        // The bars belong to the microphone being open, not to the session merely existing.
+        val listening = AgentService.instance?.uiState in setOf(
+            AgentState.LISTENING, AgentState.HEARING, AgentState.FOLLOW_UP,
+        )
+        heroCloud.live = listening
+        readyLabel.text = getString(if (listening) R.string.state_listening else R.string.ready_badge)
         heroCloud.alert = AgentService.lastFault != null
         heroHeadline.text = getString(when {
             !access -> R.string.btn_enable_controls

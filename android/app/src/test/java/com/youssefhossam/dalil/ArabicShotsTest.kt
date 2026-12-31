@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import java.io.File
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -136,6 +137,67 @@ class ArabicShotsTest {
     private fun findText(v: View, text: String): TextView? {
         if (v is TextView && v.text?.toString() == text) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) findText(v.getChildAt(i), text)?.let { return it }
+        return null
+    }
+
+    /** The home in the two states the design draws: at rest, and while the microphone is open. */
+    @Test fun theHomeAtRestAndWhileListening() {
+        arabic { putString("provider", "claude"); putBoolean("finished_practice", true) }
+        shadowOf(RuntimeEnvironment.getApplication())
+            .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        val ctx = RuntimeEnvironment.getApplication()
+        Settings.Secure.putString(
+            ctx.contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            AccessibilityState.component(ctx).flattenToString(),
+        )
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        val w = 411 * 3
+        val h = 891 * 3
+        fun draw(name: String) {
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+            )
+            root.layout(0, 0, w, h)
+            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            root.draw(Canvas(bitmap))
+            File(out, "$name.png").outputStream()
+                .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        draw("ar-home-rest")
+
+        // The two states of the mark itself, drawn on its own canvas so the screen layout is untouched.
+        val mark = findMark(root)
+        assertNotNull("the mark is missing from the home screen", mark)
+        mark!!
+        mark.measure(
+            View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY),
+        )
+        mark.layout(0, 0, 600, 600)
+        fun drawMark(name: String) {
+            val bitmap = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            repeat(40) {
+                // The cross-fade and the level both follow the clock, so the clock has to move.
+                org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(40))
+                mark.invalidate()
+                mark.draw(canvas)
+            }
+            File(out, "$name.png").outputStream()
+                .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        drawMark("ar-mark-rest")
+        mark.live = true
+        mark.level(8f)
+        drawMark("ar-mark-listening")
+    }
+
+    private fun findMark(v: View): RingMarkView? {
+        if (v is RingMarkView) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) findMark(v.getChildAt(i))?.let { return it }
         return null
     }
 }
