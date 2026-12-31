@@ -11,6 +11,8 @@ import android.widget.TextView
 import java.io.File
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -74,7 +76,7 @@ class ArabicShotsTest {
     }
 
     /** The suggestions are gone from every screen; this is the settings where they used to sit. */
-    @Test fun theSettingsHaveNoSuggestions() {
+    @Test fun theSettingsPageInArabic() {
         arabic { putString("provider", "claude"); putBoolean("finished_practice", true) }
         shadowOf(RuntimeEnvironment.getApplication())
             .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
@@ -85,47 +87,46 @@ class ArabicShotsTest {
             AccessibilityState.component(ctx).flattenToString(),
         )
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        val open = MainActivity::class.java.getDeclaredMethod(
-            "setSettingsVisible",
-            Boolean::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType,
-        )
-        open.isAccessible = true
-        open.invoke(activity, true, false)
-
         val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         val w = 411 * 3
         val h = 891 * 3
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
-        )
-        root.layout(0, 0, w, h)
-
-        assertNull("the suggestions section is back", findText(root, "اقتراحات"))
-        assertNull("a starter survived", findText(root, "افتح يوتيوب"))
-
-        // Scroll to where the section used to be, so the picture shows the gap it left.
-        val scroll = findScroll(root)
-        val label = findText(root, "الذاكرة")
-        if (scroll != null && label != null) {
-            var y = 0
-            var v: View? = label
-            while (v != null && v !== scroll) {
-                y += v.top
-                v = v.parent as? View
-            }
-            scroll.scrollTo(0, (y - 24).coerceAtLeast(0))
+        fun frame() {
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(40))
             root.measure(
                 View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
             )
             root.layout(0, 0, w, h)
         }
+        frame()
+        // The real path: the bar's third item is the settings, the same tap a finger makes.
+        val settingsItem = findDescription(root, "الإعدادات")
+        assertNotNull("the settings item is missing from the bar", settingsItem)
+        settingsItem!!.performClick()
+        // The page slides in on an animator; Robolectric has to run the looper for it to finish.
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
+        repeat(12) { frame() }
+
+        assertNull("the suggestions section is back", findText(root, "اقتراحات"))
+        assertNull("a starter survived", findText(root, "افتح يوتيوب"))
+        assertTrue("the settings page did not open", findText(root, "الذاكرة") != null)
+
+        // The bar has to follow the page, not stay on the item it started from.
+        @Suppress("UNCHECKED_CAST")
+        val labels = MainActivity::class.java.getDeclaredField("navLabels").apply { isAccessible = true }
+            .get(activity) as ArrayList<android.widget.TextView>
+        assertEquals("the bar did not follow the page", 0xFFF7F5F0.toInt(), labels[2].currentTextColor)
+        frame()
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
-        File(out, "ar-settings-after-removal.png").outputStream()
+        File(out, "ar-settings.png").outputStream()
             .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun findDescription(v: View, text: String): View? {
+        if (v.contentDescription?.toString() == text) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) findDescription(v.getChildAt(i), text)?.let { return it }
+        return null
     }
 
     private fun findScroll(v: View): ScrollView? {
@@ -155,12 +156,17 @@ class ArabicShotsTest {
         val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         val w = 411 * 3
         val h = 891 * 3
-        fun draw(name: String) {
+        fun frame() {
+            // The cross-fade and the level follow the clock, so the clock has to move between frames.
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(40))
             root.measure(
                 View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
             )
             root.layout(0, 0, w, h)
+        }
+        fun draw(name: String) {
+            frame()
             val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             root.draw(Canvas(bitmap))
             File(out, "$name.png").outputStream()
@@ -168,31 +174,28 @@ class ArabicShotsTest {
         }
         draw("ar-home-rest")
 
-        // The two states of the mark itself, drawn on its own canvas so the screen layout is untouched.
         val mark = findMark(root)
         assertNotNull("the mark is missing from the home screen", mark)
         mark!!
+        mark.live = true
+        mark.level(8f)
+        repeat(20) { frame() }
+        draw("ar-home-listening")
+
+        // The mark on its own, in both states, so the artwork can be looked at without the screen.
         mark.measure(
             View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY),
         )
         mark.layout(0, 0, 600, 600)
-        fun drawMark(name: String) {
-            val bitmap = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            repeat(40) {
-                // The cross-fade and the level both follow the clock, so the clock has to move.
-                org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(40))
-                mark.invalidate()
-                mark.draw(canvas)
-            }
-            File(out, "$name.png").outputStream()
-                .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val bitmap = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        repeat(30) {
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(40))
+            mark.draw(canvas)
         }
-        drawMark("ar-mark-rest")
-        mark.live = true
-        mark.level(8f)
-        drawMark("ar-mark-listening")
+        File(out, "ar-mark-listening.png").outputStream()
+            .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun findMark(v: View): RingMarkView? {
