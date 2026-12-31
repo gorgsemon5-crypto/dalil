@@ -112,7 +112,7 @@ class LogoOrb(context: Context) : View(context) {
         glow.shader = RadialGradient(
             cx, cy, glowR,
             intArrayOf(
-                (0x40 + (0x30 * pulse).toInt()) shl 24 or 0x45C4FB,
+                (0x40 + (0x30 * pulse).toInt()) shl 24 or 0x5FCFA8,
                 0x1A5FCFA8,
                 0x005FCFA8,
             ),
@@ -177,7 +177,7 @@ class LogoOrb(context: Context) : View(context) {
         // The pulse ring, only while a send is in flight.
         if (pulse > 0f && pulse < 1f) {
             ring.strokeWidth = r * 0.10f * (1f - pulse)
-            ring.color = ((0x99 * (1f - pulse)).toInt() shl 24) or 0x45C4FB
+            ring.color = ((0x99 * (1f - pulse)).toInt() shl 24) or 0x5FCFA8
             canvas.drawCircle(cx, cy, r * (1.02f + 0.55f * pulse), ring)
         }
     }

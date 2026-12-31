@@ -180,7 +180,7 @@ class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
 
         bloomAzure = RadialGradient(
             w * 0.02f, h * (if (calm) 0.02f else 0.14f), r * 0.90f,
-            intArrayOf(alphaColor(0x4DBBFF, 0.46f), 0x005FCFA8),
+            intArrayOf(alphaColor(0x5FCFA8, 0.46f), 0x005FCFA8),
             null, Shader.TileMode.CLAMP,
         )
         bloomSun = RadialGradient(
@@ -190,12 +190,12 @@ class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
         )
         bloomCyan = RadialGradient(
             w * 0.08f, h * (if (calm) 0.32f else 0.46f), r * 0.76f,
-            intArrayOf(alphaColor(0x73DBFF, 0.40f), 0x005FCFA8),
+            intArrayOf(alphaColor(0x5FCFA8, 0.40f), 0x005FCFA8),
             null, Shader.TileMode.CLAMP,
         )
         bloomCoral = RadialGradient(
             w * 0.96f, h * (if (calm) 0.24f else 0.38f), r * 0.66f,
-            intArrayOf(alphaColor(0xFFCFC0, 0.42f), 0x00E4D3B4),
+            intArrayOf(alphaColor(0xE4D3B4, 0.42f), 0x00E4D3B4),
             null, Shader.TileMode.CLAMP,
         )
         lastW = bounds.width()
