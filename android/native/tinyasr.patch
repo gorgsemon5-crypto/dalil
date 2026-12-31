@@ -1,0 +1,53 @@
+# Dalil's one addition to tinyasr 0.1.0: exact-phrase biasing from the C API.
+# Apply with: patch -p1 < tinyasr.patch   (inside the tinyasr source tree)
+#
+--- a/src/ffi.rs
++++ b/src/ffi.rs
+@@ -486,6 +486,33 @@
+     s.s.set_context(&sources, score);
+ }
+ 
++/// Bias a live session's full-context re-decodes toward explicit phrases (Dalil addition, not in upstream 0.1.0):
++/// the list is used as-is instead of being extracted from raw text, so a multi-word command such as «كام الساعة»
++/// is biased as one phrase. At most 32 phrases are kept by the library. `score <= 0` uses the default.
++/// `n = 0` (or a null list) clears biasing. `phrases` is an array of `n` NUL-terminated UTF-8 strings.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn tinyasr_session_set_phrases(
++    s: *mut CSession,
++    phrases: *const *const c_char,
++    n: usize,
++    score: f32,
++) {
++    // SAFETY: s is null or came from tinyasr_session_new; phrases is null or n valid pointers.
++    let Some(s) = (unsafe { s.as_mut() }) else {
++        return;
++    };
++    let mut list: Vec<&str> = Vec::new();
++    if !phrases.is_null() {
++        for i in 0..n {
++            let t = unsafe { text(*phrases.add(i)) };
++            if !t.trim().is_empty() {
++                list.push(t);
++            }
++        }
++    }
++    s.s.set_context_phrases(&list, score);
++}
++
+ #[unsafe(no_mangle)]
+ pub unsafe extern "C" fn tinyasr_session_free(s: *mut CSession) {
+     if !s.is_null() {
+--- a/include/tinyasr.h
++++ b/include/tinyasr.h
+@@ -150,6 +150,11 @@
+  * score <= 0 uses the default (1.5). Passing all NULL/empty clears biasing. */
+ void tinyasr_session_set_context(tinyasr_session *s, const char *title, const char *description,
+                                  const char *caption, float score);
++/* Context biasing from explicit phrases (Dalil addition, not in upstream 0.1.0): the list is used as-is instead of
++ * being extracted from raw text, so a multi-word command is biased as one phrase. At most 32 phrases are kept.
++ * score <= 0 uses the default. n = 0 clears biasing. phrases: an array of n NUL-terminated UTF-8 strings. */
++void tinyasr_session_set_phrases(tinyasr_session *s, const char *const *phrases, size_t n, float score);
++
+ void tinyasr_session_free(tinyasr_session *s);
+ 
+ /* A recorded file, fed in chunks (16 kHz mono float; lang (exactly one), beam and err as for sessions): only the full-context pass,

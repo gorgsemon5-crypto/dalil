@@ -27,7 +27,7 @@ import java.io.File
  * - ANDROID (`SpeechRecognizer`): the fallback when there is no key, no network, or the Gemini engine fails.
  */
 class Voice(private val context: Context, private val prefs: Prefs, private val listener: Listener) :
-    GeminiTranscriber.Callbacks {
+    GeminiTranscriber.Callbacks, TinyAsrSpeech.Callbacks {
     interface Listener {
         fun onSpeechStart()
         fun onSpeech(text: String, final: Boolean, nearField: Boolean)
@@ -52,6 +52,12 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
     private var geminiBlockedUntil = 0L
     private var testPcm: File? = null
     private var testDry = false
+    /** On-device hearing (tinyasr). Created on first use so a phone without the model pays nothing. */
+    private var tinyEngine: TinyAsrSpeech? = null
+    /** The local text of a sentence that is being heard again by Google, so it is never lost. */
+    private var pendingLocalText: String? = null
+    /** The local engine refused to run on this phone: stop trying it for this process. */
+    @Volatile private var tinyBroken = false
     private var echoInput: NativeEchoInput? = null
     private var aecFailed = false
     private var lastSpokenText = ""
@@ -111,7 +117,11 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         onMain {
             if (!pttHeld) return@onMain
             pttHeld = false
-            if (engine == ENGINE_GEMINI) stt.endNow() else runCatching { recognizer?.stopListening() }
+            when (engine) {
+                ENGINE_GEMINI -> stt.endNow()
+                ENGINE_TINYASR -> tinyEngine?.endNow()
+                else -> runCatching { recognizer?.stopListening() }
+            }
         }
     }
 
@@ -128,6 +138,8 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
             inFollowUp = false
             pttHeld = false
             stt.stop()
+            tinyEngine?.stop()
+            pendingLocalText = null
             runCatching { recognizer?.cancel() }
             closeEchoInput()
             listener.onListening(false, false)
@@ -142,6 +154,8 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
             cancelPendingRestart()
             wanted = false
             stt.release()
+            tinyEngine?.release()
+            pendingLocalText = null
             runCatching { recognizer?.destroy() }; recognizer = null
             closeEchoInput()
             tts.release()
@@ -185,7 +199,7 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
             val wasListening = wanted
             val wasFollowUp = inFollowUp
             lastSpokenText = spoken
-            if (wasListening) { stt.stop(); runCatching { recognizer?.cancel() } }
+            if (wasListening) { stt.stop(); tinyEngine?.stop(); runCatching { recognizer?.cancel() } }
             tts.speak(spoken, force = force) {
                 lastSpokenEndedAt = SystemClock.uptimeMillis()
                 if (then != null) then.invoke()
@@ -274,7 +288,16 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         if (!wanted) return
         if (tts.speaking) { pendingBegin = true; return }
         pendingBegin = false
-        if (geminiUsable()) {
+        if (tinyUsable()) {
+            // Local first: the words never leave the phone, and a bad connection cannot lose them.
+            engine = ENGINE_TINYASR
+            runCatching { recognizer?.cancel() }
+            stt.stop()
+            val pcm = testPcm
+            testPcm = null
+            val noSpeechMs = if (singleShot && !pttHeld && !inFollowUp) NO_SPEECH_MS else 0L
+            tiny().start(continuous = !singleShot, hold = pttHeld, noSpeechMs = noSpeechMs, testPcm = pcm, appNames = appLabels())
+        } else if (geminiUsable()) {
             engine = ENGINE_GEMINI
             runCatching { recognizer?.cancel() }
             val pcm = testPcm
@@ -306,7 +329,31 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         (BASE_VOCABULARY + ((context as? AgentService)?.apps?.labels().orEmpty())).distinct().take(300)
 
     /** The name of the engine that the next listen uses. For the settings screen. */
-    val engineName get() = if (geminiUsable()) "gemini" else "android"
+    val engineName get() = when {
+        tinyUsable() -> "tinyasr"
+        geminiUsable() -> "gemini"
+        else -> "android"
+    }
+
+    /** The phone can hear by itself: the libraries loaded, the Arabic model is on disk, and the switch is on. */
+    private fun tinyUsable(): Boolean = prefs.tinyAsr && !tinyBroken && TinyAsrSpeech.ready(context)
+
+    private fun tiny(): TinyAsrSpeech {
+        tinyEngine?.let { return it }
+        return TinyAsrSpeech(context, prefs, this).also { tinyEngine = it }
+    }
+
+    /** App names on this phone, so the recogniser writes «تيك توك» and «واتساب» the way they are said. */
+    private fun appLabels(): List<String> =
+        runCatching { (context as? AgentService)?.apps?.labels().orEmpty() }.getOrDefault(emptyList())
+
+    /** Every finished sentence, with the engine that heard it and why a second pass ran, in the action log. */
+    private fun logSpeech(engine: String, text: String, note: String, ok: Boolean = true) {
+        runCatching {
+            val line = "$engine: ${text.take(90)}" + if (note.isEmpty()) "" else " · $note"
+            ActionLog.of(context).add(LogEntry(System.currentTimeMillis(), "speech", line, ok))
+        }
+    }
 
     /**
      * Test without a voice: read a 16 kHz mono PCM file as if it came from the microphone.
@@ -370,6 +417,15 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
 
     override fun sttFailed(reason: String) {
         if (engine != ENGINE_GEMINI) return
+        val local = pendingLocalText
+        pendingLocalText = null
+        if (local != null) {
+            // The sentence was already heard on the phone; a failed cloud pass must not lose it.
+            L.w(TAG, "gemini second pass failed ($reason) -> the local text")
+            logSpeech("tinyasr", local, "رجوع جوجل فشل: $reason")
+            deliver(local)
+            return
+        }
         L.w(TAG, "stt gemini failed ($reason) -> Android recognizer for ${GEMINI_BLOCK_MS / 1000} s")
         geminiBlockedUntil = SystemClock.elapsedRealtime() + GEMINI_BLOCK_MS
         testDry = false
@@ -387,6 +443,7 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
 
     /** One final text from one of the two engines. */
     private fun deliver(t: String) {
+        pendingLocalText = null
         if (t.isNotEmpty() && isSelfEcho(t)) {
             L.i(TAG, "ignored self-speech echo: $t")
             if (wanted && !singleShot && engine == ENGINE_ANDROID) restart()
@@ -489,12 +546,76 @@ class Voice(private val context: Context, private val prefs: Prefs, private val 
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
 
+
+    // ---- TinyAsrSpeech.Callbacks: the on-device engine, all on the main thread ----
+
+    override fun tinySpeechStart() {
+        if (engine != ENGINE_TINYASR || !wanted) return
+        main.removeCallbacks(sleepTimer)
+        inFollowUp = false
+        listener.onSpeechStart()
+    }
+
+    override fun tinyPartial(text: String) {
+        if (engine != ENGINE_TINYASR || !wanted || testDry) return
+        listener.onSpeech(text, false, pttHeld || singleShot || peakRms >= NEAR_FIELD_RMS)
+    }
+
+    override fun tinyLevel(level: Float) {
+        if (engine != ENGINE_TINYASR || !wanted) return
+        if (level > peakRms) peakRms = level
+        listener.onLevel(level)
+    }
+
+    override fun tinySpeechEnd() {
+        if (engine == ENGINE_TINYASR && wanted) listener.onSpeechEnd()
+    }
+
+    override fun tinyNoSpeech() {
+        if (engine != ENGINE_TINYASR) return
+        testDry = false
+        stop()
+    }
+
+    override fun tinyFailed(reason: String) {
+        if (engine != ENGINE_TINYASR) return
+        // The phone cannot hear by itself right now. The engines that were there before take over, and the log
+        // says why, so a phone with a half-downloaded model is a sentence away from working instead of deaf.
+        L.w(TAG, "tinyasr failed ($reason) -> the engines that were there before")
+        tinyBroken = true
+        logSpeech("tinyasr", "", reason, ok = false)
+        testDry = false
+        if (wanted) begin() else listener.onVoiceProblem(reason)
+    }
+
+    override fun tinyFinal(text: String, pcm: File?, reason: String, speechMs: Long, eou: Float) {
+        if (engine != ENGINE_TINYASR || !wanted) return
+        if (testDry) {
+            testDry = false
+            L.i(TAG, "tinyasr test (dry): $text")
+            logSpeech("tinyasr", text, "اختبار")
+            stop()
+            return
+        }
+        logSpeech("tinyasr", text, if (reason.isEmpty()) "محلي · $speechMs مللي" else "$reason · $speechMs مللي")
+        if (pcm != null && geminiUsable()) {
+            // A number, a Latin name, or an ending the local model was unsure about: Google hears the same audio.
+            pendingLocalText = text
+            engine = ENGINE_GEMINI
+            L.i(TAG, "tinyasr -> gemini ($reason)")
+            stt.start(continuous = false, hold = false, noSpeechMs = 0L, vocabulary = vocabulary(), testPcm = pcm)
+            return
+        }
+        deliver(text)
+    }
+
     companion object {
         const val TAG = "Dalil"
         private const val NEAR_FIELD_RMS = 4.2f
         private const val ENGINE_NONE = 0
         private const val ENGINE_GEMINI = 1
         private const val ENGINE_ANDROID = 2
+        private const val ENGINE_TINYASR = 3
         /** One-shot listening stops when no speech starts in this time. */
         private const val NO_SPEECH_MS = 15_000L
         /** After a Gemini failure the Android recognizer does the work for this time. */
