@@ -73,10 +73,6 @@
     <string name="shortcut_tip_desc">Add the Dalil Quick Settings tile (pull down status bar → Edit) or enable Default Assistant in Settings.</string>
 
     <!-- Starter Chips -->
-    <string name="starter_open_youtube">Open YouTube</string>
-    <string name="starter_battery">What\'s my battery?</string>
-    <string name="starter_open_settings">Open Settings</string>
-    <string name="starter_open_whatsapp">Open WhatsApp</string>
 
     <!-- Settings Sections -->
     <string name="section_app_language">APP LANGUAGE</string>
