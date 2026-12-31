@@ -14,7 +14,7 @@
     <string name="action_done">تم</string>
 
     <!-- Hero & Quick Run -->
-    <string name="btn_start_diving">ابدأ التحكم</string>
+    <string name="btn_start">ابدأ</string>
     <string name="btn_stop_session">إيقاف الجلسة</string>
     <string name="btn_enable_controls">تفعيل التحكم</string>
     <string name="hint_quick_command">اسأل أو اكتب أمراً…</string>
@@ -373,7 +373,7 @@
     <string name="skydive_opening">جاري فتح تسجيل دخول ChatGPT لـ Skydive…</string>
     <string name="skydive_signed_in">تم الاتصال بـ Skydive</string>
     <string name="skydive_sign_in_required">اربط حساب ChatGPT ضمن خيار Skydive في الإعدادات أولاً.</string>
-    <string name="skydive_note">يتصل مباشرة بـ OpenAI Skydive عبر WebRTC (نفس بروتوكول Mobile Dive). يتطلب حساب ChatGPT يدعم Skydive (Pro أو Business Premium أو تجربة Plus).</string>
+    <string name="skydive_note">يتصل مباشرة بـ OpenAI Skydive عبر WebRTC. يتطلب حساب ChatGPT يدعم Skydive (Pro أو Business Premium أو تجربة Plus).</string>
     <string name="skydive_status_connecting">جاري الاتصال بـ Skydive…</string>
     <string name="practice_first">افتح الآلة الحاسبة واضغط 8 × 7 ثم يساوي</string>
     <string name="practice_next">الآن أضف 4</string>

@@ -53,7 +53,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
- * Sunlit Sky & Origami Control Hub combining Mobile Dive's airy gradients and glass craft
+ * The control hub: warm paper, deep ink, one emerald.
  * with Dalil's own App Icon sky-blue, sunlit gold, and coral-amber styling.
  */
 class MainActivity : Activity() {
@@ -299,7 +299,7 @@ class MainActivity : Activity() {
         }
         heroStage.addView(heroChips, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(20f) })
 
-        startButton = pillButton(getString(R.string.btn_start_diving), accentBlue, large = true) { handleStartOrStopTap() }
+        startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
         heroStage.addView(startButton, LinearLayout.LayoutParams(-1, -2))
         cockpitMain.addView(heroStage, lp(bottom = 14))
 
@@ -863,7 +863,7 @@ class MainActivity : Activity() {
         startButton.text = getString(when {
             !access -> R.string.btn_enable_controls
             on -> R.string.btn_stop_session
-            else -> R.string.btn_start_diving
+            else -> R.string.btn_start
         })
         startButton.background = when {
             !access -> dalilGradientPill(d, 0xFF46525C.toInt(), 0xFF46525C.toInt())

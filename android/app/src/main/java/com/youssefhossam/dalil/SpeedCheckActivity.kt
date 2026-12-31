@@ -30,7 +30,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 
 /**
- * On-device local control & speed benchmark (inspired by Mobile Dive `SpeedCheck.swift`).
+ * On-device local control & speed benchmark.
  * Touches ONLY its own views, makes zero network/AI calls, and reports real device latency,
  * scroll distance + 800ms post-release drift, carousel drag, bilingual typing accuracy, and frame capture speed.
  */

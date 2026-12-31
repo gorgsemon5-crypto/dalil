@@ -58,7 +58,7 @@ data class OpenRouterModelInfo(
     }
 }
 
-/** Three simple speed-vs-accuracy presets for OpenRouter (matching iOS & Mobile Dive). */
+/** Three simple speed-vs-accuracy presets for OpenRouter. */
 enum class OpenRouterPreset(val modelId: String, val backupModelId: String) {
     FASTEST("deepseek/deepseek-v4.1-flash-1214", "google/gemini-2.5-flash"),
     BALANCED("google/gemini-2.5-flash", "openai/gpt-4o-mini"),

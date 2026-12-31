@@ -97,7 +97,7 @@ fun dalilBadgeDrawable(d: Float, hue: DalilPalette.Hue, radiusDp: Float = 11f): 
     }
 
 /**
- * Full-bleed atmospheric sky canvas matching Mobile Dive's FlightSky architecture,
+ * Full-bleed page canvas under every screen,
  * colored from Dalil's own App Icon (azure zenith, warm sunlight halo, lower cyan mist, whisper of coral).
  */
 class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
@@ -297,7 +297,7 @@ class DalilGliderView(context: Context) : View(context) {
 }
 
 /**
- * Floating 6-lobe scalloped glass cloud emblem inspired by Mobile Dive's FlightCloud,
+ * The floating cloud emblem, drawn from the logo artwork,
  * rendered in Dalil's AppIcon sky-blue, sunlit gold, and coral-amber palette with
  * the Origami Paper Glider floating inside. Gently hovers at rest and spins on tap.
  */

@@ -111,7 +111,7 @@ class FirstRunTest {
         val (typeRoot, typeText) = draw("run-type-only")
         assertTrue("type-only mode", homeHeight(typeRoot) > 600)
         // Type-only mode needs no microphone, so with everything else done the cockpit is what shows.
-        assertTrue("type-only mode has no home", typeText.contains("Start Diving"))
+        assertTrue("type-only mode has no home", typeText.contains("Start"))
     }
 
     @Test fun offlineIsAStateNotAnEmptyScreen() {

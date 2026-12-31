@@ -14,7 +14,7 @@
     <string name="action_done">Done</string>
 
     <!-- Hero & Quick Run -->
-    <string name="btn_start_diving">Start Diving</string>
+    <string name="btn_start">Start</string>
     <string name="btn_stop_session">Stop Session</string>
     <string name="btn_enable_controls">Enable Controls</string>
     <string name="hint_quick_command">Ask or run a command…</string>
@@ -373,7 +373,7 @@
     <string name="skydive_opening">Opening ChatGPT sign-in for Skydive…</string>
     <string name="skydive_signed_in">Connected to Skydive</string>
     <string name="skydive_sign_in_required">Connect your ChatGPT account under Skydive in Settings first.</string>
-    <string name="skydive_note">Connects directly to OpenAI Skydive over WebRTC (same protocol as Mobile Dive). Requires a ChatGPT account with Skydive access (Pro, Business Premium, or Plus trial).</string>
+    <string name="skydive_note">Connects directly to OpenAI Skydive over WebRTC. Requires a ChatGPT account with Skydive access (Pro, Business Premium, or Plus trial).</string>
     <string name="skydive_status_connecting">Connecting to Skydive…</string>
     <string name="practice_first">Open Calculator and press 8 × 7 then equals</string>
     <string name="practice_next">Now add 4</string>
