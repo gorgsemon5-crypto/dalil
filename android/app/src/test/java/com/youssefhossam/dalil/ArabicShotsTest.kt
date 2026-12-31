@@ -39,7 +39,13 @@ class ArabicShotsTest {
     private fun arabic(block: android.content.SharedPreferences.Editor.() -> Unit = {}) {
         RuntimeEnvironment.getApplication()
             .getSharedPreferences("dalil", Context.MODE_PRIVATE)
-            .edit().putString("app_language", "ar").apply(block).apply()
+            .edit()
+            .putString("app_language", "ar")
+            // No update check in a render: a newer version on the network puts an update card on the
+            // page, and the shot is of the identity, not of the updater.
+            .putLong("update_checked_at", System.currentTimeMillis())
+            .putString("later_version", "99.99.99")
+            .apply(block).apply()
     }
 
     private fun shoot(name: String) {
