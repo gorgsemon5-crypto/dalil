@@ -617,4 +617,7 @@
     <string name="wipe_confirm_body">This clears the facts, the screens it remembered and the standing tasks. It cannot be undone.</string>
     <string name="wipe_confirm_yes">Erase</string>
     <string name="local_speech_no_arabic_engine">This phone has no on-device Arabic; Android does Arabic in the cloud only.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_report">Report</string>
+    <string name="nav_settings">Settings</string>
 </resources>

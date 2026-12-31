@@ -617,4 +617,7 @@
     <string name="wipe_confirm_body">ده بيمسح الحقائق والشاشات اللي دليل فاكرها والمهام الشغالة. مش هينفع ترجّعه.</string>
     <string name="wipe_confirm_yes">امسح</string>
     <string name="local_speech_no_arabic_engine">الجهاز ده مفيهوش عربي على الجهاز — محرك أندرويد بيعمل العربي على السحاب بس.</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_report">تقرير</string>
+    <string name="nav_settings">الإعدادات</string>
 </resources>

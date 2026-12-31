@@ -106,6 +106,14 @@ class MainActivity : Activity() {
     private lateinit var ttsBar: LinearLayout
     private lateinit var ttsExtra: LinearLayout
     private var showingSettings = false
+
+    /** The bottom bar: home, report, settings. The copper bar slides between the pages that live here. */
+    private lateinit var navHost: android.widget.FrameLayout
+    private lateinit var navRow: LinearLayout
+    private lateinit var navIndicator: View
+    private val navIcons = ArrayList<ImageView>()
+    private val navLabels = ArrayList<TextView>()
+    private var navAt = 0
     private var serviceStateLine: TextView? = null
     private var serviceStateHint: TextView? = null
     private var serviceStateFix: View? = null
@@ -548,6 +556,7 @@ class MainActivity : Activity() {
             background = skyDrawable
             addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(dock, LinearLayout.LayoutParams(-1, -2))
+            addView(buildNavBar(), LinearLayout.LayoutParams(-1, -2))
         }
         frame.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -562,6 +571,12 @@ class MainActivity : Activity() {
 
     private fun setSettingsVisible(show: Boolean, sync: Boolean = true) {
         showingSettings = show
+        // The gear in the header and the bar are the same destination, so the bar follows both.
+        if (this::navRow.isInitialized && navAt != if (show) 2 else 0) {
+            navAt = if (show) 2 else 0
+            paintNav(navAt, pop = false)
+            navHost.post { placeIndicator(false) }
+        }
         skyDrawable.setCalmMode(show)
         cockpitPage.visibility = if (show) View.GONE else View.VISIBLE
         settingsPage.visibility = if (show) View.VISIBLE else View.GONE
@@ -1424,6 +1439,123 @@ class MainActivity : Activity() {
         setOnClickListener {
             performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             onClick(this)
+        }
+    }
+
+    /**
+     * The bottom bar. Three items in the owner's order, read right to left in Arabic: home at the right
+     * edge, the report in the middle, the settings at the left. One copper bar marks where you are and it
+     * slides to the next item instead of blinking out and back.
+     */
+    private fun buildNavBar(): View {
+        navHost = android.widget.FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
+            setPadding(0, dp(2f), 0, dp(6f))
+        }
+        navIndicator = View(this).apply {
+            background = rounded(DalilPalette.BRASS, 999f)
+            alpha = 0.92f
+        }
+        navHost.addView(navIndicator, android.widget.FrameLayout.LayoutParams(dp(26f), dp(3f)))
+        navRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf(
+            Triple(R.drawable.nav_home, R.string.nav_home, 0),
+            Triple(R.drawable.nav_report, R.string.nav_report, 1),
+            Triple(R.drawable.nav_settings, R.string.nav_settings, 2),
+        ).forEach { (icon, label, index) ->
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(0, dp(9f), 0, dp(9f))
+                isClickable = true
+                contentDescription = getString(label)
+                setOnClickListener { onNavTap(index) }
+            }
+            val glyph = iconView(icon, textMuted).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(22f), dp(22f))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }
+            val caption = TextView(this).apply {
+                text = getString(label)
+                textSize = 11f
+                gravity = Gravity.CENTER
+                setTextColor(textMuted)
+                includeFontPadding = false
+            }
+            item.addView(glyph)
+            item.addView(caption, lp(top = 3))
+            navIcons.add(glyph)
+            navLabels.add(caption)
+            navRow.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        navHost.addView(navRow, android.widget.FrameLayout.LayoutParams(-1, -2))
+        // Position on every layout, not only once: rotation, a font-size change and the first frame all
+        // move the items, and the bar has to be under the right one in each of them.
+        navHost.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeIndicator(false) }
+        navHost.post { placeIndicator(false) }
+        paintNav(navAt, pop = false)
+        return navHost
+    }
+
+    private fun onNavTap(index: Int) {
+        // The report is its own screen, so it opens the way «تقرير اليوم» already opens it.
+        if (index == 1) {
+            startActivity(Intent(this@MainActivity, ReportActivity::class.java))
+            return
+        }
+        if (index == navAt) return
+        val direction = if (index > navAt) 1 else -1
+        navAt = index
+        paintNav(index)
+        setSettingsVisible(index == 2, sync = true)
+        // The page arrives from the side it was travelling from: a short slide and a fade, never a cut.
+        val incoming: View = if (index == 0) cockpitPage else settingsPage
+        incoming.alpha = 0f
+        incoming.translationX = (direction * dp(10f)).toFloat()
+        incoming.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setDuration(270)
+            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .start()
+    }
+
+    private fun paintNav(active: Int, pop: Boolean = true) {
+        navIcons.forEachIndexed { i, glyph ->
+            val on = i == active
+            glyph.setColorFilter(if (on) DalilPalette.BRASS else textMuted)
+            navLabels.getOrNull(i)?.setTextColor(if (on) textPrimary else textMuted)
+        }
+        if (pop) navIcons.getOrNull(active)?.let { glyph ->
+            glyph.animate().scaleX(1.06f).scaleY(1.06f).setDuration(110).withEndAction {
+                glyph.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+            }.start()
+        }
+    }
+
+    private fun placeIndicator(animate: Boolean) {
+        if (navRow.childCount == 0) return
+        val item = navRow.getChildAt(navAt) ?: return
+        if (item.width == 0) return
+        val width = dp(26f)
+        val params = navIndicator.layoutParams as android.widget.FrameLayout.LayoutParams
+        if (params.width != width) {
+            params.width = width
+            navIndicator.layoutParams = params
+        }
+        val x = item.left + (item.width - width) / 2f
+        val y = (navRow.top + navRow.height - dp(5f)).toFloat()
+        if (animate) {
+            navIndicator.animate()
+                .x(x)
+                .y(y)
+                .setDuration(320)
+                .setInterpolator(android.view.animation.OvershootInterpolator(1.1f))
+                .start()
+        } else {
+            navIndicator.x = x
+            navIndicator.y = y
         }
     }
 

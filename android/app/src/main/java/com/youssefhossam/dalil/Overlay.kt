@@ -997,7 +997,7 @@ class Overlay(private val svc: AgentService) {
         private var cursorTilt = 0f
         private var lastMove = 0L
         private val cursorBitmap: Bitmap? = runCatching {
-            BitmapFactory.decodeResource(context.resources, R.drawable.ic_cursor_glider)
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_cursor_dalil)
         }.getOrNull()
         private val cursorW = dp(CURSOR_W_DP)
         private val cursorH = dp(CURSOR_W_DP * CURSOR_ASPECT)
@@ -1084,8 +1084,8 @@ class Overlay(private val svc: AgentService) {
         private fun recordTrail(x: Float, y: Float, now: Long) {
             val fx = if (width > 0 && x + cursorW > width - dp(4f)) -1f else 1f
             val nearBottom = height > 0 && y + cursorH > height - dp(4f)
-            val tx = x + fx * cursorW * (if (nearBottom) 0.58f else 0.56f)
-            val ty = y + cursorH * (if (nearBottom) -0.34f else 0.58f)
+            val tx = x + fx * cursorW * CURSOR_TIP_X
+            val ty = y + cursorH * CURSOR_TIP_Y
             val prev = trail.lastOrNull()
             if (prev == null || hypot(tx - prev.first, ty - prev.second) >= dp(5f)) {
                 trail += Triple(tx, ty, now)
@@ -1095,7 +1095,7 @@ class Overlay(private val svc: AgentService) {
 
         private fun spawnSparkles(x: Float, y: Float, now: Long) {
             val spread = dp(20f)
-            val colors = intArrayOf(0xFFB08A4F.toInt(), 0xFF38BDF8.toInt(), 0xFFFB7185.toInt(), Color.WHITE)
+            val colors = intArrayOf(0xFFD79E5E.toInt(), 0xFFC08A4F.toInt(), 0xFF2FBF92.toInt(), 0xFFFFF0D7.toInt())
             val angles = doubleArrayOf(-2.45, -1.35, -0.35, 2.35)
             for (i in angles.indices) {
                 val r = spread * (0.85f + (i % 2) * 0.3f)
@@ -1238,10 +1238,10 @@ class Overlay(private val svc: AgentService) {
                     val a = ((1f - age) * progress * 155f).toInt()
                     if (a > 4) {
                         val w = dp(1.5f + 3.5f * progress * (1f - age))
-                        stroke.color = Color.argb(a, 56, 189, 248)
+                        stroke.color = Color.argb(a, 192, 138, 79)
                         stroke.strokeWidth = w + dp(2f)
                         canvas.drawLine(p0.first, p0.second, p1.first, p1.second, stroke)
-                        stroke.color = Color.argb((a * 1.15f).toInt().coerceAtMost(215), 255, 255, 255)
+                        stroke.color = Color.argb((a * 1.15f).toInt().coerceAtMost(215), 255, 240, 215)
                         stroke.strokeWidth = w
                         canvas.drawLine(p0.first, p0.second, p1.first, p1.second, stroke)
                     }
@@ -1264,7 +1264,7 @@ class Overlay(private val svc: AgentService) {
             if (cx >= 0 && cursorAlpha > 0f) {
                 if (now - lastMove > CURSOR_IDLE_MS) cursorAlpha = (cursorAlpha - 0.05f).coerceAtLeast(0f)
                 val flipX = if (cx + cursorW > width - dp(4f)) -1f else 1f
-                val bottomDive = if (cy + cursorH > height - dp(4f)) -75f else 0f
+                val bottomDive = if (cy + cursorH > height - dp(4f)) -8f else 0f
                 val a = (255 * cursorAlpha).toInt()
                 val bmp = cursorBitmap
                 canvas.save()
@@ -1687,10 +1687,12 @@ class Overlay(private val svc: AgentService) {
         /** The mic and the sound bars cross-fade over this, quicker than the body resize. */
         const val ICON_FADE_MS = 180L
         const val MIN_DWELL_MS = 280L
-        const val CURSOR_W_DP = 40f
-        const val CURSOR_ASPECT = 228f / 256f
-        const val CURSOR_TIP_X = 0.0436f
-        const val CURSOR_TIP_Y = 0.0489f
+        const val CURSOR_W_DP = 32f
+        /** The owner's arrow art: 988 x 980, matte already cut. */
+        const val CURSOR_ASPECT = 980f / 988f
+        /** The hotspot is the north-west arrow tip, measured from the matte. */
+        const val CURSOR_TIP_X = 0.0111f
+        const val CURSOR_TIP_Y = 0.0163f
         const val CURSOR_IDLE_MS = 4500L
         /** How long the reply card stays after the voice stops talking. */
         const val REPLY_TAIL_MS = 2000L
