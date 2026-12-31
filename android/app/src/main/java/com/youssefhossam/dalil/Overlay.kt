@@ -996,8 +996,9 @@ class Overlay(private val svc: AgentService) {
         private var cursorScale = 1f
         private var cursorTilt = 0f
         private var lastMove = 0L
+        // The cursor is the mark itself: the paper plane it used to be is gone from the app.
         private val cursorBitmap: Bitmap? = runCatching {
-            BitmapFactory.decodeResource(context.resources, R.drawable.ic_cursor_dalil)
+            BitmapFactory.decodeResource(context.resources, R.drawable.ring_mark)
         }.getOrNull()
         private val cursorW = dp(CURSOR_W_DP)
         private val cursorH = dp(CURSOR_W_DP * CURSOR_ASPECT)
