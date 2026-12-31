@@ -12,16 +12,17 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <!-- One Arabic face with full coverage, so no screen falls back to a font with empty boxes. -->
-        <item name="android:fontFamily">@font/noto_naskh_arabic</item>
+        <!-- IBM Plex Sans Arabic: one face, three weights, OFL. See DESIGN.md and NOTICE.md. -->
+        <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
         <item name="android:textViewStyle">@style/Dalil.TextView</item>
     </style>
 
     <style name="Dalil.TextView" parent="@android:style/Widget.TextView">
-        <item name="android:fontFamily">@font/noto_naskh_arabic</item>
-        <!-- Arabic needs more air between lines and letters than Latin does. -->
+        <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
+        <!-- Plex Arabic sets its own spacing; adding tracking breaks the joins, so none.
+             The line height stays generous because Arabic sits tall on the baseline. -->
         <item name="android:lineSpacingMultiplier">1.18</item>
-        <item name="android:letterSpacing">0.012</item>
+        <item name="android:letterSpacing">0.0</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 

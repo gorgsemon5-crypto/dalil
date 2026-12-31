@@ -15,6 +15,11 @@ Bundled models & SDKs:
 - The Arabic model of tinyasr (`ar.tzf`, [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), Apache-2.0) is downloaded to the app's private folder at first use and is not part of the APK.
 - [WebRTC](https://webrtc.org/) (BSD-3-Clause, via `stasel/WebRTC` on iOS and `io.getstream:stream-webrtc-android` on Android): peer connection transport for the optional Skydive provider.
 
+Bundled fonts:
+
+- [IBM Plex Sans Arabic](https://github.com/IBM/plex) (SIL Open Font License 1.1, Copyright 2017 IBM Corp., Reserved Font Name "Plex"): the app's only face, in `android/app/src/main/res/font/` at weights 400 Regular, 500 Medium and 600 SemiBold. The licence text is `android/app/src/main/assets/licenses/IBMPlexSansArabic-OFL.txt`.
+- [Noto Naskh Arabic](https://fonts.google.com/noto/specimen/Noto+Naskh+Arabic) (SIL Open Font License 1.1, Copyright 2019-2020 Google LLC): still bundled as the fallback for a device that cannot load Plex, so no screen falls back to empty boxes.
+
 ## Drawing
 
 The drawing engine in `android/app/src/main/java/com/youssefhossam/dalil/ink` (stroke format, smoothing,
