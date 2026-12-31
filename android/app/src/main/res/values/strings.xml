@@ -620,4 +620,8 @@
     <string name="wipe_confirm_title">Erase everything Dalil knows?</string>
     <string name="wipe_confirm_body">This clears the facts, the screens it remembered and the standing tasks. It cannot be undone.</string>
     <string name="wipe_confirm_yes">Erase</string>
+    <string name="offline_line">No internet right now. The phone commands still work; the model needs a connection.</string>
+    <string name="home_empty_title">Dalil needs one step first</string>
+    <string name="home_empty_hint">Nothing is set up yet, so there is nothing to show here.</string>
+    <string name="home_empty_open">Open the setup</string>
 </resources>

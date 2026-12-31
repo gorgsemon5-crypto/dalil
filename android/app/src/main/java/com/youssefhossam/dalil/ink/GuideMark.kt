@@ -41,6 +41,7 @@ internal enum class InkShape {
  */
 internal class GuideMark(context: Context) : View(context) {
     private val dp = resources.displayMetrics.density
+    private val sp = resources.displayMetrics.scaledDensity
     private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -58,7 +59,7 @@ internal class GuideMark(context: Context) : View(context) {
     private val tip = FloatArray(2)
     private val labelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        textSize = 13f * dp
+        textSize = 13f * sp
         isFakeBoldText = true
     }
     private val labelBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xF5111827.toInt() }

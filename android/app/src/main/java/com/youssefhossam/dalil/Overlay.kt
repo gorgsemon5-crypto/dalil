@@ -85,6 +85,12 @@ class Overlay(private val svc: AgentService) {
     private val density = svc.resources.displayMetrics.density
     private fun dp(v: Float) = v * density
 
+    /**
+     * Text on a canvas is in pixels, so it has to be scaled by the user's font size like any other text —
+     * `dp()` ignores that setting and drew 15sp as 15dp for someone who had raised their font size.
+     */
+    private fun sp(v: Float) = v * svc.resources.displayMetrics.scaledDensity
+
     /** A lighter or deeper version of a state colour, for the orb's own shading. */
     private fun lighten(color: Int, by: Float): Int = Color.rgb(
         (Color.red(color) + (255 - Color.red(color)) * by).toInt().coerceIn(0, 255),
@@ -1029,7 +1035,7 @@ class Overlay(private val svc: AgentService) {
         private var bubbleHeldForSpeech = false
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-        private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(15f); color = Color.WHITE }
+        private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(15f); color = Color.WHITE }
         private val offset = IntArray(2)
         private val pillAt = IntArray(2)
         private var animator: ValueAnimator? = null
@@ -1390,7 +1396,7 @@ class Overlay(private val svc: AgentService) {
         private val gloss = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
         private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(2.4f); strokeCap = Paint.Cap.ROUND }
-        private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = dp(14f); isFakeBoldText = true; textAlign = Paint.Align.RIGHT }
+        private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = sp(14f); isFakeBoldText = true; textAlign = Paint.Align.RIGHT }
 
         /**
          * The pill takes its colours from the phone's own light or dark setting, re-read a few times a

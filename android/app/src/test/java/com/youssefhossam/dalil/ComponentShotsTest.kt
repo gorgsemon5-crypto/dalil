@@ -93,8 +93,9 @@ class ComponentShotsTest {
     }
 
     private fun pill(text: String, pressed: Boolean = false): TextView {
-        val start = if (pressed) c(R.color.dalil_blue_deep) else c(R.color.dalil_blue_start)
-        val end = if (pressed) c(R.color.dalil_blue_700) else c(R.color.dalil_blue_deep)
+        // Pressing must darken, never lighten: the deep end of the brand, then the shadow navy.
+        val start = if (pressed) c(R.color.dalil_blue_700) else c(R.color.dalil_blue_start)
+        val end = if (pressed) c(R.color.dalil_blue_900) else c(R.color.dalil_blue_deep)
         return TextView(ctx()).apply {
             this.text = text
             textSize = 15f
@@ -137,6 +138,8 @@ class ComponentShotsTest {
             )
             setStroke(dp(if (selected) 1.5f else 1f).coerceAtLeast(1), if (selected) c(R.color.dalil_blue_500) else c(R.color.dalil_hairline))
         }
+        minWidth = dp(64f)
+        includeFontPadding = false
         layoutParams = LinearLayout.LayoutParams(-2, dp(36f))
     }
 
@@ -217,7 +220,6 @@ class ComponentShotsTest {
             gravity = Gravity.CENTER_VERTICAL
             addView(chip("جيميناي فلاش", selected = true, dark = dark))
             addView(chip("دايمًا", dark = dark), LinearLayout.LayoutParams(-2, dp(36f)).apply { marginStart = dp(8f) })
-            addView(chip("عربي", dark = dark), LinearLayout.LayoutParams(-2, dp(36f)).apply { marginStart = dp(8f) })
         })
 
         addView(heading("صف إعداد", dark))

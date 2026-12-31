@@ -620,4 +620,8 @@
     <string name="wipe_confirm_title">امسح كل اللي دليل يعرفه؟</string>
     <string name="wipe_confirm_body">ده بيمسح الحقائق والشاشات اللي دليل فاكرها والمهام الشغالة. مش هينفع ترجّعه.</string>
     <string name="wipe_confirm_yes">امسح</string>
+    <string name="offline_line">مفيش إنترنت دلوقتي. أوامر الجهاز شغالة، والكلام مع الموديل محتاج شبكة.</string>
+    <string name="home_empty_title">دليل محتاج خطوة قبل ما يبدأ</string>
+    <string name="home_empty_hint">لسه مفيش حاجة متظبطة، فمفيش حاجة تتعرض هنا.</string>
+    <string name="home_empty_open">افتح الإعداد</string>
 </resources>
