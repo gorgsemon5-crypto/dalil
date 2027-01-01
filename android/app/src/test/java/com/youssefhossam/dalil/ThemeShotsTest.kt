@@ -74,6 +74,45 @@ class ThemeShotsTest {
         shoot("dark-settings", settings = true)
     }
 
+    /** The switch rows sit below the fold: this is the page scrolled to them, in the dark. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theSwitchesInDarkArabic() {
+        prefs("ar", "system")
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        MainActivity::class.java.getDeclaredMethod("setSettingsVisible", Boolean::class.java, Boolean::class.java)
+            .apply { isAccessible = true }
+            .invoke(activity, true, false)
+        val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        val w = 411 * 3
+        val h = 891 * 3
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, w, h)
+        val scroll = findScroll(root)
+        scroll?.scrollTo(0, 1750)
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, w, h)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        File(out, "dark-settings-switches.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun findScroll(v: View): android.widget.ScrollView? {
+        if (v is android.widget.ScrollView) return v
+        if (v is ViewGroup) {
+            for (i in 0 until v.childCount) {
+                findScroll(v.getChildAt(i))?.let { return it }
+            }
+        }
+        return null
+    }
+
     @Test fun theHomeInEnglish() {
         prefs("en", "system")
         shoot("en-home", settings = false)

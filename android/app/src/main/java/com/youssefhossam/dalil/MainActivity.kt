@@ -37,7 +37,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import android.view.HapticFeedbackConstants
@@ -3224,21 +3223,10 @@ private fun renderAppearanceControls() {
             text = title; textSize = DalilType.LABEL; setTextColor(textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
-        addView(Switch(this@MainActivity).apply {
-            isChecked = checked
-            // The track is copper when it is on, hairline when it is off; the thumb stays cream.
-            val on = intArrayOf(android.R.attr.state_checked)
-            val off = intArrayOf()
-            trackTintList = android.content.res.ColorStateList(
-                arrayOf(on, off),
-                intArrayOf(DalilPalette.BRASS, 0x330B1020),
-            )
-            thumbTintList = android.content.res.ColorStateList(
-                arrayOf(on, off),
-                intArrayOf(0xFFF6F7FB.toInt(), 0xFFE3EFEC.toInt()),
-            )
-            setOnCheckedChangeListener { _, v -> onChange(v) }
-        })
+        val sw = DalilSwitch(this@MainActivity)
+        sw.setCheckedSilently(checked)
+        sw.onChange = { v -> onChange(v) }
+        addView(sw, LinearLayout.LayoutParams(dp(48f), dp(28f)))
     }
 
     private fun cleanInput(hint: String, value: String, secret: Boolean = false) = EditText(this).apply {
