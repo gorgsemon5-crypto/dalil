@@ -7,7 +7,11 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.BlendMode
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Shader
+import android.os.Build
 import android.os.SystemClock
 import android.view.View
 import kotlin.math.cos
@@ -73,6 +77,8 @@ open class DalilOrbView(context: Context) : View(context) {
         strokeCap = Paint.Cap.ROUND
     }
     private val arcBounds = RectF()
+    private val basePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
 
     private var level = 0f
     private var targetLevel = 0f
@@ -152,24 +158,39 @@ open class DalilOrbView(context: Context) : View(context) {
             else -> 0.13f + 0.04f * breathe
         }
         val haloR = r * (if (acting) 2.15f else 2.5f)
+        val haloBoost = if (dark) 1f else 2.1f
         haloPaint.shader = RadialGradient(
             cx, cy, haloR,
-            intArrayOf(withAlpha(core, (haloA * 255).toInt()), withAlpha(core, 0)),
+            intArrayOf(
+                withAlpha(if (alert) core else VIOLET, (haloA * haloBoost * 255).toInt().coerceIn(0, 255)),
+                withAlpha(if (alert) core else VIOLET, 0),
+            ),
             floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, haloR, haloPaint)
 
-        // --- Body: a translucent sphere lit from the upper left. ---
-        val bodyTop = if (dark) lerp(0xFF2A3F3A.toInt(), coreLight, 0.45f) else lerp(0xFFFFFFFF.toInt(), coreLight, 0.35f)
-        val bodyMid = lerp(core, coreLight, if (dark) 0.35f else 0.15f)
-        bodyPaint.shader = RadialGradient(
-            cx - r * 0.38f, cy - r * 0.42f, r * 1.35f,
-            intArrayOf(bodyTop, bodyMid, deep),
-            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP,
-        )
-        canvas.drawCircle(cx, cy, r, bodyPaint)
+        // --- Press flare: a tap lights the core and opens the glass a hair. ---
+        val flare = if (pulseAt >= 0) (1f - ((now - pulseAt) / 520f)).coerceIn(0f, 1f) else 0f
 
-        // --- Inner core: the living light inside the glass. ---
+        // --- The glass: deep and near-black, so the light inside has something to burn against. ---
+        basePaint.shader = RadialGradient(
+            cx - r * 0.28f, cy - r * 0.34f, r * 1.25f,
+            intArrayOf(0xFF1A2138.toInt(), 0xFF0A0E1A.toInt(), 0xFF04060C.toInt()),
+            floatArrayOf(0f, 0.58f, 1f), Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy, r, basePaint)
+
+        // --- Three masses of coloured light, drifting at their own speed and their own direction, added
+        // together rather than laid side by side: where they cross they burn brighter, which is what makes
+        // the sphere read as a volume with something alive inside it. ---
+        val layer = canvas.saveLayer(cx - r, cy - r, cx + r, cy + r, null)
+        setAdditive(glowPaint, true)
+        val open = 1f + 0.06f * flare
+        drawMass(canvas, cx, cy, r, t, 0.00f, 0.30f, 0.62f, MAGENTA, 0.95f * open, alert)
+        drawMass(canvas, cx, cy, r, t, 2.15f, 0.42f, 0.70f, CYAN, 0.95f * open, alert)
+        drawMass(canvas, cx, cy, r, t, 4.30f, 0.22f, 0.56f, VIOLET, 0.90f * open, alert)
+
+        // --- The white core: the light the masses fall into. ---
         val coreEnergy = when {
             alert -> 0.35f
             live -> 0.35f + 0.65f * level
@@ -178,85 +199,42 @@ open class DalilOrbView(context: Context) : View(context) {
             acting -> 0.55f + 0.20f * actFocus
             else -> 0.30f + 0.12f * breathe
         }
-        val coreR = r * (0.34f + 0.20f * coreEnergy)
+        val coreR = r * (0.30f + 0.10f * coreEnergy + 0.24f * flare)
         corePaint.shader = RadialGradient(
             cx, cy, coreR,
-            intArrayOf(withAlpha(0xFFFFFFFF.toInt(), (200 * coreEnergy).toInt().coerceIn(0, 255)), withAlpha(coreLight, 0)),
-            floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
+            intArrayOf(
+                withAlpha(0xFFFFFFFF.toInt(), (200 * coreEnergy + 40).toInt().coerceIn(0, 255)),
+                withAlpha(0xFFFFFFFF.toInt(), 110),
+                withAlpha(0xFFFFFFFF.toInt(), 0),
+            ),
+            floatArrayOf(0f, 0.42f, 1f), Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, coreR, corePaint)
 
-        // --- Travelling light while thinking: one soft glint circling inside. ---
-        if (thinking && !alert) {
-            val a = 2.0 * Math.PI * t / 2.4
-            val gx = cx + (r * 0.45f * cos(a)).toFloat()
-            val gy = cy + (r * 0.45f * sin(a)).toFloat()
-            corePaint.shader = RadialGradient(
-                gx, gy, r * 0.55f,
-                intArrayOf(withAlpha(coreLight, 90), withAlpha(coreLight, 0)),
-                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
-            )
-            canvas.drawCircle(gx, gy, r * 0.55f, corePaint)
-        }
-
-        // --- The state's own language. Every mark here is driven by the real agent state. ---
-        arcBounds.set(cx - r * 1.16f, cy - r * 1.16f, cx + r * 1.16f, cy + r * 1.16f)
-        when {
-            // Failed: the ring is broken, the sphere goes quiet and red. No flashing, no alarm.
-            alert -> {
-                arcPaint.color = withAlpha(clay, 120)
-                arcPaint.strokeWidth = side * 0.007f
-                canvas.drawArc(arcBounds, 26f, 44f, false, arcPaint)
-                canvas.drawArc(arcBounds, 206f, 44f, false, arcPaint)
-            }
-            // Listening: the voice pushes real rings out of the sphere, as wide as the level.
-            live -> {
-                for (i in 0 until 2) {
-                    val phase = ((t / 1.9f) + i / 2f) % 1f
-                    val rr = r * (1.04f + 0.50f * phase)
-                    ringPaint.color = withAlpha(coreLight, ((1f - phase) * (0.12f + 0.42f * level) * 255f).toInt())
-                    ringPaint.strokeWidth = side * (0.002f + 0.004f * level)
-                    canvas.drawCircle(cx, cy, rr, ringPaint)
-                }
-            }
-            // Speaking: the same rings, but they leave on the rhythm of the voice.
-            speaking -> {
-                for (i in 0 until 2) {
-                    val phase = ((t / 1.1f) + i / 2f) % 1f
-                    val rr = r * (1.03f + 0.34f * phase)
-                    ringPaint.color = withAlpha(coreLight, ((1f - phase) * (70 + 55 * speakSwell)).toInt().coerceIn(0, 255))
-                    ringPaint.strokeWidth = side * 0.0035f
-                    canvas.drawCircle(cx, cy, rr, ringPaint)
-                }
-            }
-            // Thinking: one arc of light circles the sphere while the command is understood.
-            thinking -> {
-                val start = (t / 2.4f * 360f) % 360f
-                arcPaint.color = withAlpha(coreLight, 150)
-                arcPaint.strokeWidth = side * 0.009f
-                canvas.drawArc(arcBounds, start, 78f, false, arcPaint)
-            }
-            // Acting: the same ring, in three steps, so the work visibly advances.
-            acting -> {
-                val step = (t / 0.55f).toInt() % 3
-                for (i in 0..2) {
-                    val lit = i <= step
-                    arcPaint.color = withAlpha(coreLight, if (lit) 190 else 45)
-                    arcPaint.strokeWidth = side * if (lit) 0.010f else 0.006f
-                    canvas.drawArc(arcBounds, -90f + i * 120f, 74f, false, arcPaint)
-                }
-            }
-        }
-
-        // --- Specular highlight: the quiet signature of glass. ---
-        val hx = cx - r * 0.36f
-        val hy = cy - r * 0.40f
+        // --- Specular: one highlight high on the glass. ---
+        val hx = cx - r * 0.34f
+        val hy = cy - r * 0.38f
         corePaint.shader = RadialGradient(
-            hx, hy, r * 0.42f,
-            intArrayOf(withAlpha(0xFFFFFFFF.toInt(), if (dark) 150 else 210), withAlpha(0xFFFFFFFF.toInt(), 0)),
+            hx, hy, r * 0.38f,
+            intArrayOf(withAlpha(0xFFFFFFFF.toInt(), 170), withAlpha(0xFFFFFFFF.toInt(), 0)),
             floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
         )
-        canvas.drawCircle(hx, hy, r * 0.42f, corePaint)
+        canvas.drawCircle(hx, hy, r * 0.38f, corePaint)
+        setAdditive(glowPaint, false)
+        canvas.restoreToCount(layer)
+
+        // --- Bloom: the light spills past the glass, so the sphere sits in the page instead of on it. ---
+        val bloomR = r * 1.45f
+        glowPaint.shader = RadialGradient(
+            cx, cy, bloomR,
+            intArrayOf(
+                withAlpha(VIOLET, 0),
+                withAlpha(VIOLET, ((if (dark) 120f else 70f) * (1f + 0.8f * flare)).toInt().coerceIn(0, 255)),
+                withAlpha(VIOLET, 0),
+            ),
+            floatArrayOf(0f, 0.74f, 1f), Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy, bloomR, glowPaint)
 
         // --- Rim: a hairline of light so the sphere holds its edge on any background. ---
         rimPaint.color = withAlpha(if (dark) 0xFFFFFFFF.toInt() else deep, if (dark) 46 else 60)
@@ -277,6 +255,43 @@ open class DalilOrbView(context: Context) : View(context) {
         }
 
         if (isShown) postInvalidateOnAnimation()
+    }
+
+    /** One mass of coloured light: it drifts on its own slow orbit, so the picture never repeats. */
+    private fun drawMass(
+        canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float,
+        phase: Float, speed: Float, size: Float, color: Int, alpha: Float, alert: Boolean,
+    ) {
+        val a = t * speed + phase
+        val bx = cx + cos(a) * r * 0.30f
+        val by = cy + sin(a * 0.83f + phase) * r * 0.26f
+        val rr = r * size
+        val c = if (alert) lerp(color, 0xFF8C3B33.toInt(), 0.55f) else color
+        glowPaint.shader = RadialGradient(
+            bx, by, rr,
+            intArrayOf(
+                withAlpha(c, (alpha * 255).toInt().coerceIn(0, 255)),
+                withAlpha(c, (alpha * 120).toInt().coerceIn(0, 255)),
+                withAlpha(c, 0),
+            ),
+            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(bx, by, rr, glowPaint)
+    }
+
+    /** Additive where the platform has it, so the masses mix like light instead of stacking like paint. */
+    private fun setAdditive(p: Paint, on: Boolean) {
+        if (Build.VERSION.SDK_INT >= 29) {
+            p.blendMode = if (on) BlendMode.PLUS else BlendMode.SRC_OVER
+        } else {
+            p.xfermode = if (on) PorterDuffXfermode(PorterDuff.Mode.ADD) else null
+        }
+    }
+
+    private companion object {
+        const val MAGENTA = 0xFFFF2F6E.toInt()
+        const val CYAN = 0xFF1FD8E6.toInt()
+        const val VIOLET = 0xFF7B5CFF.toInt()
     }
 
     private fun withAlpha(color: Int, alpha: Int): Int =
