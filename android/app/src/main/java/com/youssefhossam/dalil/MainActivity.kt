@@ -240,12 +240,13 @@ class MainActivity : Activity() {
         readyRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-            setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+            layoutDirection = if (Strings.isRtl(prefs.appLanguage)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(11f), 0, dp(13f), 0)
+            minimumHeight = dp(40f)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(999f).toFloat()
-                setColor(withAlphaMode(textPrimary, 0x14))
+                setColor(withAlphaMode(accentGreen, 0x1F))
             }
         }
         readyDot = View(this).apply {
@@ -254,7 +255,7 @@ class MainActivity : Activity() {
         readyLabel = TextView(this).apply {
             text = getString(R.string.ready_badge)
             textSize = DalilType.SMALL
-            setTextColor(onMarble)
+            setTextColor(textPrimary)
             setTypeface(typeface, Typeface.BOLD)
             includeFontPadding = false
         }
@@ -266,7 +267,7 @@ class MainActivity : Activity() {
         settingsDoneBtn = iconView(R.drawable.ic_back, textPrimary).apply {
             contentDescription = getString(R.string.report_back)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
+            setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
             setOnClickListener { setSettingsVisible(false) }
         }
         header.addView(settingsDoneBtn)
@@ -342,10 +343,17 @@ class MainActivity : Activity() {
         for (label in suggestions) {
             val chip = TextView(this).apply {
                 text = label
-                textSize = DalilType.BODY
+                textSize = DalilType.SMALL
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(textPrimary)
-                setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+                // One line, one height, one padding: three chips have to look like three of the same.
+                maxLines = 1
+                isSingleLine = true
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                minHeight = dp(38f)
+                setPadding(dp(14f), 0, dp(14f), 0)
                 background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
                 applySkyElevation(2f)
                 isClickable = true
@@ -1017,6 +1025,14 @@ class MainActivity : Activity() {
             AgentService.lastFault != null -> R.string.state_failed
             else -> R.string.ready_badge
         })
+        val readyTint = when {
+            AgentService.lastFault != null -> accentRed
+            done -> accentGreen
+            listening || acting -> accentBlue
+            thinking -> DalilPalette.warning(darkNow)
+            else -> accentGreen
+        }
+        (readyRow.background as? GradientDrawable)?.setColor(withAlphaMode(readyTint, 0x1F))
         readyDot.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(when {
@@ -2918,9 +2934,11 @@ private fun renderAppearanceControls() {
         if (!mic) return text
         val icon = runCatching { getDrawable(R.drawable.ic_mic)?.mutate() }.getOrNull() ?: return text
         icon.setTint(onWarm)
-        val size = dp(19f)
+        // The glyph is drawn at roughly the cap height of the word, with one clear space between
+        // them, so the icon and the label are one centred group instead of a small mark on a letter.
+        val size = dp(22f)
         icon.setBounds(0, 0, size, size)
-        val span = android.text.SpannableString("\u00A0$text")
+        val span = android.text.SpannableString("\u00A0\u00A0$text")
         span.setSpan(android.text.style.ImageSpan(icon), 0, 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         return span
     }
