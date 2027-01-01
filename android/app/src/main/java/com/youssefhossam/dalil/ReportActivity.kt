@@ -241,7 +241,7 @@ class ReportActivity : Activity() {
         val scores = wakes.mapNotNull {
             Regex("ثقة ([0-9.]+)").find(it.text)?.groupValues?.get(1)?.toFloatOrNull()
         }
-        val average = if (scores.isEmpty()) "—" else String.format(Locale.US, "%.0f%%", scores.average() * 100f)
+        val average = if (scores.isEmpty()) "—" else String.format(Locale.US, "%.0f%%", scores.average() * 100.0)
         val todayCount = wakes.count { it.at >= todayStart }
 
         val card = LinearLayout(this).apply {
