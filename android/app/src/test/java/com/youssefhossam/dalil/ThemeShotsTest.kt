@@ -79,6 +79,42 @@ class ThemeShotsTest {
         shoot("en-home", settings = false)
     }
 
+    /** The report on a fresh install: the empty state, which is the one a new person meets first. */
+    @Test
+    fun theReportEmptyInArabic() {
+        prefs("ar", "system")
+        val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        val w = 411 * 3
+        val h = 891 * 3
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, w, h)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        File(out, "report-empty.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theReportEmptyInDark() {
+        prefs("ar", "system")
+        val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        val w = 411 * 3
+        val h = 891 * 3
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, w, h)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        File(out, "report-empty-dark.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test fun theSettingsInEnglish() {
         prefs("en", "system")
         shoot("en-settings", settings = true)
