@@ -88,13 +88,13 @@ fun Activity.showChoices(anchor: View, choices: List<Choice>) {
         texts.addView(TextView(this).apply {
             text = choice.title
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START // a Latin name in an Arabic row
-            textSize = 15f
+            textSize = DalilType.LABEL
             setTextColor(DalilPalette.textPrimary(dark))
             setTypeface(typeface, if (choice.selected) Typeface.BOLD else Typeface.NORMAL)
         })
         if (choice.detail.isNotEmpty()) texts.addView(TextView(this).apply {
             text = choice.detail
-            textSize = 12.5f
+            textSize = DalilType.SMALL
             setTextColor(DalilPalette.textSecondary(dark))
         })
         row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
@@ -199,7 +199,7 @@ class ModelSheet(
                     LinearLayout.LayoutParams(dp(22f), dp(22f)))
                 addView(TextView(activity).apply {
                     text = p.railTitle
-                    textSize = 10.5f
+                    textSize = DalilType.MICRO
                     maxLines = 1
                     setTextColor(if (open) DalilPalette.textPrimary(dark) else DalilPalette.textSecondary(dark))
                     setTypeface(typeface, if (open) Typeface.BOLD else Typeface.NORMAL)
@@ -399,7 +399,7 @@ class ModelSheet(
         val field = EditText(activity).apply {
             this.hint = str(hint)
             isSingleLine = true
-            textSize = 14f
+            textSize = DalilType.BODY
             setTextColor(DalilPalette.textPrimary(dark))
             setHintTextColor(DalilPalette.textMuted(dark))
             setPadding(dp(14f), dp(13f), dp(14f), dp(13f))
@@ -460,14 +460,14 @@ class ModelSheet(
         hint = str(R.string.hint_model_id)
         setText(value)
         isSingleLine = true
-        textSize = 14f
+        textSize = DalilType.BODY
         setTextColor(DalilPalette.textPrimary(dark))
         setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
     }
 
     private fun primary(label: String, onClick: () -> Unit) = TextView(activity).apply {
         text = label
-        textSize = 15f
+        textSize = DalilType.LABEL
         gravity = Gravity.CENTER
         minHeight = dp(48f)
         setTypeface(typeface, Typeface.BOLD)

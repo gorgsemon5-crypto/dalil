@@ -168,7 +168,7 @@ class Overlay(private val svc: AgentService) {
                 setStroke(maxOf(1, dp(1f).toInt()), 0x55FFFFFF)
             }
             text = message
-            textSize = 13.5f
+            textSize = DalilType.BODY
             setTextColor(Color.WHITE)
             setPadding(dp(16f).toInt(), dp(8f).toInt(), dp(16f).toInt(), dp(8f).toInt())
             gravity = Gravity.CENTER
@@ -235,7 +235,7 @@ class Overlay(private val svc: AgentService) {
         }
         fun smallBtn(label: String, onClick: () -> Unit) = TextView(svc).apply {
             this.text = label
-            textSize = 12f
+            textSize = DalilType.SMALL
             setTextColor(0xFFCBD5E1.toInt())
             setPadding(dp(10f).toInt(), dp(5f).toInt(), dp(10f).toInt(), dp(5f).toInt())
             background = GradientDrawable().apply { setColor(0x1FFFFFFF); cornerRadius = dp(10f) }
@@ -257,7 +257,7 @@ class Overlay(private val svc: AgentService) {
             isVerticalScrollBarEnabled = true
             addView(TextView(svc).apply {
                 this.text = text
-                textSize = 16f
+                textSize = DalilType.SUBTITLE
                 setTextColor(Color.WHITE)
                 setLineSpacing(dp(3f), 1f)
                 setPadding(0, dp(8f).toInt(), 0, dp(8f).toInt())
@@ -277,7 +277,7 @@ class Overlay(private val svc: AgentService) {
             hint = uiRes.getString(R.string.hint_follow_up)
             setHintTextColor(0xFF64748B.toInt())
             setTextColor(Color.WHITE)
-            textSize = 14f
+            textSize = DalilType.BODY
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_SEND
             setPadding(dp(12f).toInt(), dp(8f).toInt(), dp(12f).toInt(), dp(8f).toInt())
@@ -285,7 +285,7 @@ class Overlay(private val svc: AgentService) {
         }
         val sendBtn = TextView(svc).apply {
             this.text = uiRes.getString(R.string.btn_send)
-            textSize = 13f
+            textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(14f).toInt(), dp(9f).toInt(), dp(14f).toInt(), dp(9f).toInt())
@@ -423,7 +423,7 @@ class Overlay(private val svc: AgentService) {
         fun modeChip(id: String, label: String): TextView {
             val active = svc.prefs.micMode == id
             return TextView(svc).apply {
-                text = label; textSize = 12f
+                text = label; textSize = DalilType.SMALL
                 setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
                 setTextColor(if (active) Color.WHITE else DalilPalette.MUTED)
                 setPadding(dp(10f).toInt(), dp(6f).toInt(), dp(10f).toInt(), dp(6f).toInt())
@@ -453,7 +453,7 @@ class Overlay(private val svc: AgentService) {
         modes.addView(modeChip("type", uiRes.getString(R.string.overlay_chip_type)))
         modes.addView(View(svc), LinearLayout.LayoutParams(0, 1, 1f))
         modes.addView(TextView(svc).apply {
-            text = "✕"; textSize = 15f; setTextColor(DalilPalette.MUTED); setPadding(dp(8f).toInt(), dp(4f).toInt(), dp(4f).toInt(), dp(4f).toInt())
+            text = "✕"; textSize = DalilType.LABEL; setTextColor(DalilPalette.MUTED); setPadding(dp(8f).toInt(), dp(4f).toInt(), dp(4f).toInt(), dp(4f).toInt())
             setOnClickListener { hideCommandBarNow() }
         })
         box.addView(modes)
@@ -464,7 +464,7 @@ class Overlay(private val svc: AgentService) {
             hint = uiRes.getString(R.string.hint_type_command)
             setHintTextColor(DalilPalette.MUTED)
             setTextColor(Color.WHITE)
-            textSize = 15f
+            textSize = DalilType.LABEL
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_GO
             setPadding(dp(12f).toInt(), dp(10f).toInt(), dp(12f).toInt(), dp(10f).toInt())
@@ -472,7 +472,7 @@ class Overlay(private val svc: AgentService) {
         }
         val goBtn = TextView(svc).apply {
             text = uiRes.getString(R.string.btn_run)
-            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
+            textSize = DalilType.BODY; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             setPadding(dp(16f).toInt(), dp(10f).toInt(), dp(16f).toInt(), dp(10f).toInt())
             background = GradientDrawable().apply { setColor(0xFF177E70.toInt()); cornerRadius = dp(14f) }
             setOnClickListener {
@@ -527,13 +527,13 @@ class Overlay(private val svc: AgentService) {
             layoutDirection = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         }
         box.addView(TextView(svc).apply {
-            text = question; textSize = 17f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
+            text = question; textSize = DalilType.SUBTITLE; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             textDirection = if (rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
         })
         val subtitle = TextView(svc).apply {
             text = if (isAuto) uiRes.getString(R.string.confirm_countdown_fmt, autoProceedSec)
                    else uiRes.getString(R.string.confirm_say_yes_no)
-            textSize = 12.5f; setTextColor(if (isAuto) 0xFF3FA08F.toInt() else DalilPalette.MUTED)
+            textSize = DalilType.SMALL; setTextColor(if (isAuto) 0xFF3FA08F.toInt() else DalilPalette.MUTED)
             textDirection = if (rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
             setPadding(0, dp(4f).toInt(), 0, 0)
         }
@@ -557,7 +557,7 @@ class Overlay(private val svc: AgentService) {
 
         val row = LinearLayout(svc).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
         fun button(label: String, color: Int, answer: Boolean) = Button(svc).apply {
-            text = label; isAllCaps = false; textSize = 14.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
+            text = label; isAllCaps = false; textSize = DalilType.LABEL; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             background = GradientDrawable().apply { setColor(color); cornerRadius = dp(14f) }
             setOnClickListener {
                 hideConfirm()
@@ -856,7 +856,7 @@ class Overlay(private val svc: AgentService) {
         val uiRes = Strings.of(svc, svc.prefs)
         fun chip(text: String, color: Int, onClick: () -> Unit): TextView = TextView(svc).apply {
             this.text = text
-            textSize = 13f
+            textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(16f).toInt(), dp(9f).toInt(), dp(16f).toInt(), dp(9f).toInt())

@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
 import android.view.View
@@ -66,6 +67,12 @@ open class DalilOrbView(context: Context) : View(context) {
     private val corePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val pulsePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val arcBounds = RectF()
 
     private var level = 0f
     private var targetLevel = 0f
@@ -117,9 +124,22 @@ open class DalilOrbView(context: Context) : View(context) {
             0.02f * actFocus
         val r = radius * swell
 
-        val core = if (alert) DalilPalette.danger(dark) else DalilPalette.brand(dark)
-        val coreLight = if (alert) 0xFFE0655A.toInt() else DalilPalette.brandLight(dark)
-        val deep = if (alert) DalilPalette.dangerDeep(dark) else DalilPalette.brandDeep(dark)
+        val success = done && !alert
+        val core = when {
+            alert -> DalilPalette.danger(dark)
+            success -> DalilPalette.success(dark)
+            else -> DalilPalette.brand(dark)
+        }
+        val coreLight = when {
+            alert -> 0xFFE0655A.toInt()
+            success -> DalilPalette.SUCCESS_LIGHT
+            else -> DalilPalette.brandLight(dark)
+        }
+        val deep = when {
+            alert -> DalilPalette.dangerDeep(dark)
+            success -> DalilPalette.SUCCESS
+            else -> DalilPalette.brandDeep(dark)
+        }
 
         // --- Halo: light belonging to the room, strongest when the orb is alive. ---
         val haloA = when {
@@ -176,6 +196,55 @@ open class DalilOrbView(context: Context) : View(context) {
                 floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
             )
             canvas.drawCircle(gx, gy, r * 0.55f, corePaint)
+        }
+
+        // --- The state's own language. Every mark here is driven by the real agent state. ---
+        arcBounds.set(cx - r * 1.16f, cy - r * 1.16f, cx + r * 1.16f, cy + r * 1.16f)
+        when {
+            // Failed: the ring is broken, the sphere goes quiet and red. No flashing, no alarm.
+            alert -> {
+                arcPaint.color = withAlpha(DalilPalette.danger(dark), 170)
+                arcPaint.strokeWidth = side * 0.010f
+                canvas.drawArc(arcBounds, 18f, 58f, false, arcPaint)
+                canvas.drawArc(arcBounds, 198f, 58f, false, arcPaint)
+            }
+            // Listening: the voice pushes real rings out of the sphere, as wide as the level.
+            live -> {
+                for (i in 0 until 3) {
+                    val phase = ((t / 1.6f) + i / 3f) % 1f
+                    val rr = r * (1.04f + 0.52f * phase)
+                    ringPaint.color = withAlpha(coreLight, ((1f - phase) * (0.18f + 0.62f * level) * 255f).toInt())
+                    ringPaint.strokeWidth = side * (0.003f + 0.005f * level)
+                    canvas.drawCircle(cx, cy, rr, ringPaint)
+                }
+            }
+            // Speaking: the same rings, but they leave on the rhythm of the voice.
+            speaking -> {
+                for (i in 0 until 2) {
+                    val phase = ((t / 0.9f) + i / 2f) % 1f
+                    val rr = r * (1.03f + 0.46f * phase)
+                    ringPaint.color = withAlpha(coreLight, ((1f - phase) * (120 + 90 * speakSwell)).toInt().coerceIn(0, 255))
+                    ringPaint.strokeWidth = side * 0.005f
+                    canvas.drawCircle(cx, cy, rr, ringPaint)
+                }
+            }
+            // Thinking: one arc of light circles the sphere while the command is understood.
+            thinking -> {
+                val start = (t / 2.4f * 360f) % 360f
+                arcPaint.color = withAlpha(coreLight, 150)
+                arcPaint.strokeWidth = side * 0.009f
+                canvas.drawArc(arcBounds, start, 78f, false, arcPaint)
+            }
+            // Acting: the same ring, in three steps, so the work visibly advances.
+            acting -> {
+                val step = (t / 0.55f).toInt() % 3
+                for (i in 0..2) {
+                    val lit = i <= step
+                    arcPaint.color = withAlpha(coreLight, if (lit) 190 else 45)
+                    arcPaint.strokeWidth = side * if (lit) 0.010f else 0.006f
+                    canvas.drawArc(arcBounds, -90f + i * 120f, 74f, false, arcPaint)
+                }
+            }
         }
 
         // --- Specular highlight: the quiet signature of glass. ---

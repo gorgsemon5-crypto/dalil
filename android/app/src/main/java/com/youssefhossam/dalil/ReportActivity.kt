@@ -110,7 +110,7 @@ class ReportActivity : Activity() {
             LinearLayout.LayoutParams(dp(44f), dp(44f)))
         head.addView(TextView(this).apply {
             text = getString(R.string.report_title)
-            textSize = 22f
+            textSize = DalilType.TITLE
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(primaryText())
             includeFontPadding = false
@@ -153,21 +153,21 @@ class ReportActivity : Activity() {
         }
         card.addView(TextView(this).apply {
             text = getString(R.string.report_error_title)
-            textSize = 18f
+            textSize = DalilType.TITLE
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(primaryText())
             gravity = Gravity.CENTER
         })
         card.addView(TextView(this).apply {
             text = "${t.javaClass.simpleName}: ${t.message.orEmpty()}"
-            textSize = 12f
+            textSize = DalilType.SMALL
             setTextColor(mutedTextColor())
             gravity = Gravity.CENTER
             setPadding(0, dp(8f), 0, dp(16f))
         })
         card.addView(TextView(this).apply {
             text = getString(R.string.report_try_again)
-            textSize = 14f
+            textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(DalilPalette.brandStrong(dark))
             gravity = Gravity.CENTER
@@ -215,14 +215,14 @@ class ReportActivity : Activity() {
         card.addView(icon, LinearLayout.LayoutParams(dp(32f), dp(32f)).apply { bottomMargin = dp(12f) })
         card.addView(TextView(this).apply {
             text = getString(R.string.report_empty)
-            textSize = 14f
+            textSize = DalilType.BODY
             setTextColor(primaryText())
             setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.CENTER
         })
         card.addView(TextView(this).apply {
             text = getString(R.string.report_empty_hint)
-            textSize = 12f
+            textSize = DalilType.SMALL
             setTextColor(mutedTextColor())
             gravity = Gravity.CENTER
             setPadding(0, dp(6f), 0, 0)
@@ -251,7 +251,7 @@ class ReportActivity : Activity() {
         }
         card.addView(TextView(this).apply {
             text = getString(R.string.report_wake_title)
-            textSize = 13f
+            textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(secondaryText())
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
@@ -263,13 +263,13 @@ class ReportActivity : Activity() {
         card.addView(stats)
         card.addView(TextView(this).apply {
             text = getString(R.string.report_avg_confidence_fmt, average, Num.digits((wakes.size - withCommand).toString()))
-            textSize = 11f
+            textSize = DalilType.MICRO
             setTextColor(mutedTextColor())
             setPadding(0, dp(12f), 0, 0)
         })
         card.addView(TextView(this).apply {
             text = Num.digits(WakeCalibration.summary(this@ReportActivity, arabic = Strings.isRtl(Prefs(this@ReportActivity).appLanguage)))
-            textSize = 11f
+            textSize = DalilType.MICRO
             setTextColor(mutedTextColor())
             setPadding(0, dp(6f), 0, 0)
         })
@@ -281,14 +281,14 @@ class ReportActivity : Activity() {
         gravity = Gravity.START
         addView(TextView(this@ReportActivity).apply {
             text = value
-            textSize = 19f
+            textSize = DalilType.TITLE
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(primaryText())
             includeFontPadding = false
         })
         addView(TextView(this@ReportActivity).apply {
             text = label
-            textSize = 10.5f
+            textSize = DalilType.MICRO
             setTextColor(mutedTextColor())
             setPadding(0, dp(4f), 0, 0)
         })
@@ -302,13 +302,13 @@ class ReportActivity : Activity() {
         }
         header.addView(TextView(this).apply {
             text = title
-            textSize = 14f
+            textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(primaryText())
         }, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply {
             text = Num.digits(list.size.toString())
-            textSize = 11f
+            textSize = DalilType.MICRO
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(secondaryText())
             setPadding(dp(9f), dp(4f), dp(9f), dp(4f))
@@ -349,13 +349,13 @@ class ReportActivity : Activity() {
         }
         meta.addView(TextView(this).apply {
             text = Num.digits(time.format(Date(entry.at)))
-            textSize = 11f
+            textSize = DalilType.MICRO
             setTextColor(mutedTextColor())
             includeFontPadding = false
         })
         meta.addView(TextView(this).apply {
             text = label(entry.kind)
-            textSize = 13f
+            textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(primaryText())
             setPaddingRelative(dp(9f), 0, 0, 0)
@@ -374,7 +374,7 @@ class ReportActivity : Activity() {
         }
         row.addView(TextView(this).apply {
             text = Num.digits(entry.text + why)
-            textSize = 14f
+            textSize = DalilType.BODY
             setTextColor(secondaryText())
             setLineSpacing(dp(2f).toFloat(), 1f)
             setPadding(0, dp(5f), 0, 0)

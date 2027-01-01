@@ -250,6 +250,55 @@ class ArabicShotsTest {
             .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /**
+     * The seven states of the Orb, each drawn from its real flag. The picture has to change with the
+     * state: an assistant that looks identical while listening and while idle is telling the person
+     * nothing. Every state is asserted to differ from idle by a real number of pixels.
+     */
+    @Test fun theSevenStatesOfTheOrb() {
+        val ctx = RuntimeEnvironment.getApplication()
+        fun shot(name: String, setup: DalilOrbView.() -> Unit): IntArray {
+            val orb = DalilOrbView(ctx)
+            val spec = View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY)
+            orb.measure(spec, spec)
+            orb.layout(0, 0, 600, 600)
+            orb.setup()
+            val bitmap = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            repeat(40) {
+                org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(40))
+                orb.draw(canvas)
+            }
+            File(out, "orb-$name.png").outputStream()
+                .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            return IntArray(600 * 600).also { bitmap.getPixels(it, 0, 600, 0, 0, 600, 600) }
+        }
+
+        val idle = shot("idle") { }
+        val listening = shot("listening") { live = true; level(8f) }
+        val thinking = shot("thinking") { thinking = true }
+        val acting = shot("acting") { acting = true }
+        val speaking = shot("speaking") { speaking = true }
+        val done = shot("done") { done = true }
+        val failed = shot("failed") { alert = true }
+
+        fun changed(other: IntArray, from: IntArray): Int {
+            var n = 0
+            for (i in from.indices) if (from[i] != other[i]) n++
+            return n
+        }
+        val states = mapOf(
+            "listening" to listening, "thinking" to thinking, "acting" to acting,
+            "speaking" to speaking, "done" to done, "failed" to failed,
+        )
+        for ((name, pixels) in states) {
+            assertTrue(
+                "the $name state looks the same as idle",
+                changed(pixels, idle) > 2000,
+            )
+        }
+    }
+
     private fun findMark(v: View): RingMarkView? {
         if (v is RingMarkView) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) findMark(v.getChildAt(i))?.let { return it }
