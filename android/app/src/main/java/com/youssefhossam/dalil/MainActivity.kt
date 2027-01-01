@@ -279,8 +279,8 @@ class MainActivity : Activity() {
             contentDescription = getString(R.string.action_settings)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
-            background = dalilCardDrawable(d, 999f)
-            applySkyElevation(3f)
+            background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
+            applySkyElevation(2f)
             layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
             setOnClickListener { setSettingsVisible(true) }
         }
@@ -1685,7 +1685,7 @@ private fun renderAppearanceControls() {
             // The icon and its word are the same colour on the same item, so the bar never shows a
             // copper icon over a cream label.
             glyph.setColorFilter(if (on) accentBlue else onMarbleSoft)
-            navLabels.getOrNull(i)?.setTextColor(if (on) DalilPalette.BRASS_LIGHT else onMarbleSoft)
+            navLabels.getOrNull(i)?.setTextColor(if (on) accentBlue else onMarbleSoft)
         }
         if (pop) navIcons.getOrNull(active)?.let { glyph ->
             glyph.animate().scaleX(1.06f).scaleY(1.06f).setDuration(110).withEndAction {
