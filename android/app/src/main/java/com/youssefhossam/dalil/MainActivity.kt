@@ -1023,11 +1023,11 @@ class MainActivity : Activity() {
         readyDot.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(when {
-                AgentService.lastFault != null -> DalilPalette.DANGER
-                done -> DalilPalette.SUCCESS
-                listening || acting -> DalilPalette.BRAND
-                thinking -> DalilPalette.WARNING
-                else -> DalilPalette.MUTED
+                AgentService.lastFault != null -> accentRed
+                done -> accentGreen
+                listening || acting -> accentBlue
+                thinking -> DalilPalette.warning(darkNow)
+                else -> textHint
             })
         }
         heroHeadline.text = getString(when {
@@ -1047,15 +1047,15 @@ class MainActivity : Activity() {
             else -> R.string.btn_start
         }), mic = !on && access)
         startButton.background = when {
-            !access -> dalilGradientPill(d, DalilPalette.DETAIL, DalilPalette.DETAIL)
-            on -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
-            else -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
+            !access -> dalilGradientPill(d, textMuted, textMuted, strokeColor = 0)
+            on -> dalilGradientPill(d, accentRed, accentRed, strokeColor = 0)
+            else -> dalilGradientPill(d, accentBlueDeep, accentBlueDeep, strokeColor = 0)
         }
         startButton.setTextColor(if (on) Color.WHITE else onWarm)
         startButton.applySkyElevation(6f, when {
-            !access -> 0x2614181D
-            on -> 0x48B3261E
-            else -> 0x5214655C
+            !access -> withAlphaMode(textMuted, 0x26)
+            on -> withAlphaMode(accentRed, 0x48)
+            else -> withAlphaMode(accentBlueDeep, 0x45)
         })
 
         renderSetupBanner(access, mic)
@@ -1612,7 +1612,7 @@ private fun renderAppearanceControls() {
             setPadding(0, dp(2f), 0, dp(6f))
         }
         navIndicator = View(this).apply {
-            background = rounded(DalilPalette.BRASS, 999f)
+            background = rounded(accentBlue, 999f)
             alpha = 0.92f
         }
         navHost.addView(navIndicator, android.widget.FrameLayout.LayoutParams(dp(26f), dp(3f)))
@@ -1684,7 +1684,7 @@ private fun renderAppearanceControls() {
             val on = i == active
             // The icon and its word are the same colour on the same item, so the bar never shows a
             // copper icon over a cream label.
-            glyph.setColorFilter(if (on) DalilPalette.BRASS_LIGHT else onMarbleSoft)
+            glyph.setColorFilter(if (on) accentBlue else onMarbleSoft)
             navLabels.getOrNull(i)?.setTextColor(if (on) DalilPalette.BRASS_LIGHT else onMarbleSoft)
         }
         if (pop) navIcons.getOrNull(active)?.let { glyph ->
@@ -2402,18 +2402,18 @@ private fun renderAppearanceControls() {
 
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
-        background = dalilCardDrawable(d, 24f, DalilPalette.line(darkNow), DalilPalette.cardFill(darkNow))
+        setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
+        background = dalilCardDrawable(d, 20f, strokeSubtle, bgCard)
         applySkyElevation(4f)
     }
 
     /** One heading style for the whole screen: the marker pen behind the words, hugging the text. */
     private fun markedLabel(s: String) = TextView(this).apply {
-        text = s.uppercase()
-        textSize = 12f
-        letterSpacing = 0.08f
+        text = s
+        textSize = 13f
+        letterSpacing = 0f
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(DalilPalette.BRAND_STRONG)
+        setTextColor(textMuted)
         setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
     }
 
@@ -2424,7 +2424,7 @@ private fun renderAppearanceControls() {
         addView(label, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         addView(View(this@MainActivity).apply {
-            setBackgroundColor(DalilPalette.LINE_STRONG)
+            setBackgroundColor(strokeSubtle)
         }, LinearLayout.LayoutParams(-1, dp(1f)).apply { topMargin = dp(8f) })
     }
 
@@ -2868,14 +2868,17 @@ private fun renderAppearanceControls() {
     private fun pickerField(value: String, onClick: () -> Unit) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(13f), dp(11f), dp(13f), dp(11f))
-        background = dalilFieldDrawable(d, 14f)
+        background = dalilCardDrawable(d, 16f, strokeSubtle, bgField)
         setOnClickListener { it.dalilPressFeedback(); onClick() }
         addView(TextView(this@MainActivity).apply {
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             text = value; textSize = 15f; setTextColor(textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
-        addView(TextView(this@MainActivity).apply { text = "▾"; textSize = 14f; setTextColor(textMuted) })
+        addView(iconView(R.drawable.ic_expand, textMuted).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(18f), dp(18f))
+            scaleType = ImageView.ScaleType.CENTER
+        })
     }
 
     /**
@@ -2910,7 +2913,7 @@ private fun renderAppearanceControls() {
     private fun segmentedContainer() = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         setPadding(dp(3f), dp(3f), dp(3f), dp(3f))
-        background = rounded(0x100B1020, 14f, strokeSubtle)
+        background = rounded(withAlphaMode(textPrimary, 0x10), 14f, strokeSubtle)
     }
 
     private fun segmentBtn(label: String, active: Boolean, onClick: () -> Unit) = TextView(this).apply {
@@ -2918,7 +2921,7 @@ private fun renderAppearanceControls() {
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(if (active) onWarm else textPrimary)
         setPadding(0, dp(9f), 0, dp(9f))
-        background = if (active) dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, 11f) else null
+        background = if (active) dalilGradientPill(d, accentBlueDeep, accentBlueDeep, 11f, strokeColor = 0) else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
@@ -3020,7 +3023,7 @@ private fun renderAppearanceControls() {
         this.hint = hint; setText(value); isSingleLine = true
         setHintTextColor(textHint); setTextColor(textPrimary); textSize = 14f
         setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
-        background = dalilFieldDrawable(d, 14f)
+        background = dalilCardDrawable(d, 16f, strokeSubtle, bgField)
         if (secret) maskSecret()
     }
 
@@ -3030,7 +3033,7 @@ private fun renderAppearanceControls() {
         addView(TextView(this@MainActivity).apply {
             text = btnLabel; textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             setPadding(dp(15f), dp(10f), dp(15f), dp(10f))
-            background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, 14f)
+            background = dalilGradientPill(d, accentBlueDeep, accentBlueDeep, 14f, strokeColor = 0)
             setOnClickListener { onSave() }
         })
     }
@@ -3041,12 +3044,12 @@ private fun renderAppearanceControls() {
         setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
         minHeight = dp(if (large) 58f else 50f)
         background = when (color) {
-            accentBlue -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
-            accentRed -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
-            accentGreen -> dalilGradientPill(d, DalilPalette.SUCCESS_LIGHT, DalilPalette.SUCCESS)
+            accentBlue -> dalilGradientPill(d, accentBlueDeep, accentBlueDeep, strokeColor = 0)
+            accentRed -> dalilGradientPill(d, accentRed, accentRed, strokeColor = 0)
+            accentGreen -> dalilGradientPill(d, accentGreen, accentGreen, strokeColor = 0)
             else -> rounded(color, 999f)
         }
-        applySkyElevation(if (large) 5f else 3f, if (color == accentRed) 0x45B3261E else 0x4514655C)
+        applySkyElevation(if (large) 4f else 2f, withAlphaMode(if (color == accentRed) accentRed else accentBlueDeep, 0x45))
         setPadding(dp(20f), dp(if (large) 15f else 12f), dp(20f), dp(if (large) 15f else 12f))
         setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
