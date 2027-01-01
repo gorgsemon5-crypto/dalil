@@ -214,7 +214,7 @@ class Overlay(private val svc: AgentService) {
             setPadding(pad, dp(10f).toInt(), pad, pad)
             background = GradientDrawable().apply {
                 setColor(0xF5111827.toInt())
-                setStroke(dp(1f).toInt(), 0x557C3AED)
+                setStroke(dp(1f).toInt(), 0x553FA08F)
                 cornerRadius = dp(20f)
             }
             layoutDirection = if (uiRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
@@ -412,7 +412,7 @@ class Overlay(private val svc: AgentService) {
             setPadding(pad, dp(12f).toInt(), pad, pad)
             background = GradientDrawable().apply {
                 setColor(0xF50F172A.toInt())
-                setStroke(dp(1f).toInt(), 0x667C3AED)
+                setStroke(dp(1f).toInt(), 0x663FA08F)
                 cornerRadius = dp(22f)
             }
             layoutDirection = if (uiRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
@@ -1184,7 +1184,7 @@ class Overlay(private val svc: AgentService) {
             // 2. Highlight Boxes
             for (b in boxes) {
                 val rf = RectF(b.rect)
-                fill.color = 0x227C3AED; canvas.drawRoundRect(rf, dp(12f), dp(12f), fill)
+                fill.color = 0x223FA08F; canvas.drawRoundRect(rf, dp(12f), dp(12f), fill)
                 stroke.color = 0xFF177E70.toInt(); stroke.strokeWidth = dp(3f)
                 canvas.drawRoundRect(rf, dp(12f), dp(12f), stroke)
                 b.label?.takeIf { it.isNotBlank() }?.let { pillLabel(canvas, it, rf.centerX(), rf.top - dp(16f)) }
