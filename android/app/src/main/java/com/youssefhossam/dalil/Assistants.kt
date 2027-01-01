@@ -10,10 +10,10 @@ object Assistants {
     val all = listOf(
         Provider("skydive", "Skydive", "Skydive", R.drawable.ic_ai_skydive, live = true),
         Provider("gemini_live", "Gemini Live", "Gemini Live", R.drawable.ic_ai_gemini, live = true),
-        Provider("openai_realtime", "OpenAI Realtime", "Realtime", R.drawable.ic_ai_openai, live = true),
+        Provider("openai_realtime", "OpenAI Realtime", "OpenAI Realtime", R.drawable.ic_ai_openai, live = true),
         Provider("chatgpt", "ChatGPT", "ChatGPT", R.drawable.ic_ai_openai),
-        Provider("gemini_flash", "Gemini Flash", "Gemini", R.drawable.ic_ai_gemini),
-        Provider("deepseek", "DeepSeek", "DeepSeek", R.drawable.ic_ai_deepseek),
+        Provider("gemini_flash", "Gemini 3.8 Flash", "Gemini 3.8 Flash", R.drawable.ic_ai_gemini),
+        Provider("deepseek", "DeepSeek Flash", "DeepSeek Flash", R.drawable.ic_ai_deepseek),
         Provider("openrouter", "OpenRouter", "OpenRouter", R.drawable.ic_ai_openrouter),
         Provider("claude", "Claude", "Claude", R.drawable.ic_ai_claude),
     )

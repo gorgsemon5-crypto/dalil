@@ -541,7 +541,26 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
     }
 
     fun setMessage(text: CharSequence?) {
-        messageView.text = text
+        // A bulleted line wraps under its first letter, not under the mark: a hanging indent, so the
+        // second line never runs into the dot.
+        val indent = dp(activity, 16f)
+        messageView.text = when {
+            text == null -> null
+            text.contains('•') -> android.text.SpannableString(text).apply {
+                var start = 0
+                while (start <= length) {
+                    val end = indexOf('\n', start).let { if (it < 0) length else it }
+                    if (start < end && this[start] == '•') {
+                        setSpan(
+                            android.text.style.LeadingMarginSpan.Standard(0, indent),
+                            start, end, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+                        )
+                    }
+                    start = end + 1
+                }
+            }
+            else -> text
+        }
         messageView.visibility = if (text.isNullOrBlank()) View.GONE else View.VISIBLE
     }
 
@@ -555,34 +574,42 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
      * one per line. Nothing is ever set beside the pill, so no Arabic label is cut and nothing
      * leaves the card, however long the words are.
      */
+    /**
+     * One button system for every dialog and sheet:
+     *  - primary  : the brand pill, always the last thing in the card
+     *  - secondary: the brand colour as plain text, no fill
+     *  - cancel   : the muted colour as plain text, lighter than the secondary
+     */
     fun setActions(
-        secondaries: List<Pair<CharSequence, (() -> Unit)?>>,
+        secondary: Pair<CharSequence, (() -> Unit)?>?,
         action: Pair<CharSequence, (() -> Unit)?>?,
+        cancel: Pair<CharSequence, (() -> Unit)?>? = null,
     ) {
         actions.removeAllViews()
         actions.gravity = Gravity.START
         val inner = cardWidth() - dp(activity, 40f)
-        for ((label, onClick) in secondaries) {
-            actions.addView(textButton(label, onClick), LinearLayout.LayoutParams(-2, -2).apply {
-                gravity = Gravity.START
-            })
+        secondary?.let { (label, onClick) ->
+            actions.addView(textButton(label, onClick, primary = true), LinearLayout.LayoutParams(-2, -2))
+        }
+        cancel?.let { (label, onClick) ->
+            actions.addView(textButton(label, onClick, primary = false), LinearLayout.LayoutParams(-2, -2))
         }
         if (action != null) {
             val (label, onClick) = action
-            actions.addView(pill(label, onClick, inner), LinearLayout.LayoutParams(-2, dp(activity, 30f)).apply {
-                gravity = Gravity.START
-                topMargin = if (secondaries.isEmpty()) 0 else dp(activity, 10f)
+            actions.addView(pill(label, onClick, inner), LinearLayout.LayoutParams(-2, dp(activity, 50f)).apply {
+                topMargin = if (secondary == null && cancel == null) 0 else dp(activity, 12f)
             })
         }
     }
 
-    private fun textButton(label: CharSequence, onClick: (() -> Unit)?) = TextView(activity).apply {
+    private fun textButton(label: CharSequence, onClick: (() -> Unit)?, primary: Boolean) = TextView(activity).apply {
         text = label
-        textSize = 13f
+        textSize = DalilType.LABEL
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
-        setTextColor(0xFF6B6357.toInt())
-        setPadding(dp(activity, 12f), dp(activity, 8f), dp(activity, 12f), dp(activity, 8f))
+        setTypeface(typeface, if (primary) Typeface.BOLD else Typeface.NORMAL)
+        setTextColor(if (primary) DalilPalette.BRAND else DalilPalette.MUTED)
+        setPadding(dp(activity, 4f), dp(activity, 10f), dp(activity, 4f), dp(activity, 10f))
         setOnClickListener {
             onClick?.invoke()
             dismiss()
@@ -592,19 +619,19 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
     /** The copper pill: at least 88dp, wider when the words need it, never wider than the card. */
     private fun pill(label: CharSequence, onClick: (() -> Unit)?, maxWidth: Int) = TextView(activity).apply {
         text = label
-        textSize = 12.5f
+        textSize = DalilType.LABEL
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         gravity = Gravity.CENTER
         includeFontPadding = false
-        setTextColor(DalilPalette.INK)
+        setTextColor(android.graphics.Color.WHITE)
         setTypeface(typeface, Typeface.BOLD)
-        minWidth = dp(activity, 88f)
+        minWidth = dp(activity, 120f)
         this.maxWidth = maxWidth
-        setPadding(dp(activity, 14f), 0, dp(activity, 14f), 0)
+        setPadding(dp(activity, 20f), 0, dp(activity, 20f), 0)
         background = GradientDrawable().apply {
-            cornerRadius = dp(activity, 15f).toFloat()
-            setColor(DalilPalette.BRASS)
+            cornerRadius = dp(activity, 999f).toFloat()
+            setColor(DalilPalette.BRAND)
         }
         setOnClickListener {
             onClick?.invoke()
@@ -779,17 +806,20 @@ class DalilAlert(private val activity: Activity) : DialogInterface {
             v.addBody(list)
         }
         if (!cancelable) v.setOutsideTouchable(false)
-        val secondaries = ArrayList<Pair<CharSequence, (() -> Unit)?>>()
-        neutral?.let { (label, l) -> secondaries.add(label to { l?.onClick(this, DialogInterface.BUTTON_NEUTRAL) }) }
-        negative?.let { (label, l) -> secondaries.add(label to { l?.onClick(this, DialogInterface.BUTTON_NEGATIVE) }) }
+        val secondary: Pair<CharSequence, (() -> Unit)?>? = neutral?.let { (label, l) ->
+            label to { l?.onClick(this, DialogInterface.BUTTON_NEUTRAL) }
+        }
+        val cancel: Pair<CharSequence, (() -> Unit)?>? = negative?.let { (label, l) ->
+            label to { l?.onClick(this, DialogInterface.BUTTON_NEGATIVE) }
+        }
         val action: Pair<CharSequence, (() -> Unit)?>? = positive?.let { (label, l) ->
             label to { l?.onClick(this, DialogInterface.BUTTON_POSITIVE) }
-        } ?: if (secondaries.isEmpty()) {
+        } ?: if (secondary == null && cancel == null) {
             activity.getString(android.R.string.ok) to null
         } else {
             null
         }
-        v.setActions(secondaries, action)
+        v.setActions(secondary, action, cancel)
         v.show()
         return this
     }

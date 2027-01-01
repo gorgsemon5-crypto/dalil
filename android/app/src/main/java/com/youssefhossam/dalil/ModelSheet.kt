@@ -146,16 +146,14 @@ class ModelSheet(
 
     fun show() {
         val railScroll = ScrollView(activity).apply { isVerticalScrollBarEnabled = false; addView(rail) }
-        // Tall enough for a whole provider page, short enough to still be a sheet.
-        val railHeight = minOf(
-            (activity.resources.displayMetrics.heightPixels * 0.62f).toInt(),
-            dp(520f),
-        )
+        // The rail is as tall as its own list: the sheet takes the height of its content instead of
+        // a fixed page that leaves an empty middle.
+        val railHeight = LinearLayout.LayoutParams.WRAP_CONTENT
         val columns = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             // The rail scrolls inside a fixed height instead of stretching the sheet to the length
             // of the provider list: the sheet is only as tall as the content it shows.
-            addView(railScroll, LinearLayout.LayoutParams(dp(82f), railHeight))
+            addView(railScroll, LinearLayout.LayoutParams(dp(96f), LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(View(activity).apply { setBackgroundColor(DalilPalette.line(dark)) }, LinearLayout.LayoutParams(dp(1f), -1))
             addView(detail, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(14f) })
         }
@@ -200,7 +198,8 @@ class ModelSheet(
                 addView(TextView(activity).apply {
                     text = p.railTitle
                     textSize = DalilType.MICRO
-                    maxLines = 1
+                    maxLines = 2
+                    gravity = Gravity.CENTER
                     setTextColor(if (open) DalilPalette.textPrimary(dark) else DalilPalette.textSecondary(dark))
                     setTypeface(typeface, if (open) Typeface.BOLD else Typeface.NORMAL)
                 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(3f) })
@@ -210,7 +209,7 @@ class ModelSheet(
                     error = ""
                     render()
                 }
-            }, LinearLayout.LayoutParams(dp(74f), dp(56f)).apply { bottomMargin = dp(4f) })
+            }, LinearLayout.LayoutParams(dp(88f), LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6f); topMargin = dp(6f) })
         }
     }
 

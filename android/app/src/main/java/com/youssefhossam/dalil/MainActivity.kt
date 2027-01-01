@@ -73,6 +73,7 @@ class MainActivity : Activity() {
     private lateinit var statusBadge: TextView
     private lateinit var settingsToggleBtn: ImageView
     private lateinit var settingsDoneBtn: View
+    private lateinit var settingsTitle: TextView
     private lateinit var cockpitPage: LinearLayout
     private lateinit var settingsPage: LinearLayout
     private lateinit var statusPill: LinearLayout
@@ -259,8 +260,15 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             includeFontPadding = false
         }
-        readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(8f), dp(8f)))
-        readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6f) })
+        // Child order is decided here, not left to the row's direction: the dot is the first thing the
+        // eye meets, and it always carries the state's colour.
+        if (Strings.isRtl(prefs.appLanguage)) {
+            readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6f) })
+            readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(8f), dp(8f)))
+        } else {
+            readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(8f), dp(8f)))
+            readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6f) })
+        }
         header.addView(readyRow, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
 
 
@@ -271,6 +279,16 @@ class MainActivity : Activity() {
             setOnClickListener { setSettingsVisible(false) }
         }
         header.addView(settingsDoneBtn)
+        // One header pattern on every page: back, then the name of the page you are on.
+        settingsTitle = TextView(this).apply {
+            text = getString(R.string.nav_settings)
+            textSize = DalilType.TITLE
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(onMarble)
+            includeFontPadding = false
+            visibility = View.GONE
+        }
+        header.addView(settingsTitle, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
         settingsToggleBtn = iconView(R.drawable.ic_settings, textPrimary).apply {
             contentDescription = getString(R.string.action_settings)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -613,10 +631,10 @@ class MainActivity : Activity() {
 
         // In the order a person meets them: what Dalil needs to work at all, how it hears you, which
         // model answers, what it remembers, and only then the app's own preferences.
-        settingsPage.addView(accessSection, lp(bottom = 14))
-        settingsPage.addView(voiceSection, lp(bottom = 14))
-        settingsPage.addView(modelSection, lp(bottom = 14))
-        settingsPage.addView(memorySection, lp(bottom = 14))
+        settingsPage.addView(accessSection, lp(bottom = 24))
+        settingsPage.addView(voiceSection, lp(bottom = 24))
+        settingsPage.addView(modelSection, lp(bottom = 24))
+        settingsPage.addView(memorySection, lp(bottom = 24))
         settingsPage.addView(appSection, lp(bottom = 18))
         // The end of the page: «عن دليل», then updates. The report lives beside «الرئيسية» in the bar,
         // so it is not repeated here.
@@ -706,6 +724,7 @@ class MainActivity : Activity() {
         settingsPage.visibility = if (show) View.VISIBLE else View.GONE
         settingsToggleBtn.visibility = if (show) View.GONE else View.VISIBLE
         settingsDoneBtn.visibility = if (show) View.VISIBLE else View.GONE
+        if (this::settingsTitle.isInitialized) settingsTitle.visibility = if (show) View.VISIBLE else View.GONE
         // The settings page is a full cover: the bar and the ready pill step aside while it is open.
         if (this::navHost.isInitialized) navHost.visibility = if (show) View.GONE else View.VISIBLE
         if (this::footerBar.isInitialized) footerBar.visibility = if (show) View.GONE else View.VISIBLE
@@ -2967,7 +2986,10 @@ private fun renderAppearanceControls() {
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(if (active) onWarm else textPrimary)
         setPadding(0, dp(9f), 0, dp(9f))
-        background = if (active) dalilGradientPill(d, accentBlueDeep, accentBlueDeep, 11f, strokeColor = 0) else null
+        background = if (active) GradientDrawable().apply {
+            cornerRadius = dp(11f).toFloat()
+            setColor(accentBlueDeep)
+        } else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
@@ -3069,6 +3091,10 @@ private fun renderAppearanceControls() {
     private fun cleanInput(hint: String, value: String, secret: Boolean = false) = EditText(this).apply {
         this.hint = hint; setText(value); isSingleLine = true
         setHintTextColor(textHint); setTextColor(textPrimary); textSize = DalilType.BODY
+        // The value starts on the same edge as the label above it: VIEW_START, because a Latin value
+        // inside an Arabic field would otherwise resolve to the left.
+        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
         setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
         background = dalilCardDrawable(d, 16f, strokeSubtle, bgField)
         if (secret) maskSecret()
