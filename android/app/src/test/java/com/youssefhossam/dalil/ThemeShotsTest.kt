@@ -79,6 +79,36 @@ class ThemeShotsTest {
         shoot("en-home", settings = false)
     }
 
+    /** The same page at night, once setup is behind you. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theReadyHomeInDark() {
+        prefs("ar", "system")
+        val ctx = RuntimeEnvironment.getApplication()
+        org.robolectric.Shadows.shadowOf(ctx)
+            .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        android.provider.Settings.Secure.putString(
+            ctx.contentResolver,
+            android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            AccessibilityState.component(ctx).flattenToString(),
+        )
+        shoot("dark-home-ready", settings = false)
+    }
+
+    /** The home page in English once setup is behind you: the layout the owner reads, not the card. */
+    @Test fun theReadyHomeInEnglish() {
+        prefs("en", "system")
+        val ctx = RuntimeEnvironment.getApplication()
+        org.robolectric.Shadows.shadowOf(ctx)
+            .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        android.provider.Settings.Secure.putString(
+            ctx.contentResolver,
+            android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            AccessibilityState.component(ctx).flattenToString(),
+        )
+        shoot("en-home-ready", settings = false)
+    }
+
     /** The report on a fresh install: the empty state, which is the one a new person meets first. */
     @Test
     fun theReportEmptyInArabic() {

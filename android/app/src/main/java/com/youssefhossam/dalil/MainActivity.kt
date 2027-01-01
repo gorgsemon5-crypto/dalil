@@ -128,6 +128,9 @@ class MainActivity : Activity() {
     private var diagnosticsText: TextView? = null
     private var lastServiceState = ServiceState.Shown.STOPPED
     private lateinit var suggestionRow: LinearLayout
+    private lateinit var homeSetup: LinearLayout
+    private lateinit var homeModelPill: TextView
+    private lateinit var homeMicBar: LinearLayout
     private var pendingStartAfterMicGrant = false
     private var micBlocked = false
 
@@ -333,7 +336,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(2f), 0, dp(2f))
         }
         heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
-        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(160f), dp(160f)).apply { bottomMargin = dp(8f) })
+        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(160f), dp(160f)).apply { bottomMargin = dp(6f) })
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
@@ -343,7 +346,7 @@ class MainActivity : Activity() {
             setTextColor(onMarble)
             setTypeface(typeface, Typeface.BOLD)
         }
-        heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+        heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
 
         // Suggested voice commands: short, useful, and they run through the exact same path as typed text.
         suggestionRow = LinearLayout(this).apply {
@@ -369,7 +372,7 @@ class MainActivity : Activity() {
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
                 includeFontPadding = false
-                minHeight = dp(38f)
+                minHeight = dp(34f)
                 setPadding(dp(14f), 0, dp(14f), 0)
                 background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
                 applySkyElevation(2f)
@@ -387,7 +390,36 @@ class MainActivity : Activity() {
                 marginStart = dp(4f); marginEnd = dp(4f)
             })
         }
-        heroStage.addView(suggestionRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+
+
+        // The two controls that own the top of the page: which model answers, then how Dalil listens.
+        // Both stay quiet until they are touched, and both sit above «ابدأ», in that order.
+        homeSetup = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            clipChildren = false
+            clipToPadding = false
+        }
+        homeModelPill = TextView(this).apply {
+            textSize = DalilType.LABEL
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(textPrimary)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            includeFontPadding = false
+            minHeight = dp(46f)
+            setPadding(dp(16f), 0, dp(16f), 0)
+            background = dalilCardDrawable(d, 999f, strokeSubtle, bgField)
+            applySkyElevation(2f)
+            isClickable = true
+            contentDescription = getString(R.string.section_model)
+            setOnClickListener { it.dalilPressFeedback(); showModelSheet() }
+        }
+        homeSetup.addView(homeModelPill, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
+        homeMicBar = segmentedContainer()
+        homeSetup.addView(homeMicBar, LinearLayout.LayoutParams(-1, -2))
+        cockpitMain.addView(homeSetup, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
 
         startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
         // The stage takes every free pixel between the header and the button, and the mark grows into
@@ -461,6 +493,18 @@ class MainActivity : Activity() {
         runWrap.addView(quickInput, LinearLayout.LayoutParams(0, -2, 1f))
         runWrap.addView(runBtn, LinearLayout.LayoutParams(dp(44f), dp(44f)))
         paintSend(runBtn, armed = false)
+        // The suggestions sit on the field they fill: they are shortcuts for typing, so they live with
+        // the typing, not up under the mark.
+        // A chip keeps its whole label: in English the three do not fit one row, so the row scrolls
+        // sideways instead of writing "..." on the last one.
+        val suggestionScroll = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            addView(suggestionRow)
+        }
+        dock.addView(suggestionScroll, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(16f); marginEnd = dp(16f); bottomMargin = dp(8f)
+        })
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
         // The footer is the copyright in small letterspaced type under a hairline, and nothing else:
         // no mark, no monogram beside it.
@@ -684,10 +728,11 @@ class MainActivity : Activity() {
     private fun fitMark() {
         if (!this::heroCloud.isInitialized || !this::heroHeadline.isInitialized) return
         val stage = heroCloud.parent as? View ?: return
-        val suggestionsHeight = if (this::suggestionRow.isInitialized) suggestionRow.height else 0
-        val room = stage.height - heroHeadline.height - suggestionsHeight - dp(24f)
+        val room = stage.height - heroHeadline.height - dp(24f)
         if (room <= 0) return
-        val size = room.coerceAtLeast(dp(136f)).coerceAtMost(dp(184f))
+        // Two controls now sit under the mark, so it gives them the room instead of pushing «ابدأ»
+        // under the dock.
+        val size = room.coerceAtLeast(dp(92f)).coerceAtMost(dp(148f))
         val params = heroCloud.layoutParams
         if (params.width == size) return
         stage.post {
@@ -1113,6 +1158,9 @@ class MainActivity : Activity() {
         // First run: the setup card is the page. The hero would only be a half sphere under the dock.
         if (this::heroStage.isInitialized) {
             heroStage.visibility = if (homeReady) View.VISIBLE else View.GONE
+        }
+        if (this::homeSetup.isInitialized) {
+            homeSetup.visibility = if (homeReady) View.VISIBLE else View.GONE
         }
         dock.visibility = if (homeReady && !showingSettings) View.VISIBLE else View.GONE
         renderFaultCard()
@@ -2149,7 +2197,33 @@ private fun renderAppearanceControls() {
 
     // ---- Segmented Voice & TTS Controls ----
 
+    private fun renderHomeSetup() {
+        if (!this::homeMicBar.isInitialized) return
+        homeMicBar.removeAllViews()
+        listOf(
+            "smart" to getString(R.string.mic_smart),
+            "wake" to getString(R.string.mic_wake),
+            "live" to getString(R.string.mic_live),
+            "type" to getString(R.string.mic_type),
+        ).forEach { (id, label) ->
+            homeMicBar.addView(segmentBtn(label, prefs.micMode == id) {
+                prefs.micMode = id
+                AgentService.instance?.applySettings()
+                refresh()
+            })
+        }
+        val label = getString(R.string.section_model)
+        val name = Assistants.provider(prefs.provider).title
+        val text = android.text.SpannableString("$label  \u00B7  $name")
+        text.setSpan(
+            android.text.style.ForegroundColorSpan(textMuted), 0, label.length,
+            android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        homeModelPill.text = text
+    }
+
     private fun renderVoiceControls() {
+        renderHomeSetup()
         micBar.removeAllViews()
         listOf(
             "smart" to getString(R.string.mic_smart),
@@ -2978,7 +3052,9 @@ private fun renderAppearanceControls() {
         val size = dp(22f)
         icon.setBounds(0, 0, size, size)
         val span = android.text.SpannableString("\u00A0\u00A0$text")
-        span.setSpan(android.text.style.ImageSpan(icon), 0, 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // ALIGN_CENTER puts the glyph's middle on the word's middle. The default bottom alignment is
+        // what made the microphone sit low beside «ابدأ».
+        span.setSpan(android.text.style.ImageSpan(icon, android.text.style.ImageSpan.ALIGN_CENTER), 0, 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         return span
     }
 
