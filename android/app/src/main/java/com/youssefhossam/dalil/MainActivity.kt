@@ -133,7 +133,7 @@ class MainActivity : Activity() {
     private val bgCard = DalilPalette.CARD_FILL
     private val bgField = DalilPalette.FIELD_FILL
     /** The warm cream every raised surface uses: never the pure white that broke the marble. */
-    private val cream = 0xFFFBF7F0.toInt()
+    private val cream = 0xFF0D1322.toInt() // raised dark card on the nebula
     private val strokeSubtle = DalilPalette.LINE
     private val textPrimary = DalilPalette.INK
     private val textMuted = DalilPalette.DETAIL
@@ -141,10 +141,10 @@ class MainActivity : Activity() {
     // Interactive is copper in this identity; the emerald is the marble, never a control.
     private val accentBlue = DalilPalette.BRASS
     private val accentBlueDeep = DalilPalette.BRASS_DEEP
-    private val onWarm = 0xFF1A1410.toInt()
+    private val onWarm = 0xFFFFFFFF.toInt()
 
     /** On the marble: ivory. Inside a white card: the dark ink. Two colours, one rule. */
-    private val onMarble = 0xFFF5F0E6.toInt()
+    private val onMarble = 0xFFF1F5F9.toInt()
     private val onMarbleSoft = 0xCCF5F0E6.toInt()
     private val accentGreen = DalilPalette.SUCCESS
     private val accentRed = DalilPalette.DANGER_DEEP
@@ -240,7 +240,7 @@ class MainActivity : Activity() {
             }
         }
         readyDot = View(this).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFD79E5E.toInt()) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF67E8F9.toInt()) }
         }
         readyLabel = TextView(this).apply {
             text = getString(R.string.ready_badge)
@@ -356,8 +356,8 @@ class MainActivity : Activity() {
         }
         val quickInput = EditText(this).apply {
             hint = getString(R.string.hint_quick_command)
-            setHintTextColor(textHint)
-            setTextColor(textPrimary)
+            setHintTextColor(0xFF8B95AD.toInt())
+            setTextColor(0xFFF1F5F9.toInt())
             textSize = 14.5f
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_GO
@@ -404,7 +404,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(16f), dp(6f), dp(16f), dp(10f))
         }
-        footerBar.addView(View(this).apply { setBackgroundColor(0x140B0F14) },
+        footerBar.addView(View(this).apply { setBackgroundColor(0x33F1F5F9) },
             LinearLayout.LayoutParams(dp(64f), dp(1f)).apply { bottomMargin = dp(8f) })
         val footerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -610,6 +610,7 @@ class MainActivity : Activity() {
         // content itself clear of the bars.
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(frame)
+        heroCloud.post { heroStage.dalilEnterChildren(60L); startButton.dalilEnter(180L) }
         setSettingsVisible(showingSettings, sync = false)
     }
 
@@ -641,7 +642,7 @@ class MainActivity : Activity() {
         btn.background = if (armed) dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS, strokeColor = 0)
         else GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(0x140B0F14)
+            setColor(0x140B1020)
         }
         btn.setColorFilter(if (armed) Color.WHITE else DalilPalette.HINT)
     }
@@ -980,7 +981,7 @@ class MainActivity : Activity() {
         }
         startButton.setTextColor(if (on) Color.WHITE else onWarm)
         startButton.applySkyElevation(6f, when {
-            !access -> 0x260B0F14
+            !access -> 0x260B1020
             on -> 0x48C0392B
             else -> 0x52B08A4F
         })
@@ -1102,7 +1103,7 @@ class MainActivity : Activity() {
     private fun currentStepView(step: SetupStep) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(15f), dp(14f), dp(15f), dp(14f))
-        background = dalilFieldDrawable(d, 18f, 0x45B4692A)
+        background = dalilFieldDrawable(d, 18f, 0x457C3AED)
         addView(TextView(this@MainActivity).apply {
             text = getString(step.titleRes); textSize = 16f; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
         }, lp(bottom = 4))
@@ -1256,7 +1257,7 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(0, -2, 1f))
             isClickable = true
             isFocusable = true
-            setOnClickListener { onClick() }
+            setOnClickListener { it.dalilPressFeedback(); onClick() }
         }
 
     private fun samsungHint() =
@@ -1418,7 +1419,7 @@ class MainActivity : Activity() {
         text = s; textSize = 13.5f; gravity = Gravity.CENTER
         setTypeface(typeface, Typeface.BOLD); setTextColor(accentBlueDeep)
         setPadding(dp(8f), dp(9f), dp(8f), dp(9f))
-        setOnClickListener { onClick() }
+        setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
 
     private fun renderShortcutTip(access: Boolean, mic: Boolean) {
@@ -1732,9 +1733,9 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(12f), dp(11f), dp(12f), dp(11f))
                 background = rounded(
-                    if (active) 0x1DB4692A else Color.TRANSPARENT,
+                    if (active) 0x1D7C3AED else Color.TRANSPARENT,
                     14f,
-                    if (active) 0x66B4692A else 0
+                    if (active) 0x667C3AED else 0
                 )
                 setOnClickListener {
                     prefs.provider = id
@@ -1748,7 +1749,7 @@ class MainActivity : Activity() {
             val dot = View(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(if (active) accentBlue else 0x330B0F14)
+                    setColor(if (active) accentBlue else 0x330B1020)
                 }
             }
             row.addView(dot, LinearLayout.LayoutParams(dp(9f), dp(9f)).apply { marginEnd = dp(10f) })
@@ -1871,7 +1872,7 @@ class MainActivity : Activity() {
             "chatgpt" -> {
                 val btn = pillButton(
                     getString(if (prefs.chatGptSignedIn) R.string.btn_sign_out else R.string.btn_signin_chatgpt),
-                    if (prefs.chatGptSignedIn) DalilPalette.DETAIL else 0xFFB4692A.toInt()
+                    if (prefs.chatGptSignedIn) DalilPalette.DETAIL else 0xFF7C3AED.toInt()
                 ) {
                     if (prefs.chatGptSignedIn) {
                         scope.launch { chatGptAuth.signOut(); refresh() }
@@ -2134,7 +2135,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { marginStart = dp(8f) }
-        setOnClickListener { onClick() }
+        setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
 
 
@@ -2566,11 +2567,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
             background = rounded(
-                if (active) 0x1DB4692A else bgField,
+                if (active) 0x1D7C3AED else bgField,
                 12f,
                 if (active) accentBlue else strokeSubtle
             )
-            setOnClickListener { onClick() }
+            setOnClickListener { it.dalilPressFeedback(); onClick() }
             val topRow = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -2763,7 +2764,7 @@ class MainActivity : Activity() {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(13f), dp(11f), dp(13f), dp(11f))
         background = dalilFieldDrawable(d, 14f)
-        setOnClickListener { onClick() }
+        setOnClickListener { it.dalilPressFeedback(); onClick() }
         addView(TextView(this@MainActivity).apply {
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             text = value; textSize = 15f; setTextColor(textPrimary)
@@ -2804,7 +2805,7 @@ class MainActivity : Activity() {
     private fun segmentedContainer() = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         setPadding(dp(3f), dp(3f), dp(3f), dp(3f))
-        background = rounded(0x100B0F14, 14f, strokeSubtle)
+        background = rounded(0x100B1020, 14f, strokeSubtle)
     }
 
     private fun segmentBtn(label: String, active: Boolean, onClick: () -> Unit) = TextView(this).apply {
@@ -2814,14 +2815,14 @@ class MainActivity : Activity() {
         setPadding(0, dp(9f), 0, dp(9f))
         background = if (active) dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS, 11f) else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-        setOnClickListener { onClick() }
+        setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
 
     private fun accessRow(title: String, enabled: Boolean, onClick: () -> Unit) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(2f), dp(11f), dp(2f), dp(11f))
-        setOnClickListener { onClick() }
+        setOnClickListener { it.dalilPressFeedback(); onClick() }
         addView(TextView(this@MainActivity).apply {
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 text = title; textSize = 15f; setTextColor(textPrimary)
@@ -2900,11 +2901,11 @@ class MainActivity : Activity() {
             val off = intArrayOf()
             trackTintList = android.content.res.ColorStateList(
                 arrayOf(on, off),
-                intArrayOf(DalilPalette.BRASS, 0x330B0F14),
+                intArrayOf(DalilPalette.BRASS, 0x330B1020),
             )
             thumbTintList = android.content.res.ColorStateList(
                 arrayOf(on, off),
-                intArrayOf(0xFFF7F5F0.toInt(), 0xFFE4D3B4.toInt()),
+                intArrayOf(0xFFF6F7FB.toInt(), 0xFFCFFAFE.toInt()),
             )
             setOnCheckedChangeListener { _, v -> onChange(v) }
         })
@@ -2940,9 +2941,9 @@ class MainActivity : Activity() {
             accentGreen -> dalilGradientPill(d, DalilPalette.SUCCESS_LIGHT, DalilPalette.SUCCESS)
             else -> rounded(color, 999f)
         }
-        applySkyElevation(if (large) 5f else 3f, if (color == accentRed) 0x45C0392B else 0x45B08A4F)
+        applySkyElevation(if (large) 5f else 3f, if (color == accentRed) 0x45DC2626 else 0x457C3AED)
         setPadding(dp(20f), dp(if (large) 15f else 12f), dp(20f), dp(if (large) 15f else 12f))
-        setOnClickListener { onClick() }
+        setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
 
     private fun lp(top: Int = 0, bottom: Int = 0) =

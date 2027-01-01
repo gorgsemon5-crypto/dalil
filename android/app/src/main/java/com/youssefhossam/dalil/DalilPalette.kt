@@ -1,65 +1,55 @@
 package com.youssefhossam.dalil
 
 /**
- * Dalil's design tokens for Android, from identity kit v2 (31 December 2026).
+ * Dalil AI design tokens for Android. Every constant mirrors res/values/colors.xml (source of truth);
+ * DalilTokensTest fails the build if a value drifts.
  *
- * Every constant mirrors a token in res/values/colors.xml, the source of truth; the token name is
- * in the comment. DalilTokensTest fails the build if a value drifts from the XML.
- *
- * The identity: warm ivory paper, deep ink, one loud emerald, brass for touch only.
- */
-/**
- * Dalil's design tokens for Android, from identity kit v2 (31 December 2026).
- *
- * Every constant mirrors a token in res/values/colors.xml, the source of truth; the token name is
- * in the comment. DalilTokensTest fails the build if a value drifts from the XML. The helpers below
- * build views from those tokens: a card, a field, a pill, a badge, the page canvas and the orb.
- *
- * The identity: warm ivory paper, deep ink, one loud emerald, brass for touch only.
+ * Identity "Nebula": deep navy ink, violet primary, cyan accent. Dark-first, light mirror.
+ * The mark is a glowing "د" orb with sound waves — the assistant that hears and guides.
  */
 object DalilPalette {
-    // Ink: deep, not black.
-    const val INK = 0xFF1A1410.toInt()            // text_primary
-    const val DETAIL = 0xFF4A423A.toInt()         // text_secondary
-    const val MUTED = 0xFF877A6B.toInt()          // text_muted, for text that is not body copy
-    /** Hint text on the cream surface: warm and dark enough to read, not a grey wash. */
-    const val HINT = 0xFF5A5148.toInt()
-    const val FAINT = 0xFFD4C9B9.toInt()          // text_faint
-    const val LINE = 0x140B0F14                   // border_hairline
-    const val LINE_STRONG = 0x260B0F14            // border_strong
+    const val INK = 0xFF0B1020.toInt()            // text_primary
+    const val DETAIL = 0xFF3F4763.toInt()         // text_secondary
+    const val MUTED = 0xFF7A8299.toInt()          // text_muted
+    const val HINT = 0xFF5B6478.toInt()
+    const val FAINT = 0xFFCBD5E1.toInt()          // text_faint
+    const val LINE = 0x140B1020                   // border_hairline
+    const val LINE_STRONG = 0x260B1020            // border_strong
 
-    // Paper: ivory canvas, one pure white surface.
-    const val CANVAS = 0xFFF7F5F0.toInt()         // surface_page
-    const val SUNKEN = 0xFFEEEBE2.toInt()         // surface_page_top
-    const val SURFACE = 0xFFFBF7F0.toInt()        // surface_page_bottom
-    const val CARD_FILL = 0xFFFBF7F0.toInt()      // surface_card
-    const val FIELD_FILL = 0xFFEEEBE2.toInt()     // surface_field
+    const val CANVAS = 0xFFF6F7FB.toInt()         // surface_page
+    const val SUNKEN = 0xFFEEF2FF.toInt()         // surface_page_top
+    const val SURFACE = 0xFFFFFFFF.toInt()        // surface_page_bottom
+    const val CARD_FILL = 0xFFFFFFFF.toInt()      // surface_card
+    const val FIELD_FILL = 0xFFEEF2FF.toInt()     // surface_field
 
-    // Brand: one copper, taken from the mark. The emerald names stay where the resource names do,
-    // so nothing that reads them breaks; the values are the copper.
-    const val BRAND = 0xFFB4692A.toInt()          // brand_primary
-    const val BRAND_STRONG = 0xFF8F5520.toInt()   // brand_primary_strong
-    const val BRAND_DEEP = 0xFF3B2414.toInt()     // brand_primary_deep, the dark end of the copper
-    const val BRAND_LIGHT = 0xFFC87F3A.toInt()    // brand_accent
-    const val BRASS = 0xFFB4692A.toInt()          // brand_warm
-    /** The pressed and highlighted copper, taken from the mark. */
-    const val BRASS_LIGHT = 0xFFC87F3A.toInt()
-    const val BRASS_DEEP = 0xFF8F5520.toInt()     // brass_deep
-    const val BRASS_SOFT = 0xFFE4D3B4.toInt()     // brass_soft
+    const val BRAND = 0xFF7C3AED.toInt()          // brand_primary
+    const val BRAND_STRONG = 0xFF6D28D9.toInt()   // brand_primary_strong
+    const val BRAND_DEEP = 0xFF1E1B4B.toInt()     // brand_primary_deep
+    const val BRAND_LIGHT = 0xFF06B6D4.toInt()    // brand_accent (cyan)
+    const val BRASS = 0xFF7C3AED.toInt()          // brand_warm (kept name, violet value)
+    const val BRASS_LIGHT = 0xFF06B6D4.toInt()
+    const val BRASS_DEEP = 0xFF0891B2.toInt()     // brass_deep
+    const val BRASS_SOFT = 0xFFCFFAFE.toInt()     // brass_soft
 
-    // Status: muted, never neon. Success is the copper too — the identity has no second colour.
-    const val SUCCESS = 0xFFB4692A.toInt()        // status_success
-    const val SUCCESS_LIGHT = 0xFFC87F3A.toInt()  // status_success, the light-on-dark value
-    const val WARNING = 0xFFB57614.toInt()        // status_warning
-    const val DANGER = 0xFFC0392B.toInt()         // status_error
-    const val DANGER_DEEP = 0xFF8F2A1F.toInt()    // status_error darkened for the alert keel
-    const val INFO = 0xFF5C4B3B.toInt()           // status_info
+    const val SUCCESS = 0xFF059669.toInt()        // status_success
+    const val SUCCESS_LIGHT = 0xFF34D399.toInt()
+    const val WARNING = 0xFFD97706.toInt()        // status_warning
+    const val DANGER = 0xFFDC2626.toInt()         // status_error
+    const val DANGER_DEEP = 0xFF991B1B.toInt()
+    const val INFO = 0xFF2563EB.toInt()           // status_info
+
+    // Gradient helpers for the AI identity: violet -> cyan.
+    const val AI_VIOLET = 0xFF7C3AED.toInt()
+    const val AI_VIOLET_DEEP = 0xFF4C1D95.toInt()
+    const val AI_CYAN = 0xFF06B6D4.toInt()
+    const val AI_CYAN_LIGHT = 0xFF67E8F9.toInt()
+    const val AI_PINK = 0xFFEC4899.toInt()
 
     enum class Hue(val start: Int, val end: Int) {
-        SKY(0xFFF3E9DA.toInt(), 0xFFC87F3A.toInt()),
-        SUN(0xFFE4D3B4.toInt(), 0xFFB08A4F.toInt()),
-        CORAL(0xFFF0D3CE.toInt(), 0xFFC0392B.toInt()),
-        CLOUD(0xFFF7F5F0.toInt(), 0xFFD4C9B9.toInt()),
-        TEAL(0xFFF3E9DA.toInt(), 0xFFB4692A.toInt()),
+        SKY(0xFF7C3AED.toInt(), 0xFF06B6D4.toInt()),
+        SUN(0xFF8B5CF6.toInt(), 0xFF22D3EE.toInt()),
+        CORAL(0xFFEC4899.toInt(), 0xFF7C3AED.toInt()),
+        CLOUD(0xFFEEF2FF.toInt(), 0xFFCBD5E1.toInt()),
+        TEAL(0xFF06B6D4.toInt(), 0xFF2563EB.toInt()),
     }
 }

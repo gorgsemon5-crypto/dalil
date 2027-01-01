@@ -55,11 +55,11 @@ fun applyLightEdgeToEdge(activity: Activity) {
 }
 
 /** Applies airy blue-navy tinted shadow styling on API 28+ so frosted cards float cleanly on the sky. */
-fun View.applySkyElevation(elevationDp: Float, spotTint: Int = 0x330B0F14) {
+fun View.applySkyElevation(elevationDp: Float, spotTint: Int = 0x330B1020) {
     val d = resources.displayMetrics.density
     elevation = elevationDp * d
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        outlineAmbientShadowColor = 0x160B0F14
+        outlineAmbientShadowColor = 0x160B1020
         outlineSpotShadowColor = spotTint
     }
 }
@@ -88,7 +88,7 @@ fun dalilQuietPill(d: Float, radiusDp: Float = 999f): GradientDrawable =
     GradientDrawable().apply {
         setColor(DalilPalette.FIELD_FILL)
         cornerRadius = radiusDp * d
-        setStroke((1f * d).toInt().coerceAtLeast(1), 0x1D0B0F14)
+        setStroke((1f * d).toInt().coerceAtLeast(1), 0x1D0B1020)
     }
 
 fun dalilBadgeDrawable(d: Float, hue: DalilPalette.Hue, radiusDp: Float = 11f): GradientDrawable =
@@ -130,7 +130,7 @@ class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
 
         bloomAzure = RadialGradient(
             w * 0.02f, h * (if (calm) 0.02f else 0.14f), r * 0.90f,
-            intArrayOf(alphaColor(0x5FCFA8, 0.46f), 0x00C87F3A),
+            intArrayOf(alphaColor(0x5FCFA8, 0.46f), 0x0006B6D4),
             null, Shader.TileMode.CLAMP,
         )
         bloomSun = RadialGradient(
@@ -140,7 +140,7 @@ class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
         )
         bloomCyan = RadialGradient(
             w * 0.08f, h * (if (calm) 0.32f else 0.46f), r * 0.76f,
-            intArrayOf(alphaColor(0x5FCFA8, 0.40f), 0x00C87F3A),
+            intArrayOf(alphaColor(0x5FCFA8, 0.40f), 0x0006B6D4),
             null, Shader.TileMode.CLAMP,
         )
         bloomCoral = RadialGradient(
@@ -190,4 +190,25 @@ class DalilSkyDrawable(var calm: Boolean = false) : Drawable() {
 
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.OPAQUE
+}
+
+/** Dalil AI motion: one soft entrance for cards/sheets (fade + rise + settle), respects reduced motion via animator duration scale. */
+fun View.dalilEnter(delayMs: Long = 0L) {
+    val rise = 18f * resources.displayMetrics.density
+    alpha = 0f; translationY = rise
+    animate().alpha(1f).translationY(0f).setStartDelay(delayMs).setDuration(320L)
+        .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
+}
+/** Press feedback: quick shrink-and-return so every tap visibly lands. */
+fun View.dalilPressFeedback() {
+    val done = Runnable { animate().scaleX(1f).scaleY(1f).setDuration(140L).start() }
+    animate().scaleX(0.96f).scaleY(0.96f).setDuration(90L).withEndAction(done).start()
+    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+}
+/** Stagger a container's children in, top to bottom — used when a page first shows. */
+fun android.view.ViewGroup.dalilEnterChildren(staggerMs: Long = 45L) {
+    for (i in 0 until childCount) {
+        val c = getChildAt(i)
+        if (c.visibility == View.VISIBLE) c.dalilEnter(i * staggerMs)
+    }
 }

@@ -1,118 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dalil design tokens: dark. Same names as values/colors.xml. -->
-<!-- Source of truth for Dalil's colours: identity kit v2 (31 Dec 2026), palette sheet.
-     Every colour in the app is one of these names; see DESIGN.md. No literal hex elsewhere. -->
+<!-- Dalil AI identity tokens: dark. Source of truth; DalilPalette mirrors these values. -->
 <resources>
 
-    <!-- Deep emerald: pressed states and the deep end of the ramp (dark) -->
-    <color name="brand_emerald_900">#3B2414</color>
-
-    <!-- Emerald that carries white text at 5.0:1: the button fill (dark) -->
-    <color name="brand_emerald_700">#8F5520</color>
-
-    <!-- The one loud colour: the mark, icons, focus, large text (dark) -->
-    <color name="brand_emerald_500">#B4692A</color>
-
-    <!-- Light emerald: highlights on dark, quiet accents (dark) -->
-    <color name="brand_emerald_300">#C87F3A</color>
-
-    <!-- Emerald wash: selected rows, soft chips (dark) -->
-    <color name="brand_emerald_50">#F3E9DA</color>
-
-    <!-- Primary: the brand emerald (dark) -->
-    <color name="brand_primary">#B4692A</color>
-
-    <!-- Primary for text and for any surface that has to hold white text (dark) -->
-    <color name="brand_primary_strong">#C87F3A</color>
-
-    <!-- Deepest emerald: pressed and active (dark) -->
-    <color name="brand_primary_deep">#3B2414</color>
-
-    <!-- Primary at wash strength: badges, chips, quiet fills (dark) -->
-    <color name="brand_primary_soft">#241A12</color>
-
-    <!-- Second emerald for graphics that sit next to primary (dark) -->
-    <color name="brand_accent">#C87F3A</color>
-
-    <!-- Brass: touch and detail only, never a background or a button (dark) -->
-    <color name="brand_warm">#B4692A</color>
-
-    <!-- Brass that can carry text (4.6:1) (dark) -->
-    <color name="brass_deep">#8F5520</color>
-
-    <!-- Brass wash for small ornaments (dark) -->
-    <color name="brass_soft">#E4D3B4</color>
-
-    <!-- Deep ink, not black: body and headings (17.6:1 on canvas) (dark) -->
-    <color name="text_primary">#F2F3F5</color>
-
-    <!-- Second level text (7.4:1 on canvas) (dark) -->
-    <color name="text_secondary">#AEB6BE</color>
-
-    <!-- Hints and metadata; graphics and large text only (3.3:1) (dark) -->
-    <color name="text_muted">#8B949E</color>
-
-    <!-- Dividers and disabled glyphs (dark) -->
-    <color name="text_faint">#4A525B</color>
-
-    <!-- Text and icons on brand_primary_strong (dark) -->
+    <color name="brand_emerald_900">#2E1065</color>
+    <color name="brand_emerald_700">#8B5CF6</color>
+    <color name="brand_emerald_500">#8B5CF6</color>
+    <color name="brand_emerald_300">#A78BFA</color>
+    <color name="brand_emerald_50">#2E1065</color>
+    <color name="brand_primary">#8B5CF6</color>
+    <color name="brand_primary_strong">#A78BFA</color>
+    <color name="brand_primary_deep">#2E1065</color>
+    <color name="brand_primary_soft">#241A3F</color>
+    <color name="brand_accent">#22D3EE</color>
+    <color name="brand_warm">#8B5CF6</color>
+    <color name="brass_deep">#22D3EE</color>
+    <color name="brass_soft">#164E63</color>
+    <color name="text_primary">#F1F5F9</color>
+    <color name="text_secondary">#A5B4C8</color>
+    <color name="text_muted">#7C8AA0</color>
+    <color name="text_faint">#475569</color>
     <color name="text_on_brand">#FFFFFF</color>
-
-    <!-- Top of the page gradient: the warm paper shadow (dark) -->
-    <color name="surface_page_top">#1E242A</color>
-
-    <!-- The canvas: warm ivory, never pure white (dark) -->
-    <color name="surface_page">#0A0C0E</color>
-
-    <!-- Bottom of the page gradient, where a card sits (dark) -->
-    <color name="surface_page_bottom">#14181C</color>
-
-    <!-- Raised surface: the only pure white in the app (dark) -->
-    <color name="surface_card">#FF14181C</color>
-
-    <!-- Sunken field inside a raised surface (dark) -->
-    <color name="surface_field">#FF1E242A</color>
-
-    <!-- Neutral block, notification logo tile (dark) -->
-    <color name="surface_tile">#1E242A</color>
-
-    <!-- Hairline on paper (dark) -->
-    <color name="surface_line">#2A3138</color>
-
-    <!-- 8% ink: 1dp lines that group without drawing attention (dark) -->
-    <color name="border_hairline">#33F2F3F5</color>
-
-    <!-- 15% ink: the border that carries meaning (dark) -->
-    <color name="border_strong">#4DF2F3F5</color>
-
-    <!-- Success, muted: dots, icons, large text (dark) -->
-    <color name="status_success">#C87F3A</color>
-
-    <!-- Warning, muted (dark) -->
-    <color name="status_warning">#E8A030</color>
-
-    <!-- Danger, muted (5.0:1: safe as text) (dark) -->
-    <color name="status_error">#DA6458</color>
-
-    <!-- Information, muted (6.5:1) (dark) -->
-    <color name="status_info">#A0AFBA</color>
-
-    <!-- 10% success for backgrounds (dark) -->
-    <color name="status_success_soft">#26C87F3A</color>
-
-    <!-- 10% warning for backgrounds (dark) -->
-    <color name="status_warning_soft">#26E8A030</color>
-
-    <!-- 10% danger for backgrounds (dark) -->
-    <color name="status_error_soft">#26DA6458</color>
-
-    <!-- 10% info for backgrounds (dark) -->
-    <color name="status_info_soft">#26A0AFBA</color>
-
-    <!-- Notification card top (dark) -->
-    <color name="notif_gradient_top">#14181C</color>
-
-    <!-- Notification card bottom (dark) -->
-    <color name="notif_gradient_bottom">#0A0C0E</color>
-    <color name="text_on_warm">#1A1410</color>
+    <color name="surface_page_top">#131A2E</color>
+    <color name="surface_page">#070B16</color>
+    <color name="surface_page_bottom">#0D1322</color>
+    <color name="surface_card">#FF0D1322</color>
+    <color name="surface_field">#FF131A2E</color>
+    <color name="surface_tile">#131A2E</color>
+    <color name="surface_line">#1E293B</color>
+    <color name="border_hairline">#33F1F5F9</color>
+    <color name="border_strong">#4DF1F5F9</color>
+    <color name="status_success">#34D399</color>
+    <color name="status_warning">#FBBF24</color>
+    <color name="status_error">#F87171</color>
+    <color name="status_info">#60A5FA</color>
+    <color name="status_success_soft">#2634D399</color>
+    <color name="status_warning_soft">#26FBBF24</color>
+    <color name="status_error_soft">#26F87171</color>
+    <color name="status_info_soft">#2660A5FA</color>
+    <color name="notif_gradient_top">#0D1322</color>
+    <color name="notif_gradient_bottom">#070B16</color>
+    <color name="text_on_warm">#FFFFFF</color>
 </resources>

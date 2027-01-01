@@ -217,6 +217,17 @@ components:
     completed: "{colors.status.success}"
     failed: "{colors.status.error}"
 ---
+## Dalil AI — Nebula identity (2027 rebrand)
+
+Dalil is now a dark-first AI assistant identity: **deep navy space, violet primary `#7C3AED`, cyan accent `#06B6D4`**.
+The mark is a glowing orb: the letter **د** in IBM Plex Sans Arabic SemiBold, an AI sparkle, and sound-wave arcs —
+it says "hears you, guides you". The page background is a generated nebula (`page_bg.jpg`, 841x1870) with soft
+violet/cyan/pink blooms and stars, kept subtle so text stays readable. Light tokens mirror the same hues on a
+pale lavender canvas (`#F6F7FB`) for dialogs and legacy surfaces; the home experience is dark in both modes
+because the artwork is dark. Motion: the orb breathes (slow scale pulse), a light shine travels around it,
+bars replace the mark while listening, and every pill button gives a press feedback + haptic tick.
+Entrances use `dalilEnter` (fade + rise, 320ms). No new dependencies were added; all effects are Canvas/ViewPropertyAnimator.
+
 
 # Dalil
 

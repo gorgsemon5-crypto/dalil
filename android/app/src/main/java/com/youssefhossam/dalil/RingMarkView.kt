@@ -110,7 +110,12 @@ class RingMarkView(context: Context) : View(context) {
             (height + side) / 2f,
         )
 
+        // Living breath: a slow, tiny scale pulse (0.98..1.02) so the mark feels awake, never jumpy.
+        val breathScale = 1f + 0.02f * sin(2.0 * Math.PI * t / 3.8).toFloat()
+        val saveScale = canvas.save()
+        canvas.scale(breathScale, breathScale, width / 2f, height / 2f)
         drawMark(canvas, t, dt)
+        canvas.restoreToCount(saveScale)
         if (listen > 0.01f) drawBars(canvas, side)
         drawPulse(canvas, now, side)
 
@@ -126,8 +131,8 @@ class RingMarkView(context: Context) : View(context) {
 
         val mask = copper ?: return
         // One slow turn of the light every ten seconds, and a breath between 4% and 6% every six.
-        val breath = 0.05f + 0.01f * sin(2.0 * Math.PI * t / 6.0).toFloat()
-        val angle = (t / 10f) * 360f
+        val breath = 0.10f + 0.04f * sin(2.0 * Math.PI * t / 4.0).toFloat()
+        val angle = (t / 6f) * 360f
         val glow = breath * (1f - listen)
         if (glow <= 0.002f) return
 
@@ -138,7 +143,7 @@ class RingMarkView(context: Context) : View(context) {
         shinePaint.shader = LinearGradient(
             cx - dst.width() / 2f, cy,
             cx + dst.width() / 2f, cy,
-            intArrayOf(0x00FFE9C4, 0x66FFE9C4, 0x00FFE9C4),
+            intArrayOf(0x00E9D5FF, 0x66C4B5FD.toInt(), 0x00E9D5FF),
             floatArrayOf(0f, 0.5f, 1f),
             Shader.TileMode.CLAMP,
         )
@@ -162,8 +167,8 @@ class RingMarkView(context: Context) : View(context) {
         val left = width / 2f - span / 2f
         val centreY = height / 2f
         val maxH = side * ringFraction * 0.34f
-        val copper = 0xFFD79E5E.toInt()
-        val amber = 0xFFB07A3C.toInt()
+        val copper = 0xFF67E8F9.toInt()
+        val amber = 0xFF0891B2.toInt()
         barPaint.strokeWidth = gap
         for (i in 0 until bars) {
             val middle = (bars - 1) / 2f
@@ -171,7 +176,7 @@ class RingMarkView(context: Context) : View(context) {
             val wave = sin(((i * 37) % 100) / 100.0 * 6.28).toFloat() * 0.25f + 0.75f
             val energy = level * (1f - 0.45f * distance) * wave
             val h = gap * 1.2f + maxH * energy
-            barPaint.color = if (alert) 0xFFC0392B.toInt() else lerp(copper, amber, distance)
+            barPaint.color = if (alert) 0xFFDC2626.toInt() else lerp(copper, amber, distance)
             barPaint.alpha = (255 * listen).toInt().coerceIn(0, 255)
             val x = left + i * step
             canvas.drawLine(x, centreY - h / 2f, x, centreY + h / 2f, barPaint)
@@ -189,7 +194,7 @@ class RingMarkView(context: Context) : View(context) {
         paint.alpha = (150 * (1f - age)).toInt().coerceIn(0, 255)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = side * 0.012f
-        paint.color = 0xFFD79E5E.toInt()
+        paint.color = 0xFF67E8F9.toInt()
         paint.shader = null
         canvas.drawCircle(width / 2f, height / 2f, r, paint)
         paint.style = Paint.Style.FILL

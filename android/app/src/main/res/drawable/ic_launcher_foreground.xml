@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher foreground is the same artwork the home screen draws: one file, one shape. -->
+<!-- Dalil AI mark: glowing dal orb with sound waves. Same artwork as the home screen. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/ring_mark"
-    android:inset="17%" />
+    android:inset="13%" />

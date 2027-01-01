@@ -183,7 +183,7 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
                     dp(activity, 24f).toFloat(), dp(activity, 24f).toFloat(),
                     dp(activity, 24f).toFloat(), dp(activity, 24f).toFloat(),
                     0f, 0f, 0f, 0f)
-                setColor(0xFFFBF7F0.toInt())
+                setColor(0xFFFFFFFF.toInt())
             }
         } else {
             SheetSurface(dp(activity, 24f).toFloat(), dp(activity, 160f).toFloat())
@@ -192,7 +192,7 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
         panel.isClickable = true
 
         // The lip: 1dp of copper at 22%, inset 26dp from both sides.
-        panel.addView(View(activity).apply { setBackgroundColor(0x38C87F3A) },
+        panel.addView(View(activity).apply { setBackgroundColor(0x3806B6D4) },
             LinearLayout.LayoutParams(-1, dp(activity, 1f)).apply {
                 marginStart = dp(activity, 26f)
                 marginEnd = dp(activity, 26f)
@@ -202,7 +202,7 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(activity, 2f).toFloat()
-                setColor(0x331A1410)
+                setColor(0x330B1020)
             }
         }, LinearLayout.LayoutParams(dp(activity, 36f), dp(activity, 4f)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -466,7 +466,7 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
         card.setPadding(dp(activity, 20f), dp(activity, 20f), dp(activity, 20f), dp(activity, 20f))
         card.background = GradientDrawable().apply {
             cornerRadius = dp(activity, 20f).toFloat()
-            setColor(0xFFFBF7F0.toInt())
+            setColor(0xFFFFFFFF.toInt())
         }
         card.elevation = dp(activity, 12f).toFloat()
 
@@ -769,7 +769,7 @@ class DalilAlert(private val activity: Activity) : DialogInterface {
                 row.addView(View(activity).apply {
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
-                        setColor(if (i == checked) DalilPalette.BRASS else 0x1F1A1410)
+                        setColor(if (i == checked) DalilPalette.BRASS else 0x1F0B1020)
                     }
                 }, LinearLayout.LayoutParams(dp(activity, 9f), dp(activity, 9f)).apply {
                     marginStart = dp(activity, 10f)
