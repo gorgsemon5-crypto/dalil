@@ -422,8 +422,10 @@ class MainActivity : Activity() {
         // The pair runs the full content width, the same width «ابدأ» takes below it, split in two
         // equal halves with 8dp between them. The model is the leading pill: the right in Arabic, the
         // left in English.
-        sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4f) })
-        sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4f) })
+        // The listening mode leads and the model follows: the mode on the right in Arabic, on the left
+        // in English, with the model beside it.
+        sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4f) })
+        sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4f) })
         // The pair runs 72% of the content width, centred: wide enough to carry the two values, not
         // a full-width bar. The two side spacers take the rest in equal shares.
         val sectionsBand = LinearLayout(this).apply {

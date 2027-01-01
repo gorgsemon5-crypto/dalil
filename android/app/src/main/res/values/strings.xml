@@ -30,7 +30,7 @@
     <string name="hint_quick_command">Ask or run a command…</string>
     <string name="btn_run">Run</string>
     <string name="toast_enable_controls_first">Enable Controls first</string>
-    <string name="toast_enable_accessibility_first">Enable Accessibility Controls first</string>
+    <string name="toast_enable_accessibility_first">Enable Accessibility Controls first.</string>
 
     <!-- Setup Wizard -->
     <string name="setup_title">Set up Dalil</string>
@@ -66,16 +66,16 @@
     <string name="update_none">You have the newest version.</string>
     <string name="update_no_answer">Can\'t check now. Try again later.</string>
     <string name="settings_updates_title">Updates</string>
-    <string name="settings_updates_body">Version %1$s · checks for a newer build when you tap</string>
+    <string name="settings_updates_body">Version %1$s · checks for a newer build when you tap.</string>
     <string name="settings_updates_action">Check for updates</string>
-    <string name="update_check">Version %1$s · Check for updates</string>
+    <string name="update_check">Version %1$s · Check for updates.</string>
     <string name="setup_samsung_hint">On a Samsung phone, open Installed apps first.</string>
     <string name="setup_ai_chatgpt_about">Talks with you and sees your screen. Sign in with a ChatGPT plan that has Skydive, such as Pro.</string>
     <string name="setup_ai_free">Free</string>
     <string name="setup_ai_gemini_about">Talks with you and sees your screen. Needs a free key from Google. No bank card.</string>
     <string name="setup_key_refused">Google does not accept this key. Copy the whole key again.</string>
     <string name="setup_ai_more">More choices</string>
-    <string name="setup_ai_single">ChatGPT, one request at a time</string>
+    <string name="setup_ai_single">ChatGPT, one request at a time.</string>
     <string name="setup_ai_single_about">Works without Skydive. Your plan\'s limits apply.</string>
 
     <!-- Battery & Shortcut Tips -->
@@ -113,14 +113,14 @@
     <string name="provider_tag_ready">Ready</string>
     <string name="provider_tag_free_api">Free API</string>
     <string name="provider_tag_local_bridge">Local Bridge</string>
-    <string name="openai_rt_desc">Official OpenAI Realtime API · 24 kHz full-duplex voice + live screen + tools</string>
-    <string name="hint_key_saved_update">Key saved · paste to update</string>
+    <string name="openai_rt_desc">Official OpenAI Realtime API · 24 kHz full-duplex voice + live screen + tools.</string>
+    <string name="hint_key_saved_update">Key saved · paste to update.</string>
     <string name="hint_key_saved">Key saved</string>
     <string name="hint_openai_key">OpenAI API key (sk-…)</string>
     <string name="hint_gemini_key">AI Studio key (AIza…)</string>
     <string name="hint_deepseek_key">DeepSeek key (sk-…)</string>
     <string name="hint_openrouter_key">OpenRouter API key (sk-or-v1-…)</string>
-    <string name="hint_key_saved_last4_fmt">Saved (••••%1$s) · paste to update</string>
+    <string name="hint_key_saved_last4_fmt">Saved (••••%1$s) · paste to update.</string>
     <string name="toast_openai_key_saved">OpenAI key saved</string>
     <string name="toast_gemini_key_saved">Gemini key saved</string>
     <string name="toast_deepseek_key_saved">DeepSeek key saved</string>
@@ -151,7 +151,7 @@
     <string name="quick_paused_say_continue">Paused. Say \"continue\" to resume.</string>
     <string name="quick_muted_replies">Spoken replies muted.</string>
     <string name="quick_voice_on">Voice replies enabled.</string>
-    <string name="quick_status_working_fmt">Working on \"%1$s\" — last: %2$s</string>
+    <string name="quick_status_working_fmt">Working on \"%1$s\" — last: %2$s.</string>
     <string name="quick_status_starting_fmt">Starting \"%1$s\"</string>
     <string name="quick_status_paused_fmt">Paused: \"%1$s\". Say continue to resume.</string>
     <string name="quick_status_last_fmt">Last action: %1$s</string>
@@ -187,7 +187,7 @@
     <string name="btn_refreshing">Refreshing…</string>
     <string name="toast_models_count">%1$d models</string>
     <string name="dialog_other_model_title">Other model</string>
-    <string name="hint_custom_model_id">Model id, for example gpt-6.1-terra</string>
+    <string name="hint_custom_model_id">Model id, for example gpt-6.1-terra.</string>
     <string name="btn_use">Use</string>
     <string name="effort_xhigh">Extra high</string>
     <string name="effort_high">High</string>
@@ -207,22 +207,22 @@
     <string name="mic_live_full">Hands-Free</string>
     <string name="mic_type">Type</string>
     <string name="mic_type_full">Type Only</string>
-    <string name="mic_hint_wake">Wake word «دليل» · offline model, no network, no beep</string>
+    <string name="mic_hint_wake">Wake word «دليل» · offline model, no network, no beep.</string>
     <string name="mic_hint_live">Always listening with noise gate</string>
-    <string name="mic_hint_type">Mic muted · tap orb to type</string>
-    <string name="mic_hint_smart">Mic off at rest · tap orb or hold Vol−</string>
+    <string name="mic_hint_type">Mic muted · tap orb to type.</string>
+    <string name="mic_hint_smart">Mic off at rest · tap orb or hold Vol−.</string>
     <string name="label_voice_language">Voice &amp; AI Language</string>
-    <string name="lang_hint_locked_fmt">%1$s only · stays strictly in %1$s even when mentioning foreign app names</string>
-    <string name="lang_hint_auto">Auto-detects any language per turn without mixing languages in one reply</string>
+    <string name="lang_hint_locked_fmt">%1$s only · stays strictly in %1$s even when mentioning foreign app names.</string>
+    <string name="lang_hint_auto">Auto-detects any language per turn without mixing languages in one reply.</string>
     <string name="dialog_voice_language_title">Voice &amp; AI Language</string>
     <string name="option_other_language">Other language…</string>
     <string name="dialog_other_language_title">Custom language code</string>
-    <string name="hint_custom_language_code">BCP-47 or ISO code (e.g. es, fr-CA, sv)</string>
+    <string name="hint_custom_language_code">BCP-47 or ISO code (e.g. es, fr-CA, sv).</string>
     <string name="label_pause_sentence">Pause that ends your sentence</string>
     <string name="pause_seconds_fmt">%1$.1f s</string>
     <string name="pause_hint_no_key">Android speech is in use. Add a Gemini key for multilingual speech and custom pause.</string>
     <string name="pause_hint_android_fallback">Gemini speech is not available now. Android speech is in use.</string>
-    <string name="pause_hint_gemini">Gemini speech · multilingual · a longer pause lets you stop and think</string>
+    <string name="pause_hint_gemini">Gemini speech · multilingual · a longer pause lets you stop and think.</string>
     <string name="label_spoken_replies">Spoken Replies</string>
     <string name="tts_off">Off</string>
     <string name="tts_gemini">Gemini</string>
@@ -244,7 +244,7 @@
     <string name="cap_som">960px Vision + Set-of-Marks</string>
     <string name="cap_macro">Routine Replay</string>
     <string name="cap_brain">Notifications &amp; Clipboard</string>
-    <string name="cap_fast_capture">30 FPS Fast Screen Capture (MediaProjection)</string>
+    <string name="cap_fast_capture">30 FPS Fast Screen Capture (MediaProjection).</string>
     <string name="hint_fast_capture">Optional GPU screen sharing for Gemini Live, Realtime, and turn-based models (~5 ms capture, zero overlay blink). Skydive uses it automatically.</string>
     <string name="hint_speech_languages">Speech languages (en-US,ar-JO)</string>
     <string name="label_routines">Routines</string>
@@ -271,11 +271,11 @@
     <string name="toast_copied">Copied</string>
     <string name="paper_open">The drawing sheet is ready</string>
     <string name="paper_close">Close</string>
-    <string name="paper_not_opened">The drawing sheet did not open</string>
+    <string name="paper_not_opened">The drawing sheet did not open.</string>
     <string name="btn_speak">Speak</string>
     <string name="paper_save">Save drawing</string>
     <string name="paper_saved">Saved to your photos</string>
-    <string name="paper_failed">Could not save</string>
+    <string name="paper_failed">Could not save.</string>
     <string name="hint_follow_up">Follow up…</string>
     <string name="btn_send">Send</string>
     <string name="overlay_mode_smart">Mode: Smart</string>
@@ -288,7 +288,7 @@
     <string name="overlay_chip_type">Type</string>
     <string name="hint_type_command">Type a command…</string>
     <string name="confirm_say_yes_no">Say Yes or No</string>
-    <string name="confirm_countdown_fmt">Proceeding in %1$ds — tap Cancel or say No to stop</string>
+    <string name="confirm_countdown_fmt">Proceeding in %1$ds — tap Cancel or say No to stop.</string>
     <string name="confirm_proceed_now">Proceed now</string>
     <string name="confirm_cue_countdown_fmt">%1$s. Proceeding in %2$d seconds, say cancel to stop.</string>
 
@@ -309,7 +309,7 @@
     <string name="macro_cancelled">Cancelled</string>
     <string name="macro_detail_fmt">Macro \"%1$s\"</string>
     <string name="macro_recording_fmt">Recording \"%1$s\". Tap pill to save.</string>
-    <string name="risk_system_permission">Interact with system permission dialog</string>
+    <string name="risk_system_permission">Interact with system permission dialog.</string>
     <string name="risk_enter_password">Enter password</string>
     <string name="risk_send_message">Send message</string>
     <string name="risk_call_fmt">Call %1$s</string>
@@ -360,10 +360,10 @@
     <!-- Local Tools -->
     <string name="local_battery_fmt">Battery %1$d%%</string>
     <string name="local_battery_charging_fmt">Battery %1$d%% (charging)</string>
-    <string name="local_storage_fmt">%1$.1f GB free / %2$.0f GB</string>
+    <string name="local_storage_fmt">%1$.1f GB free / %2$.0f GB.</string>
     <string name="local_time_fmt">%1$s</string>
     <string name="local_world_time_fmt">Time in %1$s: %2$s</string>
-    <string name="text_action_explain_fmt">Explain or summarize this briefly: %1$s</string>
+    <string name="text_action_explain_fmt">Explain or summarize this briefly: %1$s.</string>
     <string name="busy_label">When you speak during a task</string>
     <string name="busy_steer">Steer</string>
     <string name="busy_queue">Queue</string>
@@ -375,7 +375,7 @@
     <string name="live_minimal">Fast</string>
     <string name="live_low">Low</string>
     <string name="live_medium">Medium</string>
-    <string name="skydive_desktop">Skydive setup for Mac and Windows ↗</string>
+    <string name="skydive_desktop">Skydive setup for Mac and Windows ↗.</string>
     <string name="provider_tag_skydive_webrtc">ChatGPT WebRTC</string>
     <string name="skydive_sign_in">Connect ChatGPT for Skydive</string>
     <string name="skydive_reconnect">Reconnect Skydive</string>
@@ -384,7 +384,7 @@
     <string name="skydive_sign_in_required">Connect your ChatGPT account under Skydive in Settings first.</string>
     <string name="skydive_note">Connects directly to OpenAI Skydive over WebRTC. Requires a ChatGPT account with Skydive access (Pro, Business Premium, or Plus trial).</string>
     <string name="skydive_status_connecting">Connecting to Skydive…</string>
-    <string name="practice_first">Open Calculator and press 8 × 7 then equals</string>
+    <string name="practice_first">Open Calculator and press 8 × 7 then equals.</string>
     <string name="practice_next">Now add 4</string>
     <string name="practice_hint">Start a session. Say or type the first request and check for 56. Try the follow-up and look for 60. Return here and tap Stop.</string>
     <string name="practice_done">Finish or skip practice</string>
@@ -419,8 +419,8 @@
     <string name="openrouter_preset_balanced">Balanced</string>
     <string name="openrouter_preset_careful">Most careful</string>
     <string name="openrouter_preset_custom">Custom pick</string>
-    <string name="openrouter_session_tally">Session: %1$d steps · %2$s/step · $%3$.4f</string>
-    <string name="openrouter_credit_remaining">OpenRouter credit remaining: $%1$.2f</string>
+    <string name="openrouter_session_tally">Session: %1$d steps · %2$s/step · $%3$.4f.</string>
+    <string name="openrouter_credit_remaining">OpenRouter credit remaining: $%1$.2f.</string>
     <string name="fault_pd60_title">%1$s account needs attention</string>
     <string name="fault_pd60_steps">Check your plan or API key, or switch to another assistant right now.</string>
     <string name="fault_pd61_title">Screen sharing stopped</string>
@@ -439,7 +439,7 @@
     <string name="speedcheck_ready">Measures taps, scroll drift, carousel, typing, and capture locally. No AI account needed.</string>
     <string name="speedcheck_run">Run benchmark</string>
     <string name="speedcheck_done">Benchmark finished</string>
-    <string name="speedcheck_open">Run local speed &amp; tap benchmark</string>
+    <string name="speedcheck_open">Run local speed &amp; tap benchmark.</string>
     <string name="privacy_short_fmt">%1$s sees your screen while active.</string>
     <string name="action_settings">Settings</string>
     <string name="sheet_all_models">Browse all models…</string>
@@ -468,7 +468,7 @@
     <string name="label_stt_model">Speech recognition model</string>
     <string name="hint_model_id">Model id</string>
     <string name="about_title">About Dalil</string>
-    <string name="about_developer">Developed by Youssef Hossam Ezzeldin</string>
+    <string name="about_developer">Developed by Youssef Hossam Ezzeldin.</string>
     <string name="update_preparing">Preparing the update…</string>
     <string name="update_install_now">Install update</string>
     <string name="update_allow_install">Allow Dalil to install apps, then tap Install update.</string>
@@ -488,26 +488,26 @@
     <string name="hint_long_memory">When it is on, Dalil keeps the few facts you tell it about yourself — your name, your work, what you like — so you never repeat them. Off means nothing is kept after a session ends.</string>
     <string name="btn_forget_memory">Forget everything stored (%1$d)</string>
     <string name="toast_memory_cleared">Memory cleared</string>
-    <string name="cap_device_watches">Tell me when a device connects or drops</string>
+    <string name="cap_device_watches">Tell me when a device connects or drops.</string>
     <string name="hint_device_watches">«قوللي لما السماعة تفصل» - the phone already announces every connect and disconnect, so this follows the phone signal, not a guess. One watch, said once, and it stops after it fires.</string>
-    <string name="cap_transcribe">Turn an audio file into text</string>
+    <string name="cap_transcribe">Turn an audio file into text.</string>
     <string name="hint_transcribe">Say «حوّل الملف ده لنص» with the file: Dalil decodes it on the phone (mp3, m4a, wav, ogg) and writes the words out. The decoding is local; the transcription uses the Gemini key today. The on-device model is a one-time download and is not wired yet, so this needs the network for now.</string>
     <string name="cap_camera">Take a photo</string>
     <string name="hint_camera">«صوّر» takes one picture with the phone in your pocket. Android requires a visible notification while the camera runs, so you will see one for a second; it closes by itself.</string>
     <string name="camera_channel">Camera</string>
     <string name="camera_notice_title">Dalil is taking a photo</string>
     <string name="camera_notice_text">One picture, then the camera closes.</string>
-    <string name="speed_turn_fmt">Last request, from your last word to the action: %1$d ms</string>
-    <string name="rollback_row_fmt">Go back to the previous version (%1$d MB kept)</string>
+    <string name="speed_turn_fmt">Last request, from your last word to the action: %1$d ms.</string>
+    <string name="rollback_row_fmt">Go back to the previous version (%1$d MB kept).</string>
     <string name="rollback_none">No previous version is kept yet.</string>
     <string name="rollback_title">Go back to the previous version?</string>
     <string name="rollback_message">Dalil keeps the version that was running before the last update. Installing it brings that version back; your data and settings stay as they are.</string>
     <string name="rollback_yes">Go back</string>
     <string name="rollback_started">The installer is open; confirm there.</string>
     <string name="rollback_failed">The previous version could not be handed to the installer.</string>
-    <string name="speed_last_fmt">Last command with no model: %1$d ms</string>
+    <string name="speed_last_fmt">Last command with no model: %1$d ms.</string>
     <string name="speed_none">No command has run without the model yet.</string>
-    <string name="wipe_row">Erase everything Dalil knows about me</string>
+    <string name="wipe_row">Erase everything Dalil knows about me.</string>
     <string name="wipe_title">Erase everything?</string>
     <string name="wipe_message">Dalil will forget what it learned about your phone, the screens it remembered, how you write, your routines, your standing tasks, the promises it is watching and the log of what it did. Your own apps and files are not touched.</string>
     <string name="wipe_yes">Erase</string>
@@ -525,9 +525,9 @@
     <string name="hint_screen_control">«صحّي الشاشة» turns the screen on and passes the swipe keyguard when the phone has no PIN. A secure lock cannot be passed by any app, so with a PIN the work waits at the lock screen. «اقفل الشاشة» needs Dalil as a device admin, from the permissions list below.</string>
     <string name="cap_auto_reply">Answer one person automatically</string>
     <string name="hint_auto_reply">«كل ما محمد يبعت، رُد عليه: مشغول هكلمك». The exact words are shown to you before the rule is saved, one reply per message and never twice, and it stops when you turn this off.</string>
-    <string name="perm_admin">Device admin (to lock the screen)</string>
+    <string name="perm_admin">Device admin (to lock the screen).</string>
     <string name="admin_explain">Dalil uses this only to lock the screen when you ask it to.</string>
-    <string name="cap_devices">See and switch what is connected</string>
+    <string name="cap_devices">See and switch what is connected.</string>
     <string name="hint_devices">Says what is attached (headset, speaker, Wi-Fi) and moves the sound between the phone and the headset. Reading Bluetooth needs the nearby-devices permission. Connecting or dropping a headset is not something Android lets an app do, so that one opens the Bluetooth panel.</string>
     <string name="cap_media">Control what is playing</string>
     <string name="hint_media">Play, pause, next and previous on any app, through the notification access you already gave. It reads nothing else.</string>
@@ -574,11 +574,11 @@
     <string name="section_service_state">Is Dalil on?</string>
     <string name="service_state_on">The service is running</string>
     <string name="service_state_off">The service is stopped</string>
-    <string name="service_state_system">The system stopped it and it comes back by itself</string>
-    <string name="service_state_battery">The service is on, but the battery saver can stop it</string>
+    <string name="service_state_system">The system stopped it and it comes back by itself.</string>
+    <string name="service_state_battery">The service is on, but the battery saver can stop it.</string>
     <string name="service_state_fix_battery">Allow it to keep running</string>
     <string name="service_state_ok">Nothing to do: the system will not stop it.</string>
-    <string name="section_diagnostics">What happened last</string>
+    <string name="section_diagnostics">What happened last?</string>
     <string name="diag_share">Share the report</string>
     <string name="diag_share_title">Dalil report</string>
     <string name="diag_empty">Nothing recorded yet.</string>
@@ -600,7 +600,7 @@
     <string name="tiny_asr_done">Done. Hearing is on the phone now.</string>
     <string name="tiny_asr_missing">The Arabic model is not downloaded yet (31 MB, once).</string>
     <string name="tiny_asr_broken">The model file is damaged (%1$d bytes). Delete it and download it again.</string>
-    <string name="tiny_asr_ready">The Arabic model is on the phone (%1$d MB) · library version %2$d</string>
+    <string name="tiny_asr_ready">The Arabic model is on the phone (%1$d MB) · library version %2$d.</string>
     <string name="tiny_asr_unavailable">This phone cannot load the engine (%1$s), so hearing stays on the engines that were there before.</string>
     <string name="tiny_asr_failed_offline">The download stopped: no connection. Try again on Wi-Fi.</string>
     <string name="tiny_asr_failed_http">The server refused the download (%1$s). Try again later.</string>
@@ -621,7 +621,7 @@
     <string name="report_stat_today">Today</string>
     <string name="report_stat_wakes">Total activations</string>
     <string name="report_stat_followed">Followed by command</string>
-    <string name="report_avg_confidence_fmt">Average confidence %1$s · Activations without a request %2$s</string>
+    <string name="report_avg_confidence_fmt">Average confidence %1$s · Activations without a request %2$s.</string>
     <string name="report_kind_request">Request</string>
     <string name="report_kind_execution">Action</string>
     <string name="report_kind_wake">Dalil activation</string>
@@ -642,7 +642,7 @@
     <string name="summaries_day_label">Morning and night lines</string>
     <string name="summaries_week_label">Weekly report</string>
     <string name="report_wake_title">«دليل» — activation numbers</string>
-    <string name="report_wake_counts">today %1$d · total %2$d · %3$d with a request · %4$d with none · mean confidence %5$.2f</string>
+    <string name="report_wake_counts">today %1$d · total %2$d · %3$d with a request · %4$d with none · mean confidence %5$.2f.</string>
     <string name="section_routines_notes">Routines and notes</string>
     <string name="hint_routines_by_voice">Say «record this routine» while you do it, and Dalil keeps it.</string>
     <string name="footer_copyright">© 2027 Youssef Hossam Ezzeldin</string>

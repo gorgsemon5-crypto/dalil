@@ -19,7 +19,7 @@
     <string name="appearance_dark">داكن</string>
     <string name="hint_appearance">دليل يتبع مظهر الموبايل، أو يفضل فاتح أو داكن.</string>
     <string name="state_speaking">بيتكلم</string>
-    <string name="hero_headline_ready">قولّي عايز إيه</string>
+    <string name="hero_headline_ready">قولّي عايز إيه؟</string>
     <string name="hero_headline_active">دليل يعمل الآن</string>
     <string name="action_done">تم</string>
 
@@ -39,7 +39,7 @@
     <string name="setup_step_ai">اختر الذكاء الاصطناعي</string>
     <string name="setup_step_access">تفعيل التحكم بالهاتف</string>
     <string name="setup_mic_desc">يستمع دليل لأوامرك الصوتية.</string>
-    <string name="setup_mic_blocked_desc">الميكروفون متوقف لتطبيق دليل. فعّله من إعدادات التطبيق.</string>
+    <string name="setup_mic_blocked_desc">الميكروفون متوقّف لتطبيق دليل. فعّله من إعدادات التطبيق.</string>
     <string name="btn_allow_mic">السماح بالميكروفون</string>
     <string name="btn_open_app_settings">فتح إعدادات التطبيق</string>
     <string name="link_type_instead">الكتابة بدل التحدث</string>
@@ -66,16 +66,16 @@
     <string name="update_none">لديك أحدث نسخة.</string>
     <string name="update_no_answer">تعذّر التحقق الآن. حاول لاحقًا.</string>
     <string name="settings_updates_title">التحديثات</string>
-    <string name="settings_updates_body">النسخة %1$s · بنتحقق من نسخة أحدث لما تدوس</string>
+    <string name="settings_updates_body">النسخة %1$s · بنتحقق من نسخة أحدث لما تدوس.</string>
     <string name="settings_updates_action">تحقّق من التحديث</string>
-    <string name="update_check">النسخة %1$s · تحقق من التحديثات</string>
+    <string name="update_check">النسخة %1$s · تحقق من التحديثات.</string>
     <string name="setup_samsung_hint">على هاتف سامسونج · افتح «التطبيقات المثبتة» أولًا.</string>
     <string name="setup_ai_chatgpt_about">يتحدث معك ويرى شاشتك. سجّل الدخول بخطة ChatGPT تتضمن Skydive · مثل Pro.</string>
     <string name="setup_ai_free">مجاني</string>
     <string name="setup_ai_gemini_about">يتحدث معك ويرى شاشتك. يحتاج إلى مفتاح مجاني من Google دون بطاقة بنكية.</string>
     <string name="setup_key_refused">لا تقبل Google هذا المفتاح. انسخ المفتاح كاملًا مرة أخرى.</string>
     <string name="setup_ai_more">خيارات أخرى</string>
-    <string name="setup_ai_single">ChatGPT · طلب واحد في كل مرة</string>
+    <string name="setup_ai_single">ChatGPT · طلب واحد في كل مرة.</string>
     <string name="setup_ai_single_about">يعمل دون Skydive. تنطبق حدود خطتك.</string>
 
     <!-- Battery & Shortcut Tips -->
@@ -97,12 +97,12 @@
     <string name="lang_auto">تلقائي</string>
     <string name="section_model">النموذج</string>
     <string name="section_models">النماذج</string>
-    <string name="hint_models_section">الموديل اللي دليل بيفكر بيه. اختار واحد، وبعدها ظبط مفتاحه أو حسابه تحت.</string>
+    <string name="hint_models_section">الموديل اللي دليل بيفكر بيه. اختار واحد، وبعدها ظبّط مفتاحه أو حسابه تحت.</string>
     <string name="section_voice">الصوت</string>
     <string name="section_required_access">الأذونات والصلاحيات</string>
     <string name="section_optional_shortcuts">اختصارات اختيارية</string>
     <string name="advanced_toggle_closed">الروتينات والملاحظات والخيارات</string>
-    <string name="advanced_toggle_open">إخفاء الروتينات والملاحظات والخيارات</string>
+    <string name="advanced_toggle_open">إخفاء الروتينات والملاحظات والخيارات.</string>
 
     <!-- Providers -->
     <string name="provider_tag_free_voice_vision">مجاني · صوت ورؤية</string>
@@ -113,8 +113,8 @@
     <string name="provider_tag_ready">جاهز</string>
     <string name="provider_tag_free_api">API مجاني</string>
     <string name="provider_tag_local_bridge">جسر محلي</string>
-    <string name="openai_rt_desc">واجهة OpenAI Realtime الرسمية · صوت فوري 24 kHz + شاشة حية + أدوات</string>
-    <string name="hint_key_saved_update">تم حفظ المفتاح · الصق للتحديث</string>
+    <string name="openai_rt_desc">واجهة OpenAI Realtime الرسمية · صوت فوري 24 kHz + شاشة حية + أدوات.</string>
+    <string name="hint_key_saved_update">تم حفظ المفتاح · الصق للتحديث.</string>
     <string name="hint_key_saved">تم حفظ المفتاح</string>
     <string name="hint_openai_key">مفتاح OpenAI API (sk-…)</string>
     <string name="hint_gemini_key">مفتاح AI Studio (AIza…)</string>
@@ -148,12 +148,12 @@
     <string name="err_add_openrouter_key">أضف مفتاح OpenRouter في الإعدادات.</string>
     <string name="status_failover_fmt">الاحتياطي: %1$s</string>
     <string name="confirm_close_all_apps">إغلاق جميع التطبيقات الحديثة؟</string>
-    <string name="quick_paused_say_continue">متوقف مؤقتاً. قل «كمّل» للمتابعة.</string>
+    <string name="quick_paused_say_continue">متوقّف مؤقتاً. قل «كمّل» للمتابعة.</string>
     <string name="quick_muted_replies">تم كتم الردود الصوتية.</string>
     <string name="quick_voice_on">تم تفعيل الردود الصوتية.</string>
-    <string name="quick_status_working_fmt">أعمل على «%1$s» — آخر خطوة: %2$s</string>
+    <string name="quick_status_working_fmt">أعمل على «%1$s» — آخر خطوة: %2$s.</string>
     <string name="quick_status_starting_fmt">جاري البدء بـ «%1$s»</string>
-    <string name="quick_status_paused_fmt">متوقف مؤقتاً: «%1$s». قل كمّل للمتابعة.</string>
+    <string name="quick_status_paused_fmt">متوقّف مؤقتاً: «%1$s». قل كمّل للمتابعة.</string>
     <string name="quick_status_last_fmt">آخر إجراء: %1$s</string>
     <string name="quick_status_idle">جاهز للاستماع.</string>
     <string name="toast_saved">تم الحفظ</string>
@@ -187,7 +187,7 @@
     <string name="btn_refreshing">جاري التحديث…</string>
     <string name="toast_models_count">%1$d نموذج</string>
     <string name="dialog_other_model_title">نموذج آخر</string>
-    <string name="hint_custom_model_id">معرّف النموذج · مثلاً gpt-6.1-terra</string>
+    <string name="hint_custom_model_id">معرّف النموذج · مثلاً gpt-6.1-terra.</string>
     <string name="btn_use">استخدام</string>
     <string name="effort_xhigh">عالي جداً</string>
     <string name="effort_high">عالي</string>
@@ -207,22 +207,22 @@
     <string name="mic_live_full">استماع مستمر</string>
     <string name="mic_type">كتابة</string>
     <string name="mic_type_full">كتابة فقط</string>
-    <string name="mic_hint_wake">كلمة التنبيه «دليل» · موديل محلي · بدون إنترنت وبدون صوت</string>
+    <string name="mic_hint_wake">كلمة التنبيه «دليل» · موديل محلي · بدون إنترنت وبدون صوت.</string>
     <string name="mic_hint_live">استماع مستمر مع عزل الضوضاء</string>
-    <string name="mic_hint_type">الميكروفون مكتوم · اضغط الكرة للكتابة</string>
-    <string name="mic_hint_smart">الميكروفون متوقف عند الراحة · اضغط الكرة أو استمر بزر خفض الصوت</string>
+    <string name="mic_hint_type">الميكروفون مكتوم · اضغط الكرة للكتابة.</string>
+    <string name="mic_hint_smart">الميكروفون متوقّف عند الراحة · اضغط الكرة أو استمر بزر خفض الصوت.</string>
     <string name="label_voice_language">لغة الصوت والذكاء الاصطناعي</string>
-    <string name="lang_hint_locked_fmt">%1$s فقط · تبقى الردود بلغة %1$s حتى عند ذكر أسماء تطبيقات بلغة أخرى</string>
-    <string name="lang_hint_auto">يكتشف أي لغة تلقائياً لكل جملة بدون خلط اللغات في نفس الرد</string>
+    <string name="lang_hint_locked_fmt">%1$s فقط · تبقى الردود بلغة %1$s حتى عند ذكر أسماء تطبيقات بلغة أخرى.</string>
+    <string name="lang_hint_auto">يكتشف أي لغة تلقائياً لكل جملة بدون خلط اللغات في نفس الرد.</string>
     <string name="dialog_voice_language_title">لغة الصوت والذكاء الاصطناعي</string>
     <string name="option_other_language">لغة أخرى…</string>
     <string name="dialog_other_language_title">رمز لغة مخصص</string>
-    <string name="hint_custom_language_code">رمز BCP-47 أو ISO (مثل es أو fr-CA أو sv)</string>
+    <string name="hint_custom_language_code">رمز BCP-47 أو ISO (مثل es أو fr-CA أو sv).</string>
     <string name="label_pause_sentence">مدة الصمت لإنهاء الجملة</string>
     <string name="pause_seconds_fmt">%1$.1f ث</string>
     <string name="pause_hint_no_key">يُستخدم التعرف الصوتي للنظام. أضف مفتاح Gemini لدعم متعدد اللغات وتخصيص مدة الصمت.</string>
     <string name="pause_hint_android_fallback">صوت Gemini غير متاح حالياً. يُستخدم صوت النظام.</string>
-    <string name="pause_hint_gemini">صوت Gemini · متعدد اللغات · المدة الأطول تتيح لك التوقف للتفكير</string>
+    <string name="pause_hint_gemini">صوت Gemini · متعدد اللغات · المدة الأطول تتيح لك التوقف للتفكير.</string>
     <string name="label_spoken_replies">الردود الصوتية</string>
     <string name="tts_off">إيقاف</string>
     <string name="tts_gemini">Gemini</string>
@@ -244,7 +244,7 @@
     <string name="cap_som">رؤية 960px + ترقيم العناصر</string>
     <string name="cap_macro">إعادة تشغيل الروتينات</string>
     <string name="cap_brain">الإشعارات والحافظة</string>
-    <string name="cap_fast_capture">التقاط شاشة سريع 30 إطار/ث (MediaProjection)</string>
+    <string name="cap_fast_capture">التقاط شاشة سريع 30 إطار/ث (MediaProjection).</string>
     <string name="hint_fast_capture">مشاركة شاشة اختيارية عبر المعالج الرسومي لكل المزوّدين (~5 مللي ثانية بدون وميض). يستخدمها Skydive تلقائياً.</string>
     <string name="hint_speech_languages">لغات النطق (en-US,ar-JO)</string>
     <string name="label_routines">الروتينات</string>
@@ -288,7 +288,7 @@
     <string name="overlay_chip_type">كتابة</string>
     <string name="hint_type_command">اكتب أمراً…</string>
     <string name="confirm_say_yes_no">قل «نعم» أو «لا»</string>
-    <string name="confirm_countdown_fmt">المتابعة خلال %1$d ث — اضغط إلغاء أو قل «لا» للإيقاف</string>
+    <string name="confirm_countdown_fmt">المتابعة خلال %1$d ث — اضغط إلغاء أو قل «لا» للإيقاف.</string>
     <string name="confirm_proceed_now">متابعة الآن</string>
     <string name="confirm_cue_countdown_fmt">%1$s. المتابعة خلال %2$d ثوانٍ · قل إلغاء للإيقاف.</string>
 
@@ -360,10 +360,10 @@
     <!-- Local Tools -->
     <string name="local_battery_fmt">البطارية %1$d%%</string>
     <string name="local_battery_charging_fmt">البطارية %1$d%% (قيد الشحن)</string>
-    <string name="local_storage_fmt">المساحة المتاحة %1$.1f GB من %2$.0f GB</string>
+    <string name="local_storage_fmt">المساحة المتاحة %1$.1f GB من %2$.0f GB.</string>
     <string name="local_time_fmt">الساعة الآن %1$s</string>
     <string name="local_world_time_fmt">الوقت في %1$s: %2$s</string>
-    <string name="text_action_explain_fmt">اشرح أو لخّص هذا النص باختصار: %1$s</string>
+    <string name="text_action_explain_fmt">اشرح أو لخّص هذا النص باختصار: %1$s.</string>
     <string name="busy_label">عندما تتكلم أثناء تنفيذ مهمة</string>
     <string name="busy_steer">توجيه</string>
     <string name="busy_queue">انتظار الدور</string>
@@ -375,7 +375,7 @@
     <string name="live_minimal">سريع</string>
     <string name="live_low">خفيف</string>
     <string name="live_medium">متوسط</string>
-    <string name="skydive_desktop">دليل Skydive لأجهزة Mac وWindows ↗</string>
+    <string name="skydive_desktop">دليل Skydive لأجهزة Mac وWindows ↗.</string>
     <string name="provider_tag_skydive_webrtc">ChatGPT WebRTC</string>
     <string name="skydive_sign_in">ربط ChatGPT لـ Skydive</string>
     <string name="skydive_reconnect">إعادة ربط Skydive</string>
@@ -384,7 +384,7 @@
     <string name="skydive_sign_in_required">اربط حساب ChatGPT ضمن خيار Skydive في الإعدادات أولاً.</string>
     <string name="skydive_note">يتصل مباشرة بـ OpenAI Skydive عبر WebRTC. يتطلب حساب ChatGPT يدعم Skydive (Pro أو Business Premium أو تجربة Plus).</string>
     <string name="skydive_status_connecting">جاري الاتصال بـ Skydive…</string>
-    <string name="practice_first">افتح الآلة الحاسبة واضغط 8 × 7 ثم يساوي</string>
+    <string name="practice_first">افتح الآلة الحاسبة واضغط 8 × 7 ثم يساوي.</string>
     <string name="practice_next">الآن أضف 4</string>
     <string name="practice_hint">ابدأ جلسة. قل الطلب الأول أو اكتبه وتأكد من ظهور 56. جرّب الطلب التالي وتأكد من ظهور 60. عد إلى هنا واضغط إيقاف.</string>
     <string name="practice_done">إنهاء التدريب أو تخطيه</string>
@@ -419,7 +419,7 @@
     <string name="openrouter_preset_balanced">متوازن</string>
     <string name="openrouter_preset_careful">الأدق</string>
     <string name="openrouter_preset_custom">اختيار مخصص</string>
-    <string name="openrouter_session_tally">الجلسة: %1$d خطوة · %2$s/خطوة · $%3$.4f</string>
+    <string name="openrouter_session_tally">الجلسة: %1$d خطوة · %2$s/خطوة · $%3$.4f.</string>
     <string name="openrouter_credit_remaining">رصيد OpenRouter المتبقي: $%1$.2f</string>
     <string name="fault_pd60_title">حساب %1$s يحتاج مراجعة</string>
     <string name="fault_pd60_steps">راجع خطتك أو مفتاح API · أو بدّل إلى مساعد آخر الآن.</string>
@@ -439,7 +439,7 @@
     <string name="speedcheck_ready">يقيس سرعة النقر والتمرير والكتابة والتقاط الشاشة محليًا دون حساب ذكاء اصطناعي.</string>
     <string name="speedcheck_run">تشغيل الاختبار</string>
     <string name="speedcheck_done">انتهى الاختبار</string>
-    <string name="speedcheck_open">تشغيل اختبار السرعة والتحكم المحلي</string>
+    <string name="speedcheck_open">تشغيل اختبار السرعة والتحكم المحلي.</string>
     <string name="privacy_short_fmt">يرى %1$s شاشتك أثناء الجلسة.</string>
     <string name="action_settings">الإعدادات</string>
     <string name="sheet_all_models">تصفّح كل النماذج…</string>
@@ -451,7 +451,7 @@
     <string name="mic_live_about">تحدّث في أي وقت. يبقى دليل مستمعًا.</string>
     <string name="mic_smart_about">اضغط الكرة أو استمر بالضغط على خفض الصوت للتحدث.</string>
     <string name="mic_wake_about">قل «دليل» للبدء.</string>
-    <string name="mic_type_about">يبقى الميكروفون متوقفًا.</string>
+    <string name="mic_type_about">يبقى الميكروفون متوقّفًا.</string>
     <string name="confirm_ask">اسألني أولًا</string>
     <string name="confirm_ask_about">توافق على الإجراءات الحساسة قبل تنفيذها.</string>
     <string name="confirm_yolo_about">ينفّذ كل شيء دون أن يسألك.</string>
@@ -481,14 +481,14 @@
     <string name="update_open_link">افتح صفحة التحميل</string>
     <string name="update_failed_net">التحميل مكملش. اتأكد من النت وجرّب تاني.</string>
     <string name="update_failed_broken">الملف اللي نزل مش نسخة دليل سليمة · فوقفت قبل التثبيت. جرّب تاني بعد لحظة.</string>
-    <string name="update_failed_generic">التحديث وقف. جرّب تاني بعد لحظة.</string>
+    <string name="update_failed_generic">التحديث وقّف. جرّب تاني بعد لحظة.</string>
     <string name="update_failed_signature">النسخة الجديدة موقّعة بمفتاح مختلف · فمش ممكن تتركّب فوق النسخة اللي عندك. امسح دليل وثبّت النسخة دي مرة واحدة · وبعدها التحديثات هتشتغل عادي.</string>
     <string name="section_memory">الذاكرة</string>
     <string name="switch_long_memory">يفتكرني بين الجلسات</string>
     <string name="hint_long_memory">لما يكون مفتوح، دليل بيحتفظ بالحاجات اللي بتقولها عن نفسك — اسمك وشغلك واللي بتحبه — عشان ما تعيدهاش تاني. ولما يكون مقفول مفيش حاجة بتتحفظ بعد ما الجلسة تخلص.</string>
     <string name="btn_forget_memory">امسح كل المتخزّن (%1$d)</string>
     <string name="toast_memory_cleared">الذاكرة اتمسحت</string>
-    <string name="cap_device_watches">قوللي لما جهاز يتوصل أو يفصل</string>
+    <string name="cap_device_watches">قوللي لما جهاز يتوصل أو يفصل.</string>
     <string name="hint_device_watches">«قوللي لما السماعة تفصل» - الموبايل بيعلن كل وصل وفصل بنفسه، فالوعد ده على إشارة الموبايل مش تخمين. وعد واحد، بيتقال مرة، وبيقف بعدها.</string>
     <string name="cap_transcribe">حوّل ملف صوتي لنص</string>
     <string name="hint_transcribe">قول «حوّل الملف ده لنص» ومعاه الملف: دليل بيفك ترميزه على الموبايل (mp3، m4a، wav، ogg) ويكتب الكلام. فك الترميز محلي؛ التحويل نفسه بيستخدم مفتاح Gemini حاليًا. الموديل المحلي تنزيل مرة واحدة ولسه مش موصّل، فالخاصية دي محتاجة نت دلوقتي.</string>
@@ -497,17 +497,17 @@
     <string name="camera_channel">الكاميرا</string>
     <string name="camera_notice_title">دليل بيصوّر</string>
     <string name="camera_notice_text">صورة واحدة والكاميرا تقفل.</string>
-    <string name="speed_turn_fmt">آخر طلب، من آخر كلمة لتنفيذ الفعل: %1$d مللي ثانية</string>
-    <string name="rollback_row_fmt">رجّعني للنسخة اللي فاتت (%1$d ميجا محفوظة)</string>
+    <string name="speed_turn_fmt">آخر طلب، من آخر كلمة لتنفيذ الفعل: %1$d مللي ثانية.</string>
+    <string name="rollback_row_fmt">رجّعني للنسخة اللي فاتت (%1$d ميجا محفوظة).</string>
     <string name="rollback_none">لسه مفيش نسخة قديمة محفوظة.</string>
     <string name="rollback_title">أرجّعك للنسخة اللي فاتت؟</string>
     <string name="rollback_message">دليل بيحتفظ بالنسخة اللي كانت شغالة قبل آخر تحديث. تثبيتها بترجّع النسخة دي، وبياناتك وإعداداتك زي ما هي.</string>
     <string name="rollback_yes">رجّعني</string>
     <string name="rollback_started">المثبّت اتفتح؛ أكّد من هناك.</string>
     <string name="rollback_failed">مقدرتش أسلّم النسخة القديمة للمثبّت.</string>
-    <string name="speed_last_fmt">آخر أمر من غير موديل: %1$d مللي ثانية</string>
+    <string name="speed_last_fmt">آخر أمر من غير موديل: %1$d مللي ثانية.</string>
     <string name="speed_none">لسه مفيش أمر اتنفذ من غير الموديل.</string>
-    <string name="wipe_row">امسح كل حاجة دليل يعرفها عني</string>
+    <string name="wipe_row">امسح كل حاجة دليل يعرفها عني.</string>
     <string name="wipe_title">أمسح كل حاجة؟</string>
     <string name="wipe_message">دليل هينسى اللي اتعلمه عن موبايلك، والشاشات اللي فاكرها، وطريقتك في الكتابة، والروتينات، والمهام الدائمة، والوعود اللي بيراقبها، وسجل اللي عملها. تطبيقاتك وملفاتك مش هتتلمس.</string>
     <string name="wipe_yes">امسح</string>
@@ -520,7 +520,7 @@
     <string name="gate_money">اسألني قبل أي دفع</string>
     <string name="hint_gates">دي مش قاعدة عن دليل بيعمل إيه - هو بينفّذ اللي تطلبه. دي بس بتخلي الغلطة تتلحق: الكلام بالحرف أو المبلغ بالظبط بيتعرض عليك الأول. اقفل واحدة، والنوع ده بيتنفذ على طول.</string>
     <string name="cap_standing_tasks">مهام دائمة</string>
-    <string name="hint_standing_tasks">قول الهدف بكلامك — «كل ما محمد يبعت رُد عليه إني مشغول» أو «كل يوم 8 الصبح ابعتلي ملخص» — ودليل يفضل منفّذه ويقولك لما يعمل حاجة. «إيه المهام الشغالة؟» بيعرضهم، و«وقف المهمة دي» بيوقفها. كل مهمة ليها حد يومي، وكل تنفيذ في السجل، وكله بيقف لما المفتاح ده يتقفل.</string>
+    <string name="hint_standing_tasks">قول الهدف بكلامك — «كل ما محمد يبعت رُد عليه إني مشغول» أو «كل يوم 8 الصبح ابعتلي ملخص» — ودليل يفضل منفّذه ويقولك لما يعمل حاجة. «إيه المهام الشغالة؟» بيعرضهم، و«وقّف المهمة دي» بيوقفها. كل مهمة ليها حد يومي، وكل تنفيذ في السجل، وكله بيقف لما المفتاح ده يتقفل.</string>
     <string name="cap_screen_control">صحّي واقفل الشاشة</string>
     <string name="hint_screen_control">«صحّي الشاشة» بيفتح الشاشة ويعدّي قفل السحب لو الموبايل مفيهوش PIN. القفل الآمن مفيش تطبيق يقدر يعديه، فلو فيه PIN الشغل هيستنى عند شاشة القفل. «اقفل الشاشة» محتاج دليل يكون device admin، من قايمة الصلاحيات تحت.</string>
     <string name="cap_auto_reply">رد تلقائي على شخص</string>
@@ -547,8 +547,8 @@
     <string name="hint_proactive_nudges">لما يكون مفتوح، دليل ممكن يعرض كارت صغير لما رسالة مهمة بتسألك حاجة — 3 مرات في اليوم بالكتير، ومش في مواعيد الهدوء، ومش بيعمل حاجة لوحده أبدًا. ولو رفضت نوع 3 مرات بيقف خالص.</string>
     <string name="perm_camera">الكاميرا (عشان الكشاف)</string>
     <string name="perm_calendar">التقويم (قراية بس)</string>
-    <string name="switch_day_routines">سطر قصير الصبح عن النهاردة، وسطر بالليل عن اللي خلص — مرة واحدة لكل واحد، وبس لما تفتح ده.</string>
-    <string name="switch_weekly_report">تقرير قصير كل أسبوع: اللي خلص، واللي كان بيقف، وأكتر روتين بتستخدمه.</string>
+    <string name="switch_day_routines">سطر قصير الصبح عن النهاردة، وسطر بالليل عن اللي خلّص — مرة واحدة لكل واحد، وبس لما تفتح ده.</string>
+    <string name="switch_weekly_report">تقرير قصير كل أسبوع: اللي خلّص، واللي كان بيقف، وأكتر روتين بتستخدمه.</string>
     <string name="switch_screen_explain">اشرح أو ترجم اللي على الشاشة</string>
     <string name="hint_screen_explain">لما يكون مفتوح، «اشرح ده» و«ترجم ده» بيقروا الشاشة كنص بدل ما يبعتوا صورة، وده أرخص وأسرع.</string>
     <string name="switch_place_triggers">أماكن: لما أوصل البيت</string>
@@ -569,13 +569,13 @@
     <string name="hint_brain_suggest">لما يكون مفتوح، ولو دليل مفهمش الطلب، موديل 1 ميجا على الجهاز يقترح الأمر كامل — التطبيق والشخص واللوحة — ويستنى موافقتك. مفيش حاجة بتتنفّذ من غيره.</string>
     <string name="notif_state_listening">بيسمع</string>
     <string name="notif_state_thinking">بيفكر</string>
-    <string name="notif_state_done">خلص</string>
+    <string name="notif_state_done">خلّص</string>
     <string name="notif_action_open">افتح</string>
     <string name="section_service_state">دليل شغال؟</string>
     <string name="service_state_on">الخدمة شغالة</string>
     <string name="service_state_off">الخدمة واقفة</string>
     <string name="service_state_system">النظام وقفها وبترجع لوحدها</string>
-    <string name="service_state_battery">الخدمة شغالة، بس توفير البطارية ممكن يوقفها</string>
+    <string name="service_state_battery">الخدمة شغالة، بس توفير البطارية ممكن يوقفها.</string>
     <string name="service_state_fix_battery">اسمح لها تكمل</string>
     <string name="service_state_ok">مفيش حاجة مطلوبة: النظام مش هيوقفها.</string>
     <string name="section_diagnostics">آخر اللي حصل</string>
@@ -597,12 +597,12 @@
     <string name="tiny_asr_working">بينزّل… %1$d%%</string>
     <string name="tiny_asr_verifying">بيتأكد من الملف…</string>
     <string name="tiny_asr_unpacking">بيفكّ الملف…</string>
-    <string name="tiny_asr_done">خلص. السمع بقى على الجهاز.</string>
+    <string name="tiny_asr_done">خلّص. السمع بقى على الجهاز.</string>
     <string name="tiny_asr_missing">موديل العربي لسه مش محمّل (31 ميجا، مرة واحدة).</string>
     <string name="tiny_asr_broken">ملف الموديل تلف (%1$d بايت). امسحه ونزّله تاني.</string>
-    <string name="tiny_asr_ready">موديل العربي على الجهاز (%1$d ميجا) · إصدار المكتبة %2$d</string>
+    <string name="tiny_asr_ready">موديل العربي على الجهاز (%1$d ميجا) · إصدار المكتبة %2$d.</string>
     <string name="tiny_asr_unavailable">الجهاز ده مش قادر يحمّل المحرك (%1$s)، فالسمع هيفضل على المحركات اللي كانت موجودة.</string>
-    <string name="tiny_asr_failed_offline">التنزيل وقف: مفيش نت. جرّب تاني على واي فاي.</string>
+    <string name="tiny_asr_failed_offline">التنزيل وقّف: مفيش نت. جرّب تاني على واي فاي.</string>
     <string name="tiny_asr_failed_http">السيرفر رفض التنزيل (%1$s). جرّب تاني بعدين.</string>
     <string name="tiny_asr_failed_short">الملف نزل ناقص. جرّب تاني.</string>
     <string name="tiny_asr_failed_checksum">الملف مش مطابق للموديل بالظبط، فاترفض. جرّب تاني.</string>
@@ -621,7 +621,7 @@
     <string name="report_stat_today">النهارده</string>
     <string name="report_stat_wakes">إجمالي التفعيلات</string>
     <string name="report_stat_followed">بعدها أمر</string>
-    <string name="report_avg_confidence_fmt">متوسط الثقة %1$s · تفعيلات من غير طلب %2$s</string>
+    <string name="report_avg_confidence_fmt">متوسط الثقة %1$s · تفعيلات من غير طلب %2$s.</string>
     <string name="report_kind_request">طلب</string>
     <string name="report_kind_execution">تنفيذ</string>
     <string name="report_kind_wake">تفعيل «دليل»</string>
@@ -642,7 +642,7 @@
     <string name="summaries_day_label">ملخص الصبح والليل</string>
     <string name="summaries_week_label">ملخص الأسبوع</string>
     <string name="report_wake_title">«دليل» — أرقام التفعيل</string>
-    <string name="report_wake_counts">النهاردة %1$d · الإجمالي %2$d · منهم %3$d جابوا طلب · %4$d من غير طلب · متوسط الثقة %5$.2f</string>
+    <string name="report_wake_counts">النهاردة %1$d · الإجمالي %2$d · منهم %3$d جابوا طلب · %4$d من غير طلب · متوسط الثقة %5$.2f.</string>
     <string name="section_routines_notes">الروتينات والملاحظات</string>
     <string name="hint_routines_by_voice">قول «سجّل روتين» وإنت بتعمله، ودليل يسجّله ويمشي عليه بعد كده.</string>
     <string name="footer_copyright">© 2027 يوسف حسام عزالدين</string>
