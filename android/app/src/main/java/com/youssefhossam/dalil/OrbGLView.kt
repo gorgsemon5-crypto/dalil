@@ -184,26 +184,29 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
 
         /** Fibonacci points, generated once: the same distribution the Canvas orb draws. */
         private fun uploadPoints() {
-            val golden = Math.PI * (3.0 - Math.sqrt(5.0))
-            val shell = FloatArray(OrbGLView.SHELL_POINTS * 3)
-            for (i in 0 until OrbGLView.SHELL_POINTS) {
-                val y = 1.0 - 2.0 * i / (OrbGLView.SHELL_POINTS - 1)
-                val radius = Math.sqrt((1.0 - y * y).coerceAtLeast(0.0))
-                val theta = golden * i
-                shell[i * 3] = (Math.cos(theta) * radius).toFloat()
-                shell[i * 3 + 1] = y.toFloat()
-                shell[i * 3 + 2] = (Math.sin(theta) * radius).toFloat()
+            // The grid, not a Fibonacci sphere: NLON threads from pole to pole and NLAT rows across them.
+            // Each vertex carries its own theta and phi; the shader does the rest.
+            val shell = FloatArray(NLON * NLAT * 2)
+            var k = 0
+            for (j in 0 until NLAT) {
+                val phi = (j + 0.5) / NLAT * Math.PI
+                for (i in 0 until NLON) {
+                    val theta = (i + 0.5) / NLON * 2.0 * Math.PI
+                    shell[k++] = theta.toFloat()
+                    shell[k++] = phi.toFloat()
+                }
             }
-            shellCount = OrbGLView.SHELL_POINTS
+            shellCount = NLON * NLAT
             shellBuffer = shell.toBuffer()
 
             val dust = FloatArray(OrbGLView.DUST_POINTS * 3)
             for (i in 0 until OrbGLView.DUST_POINTS) {
-                val k = (i * 7919) % OrbGLView.SHELL_POINTS
+                val t = (i * 0.618034).toFloat() * 6.2831853f
+                val p = (i * 0.7548777).toFloat() * 3.1415926f
                 val r = 0.25f + 0.55f * (((i * 37) % 100) / 100f)
-                dust[i * 3] = shell[k * 3] * r
-                dust[i * 3 + 1] = shell[k * 3 + 1] * r
-                dust[i * 3 + 2] = shell[k * 3 + 2] * r
+                dust[i * 3] = (Math.sin(p.toDouble()) * Math.cos(t.toDouble())).toFloat() * r
+                dust[i * 3 + 1] = Math.cos(p.toDouble()).toFloat() * r
+                dust[i * 3 + 2] = (Math.sin(p.toDouble()) * Math.sin(t.toDouble())).toFloat() * r
             }
             dustCount = OrbGLView.DUST_POINTS
             dustBuffer = dust.toBuffer()
@@ -234,7 +237,8 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
     }
 
     companion object {
-        private const val SHELL_POINTS = 18000
+        private const val NLON = 300
+        private const val NLAT = 140
         private const val DUST_POINTS = 420
 
         /**
@@ -256,46 +260,63 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             uniform float uFlare;
             uniform vec2  uResolution;
             uniform float uPointSize;
-            attribute vec3 aPos;
+            attribute vec2 aPos;   // theta, phi
             varying float vBright;
-            varying float vWave;
-            varying float vDepth;
+
+            float waveAt(float theta, float phi) {
+                return 0.65 * sin(3.0 * theta + 1.7 * sin(2.0 * phi))
+                     + 0.45 * sin(2.3 * phi + 0.8)
+                     + 0.10 * sin(8.0 * theta + 3.5 * phi);
+            }
+
+            vec3 surfaceAt(float theta, float phi, float amp) {
+                float rr = 1.0 + amp * waveAt(theta, phi);
+                return vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta)) * rr;
+            }
 
             void main() {
-                // One turn every forty seconds, a quarter faster while the voice is up.
+                float theta = aPos.x;
+                float phi   = aPos.y;
+                float amp = 0.075 * (1.0 + 0.35 * uFlare) + 0.020 * uLevel;
+
+                vec3 p = surfaceAt(theta, phi, amp);
+
+                // The normal from two steps along the grid on the displaced surface: that is what puts
+                // the shine on the fold instead of on a swollen outline.
+                vec3 pt = surfaceAt(theta + 0.02, phi, amp) - p;
+                vec3 pp = surfaceAt(theta, phi + 0.02, amp) - p;
+                vec3 n = normalize(cross(pt, pp));
+
+                // One turn every forty seconds, then a -20 degree lean about X so the fold sits aslant.
                 float turn = uTime * 0.1570796 * (1.0 + 0.25 * uLevel);
-                float cs = cos(turn);
-                float sn = sin(turn);
-                vec3 p = vec3(aPos.x * cs + aPos.z * sn, aPos.y, -aPos.x * sn + aPos.z * cs);
+                float ct = cos(turn), st = sin(turn);
+                float ca = cos(-0.349), sa = sin(-0.349);
+                p = vec3(p.x * ct + p.z * st, p.y, -p.x * st + p.z * ct);
+                p = vec3(p.x, p.y * ca - p.z * sa, p.y * sa + p.z * ca);
+                n = vec3(n.x * ct + n.z * st, n.y, -n.x * st + n.z * ct);
+                n = vec3(n.x, n.y * ca - n.z * sa, n.y * sa + n.z * ca);
 
-                // The fold: a sine folded back on itself and raised to a small power, so the ridge is
-                // narrow and its slopes steep — cloth, not ripple — with a finer wave laid over it.
-                float phase  = uTime * 1.0471976;
-                float phase2 = uTime * 2.0268;
-                float a = p.x * 1.55 + p.y * 0.95 + p.z * 0.35 + phase;
-                float crease = pow(1.0 - abs(sin(a)), 0.32);
-                float fine = sin((p.x * 0.6 + p.y * 0.85 + p.z * 0.5) * 6.4 + phase2) * 0.30
-                           + sin((p.x * 0.9 - p.y * 0.4 + p.z * 0.7) * 4.1 - phase2 * 1.3) * 0.22;
-                float w = crease * 1.15 + fine;
-                vWave = w;
+                // The back of the shell draws nothing at all.
+                if (p.z < 0.0) {
+                    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+                    gl_PointSize = 0.0;
+                    vBright = 0.0;
+                    return;
+                }
 
-                float amp = 0.22 + 0.14 * uLevel + 0.04 * uFlare;
-                float rr = 1.0 + amp * w;
+                vec3 L = normalize(vec3(-0.4, 0.55, 0.73));
+                float lam = max(0.0, dot(n, L));
+                float rim = pow(1.0 - abs(n.z), 3.0);
+                float bright = (0.85 + 0.55 * pow(lam, 1.6) + 1.5 * rim)
+                             * (1.0 + 0.35 * uFlare)
+                             * (0.30 + 0.70 * sin(phi));
+                vBright = clamp(bright, 0.0, 1.0);
+
                 float depth = (p.z + 1.0) * 0.5;
                 float scale = 0.80 + 0.20 * depth;
-                vec3 q = vec3(p.x * rr * scale, p.y * rr * scale, p.z);
-
-                float edge = 1.0 - abs(p.z);
-                float foldLight = clamp((w + 0.55) / 2.2, 0.0, 1.0);
-                float rim = pow(edge, 1.15) * (0.45 + 0.55 * foldLight);
-                // The back of the shell is not faint: it is gone, and its absence cuts the silhouette.
-                vBright = p.z < -0.10 ? 0.0 : (0.12 * depth + 0.88 * rim) * (0.20 + 0.80 * edge);
-                vDepth = depth;
-
-                // The orb takes a third of the shorter side, the same size it has on the page.
                 float side = min(uResolution.x, uResolution.y);
                 float radius = side * 0.30;
-                vec2 screen = vec2(q.x, q.y * (1.0 - 0.04 * uFlare)) * radius;
+                vec2 screen = vec2(p.x, p.y * (1.0 - 0.04 * uFlare)) * scale * radius;
                 gl_Position = vec4(screen / (uResolution * 0.5), 0.0, 1.0);
                 gl_PointSize = uPointSize * (0.7 + 0.6 * depth);
             }
@@ -305,8 +326,6 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             precision mediump float;
             uniform vec4 uInk;
             varying float vBright;
-            varying float vWave;
-            varying float vDepth;
 
             void main() {
                 // A round dot, not a square.
@@ -317,10 +336,7 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
 
                 // The rows: a point carries light when it sits on a contour of the wave, which is what
                 // turns an even net into the curved lines of dots the reference is made of.
-                // A point on a contour is near white; a point between contours almost vanishes.
-                float onRow = 1.0 - smoothstep(0.10, 0.48, abs(fract(vWave * 1.35) - 0.5) * 2.0);
-                float row = 0.02 + 0.98 * onRow;
-                float alpha = pow(vBright, 0.75) * row * soft;
+                float alpha = (0.45 + 0.55 * vBright) * soft;
                 gl_FragColor = vec4(uInk.rgb, alpha * uInk.a);
             }
         """.trimIndent()

@@ -90,7 +90,8 @@ open class DalilOrbView(context: Context) : View(context) {
     private val unitX = FloatArray(points)
     private val unitY = FloatArray(points)
     private val unitZ = FloatArray(points)
-    private val bucketPts = Array(BUCKETS) { FloatArray(points * 2) }
+    // Room for the whole grid: the front half is what draws, but the buckets are sized for all of it.
+    private val bucketPts = Array(BUCKETS) { FloatArray(NLON * NLAT * 2) }
     private val bucketCount = IntArray(BUCKETS)
     private val pointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -371,51 +372,81 @@ open class DalilOrbView(context: Context) : View(context) {
         return crease * 1.15f + fine
     }
 
-    /** The shell: points on the Fibonacci sphere, bright along the fold's contours, faint elsewhere. */
+    /**
+     * The shell.
+     *
+     * A parametric grid, not a Fibonacci sphere: `NLON` threads running from pole to pole and `NLAT`
+     * rows crossing them. That grid is the whole picture — every row is a thread, and a thread is what
+     * the eye reads as a filament. The surface is displaced by only 0.075 of the radius, so the
+     * silhouette stays a clean circle and the fold is read from the light, not from a swollen outline.
+     *
+     * The light is a real normal: the displaced point is sampled again a step along each grid direction,
+     * the two tangents give the normal, and the normal is what picks out the fold. A constant term sits
+     * under the lambert, so the lit sheets are white the way the reference is white.
+     */
     private fun drawShell(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, flare: Float, squash: Float, gain: Float, spin: Float, dark: Boolean) {
         val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * spin
-        val cs = Math.cos(turn).toFloat()
-        val sn = Math.sin(turn).toFloat()
-        val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
-        val phase2 = (t * (2.0 * Math.PI / 3.1)).toFloat()
-        val amp = (0.22f + 0.14f * level + 0.04f * flare) * gain
+        val tilt = Math.toRadians(-20.0) // the fold leans instead of sitting square
+        val ct = Math.cos(turn).toFloat()
+        val st = Math.sin(turn).toFloat()
+        val ca = Math.cos(tilt).toFloat()
+        val sa = Math.sin(tilt).toFloat()
+        val amp = 0.075f * gain
         bucketCount.fill(0)
 
-        for (i in 0 until points) {
-            val x = unitX[i]
-            val y = unitY[i]
-            val z = unitZ[i]
-            val rx = x * cs + z * sn
-            val rz = -x * sn + z * cs
-            val w = wave(rx, y, rz, phase, phase2)
-            val rr = 1f + amp * w
-            val depth = (rz + 1f) * 0.5f
-            val scale = 0.80f + 0.20f * depth
-            val sx = cx + rx * rr * r * scale
-            val sy = cy + y * rr * r * scale * squash
-            // The rows: a point lights up when it sits on a contour of the wave, so the shell reads as
-            // curved lines of dots following the fold instead of an even net.
-            // The far side of the shell draws nothing at all: the fold's back edge is what cuts the
-            // silhouette into a lit part and a part that disappears into the black.
-            if (rz < -0.10f) continue
-            val onRow = Math.abs((w * 1.35f) - Math.round(w * 1.35f)) < 0.55f
-            val edge = 1f - kotlin.math.abs(rz)
-            // How much the fold faces the light here: the ridge is bright, the trough is black.
-            val foldLight = ((w + 0.55f) / 2.2f).coerceIn(0f, 1f)
-            val rim = Math.pow(edge.toDouble(), 1.15).toFloat() * (0.45f + 0.55f * foldLight)
-            // Rows near the rim carry the light; the rows deep inside fall away, so the shell reads
-            // as one bright edge folding over a dark inside instead of two concentric rings.
-            val bright = (0.12f * depth + 0.88f * rim) * (if (onRow) 1f else 0.015f) * (0.20f + 0.80f * edge)
-            val b = (bright * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
-            val at = bucketCount[b]
-            bucketPts[b][at * 2] = sx
-            bucketPts[b][at * 2 + 1] = sy
-            bucketCount[b] = at + 1
+        for (j in 0 until NLAT) {
+            val phi = (j + 0.5f) / NLAT * Math.PI.toFloat()
+            val sinPhi = Math.sin(phi.toDouble()).toFloat()
+            val cosPhi = Math.cos(phi.toDouble()).toFloat()
+            for (i in 0 until NLON) {
+                val theta = (i + 0.5f) / NLON * (2f * Math.PI.toFloat())
+                surfaceInto(pNow, theta, phi, sinPhi, cosPhi, amp)
+                // Spin about Y, then lean about X.
+                val rx = pNow[0] * ct + pNow[2] * st
+                val rz0 = -pNow[0] * st + pNow[2] * ct
+                val ry = pNow[1] * ca - rz0 * sa
+                val rz = pNow[1] * sa + rz0 * ca
+                if (rz >= 0f) continue // the back of the shell draws nothing at all
+
+                // The normal, from two steps along the grid on the displaced surface.
+                val dTheta = 0.02f
+                val dPhi = 0.02f
+                surfaceInto(pTheta, theta + dTheta, phi, sinPhi, cosPhi, amp)
+                val phi2 = phi + dPhi
+                surfaceInto(pPhi, theta, phi2,
+                    Math.sin(phi2.toDouble()).toFloat(), Math.cos(phi2.toDouble()).toFloat(), amp)
+                val ax = pTheta[0] - pNow[0]; val ay = pTheta[1] - pNow[1]; val az = pTheta[2] - pNow[2]
+                val bx = pPhi[0] - pNow[0]; val by = pPhi[1] - pNow[1]; val bz = pPhi[2] - pNow[2]
+                var nx = ay * bz - az * by
+                var ny = az * bx - ax * bz
+                var nz = ax * by - ay * bx
+                val nl = Math.sqrt((nx * nx + ny * ny + nz * nz).toDouble()).toFloat()
+                if (nl > 1e-6f) { nx /= nl; ny /= nl; nz /= nl } else { nx = 0f; ny = 0f; nz = 1f }
+                // The normal turns with the body.
+                val nrx = nx * ct + nz * st
+                val nrz0 = -nx * st + nz * ct
+                val nry = ny * ca - nrz0 * sa
+                val nrz = ny * sa + nrz0 * ca
+
+                val lam = (nrx * LIGHT_X + nry * LIGHT_Y + nrz * LIGHT_Z).coerceAtLeast(0f)
+                val rim = Math.pow((1f - kotlin.math.abs(nrz)).toDouble(), 3.0).toFloat()
+                // The poles of a grid converge; fading them keeps the threads even from end to end.
+                val bright = (0.85f + 0.55f * Math.pow(lam.toDouble(), 1.6).toFloat() + 1.5f * rim) *
+                    (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
+
+                val depth = (rz + 1f) * 0.5f
+                val scale = 0.80f + 0.20f * depth
+                val sx = cx + rx * r * scale
+                val sy = cy + ry * r * scale * squash
+                val b = (bright.coerceIn(0f, 1f) * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
+                val at = bucketCount[b]
+                bucketPts[b][at * 2] = sx
+                bucketPts[b][at * 2 + 1] = sy
+                bucketCount[b] = at + 1
+            }
         }
 
-        // Light adds up where points pile on a contour, which is what makes the rows glow.
-        val additive = dark
-        if (additive) {
+        if (dark) {
             if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.PLUS
             else pointPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
         }
@@ -423,19 +454,35 @@ open class DalilOrbView(context: Context) : View(context) {
             val n = bucketCount[b]
             if (n == 0) continue
             val depth = b.toFloat() / (BUCKETS - 1)
-            // The membrane, not a ball: only the rim and the contour rows carry light, the middle of the
-            // shell stays black, which is what gives the reference its depth.
-            val alpha = ((0.16f + 0.84f * Math.pow(depth.toDouble(), 0.45).toFloat()) *
-                (1f + 0.5f * flare) * (0.9f + 0.2f * gain) * 255f).toInt().coerceIn(0, 255)
+            // A constant term under the light: the lit sheets are white, not grey.
+            val alpha = (255f * (0.45f + 0.55f * depth)).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, alpha)
-            pointPaint.strokeWidth = 0.75f + 1.25f * depth
+            pointPaint.strokeWidth = 0.40f + 0.55f * depth
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
-        if (additive) {
+        if (dark) {
             if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.SRC_OVER
             else pointPaint.xfermode = null
         }
     }
+
+    /** One point of the parametric surface, displaced, written into [out]. */
+    private fun surfaceInto(out: FloatArray, theta: Float, phi: Float, sinPhi: Float, cosPhi: Float, amp: Float) {
+        val rr = 1f + amp * waveAt(theta, phi)
+        out[0] = (sinPhi * Math.cos(theta.toDouble())).toFloat() * rr
+        out[1] = cosPhi * rr
+        out[2] = (sinPhi * Math.sin(theta.toDouble())).toFloat() * rr
+    }
+
+    /** The recipe's wave: two slow terms and a fine one. */
+    private fun waveAt(theta: Float, phi: Float): Float =
+        0.65f * Math.sin(3.0 * theta + 1.7 * Math.sin(2.0 * phi)).toFloat() +
+            0.45f * Math.sin(2.3 * phi + 0.8).toFloat() +
+            0.10f * Math.sin(8.0 * theta + 3.5 * phi).toFloat()
+
+    private val pNow = FloatArray(3)
+    private val pTheta = FloatArray(3)
+    private val pPhi = FloatArray(3)
 
     /** A little matter inside the volume, spread through it, with no ring and no shape of its own. */
     private fun drawDust(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, squash: Float) {
@@ -522,6 +569,12 @@ open class DalilOrbView(context: Context) : View(context) {
         /** The old lens orb stays in the file, one flag away, until the point orb is signed off. */
         const val USE_POINT_ORB = true
         const val POINTS = 18000
+        /** The grid: threads from pole to pole, and the rows that cross them. */
+        private const val NLON = 300
+        private const val NLAT = 140
+        private const val LIGHT_X = -0.40f
+        private const val LIGHT_Y = 0.55f
+        private const val LIGHT_Z = 0.73f
         private const val DUST = 420
         const val BUCKETS = 6
         private const val MAGENTA = 0xFFFF2F6E.toInt()
