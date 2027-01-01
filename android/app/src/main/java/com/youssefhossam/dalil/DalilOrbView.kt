@@ -333,7 +333,7 @@ open class DalilOrbView(context: Context) : View(context) {
         auraPaint.shader = RadialGradient(
             cx, cy, auraR,
             intArrayOf(
-                withAlpha(ink, ((0.04f + 0.18f * level + 0.02f * breath) * 255f).toInt().coerceIn(0, 255)),
+                withAlpha(ink, ((0.02f + 0.10f * level + 0.01f * breath) * 255f).toInt().coerceIn(0, 255)),
                 withAlpha(ink, 0),
             ),
             floatArrayOf(0.45f, 1f), Shader.TileMode.CLAMP,
@@ -353,7 +353,7 @@ open class DalilOrbView(context: Context) : View(context) {
         drawDust(canvas, cx, cy, r, t, ink, squash)
 
         // --- The shell. ---
-        drawShell(canvas, cx, cy, r, t, ink, flare, squash, gain, spin)
+        drawShell(canvas, cx, cy, r, t, ink, flare, squash, gain, spin, dark)
     }
 
     /**
@@ -371,7 +371,7 @@ open class DalilOrbView(context: Context) : View(context) {
     }
 
     /** The shell: points on the Fibonacci sphere, bright along the fold's contours, faint elsewhere. */
-    private fun drawShell(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, flare: Float, squash: Float, gain: Float, spin: Float) {
+    private fun drawShell(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, flare: Float, squash: Float, gain: Float, spin: Float, dark: Boolean) {
         val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * spin
         val cs = Math.cos(turn).toFloat()
         val sn = Math.sin(turn).toFloat()
@@ -394,10 +394,12 @@ open class DalilOrbView(context: Context) : View(context) {
             val sy = cy + y * rr * r * scale * squash
             // The rows: a point lights up when it sits on a contour of the wave, so the shell reads as
             // curved lines of dots following the fold instead of an even net.
-            val onRow = Math.abs((w * 1.35f) - Math.round(w * 1.35f)) < 0.16f
-            val back = if (rz < -0.15f) 0.22f else 1f // the far side of the shell is barely there
+            val onRow = Math.abs((w * 1.35f) - Math.round(w * 1.35f)) < 0.55f
+            val back = if (rz < -0.15f) 0.16f else 1f // the far side of the shell is barely there
             val edge = 1f - kotlin.math.abs(rz)
-            val bright = (0.28f * depth + 0.72f * edge) * (if (onRow) 1f else 0.30f) * back
+            // The rows carry the light: on a contour a point is near white, between contours it almost
+            // vanishes, and the rim is the brightest of all. That contrast is the whole picture.
+            val bright = (0.22f * depth + 0.78f * edge) * (if (onRow) 1f else 0.015f) * back
             val b = (bright * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
             val at = bucketCount[b]
             bucketPts[b][at * 2] = sx
@@ -405,14 +407,27 @@ open class DalilOrbView(context: Context) : View(context) {
             bucketCount[b] = at + 1
         }
 
+        // Light adds up where points pile on a contour, which is what makes the rows glow.
+        val additive = dark
+        if (additive) {
+            if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.PLUS
+            else pointPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
+        }
         for (b in 0 until BUCKETS) {
             val n = bucketCount[b]
             if (n == 0) continue
             val depth = b.toFloat() / (BUCKETS - 1)
-            val alpha = ((0.05f + 0.95f * depth) * (1f + 0.5f * flare) * (0.75f + 0.35f * gain) * 255f).toInt().coerceIn(0, 255)
+            // The membrane, not a ball: only the rim and the contour rows carry light, the middle of the
+            // shell stays black, which is what gives the reference its depth.
+            val alpha = ((0.05f + 0.95f * Math.pow(depth.toDouble(), 1.05).toFloat()) *
+                (1f + 0.5f * flare) * (0.9f + 0.2f * gain) * 255f).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, alpha)
-            pointPaint.strokeWidth = 0.65f + 1.0f * depth
+            pointPaint.strokeWidth = 0.6f + 0.95f * depth
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
+        }
+        if (additive) {
+            if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.SRC_OVER
+            else pointPaint.xfermode = null
         }
     }
 
@@ -421,7 +436,7 @@ open class DalilOrbView(context: Context) : View(context) {
         val turn = -t * (2.0 * Math.PI / 52.0)
         val cs = Math.cos(turn).toFloat()
         val sn = Math.sin(turn).toFloat()
-        pointPaint.color = withAlpha(ink, (40 + 70 * level).toInt().coerceIn(0, 255))
+        pointPaint.color = withAlpha(ink, (18 + 40 * level).toInt().coerceIn(0, 255))
         pointPaint.strokeWidth = 0.9f
         bucketCount.fill(0)
         for (i in 0 until DUST) {

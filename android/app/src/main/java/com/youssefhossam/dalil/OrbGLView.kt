@@ -129,7 +129,7 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             GLES20.glClearColor(0f, 0f, 0f, 0f)
             GLES20.glDisable(GLES20.GL_DEPTH_TEST)
             GLES20.glEnable(GLES20.GL_BLEND)
-            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE)
             program = build(VERTEX, FRAGMENT)
             aPos = GLES20.glGetAttribLocation(program, "aPos")
             uTime = GLES20.glGetUniformLocation(program, "uTime")
@@ -170,12 +170,12 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
 
             // Dust first, then the shell over it: the inside is behind the membrane.
             dustBuffer?.let {
-                GLES20.glUniform1f(uPointSize, 2.2f)
+                GLES20.glUniform1f(uPointSize, 1.4f)
                 GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, 0, it)
                 GLES20.glDrawArrays(GLES20.GL_POINTS, 0, dustCount)
             }
             shellBuffer?.let {
-                GLES20.glUniform1f(uPointSize, 3.0f)
+                GLES20.glUniform1f(uPointSize, 1.9f)
                 GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, 0, it)
                 GLES20.glDrawArrays(GLES20.GL_POINTS, 0, shellCount)
             }
@@ -314,8 +314,10 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
 
                 // The rows: a point carries light when it sits on a contour of the wave, which is what
                 // turns an even net into the curved lines of dots the reference is made of.
-                float onRow = 1.0 - smoothstep(0.06, 0.20, abs(fract(vWave * 1.35) - 0.5) * 2.0);
-                float alpha = (0.05 + 0.95 * vBright) * (0.30 + 0.70 * onRow) * soft;
+                // A point on a contour is near white; a point between contours almost vanishes.
+                float onRow = 1.0 - smoothstep(0.10, 0.48, abs(fract(vWave * 1.35) - 0.5) * 2.0);
+                float row = 0.02 + 0.98 * onRow;
+                float alpha = pow(vBright, 0.75) * row * soft;
                 gl_FragColor = vec4(uInk.rgb, alpha * uInk.a);
             }
         """.trimIndent()
