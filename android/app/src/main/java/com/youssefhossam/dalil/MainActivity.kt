@@ -210,7 +210,7 @@ class MainActivity : Activity() {
         brandRow.addView(TextView(this).apply {
             text = getString(R.string.app_name)
             textSize = 22f
-            letterSpacing = -0.025f
+            letterSpacing = 0f
             setTextColor(onMarble)
             setTypeface(typeface, Typeface.BOLD)
         })
@@ -220,8 +220,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(11f), dp(6f), dp(13f), dp(6f))
-            background = dalilCardDrawable(d, 999f)
-            applySkyElevation(3f)
+            background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
+            applySkyElevation(2f)
         }
         statusDot = View(this).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(accentGreen) }
@@ -244,11 +244,11 @@ class MainActivity : Activity() {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(999f).toFloat()
-                setColor(0x1A14181D)
+                setColor(withAlphaMode(textPrimary, 0x14))
             }
         }
         readyDot = View(this).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF6FBFA9.toInt()) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(accentGreen) }
         }
         readyLabel = TextView(this).apply {
             text = getString(R.string.ready_badge)
@@ -270,8 +270,8 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(accentBlueDeep)
             setPadding(dp(18f), 0, dp(18f), 0)
-            background = dalilCardDrawable(d, 999f)
-            applySkyElevation(3f)
+            background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
+            applySkyElevation(2f)
             setOnClickListener { setSettingsVisible(false) }
         }
         header.addView(settingsDoneBtn)
@@ -320,12 +320,12 @@ class MainActivity : Activity() {
             setPadding(0, dp(2f), 0, dp(2f))
         }
         heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
-        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(200f), dp(200f)).apply { bottomMargin = dp(4f) })
+        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(160f), dp(160f)).apply { bottomMargin = dp(8f) })
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
             textSize = 28f
-            letterSpacing = -0.03f
+            letterSpacing = 0f
             gravity = Gravity.CENTER
             setTextColor(onMarble)
             setTypeface(typeface, Typeface.BOLD)
@@ -351,7 +351,7 @@ class MainActivity : Activity() {
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(textPrimary)
                 setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-                background = dalilCardDrawable(d, 999f, DalilPalette.CARD_FILL, DalilPalette.LINE_STRONG)
+                background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
                 applySkyElevation(2f)
                 isClickable = true
                 setOnClickListener {
@@ -396,13 +396,13 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPaddingRelative(dp(20f), dp(6f), dp(6f), dp(6f))
-            background = dalilCardDrawable(d, 999f, cream, bgField)
+            background = dalilCardDrawable(d, 999f, strokeSubtle, bgField)
             applySkyElevation(6f)
         }
         val quickInput = EditText(this).apply {
             hint = getString(R.string.hint_quick_command)
-            setHintTextColor(0xFF7D8794.toInt())
-            setTextColor(0xFF14181D.toInt())
+            setHintTextColor(textHint)
+            setTextColor(textPrimary)
             textSize = 14.5f
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_GO
@@ -449,7 +449,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(16f), dp(6f), dp(16f), dp(10f))
         }
-        footerBar.addView(View(this).apply { setBackgroundColor(0x1F14181D) },
+        footerBar.addView(View(this).apply { setBackgroundColor(withAlphaMode(textPrimary, 0x1F)) },
             LinearLayout.LayoutParams(dp(64f), dp(1f)).apply { bottomMargin = dp(8f) })
         val footerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -458,7 +458,7 @@ class MainActivity : Activity() {
         privacyLine = TextView(this).apply {
             textSize = 12f
             letterSpacing = 0.06f
-            setTextColor(0xFF454E59.toInt())
+            setTextColor(textMuted)
             gravity = Gravity.CENTER
             // The app face has no © glyph, so this one line is set in the system font: the sign is part of
             // the copyright, not decoration to drop.
@@ -480,7 +480,7 @@ class MainActivity : Activity() {
         }
         // The engraved glyph sheet behind the settings: measured against the real children, so it only
         // ever draws in the margins, the free half of a title row, and the gaps between cards.
-        root.background = DalilPageGlyphs(root, settingsPage)
+        root.setBackgroundColor(DalilPalette.page(darkNow))
         // The page is built in sections and then placed in the owner's order at the bottom:
         // الصوت → الذاكرة → الصلاحيات → التطبيق → تقرير اليوم → عن دليل → التحديثات.
         val appSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -630,30 +630,8 @@ class MainActivity : Activity() {
         }
         val frame = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            // The owner's marble, centre-crop and untinted, with one scrim over it: the veins are
-            // the identity, but they were competing with the small type at the top and the bottom.
-            // The scrim is heaviest where that type sits, so the artwork stays and the reading wins.
-            background = runCatching {
-                val darkPage = dalilIsDark(this@MainActivity)
-                val marble = android.graphics.drawable.BitmapDrawable(
-                    resources,
-                    android.graphics.BitmapFactory.decodeResource(
-                        resources,
-                        if (darkPage) R.drawable.page_bg_dark else R.drawable.page_bg,
-                    ),
-                ).apply {
-                    gravity = Gravity.FILL
-                    setFilterBitmap(true)
-                }
-                // Light page: a whisper of scrim for the small type. Dark page: the artwork is
-                // already quiet, so the scrim all but disappears.
-                val scrim = GradientDrawable(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    if (darkPage) intArrayOf(0x14000000, 0x0A000000, 0x08000000, 0x12000000, 0x1F000000)
-                    else intArrayOf(0x59000000, 0x3A000000, 0x33000000, 0x4D000000, 0x7A000000),
-                )
-                android.graphics.drawable.LayerDrawable(arrayOf(marble, scrim))
-            }.getOrElse { skyDrawable }
+            // A quiet, adaptive canvas lets the Orb carry the visual focus.
+            background = android.graphics.drawable.ColorDrawable(DalilPalette.page(darkNow))
             addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(dock, LinearLayout.LayoutParams(-1, -2))
             // The copyright is above the bar, so the bar is the last thing on the screen.
@@ -684,9 +662,10 @@ class MainActivity : Activity() {
     private fun fitMark() {
         if (!this::heroCloud.isInitialized || !this::heroHeadline.isInitialized) return
         val stage = heroCloud.parent as? View ?: return
-        val room = stage.height - heroHeadline.height - dp(6f)
+        val suggestionsHeight = if (this::suggestionRow.isInitialized) suggestionRow.height else 0
+        val room = stage.height - heroHeadline.height - suggestionsHeight - dp(24f)
         if (room <= 0) return
-        val size = room.coerceIn(dp(184f), dp(300f))
+        val size = room.coerceAtLeast(dp(136f)).coerceAtMost(dp(184f))
         val params = heroCloud.layoutParams
         if (params.width == size) return
         stage.post {
@@ -704,9 +683,9 @@ class MainActivity : Activity() {
         btn.background = if (armed) dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, strokeColor = 0)
         else GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(0x140B1020)
+            setColor(withAlphaMode(textPrimary, 0x14))
         }
-        btn.setColorFilter(if (armed) Color.WHITE else DalilPalette.HINT)
+        btn.setColorFilter(if (armed) Color.WHITE else textHint)
     }
 
     private fun setSettingsVisible(show: Boolean, sync: Boolean = true) {
@@ -1082,7 +1061,7 @@ class MainActivity : Activity() {
         renderSetupBanner(access, mic)
         renderUpdateCard()
         val homeReady = on || !setupRequired(access, mic)
-        cockpitMain.visibility = if (homeReady) View.VISIBLE else View.GONE
+        cockpitMain.visibility = View.VISIBLE
         dock.visibility = if (homeReady && !showingSettings) View.VISIBLE else View.GONE
         renderFaultCard()
         renderShortcutTip(access, mic)
