@@ -130,6 +130,9 @@ class MainActivity : Activity() {
     private lateinit var suggestionRow: LinearLayout
     private lateinit var homeSetup: LinearLayout
     private lateinit var homeModelPill: TextView
+    private lateinit var homeMicPill: TextView
+    private lateinit var homeModelOptions: LinearLayout
+    private lateinit var homeMicOptions: LinearLayout
     private lateinit var homeMicBar: LinearLayout
     private var pendingStartAfterMicGrant = false
     private var micBlocked = false
@@ -394,41 +397,47 @@ class MainActivity : Activity() {
         }
 
 
-        // The two controls that own the top of the page: which model answers, then how Dalil listens.
-        // Both stay quiet until they are touched, and both sit above «ابدأ», in that order.
+        // Two sections under the headline: which model answers, and how Dalil listens. Each one is a
+        // single line until it is touched; touching it opens its own choices and closes them again
+        // once one is picked, so the page carries two quiet rows instead of six visible controls.
         homeSetup = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
             clipToPadding = false
         }
-        homeModelPill = TextView(this).apply {
-            textSize = DalilType.LABEL
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(textPrimary)
-            gravity = Gravity.CENTER
-            maxLines = 1
-            isSingleLine = true
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            includeFontPadding = false
-            minHeight = dp(46f)
-            setPadding(dp(16f), 0, dp(16f), 0)
-            background = dalilCardDrawable(d, 999f, strokeSubtle, bgField)
-            applySkyElevation(2f)
-            isClickable = true
-            contentDescription = getString(R.string.section_model)
-            setOnClickListener { it.dalilPressFeedback(); showModelSheet() }
+        homeModelPill = sectionRow(getString(R.string.section_model)) {
+            homeModelOptions.visibility = if (homeModelOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
-        homeSetup.addView(homeModelPill, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6f) })
+        homeModelOptions = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPadding(0, dp(4f), 0, dp(6f))
+        }
+        homeSetup.addView(homeModelPill, LinearLayout.LayoutParams(-1, -2))
+        homeSetup.addView(homeModelOptions, LinearLayout.LayoutParams(-1, -2))
+
+        homeMicPill = sectionRow(getString(R.string.label_listening)) {
+            homeMicOptions.visibility = if (homeMicOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+        homeMicOptions = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPadding(0, dp(4f), 0, dp(6f))
+        }
         homeMicBar = segmentedContainer()
-        homeSetup.addView(homeMicBar, LinearLayout.LayoutParams(-1, -2))
-        cockpitMain.addView(homeSetup, LinearLayout.LayoutParams(-1, -2))
+        homeMicOptions.addView(homeMicBar, LinearLayout.LayoutParams(-1, -2))
+        homeSetup.addView(homeMicPill, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f) })
+        homeSetup.addView(homeMicOptions, LinearLayout.LayoutParams(-1, -2))
 
         startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
         startButton.minHeight = dp(54f)
-        // The mark and its headline sit between two equal gaps: the free height is shared with the
-        // gap above the field and the gap above the bar, so no single hole opens on the page.
+        // The page reads downwards: the mark, its headline, the two sections, then «ابدأ». The free
+        // height is shared by the three gaps, so the sections sit in the middle of the page instead of
+        // hanging from the ceiling.
         cockpitMain.addView(weightedGap(), LinearLayout.LayoutParams(-1, 0, 1f))
         cockpitMain.addView(heroStage, LinearLayout.LayoutParams(-1, -2))
+        cockpitMain.addView(weightedGap(), LinearLayout.LayoutParams(-1, 0, 1f))
+        cockpitMain.addView(homeSetup, LinearLayout.LayoutParams(-1, -2))
         cockpitMain.addView(weightedGap(), LinearLayout.LayoutParams(-1, 0, 1f))
         cockpitMain.addView(startButton, LinearLayout.LayoutParams(-1, -2))
 
@@ -732,6 +741,24 @@ class MainActivity : Activity() {
 
     /** A gap with no height of its own: it takes an equal share of whatever height is left over. */
     private fun weightedGap() = View(this)
+
+    /** One collapsed section: the label and its current value on one line, its choices behind a tap. */
+    private fun sectionRow(label: String, onTap: () -> Unit): TextView = TextView(this).apply {
+        textSize = DalilType.LABEL
+        setTypeface(typeface, Typeface.BOLD)
+        setTextColor(textPrimary)
+        gravity = Gravity.CENTER
+        maxLines = 1
+        isSingleLine = true
+        includeFontPadding = false
+        minHeight = dp(46f)
+        setPadding(dp(16f), 0, dp(16f), 0)
+        background = dalilCardDrawable(d, 999f, strokeSubtle, bgField)
+        applySkyElevation(2f)
+        isClickable = true
+        contentDescription = label
+        setOnClickListener { it.dalilPressFeedback(); onTap() }
+    }
 
     private fun paintSend(btn: ImageView, armed: Boolean) {
         btn.background = if (armed) dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, strokeColor = 0)
@@ -2201,12 +2228,48 @@ private fun renderAppearanceControls() {
         }
         val label = getString(R.string.section_model)
         val name = Assistants.provider(prefs.provider).title
-        val text = android.text.SpannableString("$label  \u00B7  $name")
+        homeModelPill.text = twoTone(label, name)
+        // The choices behind the row: the same list and the same order the sheet and settings read.
+        homeModelOptions.removeAllViews()
+        Assistants.all.forEach { provider ->
+            val picked = provider.id == prefs.provider
+            homeModelOptions.addView(TextView(this).apply {
+                text = provider.title
+                textSize = DalilType.BODY
+                gravity = Gravity.CENTER
+                minHeight = dp(42f)
+                includeFontPadding = false
+                setTextColor(if (picked) accentBlueDeep else textMuted)
+                setTypeface(typeface, if (picked) Typeface.BOLD else Typeface.NORMAL)
+                isClickable = true
+                setOnClickListener {
+                    prefs.provider = provider.id
+                    AgentService.instance?.applySettings()
+                    homeModelOptions.visibility = View.GONE
+                    refresh()
+                }
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        val micLabel = getString(R.string.label_listening)
+        val micName = getString(
+            when (prefs.micMode) {
+                "wake" -> R.string.mic_wake
+                "live" -> R.string.mic_live
+                "type" -> R.string.mic_type
+                else -> R.string.mic_smart
+            },
+        )
+        homeMicPill.text = twoTone(micLabel, micName)
+    }
+
+    /** A row that carries its name in muted type and its current value in full ink. */
+    private fun twoTone(label: String, value: String): CharSequence {
+        val text = android.text.SpannableString("$label  \u00B7  $value")
         text.setSpan(
             android.text.style.ForegroundColorSpan(textMuted), 0, label.length,
             android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
         )
-        homeModelPill.text = text
+        return text
     }
 
     private fun renderVoiceControls() {
