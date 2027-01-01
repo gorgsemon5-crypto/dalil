@@ -74,6 +74,7 @@ class MainActivity : Activity() {
     private lateinit var settingsToggleBtn: ImageView
     private lateinit var settingsDoneBtn: View
     private lateinit var settingsTitle: TextView
+    private lateinit var brandRow: LinearLayout
     private lateinit var cockpitPage: LinearLayout
     private lateinit var settingsPage: LinearLayout
     private lateinit var statusPill: LinearLayout
@@ -203,7 +204,7 @@ class MainActivity : Activity() {
             clipChildren = false
             clipToPadding = false
         }
-        val brandRow = LinearLayout(this).apply {
+        brandRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
@@ -635,14 +636,14 @@ class MainActivity : Activity() {
         settingsPage.addView(voiceSection, lp(bottom = 24))
         settingsPage.addView(modelSection, lp(bottom = 24))
         settingsPage.addView(memorySection, lp(bottom = 24))
-        settingsPage.addView(appSection, lp(bottom = 18))
+        settingsPage.addView(appSection, lp(bottom = 24))
         // The end of the page: «عن دليل», then updates. The report lives beside «الرئيسية» in the bar,
         // so it is not repeated here.
         settingsPage.addView(sectionLabel(getString(R.string.about_title)), lp(bottom = 8))
         settingsPage.addView(aboutCard(), lp(bottom = 12))
         // Updates are a row you can press, not a line of text: the version it is on, and one copper
         // button that checks. The card carries its own title, so it needs no section label above it.
-        settingsPage.addView(updatesCard(), lp(top = 4, bottom = 40))
+        settingsPage.addView(updatesCard(), lp(bottom = 24))
         root.addView(settingsPage)
 
         pageScroll = ScrollView(this).apply {
@@ -725,6 +726,8 @@ class MainActivity : Activity() {
         settingsToggleBtn.visibility = if (show) View.GONE else View.VISIBLE
         settingsDoneBtn.visibility = if (show) View.VISIBLE else View.GONE
         if (this::settingsTitle.isInitialized) settingsTitle.visibility = if (show) View.VISIBLE else View.GONE
+        // On a sub page the app name is not a second title: the row starts with the back arrow.
+        if (this::brandRow.isInitialized) brandRow.visibility = if (show) View.GONE else View.VISIBLE
         // The settings page is a full cover: the bar and the ready pill step aside while it is open.
         if (this::navHost.isInitialized) navHost.visibility = if (show) View.GONE else View.VISIBLE
         if (this::footerBar.isInitialized) footerBar.visibility = if (show) View.GONE else View.VISIBLE
@@ -3000,16 +3003,19 @@ private fun renderAppearanceControls() {
         setPadding(dp(4f), dp(12f), dp(4f), dp(12f))
         minimumHeight = dp(DalilSpace.ROW_MIN_HEIGHT.toFloat())
         setOnClickListener { it.dalilPressFeedback(); onClick() }
+        // Label and its state sit together at the start of the row: no screen-wide gap between a
+        // word and the word that says whether it is on.
         addView(TextView(this@MainActivity).apply {
-            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-                text = title; textSize = DalilType.LABEL; setTextColor(textPrimary)
-            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            text = title
+            textSize = DalilType.LABEL
+            setTextColor(textPrimary)
         })
         addView(TextView(this@MainActivity).apply {
             text = getString(if (enabled) R.string.status_on else R.string.btn_enable)
-            textSize = DalilType.SMALL
+            textSize = DalilType.LABEL
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(if (enabled) accentGreen else accentBlueDeep)
+            setPadding(dp(12f), 0, 0, 0)
         })
     }
 
@@ -3094,6 +3100,7 @@ private fun renderAppearanceControls() {
         // The value starts on the same edge as the label above it: VIEW_START, because a Latin value
         // inside an Arabic field would otherwise resolve to the left.
         textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        textDirection = View.TEXT_DIRECTION_LOCALE
         gravity = Gravity.START or Gravity.CENTER_VERTICAL
         setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
         background = dalilCardDrawable(d, 16f, strokeSubtle, bgField)

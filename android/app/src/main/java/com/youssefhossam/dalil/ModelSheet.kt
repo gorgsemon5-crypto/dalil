@@ -138,24 +138,25 @@ class ModelSheet(
     private fun tint(color: Int, alpha: Int) = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
     private val dialog = DalilSheet(activity, light = !dark)
-    private val rail = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    private val rail = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
     private val detail = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
     private var shown = prefs.provider
     private var busy = false
     private var error = ""
 
     fun show() {
-        val railScroll = ScrollView(activity).apply { isVerticalScrollBarEnabled = false; addView(rail) }
-        // The rail is as tall as its own list: the sheet takes the height of its content instead of
-        // a fixed page that leaves an empty middle.
-        val railHeight = LinearLayout.LayoutParams.WRAP_CONTENT
+        // The providers are one horizontal strip, so the list can never decide the sheet's height:
+        // the detail below it does, and nothing is clipped at the bottom.
+        val railScroll = android.widget.HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(rail)
+        }
         val columns = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            // The rail scrolls inside a fixed height instead of stretching the sheet to the length
-            // of the provider list: the sheet is only as tall as the content it shows.
-            addView(railScroll, LinearLayout.LayoutParams(dp(96f), LinearLayout.LayoutParams.WRAP_CONTENT))
-            addView(View(activity).apply { setBackgroundColor(DalilPalette.line(dark)) }, LinearLayout.LayoutParams(dp(1f), -1))
-            addView(detail, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(14f) })
+            orientation = LinearLayout.VERTICAL
+            addView(railScroll, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+            addView(View(activity).apply { setBackgroundColor(DalilPalette.line(dark)) },
+                LinearLayout.LayoutParams(-1, dp(1f)).apply { topMargin = dp(10f) })
+            addView(detail, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12f) })
         }
         val sheet = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -209,7 +210,7 @@ class ModelSheet(
                     error = ""
                     render()
                 }
-            }, LinearLayout.LayoutParams(dp(88f), LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6f); topMargin = dp(6f) })
+            }, LinearLayout.LayoutParams(dp(84f), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6f); topMargin = dp(6f); bottomMargin = dp(6f) })
         }
     }
 

@@ -473,18 +473,9 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
         header.orientation = LinearLayout.HORIZONTAL
         header.gravity = Gravity.CENTER_VERTICAL
         titleView.setTextColor(DalilPalette.INK)
-        titleView.textSize = 16f
+        titleView.textSize = DalilType.TITLE
         titleView.setTypeface(titleView.typeface, Typeface.BOLD)
-        // The app reads right to left, so the copper dot is the first child: it sits at the right
-        // edge of the title, where the eye starts.
-        header.addView(View(activity).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(DalilPalette.BRASS)
-            }
-        }, LinearLayout.LayoutParams(dp(activity, 7f), dp(activity, 7f)).apply {
-            marginEnd = dp(activity, 10f)
-        })
+        // A dot means one thing in this app: a live state. The title carries no decoration.
         header.addView(titleView, LinearLayout.LayoutParams(0, -2, 1f))
         card.addView(header, LinearLayout.LayoutParams(-1, -2))
 
@@ -547,16 +538,26 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
         messageView.text = when {
             text == null -> null
             text.contains('•') -> android.text.SpannableString(text).apply {
-                var start = 0
-                while (start <= length) {
-                    val end = indexOf('\n', start).let { if (it < 0) length else it }
-                    if (start < end && this[start] == '•') {
+                // The span has to cover the whole item, wrapped lines included, or the second line
+                // falls back to the page margin and runs into the mark.
+                var lineStart = 0
+                while (lineStart <= length) {
+                    val lineEnd = indexOf('\n', lineStart).let { if (it < 0) length else it }
+                    if (lineStart < lineEnd && this[lineStart] == '•') {
+                        var itemEnd = lineEnd
+                        while (itemEnd < length) {
+                            val nextStart = itemEnd + 1
+                            if (nextStart >= length) { itemEnd = length; break }
+                            val nextEnd = indexOf('\n', nextStart).let { if (it < 0) length else it }
+                            if (nextStart < nextEnd && this[nextStart] == '•') break
+                            itemEnd = nextEnd
+                        }
                         setSpan(
                             android.text.style.LeadingMarginSpan.Standard(0, indent),
-                            start, end, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+                            lineStart, itemEnd, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
                         )
                     }
-                    start = end + 1
+                    lineStart = lineEnd + 1
                 }
             }
             else -> text
