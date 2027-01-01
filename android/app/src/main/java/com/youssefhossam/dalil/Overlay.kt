@@ -55,7 +55,7 @@ import com.youssefhossam.dalil.ink.InkCompose
 /** Minimal, clear pill states — IDLE and WAKE collapse into a sleek 44dp orb with zero text clutter. */
 enum class AgentState(val color: Int, val labelRes: Int) {
     IDLE(0xFF475569.toInt(), 0),
-    WAKE(0xFF6366F1.toInt(), 0),
+    WAKE(0xFF3FA08F.toInt(), 0),
     LISTENING(0xFF177E70.toInt(), R.string.state_listening),
     FOLLOW_UP(0xFF3FA08F.toInt(), R.string.state_follow_up),
     HEARING(0xFF3FA08F.toInt(), R.string.state_listening),
@@ -1401,8 +1401,12 @@ class Overlay(private val svc: AgentService) {
         private fun isNight(now: Long): Boolean {
             if (now - nightStamp > 400L) {
                 nightStamp = now
-                night = (svc.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                night = when (svc.prefs.appearanceMode) {
+                    "light" -> false
+                    "dark" -> true
+                    else -> (svc.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                         Configuration.UI_MODE_NIGHT_YES
+                }
             }
             return night
         }
@@ -1480,29 +1484,22 @@ class Overlay(private val svc: AgentService) {
             // Depth with no outline anywhere: the capsule sits in its own soft shadow, the body is a
             // gradient, and the light on top is a filled block rather than a line.
             val dark = isNight(nowMs)
-            val bodyTop = if (dark) 0xFF22314E.toInt() else 0xFFFFFFFF.toInt()
-            val bodyMid = if (dark) 0xFF16223A.toInt() else 0xFFF7FAFF.toInt()
-            val bodyLow = if (dark) 0xFF0A1424.toInt() else 0xFFE8F1FC.toInt()
-
-            shadowPaint.color = bodyMid
+            val surface = DalilPalette.cardFill(dark)
+            shadowPaint.color = surface
             shadowPaint.setShadowLayer(
                 dp(if (dark) 10f else 8f), 0f, dp(if (dark) 4f else 3f),
-                if (dark) 0xA6000000.toInt() else 0x4A223A5C,
+                if (dark) 0x99000000.toInt() else 0x3314181D,
             )
             canvas.drawRoundRect(body, h / 2, h / 2, shadowPaint)
             shadowPaint.clearShadowLayer()
 
-            bodyPaint.shader = LinearGradient(
-                left, 0f, left, h,
-                intArrayOf(bodyTop, bodyMid, bodyLow),
-                floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP,
-            )
-            canvas.drawRoundRect(body, h / 2, h / 2, bodyPaint)
             bodyPaint.shader = null
+            bodyPaint.color = surface
+            canvas.drawRoundRect(body, h / 2, h / 2, bodyPaint)
 
             sheenPaint.shader = LinearGradient(
                 left, dp(1.5f), left, h * 0.58f,
-                intArrayOf(if (dark) 0x1FFFFFFF else 0x8CFFFFFF.toInt(), 0x00FFFFFF),
+                intArrayOf(if (dark) 0x0AFFFFFF else 0x0FFFFFFF, 0x00FFFFFF),
                 floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
             )
             canvas.drawRoundRect(RectF(left + dp(1.5f), dp(1.5f), w - dp(1.5f), h * 0.58f), h / 2, h / 2, sheenPaint)
@@ -1519,7 +1516,7 @@ class Overlay(private val svc: AgentService) {
             canvas.drawCircle(cx, cy, orbR, orbPaint)
             orbPaint.shader = null
             gloss.strokeWidth = dp(1.2f)
-            gloss.color = 0x66FFFFFF
+            gloss.color = 0x33FFFFFF
             canvas.drawArc(
                 RectF(cx - orbR + dp(1.2f), cy - orbR + dp(1.2f), cx + orbR - dp(1.2f), cy + orbR - dp(1.2f)),
                 195f, 150f, false, gloss,
@@ -1539,7 +1536,7 @@ class Overlay(private val svc: AgentService) {
             drawIcon(canvas, state, cx, cy, if (from == state) 255 else (im * 255).toInt())
 
             if (capW > h + dp(4f)) {
-                label.color = if (dark) Color.WHITE else 0xFF17263F.toInt()
+                label.color = DalilPalette.textPrimary(dark)
                 val tx = w - h - dp(2f)
                 val fm = label.fontMetrics
                 val ty = cy - (fm.ascent + fm.descent) / 2
