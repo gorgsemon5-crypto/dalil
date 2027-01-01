@@ -274,19 +274,22 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 float phase2 = uTime * 2.0268;
                 float a = p.x * 1.55 + p.y * 0.95 + p.z * 0.35 + phase;
                 float crease = pow(1.0 - abs(sin(a)), 0.32);
-                float fine = sin((p.x + p.z) * 6.4 + phase2) * 0.30 + sin(p.y * 5.2 - phase2 * 1.3) * 0.22;
+                float fine = sin((p.x * 0.6 + p.y * 0.85 + p.z * 0.5) * 6.4 + phase2) * 0.30
+                           + sin((p.x * 0.9 - p.y * 0.4 + p.z * 0.7) * 4.1 - phase2 * 1.3) * 0.22;
                 float w = crease * 1.15 + fine;
                 vWave = w;
 
-                float amp = 0.10 + 0.16 * uLevel + 0.04 * uFlare;
+                float amp = 0.22 + 0.14 * uLevel + 0.04 * uFlare;
                 float rr = 1.0 + amp * w;
                 float depth = (p.z + 1.0) * 0.5;
                 float scale = 0.80 + 0.20 * depth;
                 vec3 q = vec3(p.x * rr * scale, p.y * rr * scale, p.z);
 
                 float edge = 1.0 - abs(p.z);
-                float back = p.z < -0.15 ? 0.22 : 1.0;
-                vBright = (0.28 * depth + 0.72 * edge) * back;
+                float foldLight = clamp((w + 0.55) / 2.2, 0.0, 1.0);
+                float rim = pow(edge, 1.15) * (0.45 + 0.55 * foldLight);
+                // The back of the shell is not faint: it is gone, and its absence cuts the silhouette.
+                vBright = p.z < -0.10 ? 0.0 : (0.12 * depth + 0.88 * rim) * (0.20 + 0.80 * edge);
                 vDepth = depth;
 
                 // The orb takes a third of the shorter side, the same size it has on the page.

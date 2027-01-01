@@ -366,7 +366,8 @@ open class DalilOrbView(context: Context) : View(context) {
     private fun wave(rx: Float, y: Float, rz: Float, phase: Float, phase2: Float): Float {
         val a = rx * 1.55f + y * 0.95f + rz * 0.35f + phase
         val crease = Math.pow((1.0 - Math.abs(Math.sin(a.toDouble()))).coerceIn(0.0, 1.0), 0.32).toFloat()
-        val fine = sin((rx + rz) * 6.4f + phase2) * 0.30f + sin(y * 5.2f - phase2 * 1.3f) * 0.22f
+        val fine = sin((rx * 0.6f + y * 0.85f + rz * 0.5f) * 6.4f + phase2) * 0.30f +
+            sin((rx * 0.9f - y * 0.4f + rz * 0.7f) * 4.1f - phase2 * 1.3f) * 0.22f
         return crease * 1.15f + fine
     }
 
@@ -377,7 +378,7 @@ open class DalilOrbView(context: Context) : View(context) {
         val sn = Math.sin(turn).toFloat()
         val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
         val phase2 = (t * (2.0 * Math.PI / 3.1)).toFloat()
-        val amp = (0.10f + 0.16f * level + 0.04f * flare) * gain
+        val amp = (0.22f + 0.14f * level + 0.04f * flare) * gain
         bucketCount.fill(0)
 
         for (i in 0 until points) {
@@ -394,12 +395,17 @@ open class DalilOrbView(context: Context) : View(context) {
             val sy = cy + y * rr * r * scale * squash
             // The rows: a point lights up when it sits on a contour of the wave, so the shell reads as
             // curved lines of dots following the fold instead of an even net.
+            // The far side of the shell draws nothing at all: the fold's back edge is what cuts the
+            // silhouette into a lit part and a part that disappears into the black.
+            if (rz < -0.10f) continue
             val onRow = Math.abs((w * 1.35f) - Math.round(w * 1.35f)) < 0.55f
-            val back = if (rz < -0.15f) 0.16f else 1f // the far side of the shell is barely there
             val edge = 1f - kotlin.math.abs(rz)
-            // The rows carry the light: on a contour a point is near white, between contours it almost
-            // vanishes, and the rim is the brightest of all. That contrast is the whole picture.
-            val bright = (0.22f * depth + 0.78f * edge) * (if (onRow) 1f else 0.015f) * back
+            // How much the fold faces the light here: the ridge is bright, the trough is black.
+            val foldLight = ((w + 0.55f) / 2.2f).coerceIn(0f, 1f)
+            val rim = Math.pow(edge.toDouble(), 1.15).toFloat() * (0.45f + 0.55f * foldLight)
+            // Rows near the rim carry the light; the rows deep inside fall away, so the shell reads
+            // as one bright edge folding over a dark inside instead of two concentric rings.
+            val bright = (0.12f * depth + 0.88f * rim) * (if (onRow) 1f else 0.015f) * (0.20f + 0.80f * edge)
             val b = (bright * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
             val at = bucketCount[b]
             bucketPts[b][at * 2] = sx
@@ -419,10 +425,10 @@ open class DalilOrbView(context: Context) : View(context) {
             val depth = b.toFloat() / (BUCKETS - 1)
             // The membrane, not a ball: only the rim and the contour rows carry light, the middle of the
             // shell stays black, which is what gives the reference its depth.
-            val alpha = ((0.05f + 0.95f * Math.pow(depth.toDouble(), 1.05).toFloat()) *
+            val alpha = ((0.16f + 0.84f * Math.pow(depth.toDouble(), 0.45).toFloat()) *
                 (1f + 0.5f * flare) * (0.9f + 0.2f * gain) * 255f).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, alpha)
-            pointPaint.strokeWidth = 0.6f + 0.95f * depth
+            pointPaint.strokeWidth = 0.75f + 1.25f * depth
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
         if (additive) {
