@@ -1874,18 +1874,22 @@ private fun renderAppearanceControls() {
 
     // ---- Contextual Provider Selector (Shows ONLY selected provider's settings!) ----
 
+    private fun providerTag(id: String): String = when (id) {
+        "skydive" -> getString(if (prefs.skydiveSignedIn) R.string.provider_tag_connected else R.string.provider_tag_skydive_webrtc)
+        "gemini_live" -> getString(R.string.provider_tag_free_voice_vision)
+        "openai_realtime" -> getString(if (prefs.openaiKey != null) R.string.provider_tag_voice_vision else R.string.provider_tag_api_key)
+        "openrouter" -> getString(if (prefs.openrouterKey != null) R.string.provider_tag_ready else R.string.provider_tag_100_models)
+        "chatgpt" -> getString(if (prefs.chatGptSignedIn) R.string.provider_tag_connected else R.string.provider_tag_your_plan)
+        "deepseek" -> getString(if (prefs.deepseekKey != null) R.string.provider_tag_ready else R.string.provider_tag_api_key)
+        "gemini_flash" -> getString(R.string.provider_tag_free_api)
+        else -> getString(R.string.provider_tag_local_bridge)
+    }
+
     private fun renderProviders() {
         providerChips.removeAllViews()
-        val items = listOf(
-            Triple("skydive", "Skydive", getString(if (prefs.skydiveSignedIn) R.string.provider_tag_connected else R.string.provider_tag_skydive_webrtc)),
-            Triple("gemini_live", "Gemini Live", getString(R.string.provider_tag_free_voice_vision)),
-            Triple("openai_realtime", "OpenAI Realtime", getString(if (prefs.openaiKey != null) R.string.provider_tag_voice_vision else R.string.provider_tag_api_key)),
-            Triple("openrouter", "OpenRouter", getString(if (prefs.openrouterKey != null) R.string.provider_tag_ready else R.string.provider_tag_100_models)),
-            Triple("chatgpt", "ChatGPT", getString(if (prefs.chatGptSignedIn) R.string.provider_tag_connected else R.string.provider_tag_your_plan)),
-            Triple("deepseek", "DeepSeek Flash", getString(if (prefs.deepseekKey != null) R.string.provider_tag_ready else R.string.provider_tag_api_key)),
-            Triple("gemini_flash", "Gemini 3.8 Flash", getString(R.string.provider_tag_free_api)),
-            Triple("claude", "Claude", getString(R.string.provider_tag_local_bridge)),
-        )
+        // The list and its order come from Assistants, so this page and the sheet's strip are the
+        // same list in the same order; only the state line under each name is local.
+        val items = Assistants.all.map { Triple(it.id, it.title, providerTag(it.id)) }
         for ((id, title, tag) in items) {
             val active = prefs.provider == id
             val row = LinearLayout(this).apply {
