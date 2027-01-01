@@ -1838,7 +1838,7 @@ private fun renderAppearanceControls() {
                 background = rounded(
                     if (active) 0x1D177E70 else Color.TRANSPARENT,
                     14f,
-                    if (active) 0x667C3AED else 0
+                    if (active) 0x66177E70 else 0
                 )
                 setOnClickListener {
                     prefs.provider = id

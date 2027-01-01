@@ -60,10 +60,10 @@ enum class AgentState(val color: Int, val labelRes: Int) {
     FOLLOW_UP(0xFF3FA08F.toInt(), R.string.state_follow_up),
     HEARING(0xFF3FA08F.toInt(), R.string.state_listening),
     FINISHING(0xFF3FA08F.toInt(), R.string.state_processing),
-    THINKING(0xFFD97706.toInt(), R.string.state_thinking),
+    THINKING(DalilPalette.WARNING, R.string.state_thinking),
     ACTING(0xFF177E70.toInt(), R.string.state_acting),
-    WAITING(0xFFDC2626.toInt(), R.string.state_confirm),
-    RECORDING(0xFFDC2626.toInt(), R.string.state_recording),
+    WAITING(DalilPalette.DANGER, R.string.state_confirm),
+    RECORDING(DalilPalette.DANGER, R.string.state_recording),
     DONE(0xFF177E70.toInt(), R.string.state_done),
 }
 

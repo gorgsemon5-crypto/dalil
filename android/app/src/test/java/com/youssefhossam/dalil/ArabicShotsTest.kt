@@ -121,8 +121,13 @@ class ArabicShotsTest {
         @Suppress("UNCHECKED_CAST")
         val labels = MainActivity::class.java.getDeclaredField("navLabels").apply { isAccessible = true }
             .get(activity) as ArrayList<android.widget.TextView>
-        // The item you are on carries one copper on its icon and its word; the others are the cream.
-        assertEquals("the bar did not follow the page", DalilPalette.BRASS_LIGHT, labels[2].currentTextColor)
+        // The item you are on carries the brand colour on its icon and its word; the others are the
+        // quiet ink. The bar has to follow the page, not stay on the item it started from.
+        assertEquals("the bar did not follow the page", DalilPalette.brand(false), labels[2].currentTextColor)
+        assertTrue(
+            "the whole bar is painted as active",
+            labels[0].currentTextColor != labels[2].currentTextColor,
+        )
         frame()
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
@@ -220,12 +225,13 @@ class ArabicShotsTest {
             root.draw(scratch)
         }
         // Prove the picture really is the listening state, not the rest state again.
-        val listen = RingMarkView::class.java.getDeclaredField("listen").apply { isAccessible = true }
+        // The mark is the Orb now: the listening state is a real flag plus the eased microphone level.
+        val live = DalilOrbView::class.java.getDeclaredField("live").apply { isAccessible = true }
+            .getBoolean(mark)
+        val level = DalilOrbView::class.java.getDeclaredField("level").apply { isAccessible = true }
             .getFloat(mark)
-        val level = RingMarkView::class.java.getDeclaredField("level").apply { isAccessible = true }
-            .getFloat(mark)
-        assertTrue("the cross-fade never ran: listen=$listen", listen > 0.8f)
-        assertTrue("the bars have no level: level=$level", level > 0.1f)
+        assertTrue("the listening state never engaged", live)
+        assertTrue("the orb never took the microphone level: level=$level", level > 0.1f)
         draw("ar-home-listening")
 
         // The mark on its own, in both states, so the artwork can be looked at without the screen.

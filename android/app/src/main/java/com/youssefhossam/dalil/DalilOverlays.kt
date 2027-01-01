@@ -191,8 +191,8 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
         panel.elevation = dp(activity, 16f).toFloat()
         panel.isClickable = true
 
-        // The lip: 1dp of copper at 22%, inset 26dp from both sides.
-        panel.addView(View(activity).apply { setBackgroundColor(0x3806B6D4) },
+        // The lip: 1dp of the brand at 22%, inset 26dp from both sides.
+        panel.addView(View(activity).apply { setBackgroundColor(0x38177E70) },
             LinearLayout.LayoutParams(-1, dp(activity, 1f)).apply {
                 marginStart = dp(activity, 26f)
                 marginEnd = dp(activity, 26f)
@@ -407,7 +407,7 @@ private class SheetSurface(private val corner: Float, private val fade: Float) :
         if (b.isEmpty) return
         paint.shader = LinearGradient(
             0f, b.top.toFloat(), 0f, b.top + fade,
-            0xFF241B12.toInt(), 0xFF17120C.toInt(), Shader.TileMode.CLAMP,
+            0xFF0B1020.toInt(), 0xFF0B1020.toInt(), Shader.TileMode.CLAMP,
         )
         path.reset()
         rect.set(b)
