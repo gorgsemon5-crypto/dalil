@@ -792,7 +792,7 @@ class DalilAlert(private val activity: Activity) : DialogInterface {
                 }
                 row.addView(TextView(activity).apply {
                     text = label
-                    textSize = 14f
+                    textSize = DalilType.BODY
                     setTextColor(DalilPalette.INK)
                 }, LinearLayout.LayoutParams(0, -2, 1f))
                 row.addView(View(activity).apply {

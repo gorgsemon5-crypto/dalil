@@ -200,7 +200,7 @@ class MainActivity : Activity() {
             layoutDirection = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             clipChildren = false
             clipToPadding = false
-            setPadding(dp(20f), dp(48f), dp(20f), dp(36f))
+            setPadding(dp(16f), dp(24f), dp(16f), dp(24f))
         }
 
         // ---- Top Airy Header ----
@@ -228,8 +228,8 @@ class MainActivity : Activity() {
         statusPill = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11f), dp(6f), dp(13f), dp(6f))
-            background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
+            setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+            background = dalilCardDrawable(d, DalilRadius.PILL, strokeSubtle, bgCard)
             applySkyElevation(2f)
         }
         statusDot = View(this).apply {
@@ -249,7 +249,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = if (Strings.isRtl(prefs.appLanguage)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            setPadding(dp(11f), 0, dp(13f), 0)
+            setPadding(dp(12f), 0, dp(12f), 0)
             minimumHeight = dp(40f)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -293,12 +293,12 @@ class MainActivity : Activity() {
             includeFontPadding = false
             visibility = View.GONE
         }
-        header.addView(settingsTitle, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
+        header.addView(settingsTitle, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8f) })
         settingsToggleBtn = iconView(R.drawable.ic_settings, textPrimary).apply {
             contentDescription = getString(R.string.action_settings)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
-            background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
+            background = dalilCardDrawable(d, DalilRadius.PILL, strokeSubtle, bgCard)
             applySkyElevation(2f)
             layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
             setOnClickListener { setSettingsVisible(true) }
@@ -341,7 +341,7 @@ class MainActivity : Activity() {
         // The mark has one size per screen class instead of growing into whatever is left: the free
         // height belongs to the gaps, shared out evenly, so no single hole opens above or below it.
         val orbSide = if (resources.displayMetrics.heightPixels / resources.displayMetrics.density < 760f) dp(160f) else dp(200f)
-        heroStage.addView(heroCloud, LinearLayout.LayoutParams(orbSide, orbSide).apply { bottomMargin = dp(10f) })
+        heroStage.addView(heroCloud, LinearLayout.LayoutParams(orbSide, orbSide).apply { bottomMargin = dp(8f) })
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
@@ -377,9 +377,9 @@ class MainActivity : Activity() {
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
                 includeFontPadding = false
-                minHeight = dp(38f)
-                setPadding(dp(14f), 0, dp(14f), 0)
-                background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
+                minHeight = dp(40f)
+                setPadding(dp(12f), 0, dp(12f), 0)
+                background = dalilCardDrawable(d, DalilRadius.PILL, strokeSubtle, bgCard)
                 applySkyElevation(2f)
                 isClickable = true
                 setOnClickListener {
@@ -422,27 +422,27 @@ class MainActivity : Activity() {
         }
         // Each pill is as wide as its own value, and the pair sits centred: the model is the leading
         // pill, so it takes the right side in Arabic and the left in English.
-        sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5f) })
-        sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(5f) })
+        sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(4f) })
+        sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(4f) })
         homeSetup.addView(sectionsRow, LinearLayout.LayoutParams(-1, -2))
 
         homeModelOptions = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            setPadding(0, dp(6f), 0, dp(2f))
+            setPadding(0, dp(8f), 0, dp(4f))
         }
         homeSetup.addView(homeModelOptions, LinearLayout.LayoutParams(-1, -2))
         homeMicOptions = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            setPadding(0, dp(6f), 0, dp(2f))
+            setPadding(0, dp(8f), 0, dp(4f))
         }
         homeMicBar = segmentedContainer()
         homeMicOptions.addView(homeMicBar, LinearLayout.LayoutParams(-1, -2))
         homeSetup.addView(homeMicOptions, LinearLayout.LayoutParams(-1, -2))
 
         startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
-        startButton.minHeight = dp(54f)
+        startButton.minHeight = dp(DalilSize.BUTTON.toFloat())
         // The page reads downwards: the mark, its headline, the two sections, then «ابدأ». The free
         // height is shared by the three gaps, so the sections sit in the middle of the page instead of
         // hanging from the ceiling.
@@ -475,7 +475,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPaddingRelative(dp(20f), dp(6f), dp(6f), dp(6f))
-            background = dalilCardDrawable(d, 999f, strokeSubtle, bgField)
+            background = dalilCardDrawable(d, DalilRadius.PILL, strokeSubtle, bgField)
             applySkyElevation(6f)
         }
         val quickInput = EditText(this).apply {
@@ -496,7 +496,7 @@ class MainActivity : Activity() {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             scaleType = ImageView.ScaleType.CENTER
             setImageResource(R.drawable.ic_send)
-            setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
             setOnClickListener {
                 val t = quickInput.text.toString().trim()
                 if (t.isEmpty()) return@setOnClickListener
@@ -534,7 +534,7 @@ class MainActivity : Activity() {
             addView(suggestionRow)
         }
         dock.addView(suggestionScroll, LinearLayout.LayoutParams(-1, -2).apply {
-            marginStart = dp(16f); marginEnd = dp(16f); bottomMargin = dp(6f)
+            marginStart = dp(16f); marginEnd = dp(16f); bottomMargin = dp(4f)
         })
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
         // The footer is the copyright in small letterspaced type under a hairline, and nothing else:
@@ -542,7 +542,7 @@ class MainActivity : Activity() {
         footerBar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(16f), dp(20f), dp(16f), dp(10f))
+            setPadding(dp(16f), dp(16f), dp(16f), dp(8f))
         }
         footerBar.addView(View(this).apply { setBackgroundColor(withAlphaMode(textPrimary, 0x1F)) },
             LinearLayout.LayoutParams(dp(64f), dp(1f)).apply { bottomMargin = dp(8f) })
@@ -607,7 +607,7 @@ class MainActivity : Activity() {
         providerChips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         providerConfig = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(10f), 0, 0)
+            setPadding(0, dp(8f), 0, 0)
         }
         val modelCard = card()
         modelCard.addView(providerChips)
@@ -738,7 +738,7 @@ class MainActivity : Activity() {
         frame.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
-            root.setPadding(dp(20f), dp(12f), dp(20f), dp(16f))
+            root.setPadding(dp(16f), dp(12f), dp(16f), dp(16f))
             v.setPadding(0, bars.top, 0, maxOf(bars.bottom, keyboard))
             insets
         }
@@ -756,8 +756,8 @@ class MainActivity : Activity() {
 
     /** One collapsed section: its current value on one line, its choices behind a tap. */
     private fun sectionPill(onTap: () -> Unit): TextView = TextView(this).apply {
-        textSize = DalilType.TITLE
-        setTypeface(typeface, Typeface.BOLD)
+        textSize = DalilType.BODY
+        setTypeface(Typeface.create(typeface, 500, false))
         setTextColor(textPrimary)
         gravity = Gravity.CENTER
         maxLines = 1
@@ -765,9 +765,9 @@ class MainActivity : Activity() {
         ellipsize = android.text.TextUtils.TruncateAt.END
         includeFontPadding = false
         minHeight = dp(56f)
-        minWidth = dp(124f)
+        minWidth = dp(64f)
         setPadding(dp(24f), 0, dp(24f), 0)
-        background = dalilCardDrawable(d, 999f, strokeSubtle, bgField)
+        background = dalilCardDrawable(d, DalilRadius.PILL, strokeSubtle, bgField)
         applySkyElevation(2f)
         isClickable = true
         setOnClickListener { it.dalilPressFeedback(); onTap() }
@@ -1317,7 +1317,7 @@ private fun renderAppearanceControls() {
                     i <= current -> rounded(accentBlue, 999f)
                     else -> rounded(strokeSubtle, 999f)
                 }
-            }, LinearLayout.LayoutParams(0, dp(5f), 1f).apply { if (i < steps.size - 1) marginEnd = dp(6f) })
+            }, LinearLayout.LayoutParams(0, dp(5f), 1f).apply { if (i < steps.size - 1) marginEnd = dp(4f) })
         }
         box.addView(bar, lp(bottom = 12))
         steps.forEachIndexed { i, (step, done) ->
@@ -1328,7 +1328,7 @@ private fun renderAppearanceControls() {
                     text = (if (done) "✓  " else "○  ") + getString(step.titleRes)
                     textSize = DalilType.BODY
                     setTextColor(if (done) accentGreen else textMuted)
-                    setPadding(dp(2f), dp(6f), dp(2f), dp(6f))
+                    setPadding(0, dp(4f), 0, dp(4f))
                 }, lp(bottom = 4))
             }
         }
@@ -1337,7 +1337,7 @@ private fun renderAppearanceControls() {
 
     private fun currentStepView(step: SetupStep) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(15f), dp(14f), dp(15f), dp(14f))
+        setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
         background = dalilFieldDrawable(d, 18f, strokeSubtle, bgField)
         addView(TextView(this@MainActivity).apply {
             text = getString(step.titleRes); textSize = DalilType.SUBTITLE; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
@@ -1349,7 +1349,7 @@ private fun renderAppearanceControls() {
                     text = getString(R.string.test_target); isAllCaps = false; textSize = DalilType.LABEL
                     setTextColor(accentBlueDeep); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
                     background = dalilQuietPill(d, 16f)
-                    setPadding(dp(16f), dp(13f), dp(16f), dp(13f))
+                    setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
                 }
                 var touchedAt: Long? = null
                 target.setOnClickListener { touchedAt = android.os.SystemClock.uptimeMillis() }
@@ -1472,7 +1472,7 @@ private fun renderAppearanceControls() {
         LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14f), dp(13f), dp(14f), dp(13f))
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
             background = rounded(Color.WHITE, 16f, strokeSubtle)
             addView(iconView(Assistants.provider(provider).icon, accentBlue), LinearLayout.LayoutParams(dp(24f), dp(24f)).apply { marginEnd = dp(12f) })
             addView(LinearLayout(this@MainActivity).apply {
@@ -1484,7 +1484,7 @@ private fun renderAppearanceControls() {
                     })
                     if (badge != null) addView(TextView(this@MainActivity).apply {
                         text = badge; textSize = DalilType.MICRO; setTextColor(accentGreen); setTypeface(typeface, Typeface.BOLD)
-                        setPadding(dp(8f), dp(2f), dp(8f), dp(2f))
+                        setPadding(dp(8f), 0, dp(8f), 0)
                         background = rounded((accentGreen and 0xFFFFFF) or 0x24000000, 999f)
                     }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8f) })
                 })
@@ -1653,7 +1653,7 @@ private fun renderAppearanceControls() {
     private fun setupLink(s: String, onClick: () -> Unit) = TextView(this).apply {
         text = s; textSize = DalilType.BODY; gravity = Gravity.CENTER
         setTypeface(typeface, Typeface.BOLD); setTextColor(accentBlueDeep)
-        setPadding(dp(8f), dp(9f), dp(8f), dp(9f))
+        setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
         setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
 
@@ -1682,7 +1682,7 @@ private fun renderAppearanceControls() {
         row.addView(iconView(R.drawable.ic_close, textHint).apply {
             contentDescription = getString(R.string.btn_not_now)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
             setOnClickListener { prefs.dismissedShortcutTip = true; refresh() }
         }, LinearLayout.LayoutParams(dp(44f), dp(44f)))
         shortcutTipBox.addView(row, lp(top = 6))
@@ -1741,7 +1741,7 @@ private fun renderAppearanceControls() {
         navHost = android.widget.FrameLayout(this).apply {
             clipChildren = false
             clipToPadding = false
-            setPadding(0, dp(2f), 0, dp(6f))
+            setPadding(0, dp(4f), 0, dp(8f))
         }
         navIndicator = View(this).apply {
             background = rounded(accentBlue, 999f)
@@ -1757,7 +1757,7 @@ private fun renderAppearanceControls() {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(0, dp(12f), 0, dp(12f))
+                setPadding(0, dp(8f), 0, dp(8f))
                 isClickable = true
                 contentDescription = getString(label)
                 setOnClickListener { onNavTap(index) }
@@ -1870,8 +1870,8 @@ private fun renderAppearanceControls() {
         faultCardBox.visibility = View.VISIBLE
         val cardBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
-            background = dalilCardDrawable(d, 22f, 0x66C0392B, 0xEEFFFFFF.toInt())
+            setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
+            background = dalilCardDrawable(d, DalilRadius.DIALOG, 0x66C0392B, 0xEEFFFFFF.toInt())
             applySkyElevation(4f, 0x33C0392B)
         }
         val titleRes = when (fault.code) {
@@ -1902,7 +1902,7 @@ private fun renderAppearanceControls() {
             text = "✕"
             textSize = DalilType.BODY
             setTextColor(textMuted)
-            setPadding(dp(8f), dp(2f), dp(2f), dp(2f))
+            setPadding(dp(8f), 0, 0, 0)
             setOnClickListener { AgentService.clearFault(); refresh() }
         })
         cardBox.addView(headerRow, lp(bottom = 4))
@@ -1939,7 +1939,7 @@ private fun renderAppearanceControls() {
             textSize = DalilType.SMALL
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
             background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
             setOnClickListener { actionClick() }
         })
@@ -2104,7 +2104,7 @@ private fun renderAppearanceControls() {
                     textSize = DalilType.SMALL
                     setTypeface(typeface, Typeface.BOLD)
                     setTextColor(accentBlueDeep)
-                    setPadding(0, dp(4f), dp(12f), dp(6f))
+                    setPadding(0, dp(4f), dp(12f), dp(4f))
                     layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
                     setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://openrouter.ai/keys"))) }
                 })
@@ -2114,7 +2114,7 @@ private fun renderAppearanceControls() {
                         textSize = DalilType.SMALL
                         setTypeface(typeface, Typeface.BOLD)
                         setTextColor(accentRed)
-                        setPadding(dp(8f), dp(4f), 0, dp(6f))
+                        setPadding(dp(8f), dp(4f), 0, dp(4f))
                         setOnClickListener {
                             prefs.openrouterKey = null
                             Toast.makeText(this@MainActivity, getString(R.string.toast_key_removed), Toast.LENGTH_SHORT).show()
@@ -2249,7 +2249,7 @@ private fun renderAppearanceControls() {
                 text = provider.title
                 textSize = DalilType.BODY
                 gravity = Gravity.CENTER
-                minHeight = dp(42f)
+                minHeight = dp(40f)
                 includeFontPadding = false
                 setTextColor(if (picked) accentBlueDeep else textMuted)
                 setTypeface(typeface, if (picked) Typeface.BOLD else Typeface.NORMAL)
@@ -2442,7 +2442,7 @@ private fun renderAppearanceControls() {
         minHeight = 0
         minWidth = 0
         background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
-        setPadding(dp(16f), dp(7f), dp(16f), dp(7f))
+        setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -2605,13 +2605,13 @@ private fun renderAppearanceControls() {
         row.addView(titles)
         row.addView(pillButton(getString(R.string.settings_updates_action), accentBlue) {
             checkForUpdate(asked = true)
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8f) })
         addView(row)
     }
 
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(20f), dp(20f), dp(20f), dp(20f))
+        setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
         background = dalilCardDrawable(d, DalilSpace.CARD_RADIUS, strokeSubtle, bgCard)
         applySkyElevation(4f)
     }
@@ -2623,7 +2623,7 @@ private fun renderAppearanceControls() {
         letterSpacing = 0f
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(textMuted)
-        setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
+        setPadding(0, 0, 0, 0)
     }
 
     /** A heading that hugs its words, so the ink is a stroke over the text and never a full-width bar. */
@@ -2745,7 +2745,7 @@ private fun renderAppearanceControls() {
             textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(accentBlueDeep)
-            setPadding(0, dp(6f), 0, dp(6f))
+            setPadding(0, dp(8f), 0, dp(8f))
             setOnClickListener {
                 text = getString(R.string.btn_refreshing)
                 isEnabled = false
@@ -2850,7 +2850,7 @@ private fun renderAppearanceControls() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(accentBlueDeep)
             gravity = Gravity.CENTER
-            setPadding(dp(8f), dp(10f), dp(8f), dp(6f))
+            setPadding(dp(8f), dp(8f), dp(8f), dp(4f))
             setOnClickListener {
                 dialog.dismiss()
                 askCustomOpenRouterModel(isBackup)
@@ -2879,7 +2879,7 @@ private fun renderAppearanceControls() {
     private fun openRouterRow(title: String, subtitle: String, badge: String, active: Boolean, onClick: () -> Unit) =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
             background = rounded(
                 if (active) 0x1D177E70 else bgField,
                 12f,
@@ -2895,7 +2895,7 @@ private fun renderAppearanceControls() {
                 textSize = DalilType.BODY
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(if (active) accentBlueDeep else textPrimary)
-                layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) }
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4f) }
             })
             if (badge.isNotBlank()) {
                 topRow.addView(TextView(this@MainActivity).apply {
@@ -2911,7 +2911,7 @@ private fun renderAppearanceControls() {
                     text = subtitle
                     textSize = DalilType.SMALL
                     setTextColor(textMuted)
-                    setPadding(0, dp(2f), 0, 0)
+                    setPadding(0, dp(0f), 0, 0)
                 })
             }
         }
@@ -3015,7 +3015,7 @@ private fun renderAppearanceControls() {
         if (prefs.chatGptSignedIn) {
             providerConfig.addView(TextView(this).apply {
                 text = getString(R.string.btn_refresh_list); textSize = DalilType.BODY; setTypeface(typeface, Typeface.BOLD)
-                setTextColor(accentBlueDeep); setPadding(0, dp(6f), 0, dp(6f))
+                setTextColor(accentBlueDeep); setPadding(0, dp(8f), 0, dp(8f))
                 setOnClickListener {
                     text = getString(R.string.btn_refreshing); isEnabled = false
                     scope.launch {
@@ -3076,8 +3076,8 @@ private fun renderAppearanceControls() {
 
     private fun pickerField(value: String, onClick: () -> Unit) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(13f), dp(11f), dp(13f), dp(11f))
-        background = dalilCardDrawable(d, 16f, strokeSubtle, bgField)
+        setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
+        background = dalilCardDrawable(d, DalilRadius.CARD, strokeSubtle, bgField)
         setOnClickListener { it.dalilPressFeedback(); onClick() }
         addView(TextView(this@MainActivity).apply {
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
@@ -3133,7 +3133,7 @@ private fun renderAppearanceControls() {
         text = label; textSize = DalilType.BODY; gravity = Gravity.CENTER
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(if (active) onWarm else textPrimary)
-        setPadding(0, dp(9f), 0, dp(9f))
+        setPadding(0, dp(8f), 0, dp(8f))
         background = if (active) GradientDrawable().apply {
             cornerRadius = dp(11f).toFloat()
             setColor(accentBlueDeep)
@@ -3219,7 +3219,7 @@ private fun renderAppearanceControls() {
     private fun switchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(2f), dp(6f), dp(2f), dp(6f))
+        setPadding(0, dp(4f), 0, dp(4f))
         addView(TextView(this@MainActivity).apply {
             text = title; textSize = DalilType.LABEL; setTextColor(textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
@@ -3253,8 +3253,8 @@ private fun renderAppearanceControls() {
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
-        setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
-        background = dalilCardDrawable(d, 16f, strokeSubtle, bgField)
+        setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+        background = dalilCardDrawable(d, DalilRadius.CARD, strokeSubtle, bgField)
         if (secret) maskSecret()
     }
 
@@ -3266,7 +3266,7 @@ private fun renderAppearanceControls() {
             gravity = Gravity.CENTER
             maxLines = 1
             minWidth = dp(64f)
-            setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
+            setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
             background = dalilGradientPill(d, accentBlueDeep, accentBlueDeep, 14f, strokeColor = 0)
             setOnClickListener { onSave() }
         })
@@ -3276,7 +3276,7 @@ private fun renderAppearanceControls() {
         text = label; isAllCaps = false; textSize = if (large) 16.5f else 15f
         setTextColor(if (color == accentRed) Color.WHITE else onWarm)
         setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
-        minHeight = dp(if (large) 58f else 50f)
+        minHeight = dp((if (large) DalilSize.BUTTON else DalilSize.BUTTON_SECONDARY).toFloat())
         background = when (color) {
             accentBlue -> dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, strokeColor = 0)
             accentRed -> dalilGradientPill(d, accentRed, accentRed, strokeColor = 0)
@@ -3284,7 +3284,7 @@ private fun renderAppearanceControls() {
             else -> rounded(color, 999f)
         }
         applySkyElevation(if (large) 4f else 2f, withAlphaMode(if (color == accentRed) accentRed else accentBlueDeep, 0x45))
-        setPadding(dp(20f), dp(if (large) 15f else 12f), dp(20f), dp(if (large) 15f else 12f))
+        setPadding(dp(16f), dp(if (large) 16f else 12f), dp(16f), dp(if (large) 16f else 12f))
         setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
 

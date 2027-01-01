@@ -211,7 +211,7 @@ class Overlay(private val svc: AgentService) {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             orientation = LinearLayout.VERTICAL
             val pad = dp(14f).toInt()
-            setPadding(pad, dp(10f).toInt(), pad, pad)
+            setPadding(pad, dp(8f).toInt(), pad, pad)
             background = GradientDrawable().apply {
                 setColor(0xF5111827.toInt())
                 setStroke(dp(1f).toInt(), 0x553FA08F)
@@ -237,7 +237,7 @@ class Overlay(private val svc: AgentService) {
             this.text = label
             textSize = DalilType.SMALL
             setTextColor(0xFFCBD5E1.toInt())
-            setPadding(dp(10f).toInt(), dp(5f).toInt(), dp(10f).toInt(), dp(5f).toInt())
+            setPadding(dp(8f).toInt(), dp(4f).toInt(), dp(8f).toInt(), dp(4f).toInt())
             background = GradientDrawable().apply { setColor(0x1FFFFFFF); cornerRadius = dp(10f) }
             setOnClickListener { onClick() }
         }
@@ -288,7 +288,7 @@ class Overlay(private val svc: AgentService) {
             textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            setPadding(dp(14f).toInt(), dp(9f).toInt(), dp(14f).toInt(), dp(9f).toInt())
+            setPadding(dp(12f).toInt(), dp(8f).toInt(), dp(12f).toInt(), dp(8f).toInt())
             background = GradientDrawable().apply { setColor(0xFF177E70.toInt()); cornerRadius = dp(14f) }
             setOnClickListener {
                 val q = input.text.toString().trim()
@@ -300,7 +300,7 @@ class Overlay(private val svc: AgentService) {
         }
         followRow.addView(input, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8f).toInt() })
         followRow.addView(sendBtn)
-        box.addView(followRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f).toInt() })
+        box.addView(followRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f).toInt() })
 
         // Smart placement: avoid covering the anchored element AND avoid colliding with the right-edge pill!
         val placeAtTop = anchorBounds == null || anchorBounds.centerY() > sh / 2
@@ -426,7 +426,7 @@ class Overlay(private val svc: AgentService) {
                 text = label; textSize = DalilType.SMALL
                 setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
                 setTextColor(if (active) Color.WHITE else DalilPalette.MUTED)
-                setPadding(dp(10f).toInt(), dp(6f).toInt(), dp(10f).toInt(), dp(6f).toInt())
+                setPadding(dp(8f).toInt(), dp(4f).toInt(), dp(8f).toInt(), dp(4f).toInt())
                 background = GradientDrawable().apply {
                     setColor(if (active) 0xFF177E70.toInt() else 0xFF0B1020.toInt())
                     cornerRadius = dp(14f)
@@ -467,13 +467,13 @@ class Overlay(private val svc: AgentService) {
             textSize = DalilType.LABEL
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_GO
-            setPadding(dp(12f).toInt(), dp(10f).toInt(), dp(12f).toInt(), dp(10f).toInt())
+            setPadding(dp(12f).toInt(), dp(8f).toInt(), dp(12f).toInt(), dp(8f).toInt())
             background = GradientDrawable().apply { setColor(0xFF0B1020.toInt()); cornerRadius = dp(14f) }
         }
         val goBtn = TextView(svc).apply {
             text = uiRes.getString(R.string.btn_run)
             textSize = DalilType.BODY; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
-            setPadding(dp(16f).toInt(), dp(10f).toInt(), dp(16f).toInt(), dp(10f).toInt())
+            setPadding(dp(16f).toInt(), dp(8f).toInt(), dp(16f).toInt(), dp(8f).toInt())
             background = GradientDrawable().apply { setColor(0xFF177E70.toInt()); cornerRadius = dp(14f) }
             setOnClickListener {
                 val cmd = input.text.toString().trim()
@@ -486,7 +486,7 @@ class Overlay(private val svc: AgentService) {
         }
         row.addView(input, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8f).toInt() })
         row.addView(goBtn)
-        box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f).toInt() })
+        box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f).toInt() })
 
         val params = WindowManager.LayoutParams(
             (sw * 0.94f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT,
@@ -551,7 +551,7 @@ class Overlay(private val svc: AgentService) {
                 ).apply { cornerRadius = dp(4f) }
             }
             track.addView(fill, LinearLayout.LayoutParams(0, dp(6f).toInt(), 1f))
-            box.addView(track, LinearLayout.LayoutParams(-1, dp(6f).toInt()).apply { topMargin = dp(10f).toInt() })
+            box.addView(track, LinearLayout.LayoutParams(-1, dp(6f).toInt()).apply { topMargin = dp(8f).toInt() })
             progressFill = fill
         }
 
@@ -570,7 +570,7 @@ class Overlay(private val svc: AgentService) {
         val proceedLabel = if (isAuto) uiRes.getString(R.string.confirm_proceed_now) else yes
         row.addView(
             button(cancelLabel, 0xFFDC2626.toInt(), false),
-            LinearLayout.LayoutParams(0, dp(44f).toInt(), 1f).apply { marginEnd = dp(10f).toInt() }
+            LinearLayout.LayoutParams(0, dp(44f).toInt(), 1f).apply { marginEnd = dp(8f).toInt() }
         )
         row.addView(
             button(proceedLabel, if (isAuto) 0xFF177E70.toInt() else 0xFF177E70.toInt(), true),
@@ -859,7 +859,7 @@ class Overlay(private val svc: AgentService) {
             textSize = DalilType.BODY
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            setPadding(dp(16f).toInt(), dp(9f).toInt(), dp(16f).toInt(), dp(9f).toInt())
+            setPadding(dp(16f).toInt(), dp(8f).toInt(), dp(16f).toInt(), dp(8f).toInt())
             background = GradientDrawable().apply { setColor(color); cornerRadius = dp(16f) }
             setOnClickListener { onClick() }
         }

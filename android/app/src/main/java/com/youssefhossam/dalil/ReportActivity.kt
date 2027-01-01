@@ -81,7 +81,7 @@ class ReportActivity : Activity() {
             contentDescription = description
             isClickable = true
             isFocusable = true
-            setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
             background = cardDrawable(14f)
             setOnClickListener {
                 it.dalilPressFeedback()
@@ -99,7 +99,7 @@ class ReportActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(pageBackground())
-            setPadding(dp(20f), dp(16f), dp(20f), dp(20f))
+            setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
         }
 
         val head = LinearLayout(this).apply {
@@ -142,14 +142,14 @@ class ReportActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(24f), dp(32f), dp(24f), dp(32f))
+            setPadding(dp(24f), dp(24f), dp(24f), dp(24f))
             setBackgroundColor(pageBackground())
         }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             background = cardDrawable()
-            setPadding(dp(20f), dp(24f), dp(20f), dp(24f))
+            setPadding(dp(16f), dp(24f), dp(16f), dp(24f))
         }
         card.addView(TextView(this).apply {
             text = getString(R.string.report_error_title)
@@ -163,7 +163,7 @@ class ReportActivity : Activity() {
             textSize = DalilType.SMALL
             setTextColor(mutedTextColor())
             gravity = Gravity.CENTER
-            setPadding(0, dp(8f), 0, dp(16f))
+            setPadding(0, dp(8f), 0, dp(8f))
         })
         card.addView(TextView(this).apply {
             text = getString(R.string.report_try_again)
@@ -171,7 +171,7 @@ class ReportActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(DalilPalette.brandStrong(dark))
             gravity = Gravity.CENTER
-            setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
+            setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
             isClickable = true
             setOnClickListener { recreate() }
         })
@@ -207,7 +207,7 @@ class ReportActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             background = cardDrawable()
-            setPadding(dp(24f), dp(32f), dp(24f), dp(32f))
+            setPadding(dp(24f), dp(24f), dp(24f), dp(24f))
         }
         val icon = ImageView(this).apply {
             // The same line-icon family as the rest of the app, not a filled glyph.
@@ -227,7 +227,7 @@ class ReportActivity : Activity() {
             textSize = DalilType.SMALL
             setTextColor(mutedTextColor())
             gravity = Gravity.CENTER
-            setPadding(0, dp(6f), 0, 0)
+            setPadding(0, dp(4f), 0, 0)
         })
         // The empty state is the page, so it sits in the middle of it instead of hanging under the
         // header with a blank half-screen below.
@@ -252,7 +252,7 @@ class ReportActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = cardDrawable()
-            setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
+            setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
         }
         card.addView(TextView(this).apply {
             text = getString(R.string.report_wake_title)
@@ -276,9 +276,9 @@ class ReportActivity : Activity() {
             text = Num.digits(WakeCalibration.summary(this@ReportActivity, arabic = Strings.isRtl(Prefs(this@ReportActivity).appLanguage)))
             textSize = DalilType.MICRO
             setTextColor(mutedTextColor())
-            setPadding(0, dp(6f), 0, 0)
+            setPadding(0, dp(4f), 0, 0)
         })
-        body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(18f) })
+        body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16f) })
     }
 
     private fun statCell(label: String, value: String): View = LinearLayout(this).apply {
@@ -316,7 +316,7 @@ class ReportActivity : Activity() {
             textSize = DalilType.MICRO
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(secondaryText())
-            setPadding(dp(9f), dp(4f), dp(9f), dp(4f))
+            setPadding(dp(8f), dp(4f), dp(8f), dp(4f))
             background = GradientDrawable().apply {
                 cornerRadius = dp(10f).toFloat()
                 setColor(DalilPalette.fieldFill(dark))
@@ -340,13 +340,13 @@ class ReportActivity : Activity() {
                     LinearLayout.LayoutParams(-1, dp(1f)))
             }
         }
-        body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(18f) })
+        body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16f) })
     }
 
     private fun line(entry: LogEntry, time: SimpleDateFormat): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(11f), 0, dp(11f))
+            setPadding(0, dp(8f), 0, dp(8f))
         }
         val meta = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -382,7 +382,7 @@ class ReportActivity : Activity() {
             textSize = DalilType.BODY
             setTextColor(secondaryText())
             setLineSpacing(dp(2f).toFloat(), 1f)
-            setPadding(0, dp(5f), 0, 0)
+            setPadding(0, dp(4f), 0, 0)
         })
         return row
     }
