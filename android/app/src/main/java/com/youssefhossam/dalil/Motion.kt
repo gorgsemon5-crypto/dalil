@@ -43,7 +43,7 @@ object Motion {
     /** Exit: cubic-bezier(0.3, 0, 0.8, 0.15) — the same curve read backwards. */
     val EMPHASIZED_ACCELERATE: Interpolator = PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
 
-    private const val RIPPLE = 0x12177E70 // the brand teal at 7%: a tonal overlay, not a splash of colour
+    private const val RIPPLE = 0x22177E70 // the brand teal at 13%: a tonal overlay, not a splash of colour
 
     fun enabled(context: Context): Boolean = runCatching {
         Settings.Global.getFloat(
@@ -74,15 +74,15 @@ object Motion {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     view.animate().cancel()
-                    view.animate().scaleX(0.97f).scaleY(0.97f)
-                        .setDuration(dur(view, 130L))
+                    view.animate().scaleX(0.93f).scaleY(0.93f)
+                        .setDuration(dur(view, 140L))
                         .setInterpolator(EMPHASIZED_DECELERATE)
                         .start()
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     view.animate().cancel()
                     view.animate().scaleX(1f).scaleY(1f)
-                        .setDuration(dur(view, 220L))
+                        .setDuration(dur(view, 280L))
                         .setInterpolator(EMPHASIZED_DECELERATE)
                         .start()
                 }
@@ -98,15 +98,15 @@ object Motion {
     }
 
     /** «ابدأ»: one beat, 1.025, then straight back. */
-    fun pulse(v: View, peak: Float = 1.025f) {
+    fun pulse(v: View, peak: Float = 1.06f) {
         if (!enabled(v.context)) return
         v.animate().cancel()
         v.animate().scaleX(peak).scaleY(peak)
-            .setDuration(120L)
+            .setDuration(160L)
             .setInterpolator(EMPHASIZED_DECELERATE)
             .withEndAction {
                 v.animate().scaleX(1f).scaleY(1f)
-                    .setDuration(260L)
+                    .setDuration(320L)
                     .setInterpolator(EMPHASIZED_DECELERATE)
                     .start()
             }
@@ -117,12 +117,12 @@ object Motion {
     fun nudge(v: View) {
         if (!enabled(v.context)) return
         v.animate().cancel()
-        v.animate().scaleX(1.02f).scaleY(1.02f)
-            .setDuration(120L)
+        v.animate().scaleX(1.03f).scaleY(1.03f)
+            .setDuration(160L)
             .setInterpolator(EMPHASIZED_DECELERATE)
             .withEndAction {
                 v.animate().scaleX(1f).scaleY(1f)
-                    .setDuration(220L)
+                    .setDuration(300L)
                     .setInterpolator(EMPHASIZED_DECELERATE)
                     .start()
             }
@@ -133,8 +133,8 @@ object Motion {
     fun crossfade(v: View) {
         if (!enabled(v.context)) return
         v.animate().cancel()
-        v.alpha = 0.4f
-        v.animate().alpha(1f).setDuration(200L).setInterpolator(EMPHASIZED_DECELERATE).start()
+        v.alpha = 0.25f
+        v.animate().alpha(1f).setDuration(240L).setInterpolator(EMPHASIZED_DECELERATE).start()
     }
 
     /** The ready dot: one slow breath. Never a blink, never a beat. */
@@ -153,15 +153,15 @@ object Motion {
      * A row of things arriving: each one fades up from 8 dp below, 35 ms behind the one before it, five
      * at most. The rest are already in place — a long list that keeps arriving reads as a delay.
      */
-    fun stagger(children: List<View>, stepMs: Long = 35L) {
+    fun stagger(children: List<View>, stepMs: Long = 45L) {
         if (children.isEmpty() || !enabled(children.first().context)) return
-        val rise = 8f * children.first().resources.displayMetrics.density
+        val rise = 16f * children.first().resources.displayMetrics.density
         children.take(5).forEachIndexed { i, child ->
             child.alpha = 0f
             child.translationY = rise
             child.animate().alpha(1f).translationY(0f)
                 .setStartDelay(i * stepMs)
-                .setDuration(280L)
+                .setDuration(340L)
                 .setInterpolator(EMPHASIZED_DECELERATE)
                 .start()
         }

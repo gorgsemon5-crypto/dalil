@@ -67,7 +67,7 @@ class DalilSwitch(context: Context) : View(context) {
         val cx = inset + knobR + travel * progress
         thumb.color = thumbColor
         // The thumb stretches along its travel and settles round again: a squash, not a slide.
-        val squash = 1f + 0.12f * kotlin.math.sin(progress * Math.PI).toFloat()
+        val squash = 1f + 0.25f * kotlin.math.sin(progress * Math.PI).toFloat()
         canvas.drawOval(
             cx - knobR * squash, h / 2f - knobR,
             cx + knobR * squash, h / 2f + knobR,
@@ -86,7 +86,7 @@ class DalilSwitch(context: Context) : View(context) {
     private fun animateTo(target: Float) {
         animator?.cancel()
         animator = ValueAnimator.ofFloat(progress, target).apply {
-            duration = 180L
+            duration = 200L
             interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
             addUpdateListener { progress = it.animatedValue as Float; invalidate() }
             start()

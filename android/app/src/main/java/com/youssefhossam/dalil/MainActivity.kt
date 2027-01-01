@@ -417,9 +417,11 @@ class MainActivity : Activity() {
             clipToPadding = false
         }
         homeModelPill = sectionPill {
+            // The list behind the model is the sheet it has always been: the providers on one side, the
+            // saved model of the provider you are on, and its own key row. It opens on the provider the
+            // app is already using, so it reads as "this is what you have", never as a first setup.
             Motion.nudge(homeModelPill)
-            Motion.crossfade(homeModelPill)
-            homeModelOptions.visibility = if (homeModelOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            showModelSheet()
         }
         homeMicPill = sectionPill {
             Motion.nudge(homeMicPill)
@@ -1800,11 +1802,11 @@ private fun renderAppearanceControls() {
         // The page arrives from the side it was travelling from: a short slide and a fade, never a cut.
         val incoming: View = if (index == 0) cockpitPage else settingsPage
         incoming.alpha = 0f
-        incoming.translationX = (direction * dp(10f)).toFloat()
+        incoming.translationX = (direction * dp(22f)).toFloat()
         incoming.animate()
             .alpha(1f)
             .translationX(0f)
-            .setDuration(300)
+            .setDuration(380)
             .setInterpolator(Motion.EMPHASIZED_DECELERATE)
             .start()
     }
@@ -1818,9 +1820,9 @@ private fun renderAppearanceControls() {
             navLabels.getOrNull(i)?.setTextColor(if (on) accentBlue else onMarbleSoft)
         }
         if (pop) navIcons.getOrNull(active)?.let { glyph ->
-            glyph.animate().scaleX(1.03f).scaleY(1.03f).setDuration(130)
+            glyph.animate().scaleX(1.06f).scaleY(1.06f).setDuration(160)
                 .setInterpolator(Motion.EMPHASIZED_DECELERATE).withEndAction {
-                    glyph.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                    glyph.animate().scaleX(1f).scaleY(1f).setDuration(280)
                         .setInterpolator(Motion.EMPHASIZED_DECELERATE).start()
                 }.start()
         }
@@ -1842,7 +1844,7 @@ private fun renderAppearanceControls() {
             navIndicator.animate()
                 .x(x)
                 .y(y)
-                .setDuration(300)
+                .setDuration(360)
                 .setInterpolator(Motion.EMPHASIZED_DECELERATE)
                 .start()
         } else {
@@ -2242,26 +2244,6 @@ private fun renderAppearanceControls() {
         homeModelPill.text = Assistants.provider(prefs.provider).title
         homeModelPill.contentDescription = getString(R.string.section_model)
         // The choices behind the row: the same list and the same order the sheet and settings read.
-        homeModelOptions.removeAllViews()
-        Assistants.all.forEach { provider ->
-            val picked = provider.id == prefs.provider
-            homeModelOptions.addView(TextView(this).apply {
-                text = provider.title
-                textSize = DalilType.BODY
-                gravity = Gravity.CENTER
-                minHeight = dp(40f)
-                includeFontPadding = false
-                setTextColor(if (picked) accentBlueDeep else textMuted)
-                setTypeface(typeface, if (picked) Typeface.BOLD else Typeface.NORMAL)
-                isClickable = true
-                setOnClickListener {
-                    prefs.provider = provider.id
-                    AgentService.instance?.applySettings()
-                    homeModelOptions.visibility = View.GONE
-                    refresh()
-                }
-            }, LinearLayout.LayoutParams(-1, -2))
-        }
         val micName = getString(
             when (prefs.micMode) {
                 "wake" -> R.string.mic_wake
