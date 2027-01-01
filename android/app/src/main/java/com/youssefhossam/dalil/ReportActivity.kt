@@ -106,7 +106,7 @@ class ReportActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        head.addView(iconButton(R.drawable.ic_back, getString(R.string.action_done)) { finish() },
+        head.addView(iconButton(R.drawable.ic_back, "رجوع") { finish() },
             LinearLayout.LayoutParams(dp(44f), dp(44f)))
         head.addView(TextView(this).apply {
             text = getString(R.string.report_title)
