@@ -409,7 +409,7 @@ class MainActivity : Activity() {
         // direction the page does.
         val sectionsRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
             layoutDirection = if (Strings.isRtl(prefs.appLanguage)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             clipChildren = false
             clipToPadding = false
@@ -420,14 +420,10 @@ class MainActivity : Activity() {
         homeMicPill = sectionPill {
             homeMicOptions.visibility = if (homeMicOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
-        // The model is the leading pill: it takes the right side in Arabic and the left in English.
-        if (Strings.isRtl(prefs.appLanguage)) {
-            sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(5f) })
-            sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(5f) })
-        } else {
-            sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(5f) })
-            sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(5f) })
-        }
+        // Each pill is as wide as its own value, and the pair sits centred: the model is the leading
+        // pill, so it takes the right side in Arabic and the left in English.
+        sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5f) })
+        sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(5f) })
         homeSetup.addView(sectionsRow, LinearLayout.LayoutParams(-1, -2))
 
         homeModelOptions = LinearLayout(this).apply {
@@ -760,7 +756,7 @@ class MainActivity : Activity() {
 
     /** One collapsed section: its current value on one line, its choices behind a tap. */
     private fun sectionPill(onTap: () -> Unit): TextView = TextView(this).apply {
-        textSize = DalilType.LABEL
+        textSize = DalilType.TITLE
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(textPrimary)
         gravity = Gravity.CENTER
@@ -768,8 +764,9 @@ class MainActivity : Activity() {
         isSingleLine = true
         ellipsize = android.text.TextUtils.TruncateAt.END
         includeFontPadding = false
-        minHeight = dp(52f)
-        setPadding(dp(14f), 0, dp(14f), 0)
+        minHeight = dp(56f)
+        minWidth = dp(124f)
+        setPadding(dp(24f), 0, dp(24f), 0)
         background = dalilCardDrawable(d, 999f, strokeSubtle, bgField)
         applySkyElevation(2f)
         isClickable = true
