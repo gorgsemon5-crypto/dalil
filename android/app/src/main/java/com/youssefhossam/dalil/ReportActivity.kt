@@ -106,7 +106,7 @@ class ReportActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        head.addView(iconButton(R.drawable.ic_back, "رجوع") { finish() },
+        head.addView(iconButton(R.drawable.ic_back, getString(R.string.report_back)) { finish() },
             LinearLayout.LayoutParams(dp(44f), dp(44f)))
         head.addView(TextView(this).apply {
             text = getString(R.string.report_title)
@@ -152,7 +152,7 @@ class ReportActivity : Activity() {
             setPadding(dp(20f), dp(24f), dp(20f), dp(24f))
         }
         card.addView(TextView(this).apply {
-            text = "التقرير مش متاح دلوقتي"
+            text = getString(R.string.report_error_title)
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(primaryText())
@@ -166,7 +166,7 @@ class ReportActivity : Activity() {
             setPadding(0, dp(8f), 0, dp(16f))
         })
         card.addView(TextView(this).apply {
-            text = "حاول تاني"
+            text = getString(R.string.report_try_again)
             textSize = 14f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(DalilPalette.brandStrong(dark))
@@ -221,7 +221,7 @@ class ReportActivity : Activity() {
             gravity = Gravity.CENTER
         })
         card.addView(TextView(this).apply {
-            text = "كل أمر بينفذه دليل بيتسجل هنا لمدة يومين."
+            text = getString(R.string.report_empty_hint)
             textSize = 12f
             setTextColor(mutedTextColor())
             gravity = Gravity.CENTER
@@ -257,18 +257,18 @@ class ReportActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
 
         val stats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        stats.addView(statCell("النهارده", Num.digits(todayCount.toString())), LinearLayout.LayoutParams(0, -2, 1f))
-        stats.addView(statCell("إجمالي التفعيلات", Num.digits(wakes.size.toString())), LinearLayout.LayoutParams(0, -2, 1f))
-        stats.addView(statCell("بعدها أمر", Num.digits(withCommand.toString())), LinearLayout.LayoutParams(0, -2, 1f))
+        stats.addView(statCell(getString(R.string.report_stat_today), Num.digits(todayCount.toString())), LinearLayout.LayoutParams(0, -2, 1f))
+        stats.addView(statCell(getString(R.string.report_stat_wakes), Num.digits(wakes.size.toString())), LinearLayout.LayoutParams(0, -2, 1f))
+        stats.addView(statCell(getString(R.string.report_stat_followed), Num.digits(withCommand.toString())), LinearLayout.LayoutParams(0, -2, 1f))
         card.addView(stats)
         card.addView(TextView(this).apply {
-            text = "متوسط الثقة $average · تفعيلات من غير طلب ${Num.digits((wakes.size - withCommand).toString())}"
+            text = getString(R.string.report_avg_confidence_fmt, average, Num.digits((wakes.size - withCommand).toString()))
             textSize = 11f
             setTextColor(mutedTextColor())
             setPadding(0, dp(12f), 0, 0)
         })
         card.addView(TextView(this).apply {
-            text = Num.digits(WakeCalibration.summary(this@ReportActivity, arabic = true))
+            text = Num.digits(WakeCalibration.summary(this@ReportActivity, arabic = Strings.isRtl(Prefs(this@ReportActivity).appLanguage)))
             textSize = 11f
             setTextColor(mutedTextColor())
             setPadding(0, dp(6f), 0, 0)
