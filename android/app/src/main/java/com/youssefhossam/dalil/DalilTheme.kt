@@ -77,9 +77,14 @@ fun dalilCardDrawable(d: Float, radiusDp: Float = 24f, strokeColor: Int = Color.
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
 
-fun dalilFieldDrawable(d: Float, radiusDp: Float = 16f, strokeColor: Int = DalilPalette.LINE): GradientDrawable =
+fun dalilFieldDrawable(
+    d: Float,
+    radiusDp: Float = 16f,
+    strokeColor: Int = DalilPalette.LINE,
+    fillColor: Int = DalilPalette.FIELD_FILL,
+): GradientDrawable =
     GradientDrawable().apply {
-        setColor(DalilPalette.FIELD_FILL)
+        setColor(fillColor)
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }

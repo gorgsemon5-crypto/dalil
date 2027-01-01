@@ -138,7 +138,11 @@ class ModelSheet(
     private fun tint(color: Int, alpha: Int) = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
     private val dialog = DalilSheet(activity, light = !dark)
-    private val rail = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+    private val rail = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        // The strip reads from the same edge as the app: the first provider sits on the right in Arabic.
+        layoutDirection = activity.window.decorView.layoutDirection
+    }
     private var railStrip: android.widget.HorizontalScrollView? = null
     private val detail = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
     private var shown = prefs.provider
@@ -209,7 +213,7 @@ class ModelSheet(
                     gravity = Gravity.CENTER
                     setTextColor(if (open) DalilPalette.textPrimary(dark) else DalilPalette.textSecondary(dark))
                     setTypeface(typeface, if (open) Typeface.BOLD else Typeface.NORMAL)
-                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f) })
+                }, LinearLayout.LayoutParams(dp(76f), -2).apply { topMargin = dp(4f) })
                 setOnClickListener {
                     performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     shown = p.id

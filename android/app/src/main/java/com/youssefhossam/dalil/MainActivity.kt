@@ -235,7 +235,7 @@ class MainActivity : Activity() {
             setTextColor(textPrimary)
             setPaddingRelative(dp(7f), 0, 0, 0)
         }
-        statusPill.addView(statusDot, LinearLayout.LayoutParams(dp(8f), dp(8f)))
+        statusDot.visibility = View.GONE
         statusPill.addView(statusBadge)
         header.addView(statusPill, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
         // «جاهز» sits in the header row itself: it does not move when anything below it changes.
@@ -264,11 +264,9 @@ class MainActivity : Activity() {
         // Child order is decided here, not left to the row's direction: the dot is the first thing the
         // eye meets, and it always carries the state's colour.
         if (Strings.isRtl(prefs.appLanguage)) {
-            readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6f) })
-            readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(8f), dp(8f)))
+            readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2))
         } else {
-            readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(8f), dp(8f)))
-            readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6f) })
+            readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2))
         }
         header.addView(readyRow, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
 
@@ -1055,6 +1053,16 @@ class MainActivity : Activity() {
             else -> accentGreen
         }
         (readyRow.background as? GradientDrawable)?.setColor(withAlphaMode(readyTint, 0x1F))
+        // The dot is part of the word: a glyph in the state's colour, so it can never drift to the
+        // wrong end of the pill in one direction or the other.
+        val readyText = getString(R.string.ready_badge)
+        readyLabel.text = android.text.SpannableString("\u25CF  $readyText").apply {
+            setSpan(
+                android.text.style.ForegroundColorSpan(readyTint),
+                0, 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
+        readyDot.visibility = View.GONE
         readyDot.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(when {
@@ -1085,7 +1093,7 @@ class MainActivity : Activity() {
             // Waiting on a permission: a quiet field, not a black slab, so the eye reads it as inactive.
             !access -> rounded(withAlphaMode(textPrimary, 0x10), 999f, strokeSubtle)
             on -> dalilGradientPill(d, accentRed, accentRed, strokeColor = 0)
-            else -> dalilGradientPill(d, accentBlueDeep, accentBlueDeep, strokeColor = 0)
+            else -> dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, strokeColor = 0)
         }
         startButton.setTextColor(when {
             !access -> textMuted
@@ -1225,8 +1233,8 @@ private fun renderAppearanceControls() {
         steps.forEachIndexed { i, (_, done) ->
             bar.addView(View(this).apply {
                 background = when {
-                    done -> rounded(accentGreen, 999f)
-                    i == current -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
+                    // Reached and current are the same colour; only what is still ahead stays quiet.
+                    done || i == current -> rounded(accentBlue, 999f)
                     else -> rounded(strokeSubtle, 999f)
                 }
             }, LinearLayout.LayoutParams(0, dp(5f), 1f).apply { if (i < steps.size - 1) marginEnd = dp(6f) })
@@ -1250,7 +1258,7 @@ private fun renderAppearanceControls() {
     private fun currentStepView(step: SetupStep) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(15f), dp(14f), dp(15f), dp(14f))
-        background = dalilFieldDrawable(d, 18f, 0x4514655C)
+        background = dalilFieldDrawable(d, 18f, strokeSubtle, bgField)
         addView(TextView(this@MainActivity).apply {
             text = getString(step.titleRes); textSize = DalilType.SUBTITLE; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
         }, lp(bottom = 4))
@@ -3133,7 +3141,7 @@ private fun renderAppearanceControls() {
         setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
         minHeight = dp(if (large) 58f else 50f)
         background = when (color) {
-            accentBlue -> dalilGradientPill(d, accentBlueDeep, accentBlueDeep, strokeColor = 0)
+            accentBlue -> dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, strokeColor = 0)
             accentRed -> dalilGradientPill(d, accentRed, accentRed, strokeColor = 0)
             accentGreen -> dalilGradientPill(d, accentGreen, accentGreen, strokeColor = 0)
             else -> rounded(color, 999f)
