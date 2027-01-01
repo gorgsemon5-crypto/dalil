@@ -315,78 +315,77 @@ open class DalilOrbView(context: Context) : View(context) {
         val ink = if (dark) 0xFFFFFFFF.toInt() else 0xFF14181D.toInt()
         val squash = 1f - 0.04f * flare
 
-        // --- The room around it, barely there: one soft aura that breathes when nothing is being said,
-        // and never more than three thin rings leaving the surface as the voice rises. ---
+        // --- The room: one soft aura that breathes, and a few thin rings when the voice rises. ---
         val breath = 0.5f + 0.5f * sin(2.0 * Math.PI * t / 4.0).toFloat()
-        val auraR = r * (1.22f + 0.18f * level + 0.05f * breath)
+        val auraR = r * (1.20f + 0.16f * level + 0.05f * breath)
         auraPaint.shader = RadialGradient(
             cx, cy, auraR,
             intArrayOf(
-                withAlpha(ink, ((0.05f + 0.22f * level + 0.03f * breath) * 255f).toInt().coerceIn(0, 255)),
+                withAlpha(ink, ((0.04f + 0.18f * level + 0.02f * breath) * 255f).toInt().coerceIn(0, 255)),
                 withAlpha(ink, 0),
             ),
-            floatArrayOf(0.42f, 1f), Shader.TileMode.CLAMP,
+            floatArrayOf(0.45f, 1f), Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, auraR, auraPaint)
         if (level > 0.04f) {
             for (i in 0 until 3) {
                 val ph = ((t / 2.9f) + i / 3f) % 1f
-                val rr = r * (1.02f + 0.42f * ph)
-                ringPaint.color = withAlpha(ink, ((1f - ph) * level * 70f).toInt().coerceIn(0, 255))
-                ringPaint.strokeWidth = r * 0.006f
+                val rr = r * (1.02f + 0.40f * ph)
+                ringPaint.color = withAlpha(ink, ((1f - ph) * level * 55f).toInt().coerceIn(0, 255))
+                ringPaint.strokeWidth = r * 0.005f
                 canvas.drawCircle(cx, cy, rr, ringPaint)
             }
         }
 
-        // --- Inside the shell: a second, slower skin of points and a few cords, so the sphere is a volume
-        // with something in it rather than a painted surface. ---
-        drawPointLayer(canvas, cx, cy, r * 0.60f, t, ink, flare, squash, turnMul = -1.7f, alphaScale = 0.55f, ampScale = 0.55f)
-        drawInnerCords(canvas, cx, cy, r, t, ink, squash)
+        // --- Dust inside: no shape of its own, just a little matter hanging in the volume. ---
+        drawDust(canvas, cx, cy, r, t, ink, squash)
 
-        // --- The shell itself. ---
-        drawPointLayer(canvas, cx, cy, r, t, ink, flare, squash, turnMul = 1f, alphaScale = 1f, ampScale = 1f)
-        drawFilaments(canvas, cx, cy, r, t, ink, squash, dark)
+        // --- The shell. ---
+        drawShell(canvas, cx, cy, r, t, ink, flare, squash)
     }
 
-    /** One skin of points: Fibonacci positions, dual-layer noise, tangential swirl, drawn in alpha buckets. */
-    private fun drawPointLayer(
-        canvas: Canvas, cx: Float, cy: Float, radius: Float, t: Float, ink: Int,
-        flare: Float, squash: Float, turnMul: Float, alphaScale: Float, ampScale: Float,
-    ) {
-        val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * turnMul
+    /**
+     * The displacement that gives the sphere its fold.
+     *
+     * One slow ridge that takes up two thirds of the surface — a crease, not a ripple, so the cloth reads
+     * as folded — with a finer wave laid over it. `crease` is the sharp part: a sine folded back on itself
+     * and raised to a small power, which keeps the ridge narrow and its slopes steep.
+     */
+    private fun wave(rx: Float, y: Float, rz: Float, phase: Float, phase2: Float): Float {
+        val a = rx * 1.55f + y * 0.95f + rz * 0.35f + phase
+        val crease = Math.pow((1.0 - Math.abs(Math.sin(a.toDouble()))).coerceIn(0.0, 1.0), 0.32).toFloat()
+        val fine = sin((rx + rz) * 6.4f + phase2) * 0.30f + sin(y * 5.2f - phase2 * 1.3f) * 0.22f
+        return crease * 1.15f + fine
+    }
+
+    /** The shell: points on the Fibonacci sphere, bright along the fold's contours, faint elsewhere. */
+    private fun drawShell(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, flare: Float, squash: Float) {
+        val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level)
         val cs = Math.cos(turn).toFloat()
         val sn = Math.sin(turn).toFloat()
         val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
         val phase2 = (t * (2.0 * Math.PI / 3.1)).toFloat()
-        val amp = (0.085f + 0.150f * level + 0.040f * flare) * ampScale
-        val swirl = 0.10f + 0.26f * level
+        val amp = 0.10f + 0.16f * level + 0.04f * flare
         bucketCount.fill(0)
 
         for (i in 0 until points) {
             val x = unitX[i]
             val y = unitY[i]
             val z = unitZ[i]
-            val rx0 = x * cs + z * sn
-            val rz0 = -x * sn + z * cs
-            // Dual-layer noise: one slow wave across two thirds of the sphere, one fine wave over it.
-            val low = sin(rx0 * 2.1f + phase) * 0.55f + sin(y * 1.7f - phase * 0.7f + 1.1f) * 0.45f
-            val high = sin((rx0 + rz0) * 7.3f + phase2) * 0.22f + sin(y * 6.1f - phase2 * 1.2f) * 0.18f
-            val w = low + high
-            // Tangential swirl: the surface twists a little along its own wave.
-            val twist = swirl * w
-            val ct = Math.cos(twist.toDouble()).toFloat()
-            val st = Math.sin(twist.toDouble()).toFloat()
-            val rx = rx0 * ct - rz0 * st
-            val rz = rx0 * st + rz0 * ct
+            val rx = x * cs + z * sn
+            val rz = -x * sn + z * cs
+            val w = wave(rx, y, rz, phase, phase2)
             val rr = 1f + amp * w
             val depth = (rz + 1f) * 0.5f
             val scale = 0.80f + 0.20f * depth
-            val sx = cx + rx * rr * radius * scale
-            val sy = cy + y * rr * radius * scale * squash
-            // Brightness is depth plus the rim: the edge of the shell carries the most light, which is
-            // what gives the sphere its hard silhouette against the black.
+            val sx = cx + rx * rr * r * scale
+            val sy = cy + y * rr * r * scale * squash
+            // The rows: a point lights up when it sits on a contour of the wave, so the shell reads as
+            // curved lines of dots following the fold instead of an even net.
+            val onRow = Math.abs((w * 1.35f) - Math.round(w * 1.35f)) < 0.16f
+            val back = if (rz < -0.15f) 0.22f else 1f // the far side of the shell is barely there
             val edge = 1f - kotlin.math.abs(rz)
-            val bright = 0.30f * depth + 0.70f * edge
+            val bright = (0.28f * depth + 0.72f * edge) * (if (onRow) 1f else 0.30f) * back
             val b = (bright * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
             val at = bucketCount[b]
             bucketPts[b][at * 2] = sx
@@ -398,83 +397,43 @@ open class DalilOrbView(context: Context) : View(context) {
             val n = bucketCount[b]
             if (n == 0) continue
             val depth = b.toFloat() / (BUCKETS - 1)
-            val alpha = ((0.06f + 0.94f * depth) * (1f + 0.55f * flare) * alphaScale * 255f).toInt().coerceIn(0, 255)
+            val alpha = ((0.05f + 0.95f * depth) * (1f + 0.5f * flare) * 255f).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, alpha)
-            pointPaint.strokeWidth = (0.7f + 1.15f * depth) * if (alphaScale < 1f) 0.85f else 1f
+            pointPaint.strokeWidth = 0.65f + 1.0f * depth
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
     }
 
-    /** Cords inside the shell: a few chords between points on the inner skin, thin and dim, so the inside
-     *  reads as depth instead of emptiness. */
-    private fun drawInnerCords(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, squash: Float) {
-        val turn = -t * (2.0 * Math.PI / 40.0) * 1.7
+    /** A little matter inside the volume, spread through it, with no ring and no shape of its own. */
+    private fun drawDust(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, squash: Float) {
+        val turn = -t * (2.0 * Math.PI / 52.0)
         val cs = Math.cos(turn).toFloat()
         val sn = Math.sin(turn).toFloat()
-        val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
-        val radius = r * 0.60f
-        cordPath.reset()
-        pointPaint.strokeWidth = 0.7f
-        pointPaint.color = withAlpha(ink, if (level > 0.05f) 85 else 55)
-        val step = 97 // a coprime stride walks the sphere instead of drawing a band
-        for (c in 0 until 7) {
-            var i = (c * 311) % points
-            var started = false
-            for (k in 0 until 5) {
-                val x = unitX[i]
-                val y = unitY[i]
-                val z = unitZ[i]
-                val rx = x * cs + z * sn
-                val rz = -x * sn + z * cs
-                if (rz < -0.2f) { started = false; i = (i + step) % points; continue }
-                val low = sin(rx * 2.1f + phase) * 0.55f + sin(y * 1.7f - phase * 0.7f + 1.1f) * 0.45f
-                val rr = 1f + (0.02f + 0.10f * level) * low * 0.55f
-                val depth = (rz + 1f) * 0.5f
-                val scale = 0.80f + 0.20f * depth
-                val sx = cx + rx * rr * radius * scale
-                val sy = cy + y * rr * radius * scale * squash
-                if (!started) { cordPath.moveTo(sx, sy); started = true } else cordPath.lineTo(sx, sy)
-                i = (i + step) % points
-            }
+        pointPaint.color = withAlpha(ink, (40 + 70 * level).toInt().coerceIn(0, 255))
+        pointPaint.strokeWidth = 0.9f
+        bucketCount.fill(0)
+        for (i in 0 until DUST) {
+            // The dust rides its own radii, so it never draws a circle around the middle.
+            val k = (i * 7919) % points
+            val rad = 0.25f + 0.55f * (((i * 37) % 100) / 100f)
+            val x = unitX[k] * rad
+            val y = unitY[k] * rad
+            val z = unitZ[k] * rad
+            val rx = x * cs + z * sn
+            val rz = -x * sn + z * cs
+            val depth = (rz + 1f) * 0.5f
+            val scale = 0.80f + 0.20f * depth
+            val b = (depth * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
+            val at = bucketCount[b]
+            bucketPts[b][at * 2] = cx + rx * r * scale
+            bucketPts[b][at * 2 + 1] = cy + y * r * scale * squash
+            bucketCount[b] = at + 1
         }
-        canvas.drawPath(cordPath, pointPaint)
-    }
-
-    /** The membrane: six meridians riding the same wave, so the lines sit in the surface, not on it. */
-    private fun drawFilaments(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, squash: Float, dark: Boolean) {
-        val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level)
-        val cs = Math.cos(turn).toFloat()
-        val sn = Math.sin(turn).toFloat()
-        val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
-        val phase2 = (t * (2.0 * Math.PI / 3.1)).toFloat()
-        val amp = 0.020f + 0.115f * level
-        filamentPath.reset()
-        pointPaint.strokeWidth = 0.8f
-        pointPaint.color = withAlpha(ink, if (dark) 110 else 80)
-        val steps = 84
-        for (m in 0 until 6) {
-            val lon = m * (Math.PI / 3.0)
-            var started = false
-            for (k in 0..steps) {
-                val lat = -Math.PI / 2.0 + Math.PI * k / steps
-                val x0 = (Math.cos(lat) * Math.cos(lon)).toFloat()
-                val y0 = Math.sin(lat).toFloat()
-                val z0 = (Math.cos(lat) * Math.sin(lon)).toFloat()
-                val rx0 = x0 * cs + z0 * sn
-                val rz0 = -x0 * sn + z0 * cs
-                if (rz0 < -0.12f) { started = false; continue }
-                val low = sin(rx0 * 2.1f + phase) * 0.55f + sin(y0 * 1.7f - phase * 0.7f + 1.1f) * 0.45f
-                val high = sin((rx0 + rz0) * 7.3f + phase2) * 0.22f + sin(y0 * 6.1f - phase2 * 1.2f) * 0.18f
-                val w = low + high
-                val rr = 1f + amp * w
-                val depth = (rz0 + 1f) * 0.5f
-                val scale = 0.80f + 0.20f * depth
-                val sx = cx + rx0 * rr * r * scale
-                val sy = cy + y0 * rr * r * scale * squash
-                if (!started) { filamentPath.moveTo(sx, sy); started = true } else filamentPath.lineTo(sx, sy)
-            }
+        for (b in 0 until BUCKETS) {
+            val n = bucketCount[b]
+            if (n == 0) continue
+            canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
-        canvas.drawPath(filamentPath, pointPaint)
     }
 
     /**
@@ -529,7 +488,8 @@ open class DalilOrbView(context: Context) : View(context) {
     companion object {
         /** The old lens orb stays in the file, one flag away, until the point orb is signed off. */
         const val USE_POINT_ORB = true
-        const val POINTS = 6000
+        const val POINTS = 18000
+        private const val DUST = 420
         const val BUCKETS = 6
         private const val MAGENTA = 0xFFFF2F6E.toInt()
         private const val CYAN = 0xFF1FD8E6.toInt()
