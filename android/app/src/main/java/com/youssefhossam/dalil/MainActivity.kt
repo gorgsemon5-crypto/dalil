@@ -72,7 +72,7 @@ class MainActivity : Activity() {
     private lateinit var statusDot: View
     private lateinit var statusBadge: TextView
     private lateinit var settingsToggleBtn: ImageView
-    private lateinit var settingsDoneBtn: TextView
+    private lateinit var settingsDoneBtn: View
     private lateinit var cockpitPage: LinearLayout
     private lateinit var settingsPage: LinearLayout
     private lateinit var statusPill: LinearLayout
@@ -263,16 +263,10 @@ class MainActivity : Activity() {
         header.addView(readyRow, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
 
 
-        settingsDoneBtn = TextView(this).apply {
-            text = getString(R.string.action_done)
-            textSize = DalilType.BODY
-            gravity = Gravity.CENTER
-            minHeight = dp(44f)
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(accentBlueDeep)
-            setPadding(dp(18f), 0, dp(18f), 0)
-            background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
-            applySkyElevation(2f)
+        settingsDoneBtn = iconView(R.drawable.ic_back, textPrimary).apply {
+            contentDescription = getString(R.string.report_back)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
             setOnClickListener { setSettingsVisible(false) }
         }
         header.addView(settingsDoneBtn)
@@ -609,10 +603,12 @@ class MainActivity : Activity() {
         accessCard.addView(permList)
         accessSection.addView(accessCard, lp(bottom = 6))
 
-        settingsPage.addView(modelSection, lp(bottom = 14))
-        settingsPage.addView(voiceSection, lp(bottom = 14))
-        settingsPage.addView(memorySection, lp(bottom = 14))
+        // In the order a person meets them: what Dalil needs to work at all, how it hears you, which
+        // model answers, what it remembers, and only then the app's own preferences.
         settingsPage.addView(accessSection, lp(bottom = 14))
+        settingsPage.addView(voiceSection, lp(bottom = 14))
+        settingsPage.addView(modelSection, lp(bottom = 14))
+        settingsPage.addView(memorySection, lp(bottom = 14))
         settingsPage.addView(appSection, lp(bottom = 18))
         // The end of the page: «عن دليل», then updates. The report lives beside «الرئيسية» in the bar,
         // so it is not repeated here.
@@ -1860,27 +1856,38 @@ private fun renderAppearanceControls() {
                     refresh()
                 }
             }
+            row.layoutDirection = if (Strings.isRtl(prefs.appLanguage)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            // The mark, then one column: the provider's name over its state. The air stays outside, so
+            // the row reads as one thing instead of three pieces pushed apart.
             val dot = View(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(if (active) accentBlue else 0x330B1020)
+                    setColor(if (active) accentBlue else withAlphaMode(textPrimary, 0x26))
                 }
             }
-            row.addView(dot, LinearLayout.LayoutParams(dp(9f), dp(9f)).apply { marginEnd = dp(10f) })
-            row.addView(TextView(this).apply {
+            row.addView(dot, LinearLayout.LayoutParams(dp(10f), dp(10f)).apply { marginEnd = dp(12f) })
+            val column = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            }
+            column.addView(TextView(this).apply {
                 text = title
-                textAlignment = View.TEXT_ALIGNMENT_VIEW_START // a Latin name in an Arabic row
+                // Gravity, not text alignment: a Latin name inside an Arabic row still has to start
+                // where the row starts, or it floats away from its own description.
+                gravity = Gravity.START
                 textSize = DalilType.LABEL
                 setTextColor(textPrimary)
                 setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
-                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             })
-            row.addView(TextView(this).apply {
+            column.addView(TextView(this).apply {
                 text = tag
+                gravity = Gravity.START
                 textSize = DalilType.SMALL
                 setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
                 setTextColor(if (active) accentBlueDeep else textMuted)
+                setPadding(0, dp(2f), 0, 0)
             })
+            row.addView(column)
             providerChips.addView(row, lp(bottom = 4))
         }
 
@@ -2059,9 +2066,13 @@ private fun renderAppearanceControls() {
                 val m = cleanInput(getString(R.string.hint_claude_model), prefs.claudeModel)
                 val e = cleanInput(getString(R.string.hint_claude_effort), prefs.claudeEffort)
                 val u = cleanInput(getString(R.string.hint_bridge_url), prefs.bridgeUrl)
-                providerConfig.addView(m, lp(bottom = 6))
-                providerConfig.addView(e, lp(bottom = 6))
-                providerConfig.addView(keySaveRow(u, getString(R.string.btn_save)) {
+                providerConfig.addView(rowLabel(getString(R.string.label_bridge_model)), lp(top = 4, bottom = 6))
+                providerConfig.addView(m, lp(bottom = 12))
+                providerConfig.addView(rowLabel(getString(R.string.label_bridge_effort)), lp(bottom = 6))
+                providerConfig.addView(e, lp(bottom = 12))
+                providerConfig.addView(rowLabel(getString(R.string.label_bridge_url)), lp(bottom = 6))
+                providerConfig.addView(u, lp(bottom = 10))
+                providerConfig.addView(pillButton(getString(R.string.btn_save), accentBlue, large = false) {
                     prefs.claudeModel = m.text.toString().trim().ifEmpty { "sonnet" }
                     prefs.claudeEffort = e.text.toString().trim().ifEmpty { "low" }
                     prefs.bridgeUrl = u.text.toString().trim().ifEmpty { "http://127.0.0.1:8765" }

@@ -147,12 +147,14 @@ class ArabicShotsTest {
         assertNotNull("the updates row is missing", findText(root, "التحديثات"))
 
         // The two things the home screen used to carry as capsules live beside the models now.
-        val listening = findText(root, "الاستماع")
-        assertNotNull("the listening control did not move into the settings", listening)
+        // The provider list itself: the first provider's name is unique, so the shot always lands on
+        // the model section even when the sections above it move.
+        val listening = findText(root, "Skydive")
+        assertNotNull("the provider list is missing from the settings", listening)
         var y = 0
         var walk: View? = listening
         while (walk != null && walk !== scroll.getChildAt(0)) { y += walk.top; walk = walk.parent as? View }
-        scroll.scrollTo(0, (y - 300).coerceAtLeast(0))
+        scroll.scrollTo(0, (y - 240).coerceAtLeast(0))
         frame()
         val models = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(models))

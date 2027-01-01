@@ -63,11 +63,11 @@ open class DalilOrbView(context: Context) : View(context) {
         set(value) { if (field == value) return; field = value; invalidate() }
 
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
     private val corePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val pulsePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val pulsePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; isDither = true }
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; isDither = true }
     private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -125,25 +125,26 @@ open class DalilOrbView(context: Context) : View(context) {
         val r = radius * swell
 
         val success = done && !alert
+        val clay = if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()
         val core = when {
-            alert -> DalilPalette.danger(dark)
+            alert -> clay
             success -> DalilPalette.success(dark)
             else -> DalilPalette.brand(dark)
         }
         val coreLight = when {
-            alert -> 0xFFE0655A.toInt()
+            alert -> if (dark) 0xFFC79A92.toInt() else 0xFFB07A70.toInt()
             success -> DalilPalette.SUCCESS_LIGHT
             else -> DalilPalette.brandLight(dark)
         }
         val deep = when {
-            alert -> DalilPalette.dangerDeep(dark)
+            alert -> if (dark) 0xFF5E3A34.toInt() else 0xFF6E3F38.toInt()
             success -> DalilPalette.SUCCESS
             else -> DalilPalette.brandDeep(dark)
         }
 
         // --- Halo: light belonging to the room, strongest when the orb is alive. ---
         val haloA = when {
-            alert -> 0.16f
+            alert -> 0.08f
             live -> 0.30f + 0.30f * level
             speaking -> 0.28f
             acting -> 0.24f
@@ -203,28 +204,28 @@ open class DalilOrbView(context: Context) : View(context) {
         when {
             // Failed: the ring is broken, the sphere goes quiet and red. No flashing, no alarm.
             alert -> {
-                arcPaint.color = withAlpha(DalilPalette.danger(dark), 170)
-                arcPaint.strokeWidth = side * 0.010f
-                canvas.drawArc(arcBounds, 18f, 58f, false, arcPaint)
-                canvas.drawArc(arcBounds, 198f, 58f, false, arcPaint)
+                arcPaint.color = withAlpha(clay, 120)
+                arcPaint.strokeWidth = side * 0.007f
+                canvas.drawArc(arcBounds, 26f, 44f, false, arcPaint)
+                canvas.drawArc(arcBounds, 206f, 44f, false, arcPaint)
             }
             // Listening: the voice pushes real rings out of the sphere, as wide as the level.
             live -> {
-                for (i in 0 until 3) {
-                    val phase = ((t / 1.6f) + i / 3f) % 1f
-                    val rr = r * (1.04f + 0.52f * phase)
-                    ringPaint.color = withAlpha(coreLight, ((1f - phase) * (0.18f + 0.62f * level) * 255f).toInt())
-                    ringPaint.strokeWidth = side * (0.003f + 0.005f * level)
+                for (i in 0 until 2) {
+                    val phase = ((t / 1.9f) + i / 2f) % 1f
+                    val rr = r * (1.04f + 0.50f * phase)
+                    ringPaint.color = withAlpha(coreLight, ((1f - phase) * (0.12f + 0.42f * level) * 255f).toInt())
+                    ringPaint.strokeWidth = side * (0.002f + 0.004f * level)
                     canvas.drawCircle(cx, cy, rr, ringPaint)
                 }
             }
             // Speaking: the same rings, but they leave on the rhythm of the voice.
             speaking -> {
                 for (i in 0 until 2) {
-                    val phase = ((t / 0.9f) + i / 2f) % 1f
-                    val rr = r * (1.03f + 0.46f * phase)
-                    ringPaint.color = withAlpha(coreLight, ((1f - phase) * (120 + 90 * speakSwell)).toInt().coerceIn(0, 255))
-                    ringPaint.strokeWidth = side * 0.005f
+                    val phase = ((t / 1.1f) + i / 2f) % 1f
+                    val rr = r * (1.03f + 0.34f * phase)
+                    ringPaint.color = withAlpha(coreLight, ((1f - phase) * (70 + 55 * speakSwell)).toInt().coerceIn(0, 255))
+                    ringPaint.strokeWidth = side * 0.0035f
                     canvas.drawCircle(cx, cy, rr, ringPaint)
                 }
             }
@@ -269,8 +270,8 @@ open class DalilOrbView(context: Context) : View(context) {
                 pulseAt = -1
             } else {
                 val pr = r * (1f + 0.9f * age)
-                pulsePaint.color = withAlpha(if (done && !alert) DalilPalette.success(dark) else core, (140 * (1f - age)).toInt().coerceIn(0, 255))
-                pulsePaint.strokeWidth = side * 0.006f
+                pulsePaint.color = withAlpha(if (done && !alert) DalilPalette.success(dark) else core, (110 * (1f - age)).toInt().coerceIn(0, 255))
+                pulsePaint.strokeWidth = side * 0.0045f
                 canvas.drawCircle(cx, cy, pr, pulsePaint)
             }
         }
