@@ -472,7 +472,7 @@ class ModelSheet(
         minHeight = dp(48f)
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(Color.WHITE)
-        background = dalilGradientPill(d, DalilPalette.brand(dark), DalilPalette.brandStrong(dark))
+        background = dalilGradientPill(d, DalilPalette.brand(dark), DalilPalette.brand(dark), strokeColor = 0)
         layoutParams = LinearLayout.LayoutParams(-1, -2)
         setOnClickListener { onClick() }
     }
