@@ -79,6 +79,13 @@ class ThemeShotsTest {
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun theSwitchesInDarkArabic() {
         prefs("ar", "system")
+        // Two of the six default to on: switching these two off proves the control reads the stored
+        // value instead of always starting on.
+        RuntimeEnvironment.getApplication().getSharedPreferences("dalil", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("volume_ptt", false)
+            .putBoolean("quiet_auto_end", false)
+            .apply()
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         MainActivity::class.java.getDeclaredMethod("setSettingsVisible", Boolean::class.java, Boolean::class.java)
             .apply { isAccessible = true }
