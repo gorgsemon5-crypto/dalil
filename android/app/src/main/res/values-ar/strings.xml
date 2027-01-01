@@ -614,6 +614,14 @@
     <string name="report_yesterday_h">أمس</string>
     <string name="report_empty">مفيش حاجة اتسجلت لسه.</string>
     <string name="report_share">مشاركة</string>
+    <string name="report_back">رجوع</string>
+    <string name="report_empty_hint">كل أمر بينفذه دليل بيتسجل هنا لمدة يومين.</string>
+    <string name="report_error_title">التقرير مش متاح دلوقتي.</string>
+    <string name="report_try_again">حاول تاني</string>
+    <string name="report_stat_today">النهارده</string>
+    <string name="report_stat_wakes">إجمالي التفعيلات</string>
+    <string name="report_stat_followed">بعدها أمر</string>
+    <string name="report_avg_confidence_fmt">متوسط الثقة %1$s · تفعيلات من غير طلب %2$s</string>
     <string name="service_stopped_notice">الخدمة وقفت — افتح دليل وشغّلها تاني.</string>
     <string name="section_summaries">الملخصات</string>
     <string name="hint_summaries">سطر واحد الصبح، سطر واحد بالليل، وتقرير آخر الأسبوع — كل واحد مرة واحدة بس.</string>
