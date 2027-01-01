@@ -220,12 +220,13 @@ class ArabicShotsTest {
             root.draw(scratch)
         }
         // Prove the picture really is the listening state, not the rest state again.
-        val listen = RingMarkView::class.java.getDeclaredField("listen").apply { isAccessible = true }
+        // The mark is the Orb now: the listening state is a real flag plus the eased microphone level.
+        val live = DalilOrbView::class.java.getDeclaredField("live").apply { isAccessible = true }
+            .getBoolean(mark)
+        val level = DalilOrbView::class.java.getDeclaredField("level").apply { isAccessible = true }
             .getFloat(mark)
-        val level = RingMarkView::class.java.getDeclaredField("level").apply { isAccessible = true }
-            .getFloat(mark)
-        assertTrue("the cross-fade never ran: listen=$listen", listen > 0.8f)
-        assertTrue("the bars have no level: level=$level", level > 0.1f)
+        assertTrue("the listening state never engaged", live)
+        assertTrue("the orb never took the microphone level: level=$level", level > 0.1f)
         draw("ar-home-listening")
 
         // The mark on its own, in both states, so the artwork can be looked at without the screen.
