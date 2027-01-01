@@ -3003,19 +3003,21 @@ private fun renderAppearanceControls() {
         setPadding(dp(4f), dp(12f), dp(4f), dp(12f))
         minimumHeight = dp(DalilSpace.ROW_MIN_HEIGHT.toFloat())
         setOnClickListener { it.dalilPressFeedback(); onClick() }
-        // Label and its state sit together at the start of the row: no screen-wide gap between a
-        // word and the word that says whether it is on.
+        // The label owns the row's start; the state answers it from the far end, with one clear gap
+        // on the side that faces the label.
         addView(TextView(this@MainActivity).apply {
             text = title
             textSize = DalilType.LABEL
             setTextColor(textPrimary)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         addView(TextView(this@MainActivity).apply {
             text = getString(if (enabled) R.string.status_on else R.string.btn_enable)
             textSize = DalilType.LABEL
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(if (enabled) accentGreen else accentBlueDeep)
-            setPadding(dp(12f), 0, 0, 0)
+            setPadding(0, 0, dp(12f), 0)
         })
     }
 
@@ -3099,9 +3101,13 @@ private fun renderAppearanceControls() {
         setHintTextColor(textHint); setTextColor(textPrimary); textSize = DalilType.BODY
         // The value starts on the same edge as the label above it: VIEW_START, because a Latin value
         // inside an Arabic field would otherwise resolve to the left.
-        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-        textDirection = View.TEXT_DIRECTION_LOCALE
-        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        // The field itself has to be right to left, not only its alignment: a hint follows the
+        // view's direction, so an LTR EditText puts an Arabic placeholder at the left edge.
+        if (Strings.isRtl(prefs.appLanguage)) {
+            textDirection = View.TEXT_DIRECTION_RTL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
         setPadding(dp(13f), dp(10f), dp(13f), dp(10f))
         background = dalilCardDrawable(d, 16f, strokeSubtle, bgField)
         if (secret) maskSecret()

@@ -480,7 +480,8 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
         card.addView(header, LinearLayout.LayoutParams(-1, -2))
 
         messageView.setTextColor(0xFF4A4A46.toInt())
-        messageView.textSize = 14f
+        messageView.textSize = DalilType.BODY
+        messageView.setLineSpacing(dp(activity, 6f).toFloat(), 1f)
         messageView.setLineSpacing(0f, 1.25f)
         card.addView(messageView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(activity, 10f) })
 
@@ -534,7 +535,7 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
     fun setMessage(text: CharSequence?) {
         // A bulleted line wraps under its first letter, not under the mark: a hanging indent, so the
         // second line never runs into the dot.
-        val indent = dp(activity, 16f)
+        val indent = dp(activity, 24f)
         messageView.text = when {
             text == null -> null
             text.contains('•') -> android.text.SpannableString(text).apply {

@@ -139,6 +139,7 @@ class ModelSheet(
 
     private val dialog = DalilSheet(activity, light = !dark)
     private val rail = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+    private var railStrip: android.widget.HorizontalScrollView? = null
     private val detail = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
     private var shown = prefs.provider
     private var busy = false
@@ -149,8 +150,11 @@ class ModelSheet(
         // the detail below it does, and nothing is clipped at the bottom.
         val railScroll = android.widget.HorizontalScrollView(activity).apply {
             isHorizontalScrollBarEnabled = false
+            setPadding(dp(4f), 0, dp(4f), 0)
+            clipToPadding = false
             addView(rail)
         }
+        railStrip = railScroll
         val columns = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             addView(railScroll, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
@@ -199,18 +203,26 @@ class ModelSheet(
                 addView(TextView(activity).apply {
                     text = p.railTitle
                     textSize = DalilType.MICRO
-                    maxLines = 2
+                    maxLines = 1
+                    isSingleLine = true
+                    ellipsize = android.text.TextUtils.TruncateAt.END
                     gravity = Gravity.CENTER
                     setTextColor(if (open) DalilPalette.textPrimary(dark) else DalilPalette.textSecondary(dark))
                     setTypeface(typeface, if (open) Typeface.BOLD else Typeface.NORMAL)
-                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(3f) })
+                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f) })
                 setOnClickListener {
                     performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     shown = p.id
                     error = ""
                     render()
                 }
-            }, LinearLayout.LayoutParams(dp(84f), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6f); topMargin = dp(6f); bottomMargin = dp(6f) })
+            }, LinearLayout.LayoutParams(dp(84f), dp(72f)).apply { marginEnd = dp(4f) })
+        }
+        // Open on the provider in use, not on the first one in the list.
+        railStrip?.post {
+            val index = Assistants.all.indexOfFirst { it.id == shown }.coerceAtLeast(0)
+            val item = rail.getChildAt(index) ?: return@post
+            railStrip?.smoothScrollTo((item.left - dp(8f)).coerceAtLeast(0), 0)
         }
     }
 
