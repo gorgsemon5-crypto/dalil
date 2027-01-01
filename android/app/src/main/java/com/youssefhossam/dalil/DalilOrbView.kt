@@ -391,7 +391,7 @@ open class DalilOrbView(context: Context) : View(context) {
         val st = Math.sin(turn).toFloat()
         val ca = Math.cos(tilt).toFloat()
         val sa = Math.sin(tilt).toFloat()
-        val amp = 0.16f * gain
+        val amp = 0.13f * gain
         bucketCount.fill(0)
 
         for (j in 0 until NLAT) {
@@ -442,6 +442,11 @@ open class DalilOrbView(context: Context) : View(context) {
                 val nry = ny * ca - nrz0 * sa
                 val nrz = ny * sa + nrz0 * ca
 
+                val bx1 = sinPhi * Math.cos(theta.toDouble()).toFloat()
+                val bz1 = sinPhi * Math.sin(theta.toDouble()).toFloat()
+                val sFold = bx1 * FOLD_NX + cosPhi * FOLD_NY + bz1 * FOLD_NZ +
+                    0.22f * Math.sin(2.0 * theta.toDouble() + 0.6).toFloat() * sinPhi - 0.12f
+                val fold = FOLD_DEPTH * kotlin.math.exp(-kotlin.math.abs(sFold) / FOLD_K)
                 val lam = (nrx * LIGHT_X + nry * LIGHT_Y + nrz * LIGHT_Z).coerceAtLeast(0f)
                 // The light is mostly fresnel: a surface that faces the camera barely shows, and the fold's
                 // steep sides blaze. The constant is tiny, so a smooth patch is genuinely black.
@@ -449,8 +454,11 @@ open class DalilOrbView(context: Context) : View(context) {
                 val rim = Math.pow((1f - kotlin.math.abs(nrz)).toDouble(), 3.0).toFloat()
                 // The smooth patch goes dark as a patch, not thread by thread: the light itself is
                 // turned down inside it, so the lobe reads as one black sheet with the crease across it.
-                val bright = (0.05f + 1.30f * fres + 0.25f * Math.pow(lam.toDouble(), 2.0).toFloat() + 0.70f * rim) *
-                    (0.42f + 0.58f * mask) * (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
+                // The band, not just the line: the whole ridge carries light, so the bright region is as
+                // wide as the fold instead of one thread thick.
+                val band = (fold / FOLD_DEPTH).coerceIn(0f, 1f)
+                val bright = (0.05f + 1.30f * fres + 0.25f * Math.pow(lam.toDouble(), 2.0).toFloat() + 0.70f * rim + 1.80f * band) *
+                    (0.58f + 0.42f * mask) * (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
 
                 val depth = (rz + 1f) * 0.5f
                 val scale = 0.80f + 0.20f * depth
@@ -621,7 +629,7 @@ open class DalilOrbView(context: Context) : View(context) {
         private const val FOLD_NY = -0.3011f
         private const val FOLD_NZ = 0.7226f
         private const val FOLD_DEPTH = 0.135f
-        private const val FOLD_K = 0.075f
+        private const val FOLD_K = 0.13f
         private const val LIGHT_X = -0.40f
         private const val LIGHT_Y = 0.55f
         private const val LIGHT_Z = 0.73f

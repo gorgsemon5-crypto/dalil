@@ -284,7 +284,7 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 float d = dot(b, normalize(vec3(0.62, -0.30, 0.72)))
                         + 0.22 * sin(2.0 * theta + 0.6) * sin(phi);
                 float s = d - 0.12;
-                float fold = 0.135 * exp(-abs(s) / 0.075);
+                float fold = 0.135 * exp(-abs(s) / 0.13);
                 // The fold is not masked; only the fine wave is smoothed away inside the dark lobe.
                 float rr = 1.0 + fold + amp * waveAt(theta, phi) * (0.02 + 0.98 * m);
                 return b * rr;
@@ -293,7 +293,7 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             void main() {
                 float theta = aPos.x;
                 float phi   = aPos.y;
-                float amp = 0.16 * (1.0 + 0.35 * uFlare) + 0.020 * uLevel;
+                float amp = 0.13 * (1.0 + 0.35 * uFlare) + 0.020 * uLevel;
 
                 vec3 p = surfaceAt(theta, phi, amp);
 
