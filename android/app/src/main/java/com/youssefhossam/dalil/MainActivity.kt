@@ -336,7 +336,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(2f), 0, dp(2f))
         }
         heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
-        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(160f), dp(160f)).apply { bottomMargin = dp(6f) })
+        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(160f), dp(160f)).apply { bottomMargin = dp(8f) })
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
@@ -346,7 +346,7 @@ class MainActivity : Activity() {
             setTextColor(onMarble)
             setTypeface(typeface, Typeface.BOLD)
         }
-        heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
+        heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
 
         // Suggested voice commands: short, useful, and they run through the exact same path as typed text.
         suggestionRow = LinearLayout(this).apply {
@@ -372,7 +372,7 @@ class MainActivity : Activity() {
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
                 includeFontPadding = false
-                minHeight = dp(34f)
+                minHeight = dp(38f)
                 setPadding(dp(14f), 0, dp(14f), 0)
                 background = dalilCardDrawable(d, 999f, strokeSubtle, bgCard)
                 applySkyElevation(2f)
@@ -416,12 +416,13 @@ class MainActivity : Activity() {
             contentDescription = getString(R.string.section_model)
             setOnClickListener { it.dalilPressFeedback(); showModelSheet() }
         }
-        homeSetup.addView(homeModelPill, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
+        homeSetup.addView(homeModelPill, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6f) })
         homeMicBar = segmentedContainer()
         homeSetup.addView(homeMicBar, LinearLayout.LayoutParams(-1, -2))
-        cockpitMain.addView(homeSetup, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
+        cockpitMain.addView(homeSetup, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
 
         startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
+        startButton.minHeight = dp(54f)
         // The stage takes every free pixel between the header and the button, and the mark grows into
         // it: the screen has no empty band, and «ابدأ» sits directly on the field it starts.
         cockpitMain.addView(heroStage, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -442,7 +443,7 @@ class MainActivity : Activity() {
             layoutDirection = root.layoutDirection
             clipChildren = false
             clipToPadding = false
-            setPadding(0, dp(4f), 0, 0)
+            setPadding(0, dp(2f), 0, 0)
         }
         val runWrap = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -503,7 +504,7 @@ class MainActivity : Activity() {
             addView(suggestionRow)
         }
         dock.addView(suggestionScroll, LinearLayout.LayoutParams(-1, -2).apply {
-            marginStart = dp(16f); marginEnd = dp(16f); bottomMargin = dp(8f)
+            marginStart = dp(16f); marginEnd = dp(16f); bottomMargin = dp(6f)
         })
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
         // The footer is the copyright in small letterspaced type under a hairline, and nothing else:
@@ -730,9 +731,7 @@ class MainActivity : Activity() {
         val stage = heroCloud.parent as? View ?: return
         val room = stage.height - heroHeadline.height - dp(24f)
         if (room <= 0) return
-        // Two controls now sit under the mark, so it gives them the room instead of pushing «ابدأ»
-        // under the dock.
-        val size = room.coerceAtLeast(dp(92f)).coerceAtMost(dp(148f))
+        val size = room.coerceAtLeast(dp(136f)).coerceAtMost(dp(200f))
         val params = heroCloud.layoutParams
         if (params.width == size) return
         stage.post {

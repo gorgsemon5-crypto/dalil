@@ -69,7 +69,14 @@ class ArabicShotsTest {
     }
 
     @Test fun theHomeScreenInArabic() {
-        arabic { putString("provider", "claude"); putBoolean("finished_practice", true) }
+        // The everyday page: both one-time hints (battery card, quick-settings tile) are dismissed,
+        // so the shot is the layout the owner actually opens the app to.
+        arabic {
+            putString("provider", "claude")
+            putBoolean("finished_practice", true)
+            putBoolean("dismissed_battery_tip", true)
+            putBoolean("dismissed_shortcut_tip", true)
+        }
         shadowOf(RuntimeEnvironment.getApplication())
             .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         val ctx = RuntimeEnvironment.getApplication()

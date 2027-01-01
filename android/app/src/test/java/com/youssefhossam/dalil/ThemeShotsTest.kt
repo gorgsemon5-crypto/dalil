@@ -85,6 +85,9 @@ class ThemeShotsTest {
     fun theReadyHomeInDark() {
         prefs("ar", "system")
         val ctx = RuntimeEnvironment.getApplication()
+        ctx.getSharedPreferences("dalil", Context.MODE_PRIVATE).edit()
+            .putBoolean("dismissed_battery_tip", true)
+            .putBoolean("dismissed_shortcut_tip", true).apply()
         org.robolectric.Shadows.shadowOf(ctx)
             .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         android.provider.Settings.Secure.putString(
@@ -99,6 +102,9 @@ class ThemeShotsTest {
     @Test fun theReadyHomeInEnglish() {
         prefs("en", "system")
         val ctx = RuntimeEnvironment.getApplication()
+        ctx.getSharedPreferences("dalil", Context.MODE_PRIVATE).edit()
+            .putBoolean("dismissed_battery_tip", true)
+            .putBoolean("dismissed_shortcut_tip", true).apply()
         org.robolectric.Shadows.shadowOf(ctx)
             .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         android.provider.Settings.Secure.putString(
