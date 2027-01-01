@@ -154,8 +154,9 @@ class RingMarkView(context: Context) : View(context) {
 
     private fun drawBars(canvas: Canvas, side: Float) {
         val bars = 13
-        // 78% of the ring's own diameter, so the bars never spill past the mark onto the marble.
-        val span = side * ringFraction * 0.78f
+        // 66% of the ring's own diameter: inside the ring's inner face, so at the size the mark takes
+        // on the home screen the bars stay within the artwork instead of crossing its band.
+        val span = side * ringFraction * 0.66f
         val gap = span / (bars * 1.9f)
         val step = (span - gap) / (bars - 1)
         val left = width / 2f - span / 2f

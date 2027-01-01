@@ -425,7 +425,7 @@ class Overlay(private val svc: AgentService) {
             return TextView(svc).apply {
                 text = label; textSize = 12f
                 setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
-                setTextColor(if (active) Color.WHITE else 0xFF7E8894.toInt())
+                setTextColor(if (active) Color.WHITE else DalilPalette.MUTED)
                 setPadding(dp(10f).toInt(), dp(6f).toInt(), dp(10f).toInt(), dp(6f).toInt())
                 background = GradientDrawable().apply {
                     setColor(if (active) 0xFFB4692A.toInt() else 0xFF0B0F14.toInt())
@@ -453,7 +453,7 @@ class Overlay(private val svc: AgentService) {
         modes.addView(modeChip("type", uiRes.getString(R.string.overlay_chip_type)))
         modes.addView(View(svc), LinearLayout.LayoutParams(0, 1, 1f))
         modes.addView(TextView(svc).apply {
-            text = "✕"; textSize = 15f; setTextColor(0xFF7E8894.toInt()); setPadding(dp(8f).toInt(), dp(4f).toInt(), dp(4f).toInt(), dp(4f).toInt())
+            text = "✕"; textSize = 15f; setTextColor(DalilPalette.MUTED); setPadding(dp(8f).toInt(), dp(4f).toInt(), dp(4f).toInt(), dp(4f).toInt())
             setOnClickListener { hideCommandBarNow() }
         })
         box.addView(modes)
@@ -462,7 +462,7 @@ class Overlay(private val svc: AgentService) {
         val row = LinearLayout(svc).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val input = EditText(svc).apply {
             hint = uiRes.getString(R.string.hint_type_command)
-            setHintTextColor(0xFF7E8894.toInt())
+            setHintTextColor(DalilPalette.MUTED)
             setTextColor(Color.WHITE)
             textSize = 15f
             isSingleLine = true
@@ -533,7 +533,7 @@ class Overlay(private val svc: AgentService) {
         val subtitle = TextView(svc).apply {
             text = if (isAuto) uiRes.getString(R.string.confirm_countdown_fmt, autoProceedSec)
                    else uiRes.getString(R.string.confirm_say_yes_no)
-            textSize = 12.5f; setTextColor(if (isAuto) 0xFFB08A4F.toInt() else 0xFF7E8894.toInt())
+            textSize = 12.5f; setTextColor(if (isAuto) 0xFFB08A4F.toInt() else DalilPalette.MUTED)
             textDirection = if (rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
             setPadding(0, dp(4f).toInt(), 0, 0)
         }

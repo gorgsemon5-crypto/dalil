@@ -73,7 +73,6 @@ class MainActivity : Activity() {
     private lateinit var settingsDoneBtn: TextView
     private lateinit var cockpitPage: LinearLayout
     private lateinit var settingsPage: LinearLayout
-    private lateinit var heroChips: LinearLayout
     private lateinit var statusPill: LinearLayout
     private lateinit var dock: LinearLayout
     private lateinit var privacyLine: TextView
@@ -237,8 +236,7 @@ class MainActivity : Activity() {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(999f).toFloat()
-                setColor(0x140B0F14)
-                setStroke(dp(1f), 0x66B08A4F)
+                setColor(0x1FF5F0E6)
             }
         }
         readyDot = View(this).apply {
@@ -246,12 +244,12 @@ class MainActivity : Activity() {
         }
         readyLabel = TextView(this).apply {
             text = getString(R.string.ready_badge)
-            textSize = 12f
+            textSize = 12.5f
             setTextColor(onMarble)
             setTypeface(typeface, Typeface.BOLD)
             includeFontPadding = false
         }
-        readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(7f), dp(7f)))
+        readyRow.addView(readyDot, LinearLayout.LayoutParams(dp(8f), dp(8f)))
         readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6f) })
         header.addView(readyRow, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
 
@@ -300,6 +298,7 @@ class MainActivity : Activity() {
         // The main controls show only after the required setup steps.
         cockpitMain = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
             clipChildren = false
             clipToPadding = false
         }
@@ -307,13 +306,13 @@ class MainActivity : Activity() {
         // Hero stage: the mark, the headline and the capsule action.
         val heroStage = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
+            gravity = Gravity.CENTER
             clipChildren = false
             clipToPadding = false
             setPadding(0, dp(2f), 0, dp(2f))
         }
         heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
-        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(172f), dp(172f)).apply { bottomMargin = dp(4f) })
+        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(200f), dp(200f)).apply { bottomMargin = dp(4f) })
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
@@ -325,18 +324,12 @@ class MainActivity : Activity() {
         }
         heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
 
-        // What the next session uses. Each chip changes its own setting.
-        heroChips = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            clipChildren = false
-            clipToPadding = false
-        }
-        heroStage.addView(heroChips, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(20f) })
-
         startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
-        heroStage.addView(startButton, LinearLayout.LayoutParams(-1, -2))
-        cockpitMain.addView(heroStage, lp(bottom = 14))
+        // The stage takes every free pixel between the header and the button, and the mark grows into
+        // it: the screen has no empty band, and «ابدأ» sits directly on the field it starts.
+        cockpitMain.addView(heroStage, LinearLayout.LayoutParams(-1, 0, 1f))
+        cockpitMain.addView(startButton, LinearLayout.LayoutParams(-1, -2))
+        heroStage.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitMark() }
 
         // Actionable Coded Session Fault Card (PD-60..PD-65)
         faultCardBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
@@ -371,11 +364,15 @@ class MainActivity : Activity() {
             background = null
             setPaddingRelative(0, dp(9f), dp(8f), dp(9f))
         }
-        // The send button is the mark itself, with a pulse when it sends.
-        val runBtn = RingMarkView(this).apply {
+        // The send button is its own control at the field's end: the mark is on this screen once, and a
+        // second copy of it in the field read as an avatar with no job. It is always there and arms
+        // itself when there is something to send, so nothing appears or shifts under the finger.
+        val runBtn = ImageView(this).apply {
             contentDescription = getString(R.string.btn_run)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            alpha = 0.4f
+            scaleType = ImageView.ScaleType.CENTER
+            setImageResource(R.drawable.ic_send)
+            setPadding(dp(11f), dp(11f), dp(11f), dp(11f))
             setOnClickListener {
                 val t = quickInput.text.toString().trim()
                 if (t.isEmpty()) return@setOnClickListener
@@ -384,20 +381,21 @@ class MainActivity : Activity() {
                     return@setOnClickListener
                 }
                 quickInput.setText("")
-                pulse()
+                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 submitRequest(svc, t)
             }
         }
         quickInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) { runBtn.alpha = if (s.isNullOrBlank()) 0.4f else 1f }
+            override fun afterTextChanged(s: Editable?) { paintSend(runBtn, !s.isNullOrBlank()) }
         })
         quickInput.setOnEditorActionListener { _, id, _ ->
             if (id == EditorInfo.IME_ACTION_GO || id == EditorInfo.IME_ACTION_DONE) { runBtn.performClick(); true } else false
         }
         runWrap.addView(quickInput, LinearLayout.LayoutParams(0, -2, 1f))
         runWrap.addView(runBtn, LinearLayout.LayoutParams(dp(44f), dp(44f)))
+        paintSend(runBtn, armed = false)
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
         // The footer is the copyright in small letterspaced type under a hairline, and nothing else:
         // no mark, no monogram beside it.
@@ -413,9 +411,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         privacyLine = TextView(this).apply {
-            textSize = 10f
-            letterSpacing = 0.09f
-            setTextColor(0xD0F5F0E6.toInt())
+            textSize = 12f
+            letterSpacing = 0.06f
+            setTextColor(0xF2F5F0E6.toInt())
             gravity = Gravity.CENTER
             // The app face has no © glyph, so this one line is set in the system font: the sign is part of
             // the copyright, not decoration to drop.
@@ -424,7 +422,7 @@ class MainActivity : Activity() {
         footerRow.addView(privacyLine)
         footerBar.addView(footerRow)
 
-        cockpitPage.addView(cockpitMain)
+        cockpitPage.addView(cockpitMain, LinearLayout.LayoutParams(-1, 0, 1f))
         // The hero sits in the middle of the free space on a tall screen.
         root.addView(cockpitPage, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -467,16 +465,19 @@ class MainActivity : Activity() {
         val modelCard = card()
         modelCard.addView(providerChips)
         modelCard.addView(providerConfig)
+        // The two capsules the home screen used to carry: the model above, and the way Dalil listens
+        // here. Same controls and same wording, now where settings belong.
+        modelCard.addView(divider(), lp(top = 10, bottom = 12))
+        modelCard.addView(rowLabel(getString(R.string.label_listening)), lp(bottom = 6))
+        micBar = segmentedContainer()
+        modelCard.addView(micBar, lp(bottom = 6))
+        micHint = mutedText("")
+        modelCard.addView(micHint)
         appSection.addView(modelCard, lp(bottom = 6))
 
         // ---- Section 2: Voice & Input ----
         voiceSection.addView(sectionLabel(getString(R.string.section_voice)), lp(bottom = 8))
         val voiceCard = card()
-        voiceCard.addView(rowLabel(getString(R.string.label_listening)), lp(bottom = 6))
-        micBar = segmentedContainer()
-        voiceCard.addView(micBar, lp(bottom = 6))
-        micHint = mutedText("")
-        voiceCard.addView(micHint, lp(bottom = 14))
         voiceCard.addView(rowLabel(getString(R.string.busy_label)), lp(bottom = 6))
         busyBar = segmentedContainer()
         voiceCard.addView(busyBar, lp(bottom = 6))
@@ -610,6 +611,39 @@ class MainActivity : Activity() {
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(frame)
         setSettingsVisible(showingSettings, sync = false)
+    }
+
+    /**
+     * The mark is the one picture on this screen, so it takes the room the screen has rather than
+     * leaving a band of marble empty under it. It grows between a floor and a ceiling and stops there,
+     * so it never becomes a background and never crowds the headline.
+     */
+    private fun fitMark() {
+        if (!this::heroCloud.isInitialized || !this::heroHeadline.isInitialized) return
+        val stage = heroCloud.parent as? View ?: return
+        val room = stage.height - heroHeadline.height - dp(6f)
+        if (room <= 0) return
+        val size = room.coerceIn(dp(184f), dp(300f))
+        val params = heroCloud.layoutParams
+        if (params.width == size) return
+        stage.post {
+            val again = heroCloud.layoutParams
+            if (again.width != size) {
+                again.width = size
+                again.height = size
+                heroCloud.layoutParams = again
+            }
+        }
+    }
+
+    /** The send button's two states: resting, and armed with something to send. */
+    private fun paintSend(btn: ImageView, armed: Boolean) {
+        btn.background = if (armed) dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS, strokeColor = 0)
+        else GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(0x140B0F14)
+        }
+        btn.setColorFilter(if (armed) Color.WHITE else DalilPalette.HINT)
     }
 
     private fun setSettingsVisible(show: Boolean, sync: Boolean = true) {
@@ -933,7 +967,6 @@ class MainActivity : Activity() {
             on -> R.string.hero_headline_active
             else -> R.string.hero_headline_ready
         })
-        renderHeroChips()
 
         startButton.text = startLabel(getString(when {
             !access -> R.string.btn_enable_controls
@@ -941,7 +974,7 @@ class MainActivity : Activity() {
             else -> R.string.btn_start
         }), mic = !on && access)
         startButton.background = when {
-            !access -> dalilGradientPill(d, 0xFF46525C.toInt(), 0xFF46525C.toInt())
+            !access -> dalilGradientPill(d, DalilPalette.DETAIL, DalilPalette.DETAIL)
             on -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
             else -> dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
         }
@@ -1444,14 +1477,6 @@ class MainActivity : Activity() {
 
 
 
-/** One row of requests to tap. The practice task comes first until the user tried it. */
-    private fun suggestion(prompt: String, icon: Int, onSent: () -> Unit = {}) = chip(prompt, icon, menu = false) {
-        AgentService.instance?.let { svc ->
-            onSent()
-            submitRequest(svc, prompt)
-            } ?: openAccessibilitySettings()
-    }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) } }
-
     private fun showHelpDialog() {
         DalilAlert(this).setTitle(R.string.setup_help).setMessage(R.string.setup_help_body)
             .setPositiveButton(R.string.btn_open_app_settings) { _, _ -> openAppInfo() }
@@ -1469,34 +1494,6 @@ class MainActivity : Activity() {
                     }.setNegativeButton(android.R.string.cancel, null).show()
             }
             .setNegativeButton(android.R.string.cancel, null).show()
-    }
-
-    // ---- Home chips: the current choice is also the control for it ----
-
-    private fun chip(label: String, icon: Int, menu: Boolean = true, primary: Boolean = false, onClick: (View) -> Unit) = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(if (primary) 46f else 42f)
-        setPaddingRelative(dp(if (primary) 16f else 13f), 0, dp(if (menu) 9f else 15f), 0)
-        background = dalilCardDrawable(d, 999f, cream, if (primary) cream else bgCard)
-        applySkyElevation(if (primary) 5f else 2f, 0x260B0F14)
-        val iconSize = dp(if (primary) 20f else 17f)
-        addView(iconView(icon, if (primary) accentBlueDeep else textMuted), LinearLayout.LayoutParams(iconSize, iconSize).apply { marginEnd = dp(8f) })
-        contentDescription = label
-        addView(TextView(this@MainActivity).apply {
-            text = label
-            textSize = if (primary) 15.5f else 13.5f
-            maxLines = 1
-            maxWidth = dp(if (primary) 220f else if (menu) 104f else 190f)
-            ellipsize = TextUtils.TruncateAt.END
-            setTextColor(textPrimary)
-            setTypeface(typeface, Typeface.BOLD)
-        })
-        if (menu) addView(iconView(R.drawable.ic_expand, textMuted), LinearLayout.LayoutParams(dp(18f), dp(18f)).apply { marginStart = dp(2f) })
-        setOnClickListener {
-            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            onClick(this)
-        }
     }
 
     /**
@@ -1581,8 +1578,10 @@ class MainActivity : Activity() {
     private fun paintNav(active: Int, pop: Boolean = true) {
         navIcons.forEachIndexed { i, glyph ->
             val on = i == active
-            glyph.setColorFilter(if (on) DalilPalette.BRASS else onMarbleSoft)
-            navLabels.getOrNull(i)?.setTextColor(if (on) onMarble else onMarbleSoft)
+            // The icon and its word are the same colour on the same item, so the bar never shows a
+            // copper icon over a cream label.
+            glyph.setColorFilter(if (on) DalilPalette.BRASS_LIGHT else onMarbleSoft)
+            navLabels.getOrNull(i)?.setTextColor(if (on) DalilPalette.BRASS_LIGHT else onMarbleSoft)
         }
         if (pop) navIcons.getOrNull(active)?.let { glyph ->
             glyph.animate().scaleX(1.06f).scaleY(1.06f).setDuration(110).withEndAction {
@@ -1614,38 +1613,6 @@ class MainActivity : Activity() {
             navIndicator.x = x
             navIndicator.y = y
         }
-    }
-
-    private fun renderHeroChips() {
-        heroChips.removeAllViews()
-        val assistant = Assistants.provider(prefs.provider)
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            clipChildren = false
-            clipToPadding = false
-        }
-        // Two chips only: the model, in the slot «تلقائي» used to take, and the microphone mode.
-        row.addView(chip(Assistants.currentName(prefs), assistant.icon) { showModelSheet() },
-            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
-        val modes = listOf(
-            Triple("live", R.string.mic_live_full, R.string.mic_live_about) to R.drawable.ic_mic,
-            Triple("smart", R.string.mic_smart_name, R.string.mic_smart_about) to R.drawable.ic_tap,
-            Triple("wake", R.string.mic_wake, R.string.mic_wake_about) to R.drawable.ic_wake,
-            Triple("type", R.string.mic_type_full, R.string.mic_type_about) to R.drawable.ic_keyboard,
-        )
-        val (mode, modeIcon) = modes.firstOrNull { it.first.first == prefs.micMode } ?: modes.first()
-        row.addView(chip(getString(mode.second), modeIcon) { anchor ->
-            showChoices(anchor, modes.map { (m, icon) ->
-                Choice(getString(m.second), getString(m.third), icon, m.first == prefs.micMode) {
-                    prefs.micMode = m.first
-                    AgentService.instance?.applySettings()
-                    refresh()
-                }
-            })
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
-
-        heroChips.addView(row)
     }
 
     private fun showModelSheet() {
@@ -1904,7 +1871,7 @@ class MainActivity : Activity() {
             "chatgpt" -> {
                 val btn = pillButton(
                     getString(if (prefs.chatGptSignedIn) R.string.btn_sign_out else R.string.btn_signin_chatgpt),
-                    if (prefs.chatGptSignedIn) 0xFF46525C.toInt() else 0xFFB4692A.toInt()
+                    if (prefs.chatGptSignedIn) DalilPalette.DETAIL else 0xFFB4692A.toInt()
                 ) {
                     if (prefs.chatGptSignedIn) {
                         scope.launch { chatGptAuth.signOut(); refresh() }
