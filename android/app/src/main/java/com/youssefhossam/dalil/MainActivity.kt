@@ -397,36 +397,52 @@ class MainActivity : Activity() {
         }
 
 
-        // Two sections under the headline: which model answers, and how Dalil listens. Each one is a
-        // single line until it is touched; touching it opens its own choices and closes them again
-        // once one is picked, so the page carries two quiet rows instead of six visible controls.
+        // Two sections under the headline, side by side: the model on one side, the way Dalil listens
+        // on the other. Each pill carries only its current value, not a label; touching it opens its
+        // own choices under the row and closes them again once one is picked.
         homeSetup = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
             clipToPadding = false
         }
-        homeModelPill = sectionRow(getString(R.string.section_model)) {
+        // The model sits on the right in Arabic and on the left in English, so the row reads the same
+        // direction the page does.
+        val sectionsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = if (Strings.isRtl(prefs.appLanguage)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            clipChildren = false
+            clipToPadding = false
+        }
+        homeModelPill = sectionPill {
             homeModelOptions.visibility = if (homeModelOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
+        homeMicPill = sectionPill {
+            homeMicOptions.visibility = if (homeMicOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+        // The model is the leading pill: it takes the right side in Arabic and the left in English.
+        if (Strings.isRtl(prefs.appLanguage)) {
+            sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(5f) })
+            sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(5f) })
+        } else {
+            sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(5f) })
+            sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(5f) })
+        }
+        homeSetup.addView(sectionsRow, LinearLayout.LayoutParams(-1, -2))
+
         homeModelOptions = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            setPadding(0, dp(4f), 0, dp(6f))
+            setPadding(0, dp(6f), 0, dp(2f))
         }
-        homeSetup.addView(homeModelPill, LinearLayout.LayoutParams(-1, -2))
         homeSetup.addView(homeModelOptions, LinearLayout.LayoutParams(-1, -2))
-
-        homeMicPill = sectionRow(getString(R.string.label_listening)) {
-            homeMicOptions.visibility = if (homeMicOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        }
         homeMicOptions = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            setPadding(0, dp(4f), 0, dp(6f))
+            setPadding(0, dp(6f), 0, dp(2f))
         }
         homeMicBar = segmentedContainer()
         homeMicOptions.addView(homeMicBar, LinearLayout.LayoutParams(-1, -2))
-        homeSetup.addView(homeMicPill, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f) })
         homeSetup.addView(homeMicOptions, LinearLayout.LayoutParams(-1, -2))
 
         startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
@@ -742,21 +758,21 @@ class MainActivity : Activity() {
     /** A gap with no height of its own: it takes an equal share of whatever height is left over. */
     private fun weightedGap() = View(this)
 
-    /** One collapsed section: the label and its current value on one line, its choices behind a tap. */
-    private fun sectionRow(label: String, onTap: () -> Unit): TextView = TextView(this).apply {
+    /** One collapsed section: its current value on one line, its choices behind a tap. */
+    private fun sectionPill(onTap: () -> Unit): TextView = TextView(this).apply {
         textSize = DalilType.LABEL
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(textPrimary)
         gravity = Gravity.CENTER
         maxLines = 1
         isSingleLine = true
+        ellipsize = android.text.TextUtils.TruncateAt.END
         includeFontPadding = false
-        minHeight = dp(46f)
-        setPadding(dp(16f), 0, dp(16f), 0)
+        minHeight = dp(52f)
+        setPadding(dp(14f), 0, dp(14f), 0)
         background = dalilCardDrawable(d, 999f, strokeSubtle, bgField)
         applySkyElevation(2f)
         isClickable = true
-        contentDescription = label
         setOnClickListener { it.dalilPressFeedback(); onTap() }
     }
 
@@ -2226,9 +2242,8 @@ private fun renderAppearanceControls() {
                 refresh()
             })
         }
-        val label = getString(R.string.section_model)
-        val name = Assistants.provider(prefs.provider).title
-        homeModelPill.text = twoTone(label, name)
+        homeModelPill.text = Assistants.provider(prefs.provider).title
+        homeModelPill.contentDescription = getString(R.string.section_model)
         // The choices behind the row: the same list and the same order the sheet and settings read.
         homeModelOptions.removeAllViews()
         Assistants.all.forEach { provider ->
@@ -2250,7 +2265,6 @@ private fun renderAppearanceControls() {
                 }
             }, LinearLayout.LayoutParams(-1, -2))
         }
-        val micLabel = getString(R.string.label_listening)
         val micName = getString(
             when (prefs.micMode) {
                 "wake" -> R.string.mic_wake
@@ -2259,17 +2273,8 @@ private fun renderAppearanceControls() {
                 else -> R.string.mic_smart
             },
         )
-        homeMicPill.text = twoTone(micLabel, micName)
-    }
-
-    /** A row that carries its name in muted type and its current value in full ink. */
-    private fun twoTone(label: String, value: String): CharSequence {
-        val text = android.text.SpannableString("$label  \u00B7  $value")
-        text.setSpan(
-            android.text.style.ForegroundColorSpan(textMuted), 0, label.length,
-            android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-        return text
+        homeMicPill.text = micName
+        homeMicPill.contentDescription = getString(R.string.label_listening)
     }
 
     private fun renderVoiceControls() {
