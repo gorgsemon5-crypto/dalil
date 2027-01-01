@@ -237,8 +237,8 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
     }
 
     companion object {
-        private const val NLON = 300
-        private const val NLAT = 140
+        private const val NLON = 420
+        private const val NLAT = 150
         private const val DUST_POINTS = 420
 
         /**
@@ -277,12 +277,17 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
 
             vec3 surfaceAt(float theta, float phi, float amp) {
                 float m = maskAt(theta, phi);
-                // abs() breaks the derivative: that broken derivative is the crease the cloth hangs on.
-                float s = sin(2.0 * theta + 1.3 * sin(phi)) * sin(phi);
-                float fold = -abs(s - 0.15) + 0.35;
-                float extra = 0.02 * sin(5.0 * theta) * sin(phi);
-                float rr = 1.0 + amp * (0.35 + 0.65 * m) * waveAt(theta, phi) * fold * (0.55 + 0.45 * m) + extra;
-                return vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta)) * rr;
+                vec3 b = vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta));
+                // A plane through the body, bent into an S. abs() of the signed distance makes the edge
+                // hard: the surface meets itself along one line, the derivative breaks there, and the
+                // finite-difference normal flips across it, so fresnel lights the crease by itself.
+                float d = dot(b, normalize(vec3(0.62, -0.30, 0.72)))
+                        + 0.22 * sin(2.0 * theta + 0.6) * sin(phi);
+                float s = d - 0.12;
+                float fold = 0.135 * exp(-abs(s) / 0.075);
+                // The fold is not masked; only the fine wave is smoothed away inside the dark lobe.
+                float rr = 1.0 + fold + amp * waveAt(theta, phi) * (0.02 + 0.98 * m);
+                return b * rr;
             }
 
             void main() {

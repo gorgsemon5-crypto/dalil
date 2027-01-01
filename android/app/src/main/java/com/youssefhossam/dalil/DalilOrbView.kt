@@ -447,8 +447,10 @@ open class DalilOrbView(context: Context) : View(context) {
                 // steep sides blaze. The constant is tiny, so a smooth patch is genuinely black.
                 val fres = Math.pow((1f - kotlin.math.abs(nrz)).toDouble(), 2.2).toFloat()
                 val rim = Math.pow((1f - kotlin.math.abs(nrz)).toDouble(), 3.0).toFloat()
-                val bright = (0.06f + 1.55f * fres + 0.30f * Math.pow(lam.toDouble(), 2.0).toFloat() + 0.9f * rim) *
-                    (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
+                // The smooth patch goes dark as a patch, not thread by thread: the light itself is
+                // turned down inside it, so the lobe reads as one black sheet with the crease across it.
+                val bright = (0.05f + 1.30f * fres + 0.25f * Math.pow(lam.toDouble(), 2.0).toFloat() + 0.70f * rim) *
+                    (0.42f + 0.58f * mask) * (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
 
                 val depth = (rz + 1f) * 0.5f
                 val scale = 0.80f + 0.20f * depth
@@ -471,9 +473,9 @@ open class DalilOrbView(context: Context) : View(context) {
             if (n == 0) continue
             val depth = b.toFloat() / (BUCKETS - 1)
             // A constant term under the light: the lit sheets are white, not grey.
-            val alpha = (255f * (0.62f + 0.38f * depth)).toInt().coerceIn(0, 255)
+            val alpha = (255f * (0.22f + 0.55f * depth)).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, alpha)
-            pointPaint.strokeWidth = 0.46f + 0.62f * depth
+            pointPaint.strokeWidth = 0.80f + 0.35f * depth
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
         if (dark) {
@@ -489,12 +491,23 @@ open class DalilOrbView(context: Context) : View(context) {
      * hard edge the cloth hangs on. A small extra wave sits on top of it.
      */
     private fun surfaceInto(out: FloatArray, theta: Float, phi: Float, sinPhi: Float, cosPhi: Float, amp: Float, mask: Float) {
-        val s = Math.sin(2.0 * theta + 1.3 * Math.sin(phi.toDouble())).toFloat() * sinPhi
-        val fold = -Math.abs(s - 0.15f) + 0.35f
-        val extra = 0.02f * Math.sin(5.0 * theta.toDouble()).toFloat() * sinPhi
-        // The crease survives the mask: it is what bounds the dark lobe, so it has to keep its edge
-        // even where the surface is at its smoothest.
-        val rr = 1f + amp * waveAt(theta, phi) * fold * (0.55f + 0.45f * mask) + extra
+        // The crease is a plane slicing the body, bent into an S by a slow sine across the meridian.
+        // `abs()` of the signed distance is what makes the edge hard: the surface meets itself along
+        // one line and the derivative breaks there, so the finite-difference normal turns over within
+        // a couple of points and the fresnel term lights that line by itself.
+        val bx0 = sinPhi * Math.cos(theta.toDouble()).toFloat()
+        val by0 = cosPhi
+        val bz0 = sinPhi * Math.sin(theta.toDouble()).toFloat()
+        val d = bx0 * FOLD_NX + by0 * FOLD_NY + bz0 * FOLD_NZ +
+            0.22f * Math.sin(2.0 * theta.toDouble() + 0.6).toFloat() * sinPhi
+        val s = d - 0.12f
+        // A cone would tilt the whole surface by the same amount, so the body would glow evenly.
+        // The ridge has to be local: full depth on the crease, gone a little way off it, with the cusp
+        // at s = 0 kept so the edge stays hard.
+        val fold = FOLD_DEPTH * kotlin.math.exp(-kotlin.math.abs(s) / FOLD_K)
+        // The fold is not masked: it is what bounds the dark lobe, so it keeps its edge everywhere.
+        // Only the fine wave is smoothed away inside the lobe.
+        val rr = 1f + fold + amp * waveAt(theta, phi) * (0.02f + 0.98f * mask)
         out[0] = (sinPhi * Math.cos(theta.toDouble())).toFloat() * rr
         out[1] = cosPhi * rr
         out[2] = (sinPhi * Math.sin(theta.toDouble())).toFloat() * rr
@@ -601,8 +614,14 @@ open class DalilOrbView(context: Context) : View(context) {
         const val USE_POINT_ORB = true
         const val POINTS = 18000
         /** The grid: threads from pole to pole, and the rows that cross them. */
-        private const val NLON = 300
-        private const val NLAT = 140
+        private const val NLON = 420
+        private const val NLAT = 150
+        // The plane the fold cuts along, normalized from (0.62, -0.30, 0.72).
+        private const val FOLD_NX = 0.6223f
+        private const val FOLD_NY = -0.3011f
+        private const val FOLD_NZ = 0.7226f
+        private const val FOLD_DEPTH = 0.135f
+        private const val FOLD_K = 0.075f
         private const val LIGHT_X = -0.40f
         private const val LIGHT_Y = 0.55f
         private const val LIGHT_Z = 0.73f
