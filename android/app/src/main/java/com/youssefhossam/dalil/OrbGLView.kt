@@ -269,8 +269,15 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                      + 0.10 * sin(8.0 * theta + 3.5 * phi);
             }
 
+            float maskAt(float theta, float phi) {
+                vec3 u = vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta));
+                float d2 = dot(normalize(u), normalize(vec3(0.45, 0.25, 0.86)));
+                return smoothstep(-0.25, 0.65, d2);
+            }
+
             vec3 surfaceAt(float theta, float phi, float amp) {
-                float rr = 1.0 + amp * waveAt(theta, phi);
+                float m = maskAt(theta, phi);
+                float rr = 1.0 + amp * (0.35 + 0.65 * m) * waveAt(theta, phi) * (0.02 + 0.98 * m);
                 return vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta)) * rr;
             }
 
@@ -306,8 +313,11 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
 
                 vec3 L = normalize(vec3(-0.4, 0.55, 0.73));
                 float lam = max(0.0, dot(n, L));
+                // Mostly fresnel: what faces the camera shows little, the fold's steep sides blaze, and the
+                // constant is small enough that the smooth patch goes genuinely black.
+                float fres = pow(1.0 - abs(n.z), 2.2);
                 float rim = pow(1.0 - abs(n.z), 3.0);
-                float bright = (0.85 + 0.55 * pow(lam, 1.6) + 1.5 * rim)
+                float bright = (0.06 + 1.55 * fres + 0.30 * pow(lam, 2.0) + 0.9 * rim)
                              * (1.0 + 0.35 * uFlare)
                              * (0.30 + 0.70 * sin(phi));
                 vBright = clamp(bright, 0.0, 1.0);

@@ -400,7 +400,21 @@ open class DalilOrbView(context: Context) : View(context) {
             val cosPhi = Math.cos(phi.toDouble()).toFloat()
             for (i in 0 until NLON) {
                 val theta = (i + 0.5f) / NLON * (2f * Math.PI.toFloat())
-                surfaceInto(pNow, theta, phi, sinPhi, cosPhi, amp)
+                // The mask: one wide patch of the shell stays nearly smooth and faces the camera, so it
+                // goes dark, and the rest keeps its threads. That dark lobe is what the reference is.
+                // Measured on the view-space direction, so the dark lobe stays where the eye expects it
+                // instead of travelling round with the body.
+                val ux0 = sinPhi * Math.cos(theta.toDouble()).toFloat()
+                val uy0 = cosPhi
+                val uz0 = sinPhi * Math.sin(theta.toDouble()).toFloat()
+                val vx = ux0 * ct + uz0 * st
+                val vz0 = -ux0 * st + uz0 * ct
+                val vy = uy0 * ca - vz0 * sa
+                val vz = uy0 * sa + vz0 * ca
+                val d2 = vx * MASK_X + vy * MASK_Y + vz * MASK_Z
+                val mask = smoothstep(-0.25f, 0.65f, d2)
+                val ampHere = amp * (0.35f + 0.65f * mask)
+                surfaceInto(pNow, theta, phi, sinPhi, cosPhi, ampHere, 0.02f + 0.98f * mask)
                 // Spin about Y, then lean about X.
                 val rx = pNow[0] * ct + pNow[2] * st
                 val rz0 = -pNow[0] * st + pNow[2] * ct
@@ -411,10 +425,10 @@ open class DalilOrbView(context: Context) : View(context) {
                 // The normal, from two steps along the grid on the displaced surface.
                 val dTheta = 0.02f
                 val dPhi = 0.02f
-                surfaceInto(pTheta, theta + dTheta, phi, sinPhi, cosPhi, amp)
+                surfaceInto(pTheta, theta + dTheta, phi, sinPhi, cosPhi, ampHere, 0.02f + 0.98f * mask)
                 val phi2 = phi + dPhi
                 surfaceInto(pPhi, theta, phi2,
-                    Math.sin(phi2.toDouble()).toFloat(), Math.cos(phi2.toDouble()).toFloat(), amp)
+                    Math.sin(phi2.toDouble()).toFloat(), Math.cos(phi2.toDouble()).toFloat(), ampHere, 0.02f + 0.98f * mask)
                 val ax = pTheta[0] - pNow[0]; val ay = pTheta[1] - pNow[1]; val az = pTheta[2] - pNow[2]
                 val bx = pPhi[0] - pNow[0]; val by = pPhi[1] - pNow[1]; val bz = pPhi[2] - pNow[2]
                 var nx = ay * bz - az * by
@@ -429,9 +443,11 @@ open class DalilOrbView(context: Context) : View(context) {
                 val nrz = ny * sa + nrz0 * ca
 
                 val lam = (nrx * LIGHT_X + nry * LIGHT_Y + nrz * LIGHT_Z).coerceAtLeast(0f)
+                // The light is mostly fresnel: a surface that faces the camera barely shows, and the fold's
+                // steep sides blaze. The constant is tiny, so a smooth patch is genuinely black.
+                val fres = Math.pow((1f - kotlin.math.abs(nrz)).toDouble(), 2.2).toFloat()
                 val rim = Math.pow((1f - kotlin.math.abs(nrz)).toDouble(), 3.0).toFloat()
-                // The poles of a grid converge; fading them keeps the threads even from end to end.
-                val bright = (0.85f + 0.55f * Math.pow(lam.toDouble(), 1.6).toFloat() + 1.5f * rim) *
+                val bright = (0.06f + 1.55f * fres + 0.30f * Math.pow(lam.toDouble(), 2.0).toFloat() + 0.9f * rim) *
                     (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
 
                 val depth = (rz + 1f) * 0.5f
@@ -455,9 +471,9 @@ open class DalilOrbView(context: Context) : View(context) {
             if (n == 0) continue
             val depth = b.toFloat() / (BUCKETS - 1)
             // A constant term under the light: the lit sheets are white, not grey.
-            val alpha = (255f * (0.45f + 0.55f * depth)).toInt().coerceIn(0, 255)
+            val alpha = (255f * (0.62f + 0.38f * depth)).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, alpha)
-            pointPaint.strokeWidth = 0.40f + 0.55f * depth
+            pointPaint.strokeWidth = 0.46f + 0.62f * depth
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
         if (dark) {
@@ -467,8 +483,8 @@ open class DalilOrbView(context: Context) : View(context) {
     }
 
     /** One point of the parametric surface, displaced, written into [out]. */
-    private fun surfaceInto(out: FloatArray, theta: Float, phi: Float, sinPhi: Float, cosPhi: Float, amp: Float) {
-        val rr = 1f + amp * waveAt(theta, phi)
+    private fun surfaceInto(out: FloatArray, theta: Float, phi: Float, sinPhi: Float, cosPhi: Float, amp: Float, mask: Float) {
+        val rr = 1f + amp * waveAt(theta, phi) * mask
         out[0] = (sinPhi * Math.cos(theta.toDouble())).toFloat() * rr
         out[1] = cosPhi * rr
         out[2] = (sinPhi * Math.sin(theta.toDouble())).toFloat() * rr
@@ -479,6 +495,11 @@ open class DalilOrbView(context: Context) : View(context) {
         0.65f * Math.sin(3.0 * theta + 1.7 * Math.sin(2.0 * phi)).toFloat() +
             0.45f * Math.sin(2.3 * phi + 0.8).toFloat() +
             0.10f * Math.sin(8.0 * theta + 3.5 * phi).toFloat()
+
+    private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
+        val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
+    }
 
     private val pNow = FloatArray(3)
     private val pTheta = FloatArray(3)
@@ -575,6 +596,10 @@ open class DalilOrbView(context: Context) : View(context) {
         private const val LIGHT_X = -0.40f
         private const val LIGHT_Y = 0.55f
         private const val LIGHT_Z = 0.73f
+        /** The patch that stays smooth: the dark lobe faces this way. */
+        private const val MASK_X = 0.45f
+        private const val MASK_Y = 0.25f
+        private const val MASK_Z = 0.86f
         private const val DUST = 420
         const val BUCKETS = 6
         private const val MAGENTA = 0xFFFF2F6E.toInt()
