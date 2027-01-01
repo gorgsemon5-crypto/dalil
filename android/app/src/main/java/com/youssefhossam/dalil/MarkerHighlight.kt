@@ -19,7 +19,7 @@ import kotlin.math.sin
  * same pen works on any label at any size.
  */
 class MarkerHighlight(
-    private val color: Int = 0xFFCFFAFE.toInt(),
+    private val color: Int = 0xFFE3EFEC.toInt(),
     private val seed: Int = 7,
 ) : Drawable() {
 

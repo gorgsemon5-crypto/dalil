@@ -217,7 +217,7 @@ components:
     completed: "{colors.status.success}"
     failed: "{colors.status.error}"
 ---
-## Dalil AI — Nebula identity (2027 rebrand)
+## Dalil AI — Dalil Orb identity (2027 rebrand)
 
 Dalil is now a dark-first AI assistant identity: **deep navy space, violet primary `#7C3AED`, cyan accent `#06B6D4`**.
 The mark is a glowing orb: the letter **د** in IBM Plex Sans Arabic SemiBold, an AI sparkle, and sound-wave arcs —

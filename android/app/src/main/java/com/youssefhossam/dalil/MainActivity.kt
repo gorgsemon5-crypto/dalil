@@ -8,6 +8,7 @@ import android.app.StatusBarManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.Configuration
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.content.pm.PackageManager
@@ -95,6 +96,8 @@ class MainActivity : Activity() {
     private lateinit var permList: LinearLayout
     private lateinit var appLangBar: LinearLayout
     private lateinit var appLangHint: TextView
+    private lateinit var appearanceBar: LinearLayout
+    private lateinit var appearanceHint: TextView
     private lateinit var providerChips: LinearLayout
     private lateinit var providerConfig: LinearLayout
     private lateinit var micBar: LinearLayout
@@ -128,26 +131,30 @@ class MainActivity : Activity() {
     private val d get() = resources.displayMetrics.density
     private fun dp(v: Float) = (v * d).toInt()
 
-    // Dalil AppIcon-derived sunlit Sky & Origami Palette
-    private val bgPage = DalilPalette.SURFACE
-    private val bgCard = DalilPalette.CARD_FILL
-    private val bgField = DalilPalette.FIELD_FILL
-    /** The warm cream every raised surface uses: never the pure white that broke the marble. */
-    private val cream = 0xFF0D1322.toInt() // raised dark card on the nebula
-    private val strokeSubtle = DalilPalette.LINE
-    private val textPrimary = DalilPalette.INK
-    private val textMuted = DalilPalette.DETAIL
-    private val textHint = DalilPalette.HINT
-    // Interactive is copper in this identity; the emerald is the marble, never a control.
-    private val accentBlue = DalilPalette.BRASS
-    private val accentBlueDeep = DalilPalette.BRASS_DEEP
+    // The active scheme, resolved from the Appearance setting + the system (see applyAppearanceMode).
+    // Every colour below reads it live, so switching Appearance repaints the whole screen coherently.
+    private val darkNow: Boolean get() = dalilIsDark(this)
+    private val bgPage: Int get() = DalilPalette.pageBottom(darkNow)
+    private val bgCard: Int get() = DalilPalette.cardFill(darkNow)
+    private val bgField: Int get() = DalilPalette.fieldFill(darkNow)
+    /** The raised surface: warm white by day, the charcoal card by night. */
+    private val cream: Int get() = DalilPalette.cardFill(darkNow)
+    private val strokeSubtle: Int get() = DalilPalette.line(darkNow)
+    private val textPrimary: Int get() = DalilPalette.textPrimary(darkNow)
+    private val textMuted: Int get() = DalilPalette.textSecondary(darkNow)
+    private val textHint: Int get() = DalilPalette.textMuted(darkNow)
+    private val accentBlue: Int get() = DalilPalette.brand(darkNow)
+    private val accentBlueDeep: Int get() = DalilPalette.brandStrong(darkNow)
     private val onWarm = 0xFFFFFFFF.toInt()
 
-    /** On the marble: ivory. Inside a white card: the dark ink. Two colours, one rule. */
-    private val onMarble = 0xFFF1F5F9.toInt()
-    private val onMarbleSoft = 0xCCF5F0E6.toInt()
-    private val accentGreen = DalilPalette.SUCCESS
-    private val accentRed = DalilPalette.DANGER_DEEP
+    /** On the page: ink by day, soft white by night. Inside a card: the same rule. */
+    private val onMarble: Int get() = DalilPalette.textPrimary(darkNow)
+    private val onMarbleSoft: Int get() = withAlphaMode(DalilPalette.textSecondary(darkNow), 0xCC)
+    private val accentGreen: Int get() = DalilPalette.success(darkNow)
+    private val accentRed: Int get() = DalilPalette.dangerDeep(darkNow)
+
+    private fun withAlphaMode(color: Int, alpha: Int): Int =
+        android.graphics.Color.argb(alpha, android.graphics.Color.red(color), android.graphics.Color.green(color), android.graphics.Color.blue(color))
 
     override fun attachBaseContext(newBase: Context) {
         val lang = Prefs(newBase).appLanguage
@@ -161,8 +168,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        applyLightEdgeToEdge(this)
         prefs = Prefs(this)
+        applyAppearanceMode()
+        applyLightEdgeToEdge(this)
         memory = Memory(this)
         // The first time the app is opened, everything it needs is asked for in one go. Nothing waits
         // behind a switch any more.
@@ -236,11 +244,11 @@ class MainActivity : Activity() {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(999f).toFloat()
-                setColor(0x1FF5F0E6)
+                setColor(0x1A14181D)
             }
         }
         readyDot = View(this).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF67E8F9.toInt()) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF6FBFA9.toInt()) }
         }
         readyLabel = TextView(this).apply {
             text = getString(R.string.ready_badge)
@@ -324,6 +332,43 @@ class MainActivity : Activity() {
         }
         heroStage.addView(heroHeadline, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
 
+        // Suggested voice commands: short, useful, and they run through the exact same path as typed text.
+        suggestionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            clipChildren = false
+            clipToPadding = false
+        }
+        val suggestions = listOf(
+            getString(R.string.suggest_open_whatsapp),
+            getString(R.string.suggest_weather),
+            getString(R.string.suggest_reminder),
+        )
+        for (label in suggestions) {
+            val chip = TextView(this).apply {
+                text = label
+                textSize = 13f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(textPrimary)
+                setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+                background = dalilCardDrawable(d, 999f, DalilPalette.CARD_FILL, DalilPalette.LINE_STRONG)
+                applySkyElevation(2f)
+                isClickable = true
+                setOnClickListener {
+                    it.dalilPressFeedback()
+                    val svc = AgentService.instance ?: run {
+                        Toast.makeText(this@MainActivity, getString(R.string.toast_enable_controls_first), Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    submitRequest(svc, label)
+                }
+            }
+            suggestionRow.addView(chip, LinearLayout.LayoutParams(-2, -2).apply {
+                marginStart = dp(4f); marginEnd = dp(4f)
+            })
+        }
+        heroStage.addView(suggestionRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+
         startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
         // The stage takes every free pixel between the header and the button, and the mark grows into
         // it: the screen has no empty band, and «ابدأ» sits directly on the field it starts.
@@ -356,8 +401,8 @@ class MainActivity : Activity() {
         }
         val quickInput = EditText(this).apply {
             hint = getString(R.string.hint_quick_command)
-            setHintTextColor(0xFF8B95AD.toInt())
-            setTextColor(0xFFF1F5F9.toInt())
+            setHintTextColor(0xFF7D8794.toInt())
+            setTextColor(0xFF14181D.toInt())
             textSize = 14.5f
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_GO
@@ -404,7 +449,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(16f), dp(6f), dp(16f), dp(10f))
         }
-        footerBar.addView(View(this).apply { setBackgroundColor(0x33F1F5F9) },
+        footerBar.addView(View(this).apply { setBackgroundColor(0x1F14181D) },
             LinearLayout.LayoutParams(dp(64f), dp(1f)).apply { bottomMargin = dp(8f) })
         val footerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -413,7 +458,7 @@ class MainActivity : Activity() {
         privacyLine = TextView(this).apply {
             textSize = 12f
             letterSpacing = 0.06f
-            setTextColor(0xF2F5F0E6.toInt())
+            setTextColor(0xFF454E59.toInt())
             gravity = Gravity.CENTER
             // The app face has no © glyph, so this one line is set in the system font: the sign is part of
             // the copyright, not decoration to drop.
@@ -443,7 +488,7 @@ class MainActivity : Activity() {
         val memorySection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val accessSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
-        // ---- App: language and the model, one section ----
+        // ---- App: interface language only (the model lives in its own first section) ----
         appSection.addView(sectionLabel(getString(R.string.section_app)), lp(bottom = 8))
 
         val appLangCard = card()
@@ -451,7 +496,14 @@ class MainActivity : Activity() {
         appLangBar = segmentedContainer()
         appLangCard.addView(appLangBar, lp(bottom = 6))
         appLangHint = mutedText("")
-        appLangCard.addView(appLangHint)
+        appLangCard.addView(appLangHint, lp(bottom = 14))
+        // Appearance: follow the system (default), or stay light / dark. The orb reads the same
+        // configuration, so the sphere and the page always agree.
+        appLangCard.addView(rowLabel(getString(R.string.label_appearance)), lp(bottom = 6))
+        appearanceBar = segmentedContainer()
+        appLangCard.addView(appearanceBar, lp(bottom = 6))
+        appearanceHint = mutedText("")
+        appLangCard.addView(appearanceHint)
         appSection.addView(appLangCard, lp(bottom = 10))
 
         // ---- Section 1: Models ----
@@ -473,7 +525,9 @@ class MainActivity : Activity() {
         modelCard.addView(micBar, lp(bottom = 6))
         micHint = mutedText("")
         modelCard.addView(micHint)
-        appSection.addView(modelCard, lp(bottom = 6))
+        val modelSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        modelSection.addView(sectionLabel(getString(R.string.section_model)), lp(bottom = 8))
+        modelSection.addView(modelCard, lp(bottom = 6))
 
         // ---- Section 2: Voice & Input ----
         voiceSection.addView(sectionLabel(getString(R.string.section_voice)), lp(bottom = 8))
@@ -554,6 +608,7 @@ class MainActivity : Activity() {
         accessCard.addView(permList)
         accessSection.addView(accessCard, lp(bottom = 6))
 
+        settingsPage.addView(modelSection, lp(bottom = 14))
         settingsPage.addView(voiceSection, lp(bottom = 14))
         settingsPage.addView(memorySection, lp(bottom = 14))
         settingsPage.addView(accessSection, lp(bottom = 14))
@@ -579,16 +634,23 @@ class MainActivity : Activity() {
             // the identity, but they were competing with the small type at the top and the bottom.
             // The scrim is heaviest where that type sits, so the artwork stays and the reading wins.
             background = runCatching {
+                val darkPage = dalilIsDark(this@MainActivity)
                 val marble = android.graphics.drawable.BitmapDrawable(
                     resources,
-                    android.graphics.BitmapFactory.decodeResource(resources, R.drawable.page_bg),
+                    android.graphics.BitmapFactory.decodeResource(
+                        resources,
+                        if (darkPage) R.drawable.page_bg_dark else R.drawable.page_bg,
+                    ),
                 ).apply {
                     gravity = Gravity.FILL
                     setFilterBitmap(true)
                 }
+                // Light page: a whisper of scrim for the small type. Dark page: the artwork is
+                // already quiet, so the scrim all but disappears.
                 val scrim = GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(0x59000000, 0x3A000000, 0x33000000, 0x4D000000, 0x7A000000),
+                    if (darkPage) intArrayOf(0x14000000, 0x0A000000, 0x08000000, 0x12000000, 0x1F000000)
+                    else intArrayOf(0x59000000, 0x3A000000, 0x33000000, 0x4D000000, 0x7A000000),
                 )
                 android.graphics.drawable.LayerDrawable(arrayOf(marble, scrim))
             }.getOrElse { skyDrawable }
@@ -956,15 +1018,46 @@ class MainActivity : Activity() {
         // "Ready" is already the headline, so the pill shows only the other states.
         statusPill.visibility = if (on || setupRequired(access, mic)) View.VISIBLE else View.GONE
 
-        // The bars belong to the microphone being open, not to the session merely existing.
-        val listening = AgentService.instance?.uiState in setOf(
-            AgentState.LISTENING, AgentState.HEARING, AgentState.FOLLOW_UP,
-        )
+        // Voice states drive the mark: ready -> listening -> thinking -> acting -> done/failed.
+        // Each state is a colour + motion treatment on the same element, never a new widget.
+        val uiState = AgentService.instance?.uiState
+        val listening = uiState in setOf(AgentState.LISTENING, AgentState.HEARING, AgentState.FOLLOW_UP, AgentState.WAKE)
+        val thinking = uiState in setOf(AgentState.THINKING, AgentState.FINISHING)
+        val acting = uiState == AgentState.ACTING
+        val done = uiState == AgentState.DONE
+        val speaking = AgentService.instance?.voice?.tts?.speaking == true
         heroCloud.live = listening
-        readyLabel.text = getString(if (listening) R.string.state_listening else R.string.ready_badge)
+        heroCloud.thinking = thinking
+        heroCloud.acting = acting
+        heroCloud.speaking = speaking
+        heroCloud.done = done
         heroCloud.alert = AgentService.lastFault != null
+        readyLabel.text = getString(when {
+            listening -> R.string.state_listening
+            thinking -> R.string.state_thinking
+            acting -> R.string.state_acting
+            speaking -> R.string.state_speaking
+            done -> R.string.state_done
+            AgentService.lastFault != null -> R.string.state_failed
+            else -> R.string.ready_badge
+        })
+        readyDot.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(when {
+                AgentService.lastFault != null -> DalilPalette.DANGER
+                done -> DalilPalette.SUCCESS
+                listening || acting -> DalilPalette.BRAND
+                thinking -> DalilPalette.WARNING
+                else -> DalilPalette.MUTED
+            })
+        }
         heroHeadline.text = getString(when {
             !access -> R.string.btn_enable_controls
+            listening -> R.string.state_listening
+            thinking -> R.string.state_thinking
+            acting -> R.string.state_acting
+            speaking -> R.string.state_speaking
+            done -> R.string.state_done
             on -> R.string.hero_headline_active
             else -> R.string.hero_headline_ready
         })
@@ -981,9 +1074,9 @@ class MainActivity : Activity() {
         }
         startButton.setTextColor(if (on) Color.WHITE else onWarm)
         startButton.applySkyElevation(6f, when {
-            !access -> 0x260B1020
-            on -> 0x48C0392B
-            else -> 0x52B08A4F
+            !access -> 0x2614181D
+            on -> 0x48B3261E
+            else -> 0x5214655C
         })
 
         renderSetupBanner(access, mic)
@@ -995,9 +1088,40 @@ class MainActivity : Activity() {
         renderShortcutTip(access, mic)
         privacyLine.text = getString(R.string.footer_copyright)
         renderAppLanguageControls()
+        renderAppearanceControls()
         renderProviders()
         renderVoiceControls()
         renderPermissions()
+    }
+
+private fun renderAppearanceControls() {
+        appearanceBar.removeAllViews()
+        listOf(
+            "system" to getString(R.string.appearance_system),
+            "light" to getString(R.string.appearance_light),
+            "dark" to getString(R.string.appearance_dark),
+        ).forEach { (mode, label) ->
+            appearanceBar.addView(segmentBtn(label, prefs.appearanceMode == mode) {
+                if (prefs.appearanceMode == mode) return@segmentBtn
+                prefs.appearanceMode = mode
+                applyAppearanceMode()
+                recreate()
+            })
+        }
+        appearanceHint.text = getString(R.string.hint_appearance)
+    }
+
+    /** Pins this activity's uiMode from the Appearance preference (system follows the OS). */
+    private fun applyAppearanceMode() {
+        val night = when (prefs.appearanceMode) {
+            "light" -> Configuration.UI_MODE_NIGHT_NO
+            "dark" -> Configuration.UI_MODE_NIGHT_YES
+            else -> -1
+        }
+        if (night < 0) return
+        val local = Configuration(resources.configuration)
+        local.uiMode = (local.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+        applyOverrideConfiguration(local)
     }
 
     private fun renderAppLanguageControls() {
@@ -1103,7 +1227,7 @@ class MainActivity : Activity() {
     private fun currentStepView(step: SetupStep) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(15f), dp(14f), dp(15f), dp(14f))
-        background = dalilFieldDrawable(d, 18f, 0x457C3AED)
+        background = dalilFieldDrawable(d, 18f, 0x4514655C)
         addView(TextView(this@MainActivity).apply {
             text = getString(step.titleRes); textSize = 16f; setTextColor(textPrimary); setTypeface(typeface, Typeface.BOLD)
         }, lp(bottom = 4))
@@ -1733,7 +1857,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(12f), dp(11f), dp(12f), dp(11f))
                 background = rounded(
-                    if (active) 0x1D7C3AED else Color.TRANSPARENT,
+                    if (active) 0x1D177E70 else Color.TRANSPARENT,
                     14f,
                     if (active) 0x667C3AED else 0
                 )
@@ -1872,7 +1996,7 @@ class MainActivity : Activity() {
             "chatgpt" -> {
                 val btn = pillButton(
                     getString(if (prefs.chatGptSignedIn) R.string.btn_sign_out else R.string.btn_signin_chatgpt),
-                    if (prefs.chatGptSignedIn) DalilPalette.DETAIL else 0xFF7C3AED.toInt()
+                    if (prefs.chatGptSignedIn) DalilPalette.DETAIL else 0xFF177E70.toInt()
                 ) {
                     if (prefs.chatGptSignedIn) {
                         scope.launch { chatGptAuth.signOut(); refresh() }
@@ -2300,27 +2424,29 @@ class MainActivity : Activity() {
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
-        background = dalilCardDrawable(d, 24f)
+        background = dalilCardDrawable(d, 24f, DalilPalette.line(darkNow), DalilPalette.cardFill(darkNow))
         applySkyElevation(4f)
     }
 
     /** One heading style for the whole screen: the marker pen behind the words, hugging the text. */
     private fun markedLabel(s: String) = TextView(this).apply {
-        text = s
-        textSize = 14f
-        letterSpacing = 0.03f
+        text = s.uppercase()
+        textSize = 12f
+        letterSpacing = 0.08f
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(DalilPalette.INK)
-        background = MarkerHighlight()
-        setPadding(dp(10f), dp(4f), dp(12f), dp(4f))
+        setTextColor(DalilPalette.BRAND_STRONG)
+        setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
     }
 
     /** A heading that hugs its words, so the ink is a stroke over the text and never a full-width bar. */
     private fun sectionRow(label: TextView): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        orientation = LinearLayout.VERTICAL
+        // Professional header: label at the start, a hairline under it. No marker band.
         addView(label, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        addView(View(this@MainActivity).apply {
+            setBackgroundColor(DalilPalette.LINE_STRONG)
+        }, LinearLayout.LayoutParams(-1, dp(1f)).apply { topMargin = dp(8f) })
     }
 
     private fun sectionLabel(s: String): LinearLayout = sectionRow(markedLabel(s))
@@ -2567,7 +2693,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
             background = rounded(
-                if (active) 0x1D7C3AED else bgField,
+                if (active) 0x1D177E70 else bgField,
                 12f,
                 if (active) accentBlue else strokeSubtle
             )
@@ -2905,7 +3031,7 @@ class MainActivity : Activity() {
             )
             thumbTintList = android.content.res.ColorStateList(
                 arrayOf(on, off),
-                intArrayOf(0xFFF6F7FB.toInt(), 0xFFCFFAFE.toInt()),
+                intArrayOf(0xFFF6F7FB.toInt(), 0xFFE3EFEC.toInt()),
             )
             setOnCheckedChangeListener { _, v -> onChange(v) }
         })
@@ -2941,7 +3067,7 @@ class MainActivity : Activity() {
             accentGreen -> dalilGradientPill(d, DalilPalette.SUCCESS_LIGHT, DalilPalette.SUCCESS)
             else -> rounded(color, 999f)
         }
-        applySkyElevation(if (large) 5f else 3f, if (color == accentRed) 0x45DC2626 else 0x457C3AED)
+        applySkyElevation(if (large) 5f else 3f, if (color == accentRed) 0x45B3261E else 0x4514655C)
         setPadding(dp(20f), dp(if (large) 15f else 12f), dp(20f), dp(if (large) 15f else 12f))
         setOnClickListener { it.dalilPressFeedback(); onClick() }
     }

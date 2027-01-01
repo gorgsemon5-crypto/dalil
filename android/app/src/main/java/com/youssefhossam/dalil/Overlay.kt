@@ -56,15 +56,15 @@ import com.youssefhossam.dalil.ink.InkCompose
 enum class AgentState(val color: Int, val labelRes: Int) {
     IDLE(0xFF475569.toInt(), 0),
     WAKE(0xFF6366F1.toInt(), 0),
-    LISTENING(0xFF7C3AED.toInt(), R.string.state_listening),
-    FOLLOW_UP(0xFF06B6D4.toInt(), R.string.state_follow_up),
-    HEARING(0xFF06B6D4.toInt(), R.string.state_listening),
-    FINISHING(0xFF06B6D4.toInt(), R.string.state_processing),
+    LISTENING(0xFF177E70.toInt(), R.string.state_listening),
+    FOLLOW_UP(0xFF3FA08F.toInt(), R.string.state_follow_up),
+    HEARING(0xFF3FA08F.toInt(), R.string.state_listening),
+    FINISHING(0xFF3FA08F.toInt(), R.string.state_processing),
     THINKING(0xFFD97706.toInt(), R.string.state_thinking),
-    ACTING(0xFF7C3AED.toInt(), R.string.state_acting),
+    ACTING(0xFF177E70.toInt(), R.string.state_acting),
     WAITING(0xFFDC2626.toInt(), R.string.state_confirm),
     RECORDING(0xFFDC2626.toInt(), R.string.state_recording),
-    DONE(0xFF7C3AED.toInt(), R.string.state_done),
+    DONE(0xFF177E70.toInt(), R.string.state_done),
 }
 
 /**
@@ -289,7 +289,7 @@ class Overlay(private val svc: AgentService) {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(14f).toInt(), dp(9f).toInt(), dp(14f).toInt(), dp(9f).toInt())
-            background = GradientDrawable().apply { setColor(0xFF7C3AED.toInt()); cornerRadius = dp(14f) }
+            background = GradientDrawable().apply { setColor(0xFF177E70.toInt()); cornerRadius = dp(14f) }
             setOnClickListener {
                 val q = input.text.toString().trim()
                 if (q.isNotEmpty()) { hideAnswer(); onFollowUp(q) }
@@ -428,7 +428,7 @@ class Overlay(private val svc: AgentService) {
                 setTextColor(if (active) Color.WHITE else DalilPalette.MUTED)
                 setPadding(dp(10f).toInt(), dp(6f).toInt(), dp(10f).toInt(), dp(6f).toInt())
                 background = GradientDrawable().apply {
-                    setColor(if (active) 0xFF7C3AED.toInt() else 0xFF0B1020.toInt())
+                    setColor(if (active) 0xFF177E70.toInt() else 0xFF0B1020.toInt())
                     cornerRadius = dp(14f)
                 }
                 setOnClickListener {
@@ -474,7 +474,7 @@ class Overlay(private val svc: AgentService) {
             text = uiRes.getString(R.string.btn_run)
             textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             setPadding(dp(16f).toInt(), dp(10f).toInt(), dp(16f).toInt(), dp(10f).toInt())
-            background = GradientDrawable().apply { setColor(0xFF7C3AED.toInt()); cornerRadius = dp(14f) }
+            background = GradientDrawable().apply { setColor(0xFF177E70.toInt()); cornerRadius = dp(14f) }
             setOnClickListener {
                 val cmd = input.text.toString().trim()
                 hideCommandBarNow()
@@ -533,7 +533,7 @@ class Overlay(private val svc: AgentService) {
         val subtitle = TextView(svc).apply {
             text = if (isAuto) uiRes.getString(R.string.confirm_countdown_fmt, autoProceedSec)
                    else uiRes.getString(R.string.confirm_say_yes_no)
-            textSize = 12.5f; setTextColor(if (isAuto) 0xFF8B5CF6.toInt() else DalilPalette.MUTED)
+            textSize = 12.5f; setTextColor(if (isAuto) 0xFF3FA08F.toInt() else DalilPalette.MUTED)
             textDirection = if (rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
             setPadding(0, dp(4f).toInt(), 0, 0)
         }
@@ -573,7 +573,7 @@ class Overlay(private val svc: AgentService) {
             LinearLayout.LayoutParams(0, dp(44f).toInt(), 1f).apply { marginEnd = dp(10f).toInt() }
         )
         row.addView(
-            button(proceedLabel, if (isAuto) 0xFF7C3AED.toInt() else 0xFF7C3AED.toInt(), true),
+            button(proceedLabel, if (isAuto) 0xFF177E70.toInt() else 0xFF177E70.toInt(), true),
             LinearLayout.LayoutParams(0, dp(44f).toInt(), 1f)
         )
         box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f).toInt() })
@@ -863,7 +863,7 @@ class Overlay(private val svc: AgentService) {
             background = GradientDrawable().apply { setColor(color); cornerRadius = dp(16f) }
             setOnClickListener { onClick() }
         }
-        val save = chip(uiRes.getString(R.string.paper_save), 0xFF7C3AED.toInt()) {
+        val save = chip(uiRes.getString(R.string.paper_save), 0xFF177E70.toInt()) {
             saveDrawingToGallery { ok ->
                 Toast.makeText(
                     svc,
@@ -1096,7 +1096,7 @@ class Overlay(private val svc: AgentService) {
 
         private fun spawnSparkles(x: Float, y: Float, now: Long) {
             val spread = dp(20f)
-            val colors = intArrayOf(0xFF67E8F9.toInt(), 0xFFC08A4F.toInt(), 0xFF06B6D4.toInt(), 0xFFFFF0D7.toInt())
+            val colors = intArrayOf(0xFF6FBFA9.toInt(), 0xFFC08A4F.toInt(), 0xFF3FA08F.toInt(), 0xFFFFF0D7.toInt())
             val angles = doubleArrayOf(-2.45, -1.35, -0.35, 2.35)
             for (i in angles.indices) {
                 val r = spread * (0.85f + (i % 2) * 0.3f)
@@ -1156,7 +1156,7 @@ class Overlay(private val svc: AgentService) {
             "red" -> 0xFFFF383C.toInt()
             "orange" -> 0xFFFF8D28.toInt()
             "yellow", "gold" -> 0xFFFFCC00.toInt()
-            "green" -> 0xFF06B6D4.toInt()
+            "green" -> 0xFF3FA08F.toInt()
             "cyan", "sky" -> 0xFF00C0E8.toInt()
             "purple", "violet" -> 0xFFCB30E0.toInt()
             "pink" -> 0xFFFF2D55.toInt()
@@ -1185,7 +1185,7 @@ class Overlay(private val svc: AgentService) {
             for (b in boxes) {
                 val rf = RectF(b.rect)
                 fill.color = 0x227C3AED; canvas.drawRoundRect(rf, dp(12f), dp(12f), fill)
-                stroke.color = 0xFF7C3AED.toInt(); stroke.strokeWidth = dp(3f)
+                stroke.color = 0xFF177E70.toInt(); stroke.strokeWidth = dp(3f)
                 canvas.drawRoundRect(rf, dp(12f), dp(12f), stroke)
                 b.label?.takeIf { it.isNotBlank() }?.let { pillLabel(canvas, it, rf.centerX(), rf.top - dp(16f)) }
             }
@@ -1202,7 +1202,7 @@ class Overlay(private val svc: AgentService) {
                     lineTo((a.x2 - head * cos(angle + 0.5)).toFloat(), (a.y2 - head * sin(angle + 0.5)).toFloat())
                 }
                 stroke.color = 0xBB000000.toInt(); stroke.strokeWidth = dp(6f); canvas.drawPath(p, stroke)
-                stroke.color = 0xFF8B5CF6.toInt(); stroke.strokeWidth = dp(3.5f); canvas.drawPath(p, stroke)
+                stroke.color = 0xFF3FA08F.toInt(); stroke.strokeWidth = dp(3.5f); canvas.drawPath(p, stroke)
                 a.label?.takeIf { it.isNotBlank() }?.let { pillLabel(canvas, it, (a.x1 + a.x2) / 2f, (a.y1 + a.y2) / 2f - dp(18f)) }
             }
 
@@ -1210,7 +1210,7 @@ class Overlay(private val svc: AgentService) {
             for (m in marks) {
                 stroke.color = 0xAA000000.toInt(); stroke.strokeWidth = dp(6f)
                 canvas.drawCircle(m.first, m.second, dp(34f), stroke)
-                stroke.color = 0xFF8B5CF6.toInt(); stroke.strokeWidth = dp(3.5f)
+                stroke.color = 0xFF3FA08F.toInt(); stroke.strokeWidth = dp(3.5f)
                 canvas.drawCircle(m.first, m.second, dp(34f), stroke)
                 m.third?.takeIf { it.isNotBlank() }?.let { pillLabel(canvas, it, m.first, m.second + dp(52f)) }
             }

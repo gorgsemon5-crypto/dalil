@@ -31,6 +31,10 @@ import kotlin.math.sin
 
 
 /** Configures transparent sunlit edge-to-edge bars with dark status/navigation glyphs. */
+/** The active scheme for a context: its uiMode already carries the Appearance choice. */
+fun dalilIsDark(context: android.content.Context): Boolean =
+    DalilPalette.isDarkNight(context.resources.configuration.uiMode)
+
 fun applyLightEdgeToEdge(activity: Activity) {
     val w = activity.window ?: return
     // Ensure PhoneWindow installs its DecorView before accessing insetsController (avoids NPE before setContentView).
@@ -45,7 +49,9 @@ fun applyLightEdgeToEdge(activity: Activity) {
         if (Build.VERSION.SDK_INT < 35) w.setDecorFitsSystemWindows(false)
         decor.post {
             try {
-                val flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                val dark = dalilIsDark(activity)
+            val flags = if (dark) 0
+                else WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                     WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
                 w.insetsController?.setSystemBarsAppearance(flags, flags)
             } catch (_: Throwable) {

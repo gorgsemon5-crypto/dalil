@@ -9,6 +9,16 @@
     <string name="status_active">نشط</string>
     <string name="status_ready">جاهز</string>
     <string name="status_setup">إعداد</string>
+        <string name="suggest_open_whatsapp">افتح واتساب</string>
+    <string name="suggest_weather">الجو عامل إيه النهاردة؟</string>
+    <string name="suggest_reminder">ذكّرني بعد ١٠ دقايق</string>
+    <string name="state_failed">ما قدرتش أكمّل ده</string>
+        <string name="label_appearance">المظهر</string>
+    <string name="appearance_system">النظام</string>
+    <string name="appearance_light">فاتح</string>
+    <string name="appearance_dark">داكن</string>
+    <string name="hint_appearance">دليل يتبع مظهر الموبايل، أو يفضل فاتح أو داكن.</string>
+    <string name="state_speaking">بيتكلم</string>
     <string name="hero_headline_ready">قولّي عايز إيه</string>
     <string name="hero_headline_active">دليل يعمل الآن</string>
     <string name="action_done">تم</string>

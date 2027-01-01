@@ -399,7 +399,7 @@ class ModelSheet(
             setTextColor(DalilPalette.INK)
             setHintTextColor(DalilPalette.MUTED)
             setPadding(dp(14f), dp(13f), dp(14f), dp(13f))
-            background = dalilCardDrawable(d, 16f, 0x260B1020, Color.WHITE)
+            background = dalilCardDrawable(d, 16f, 0x2614181D, Color.WHITE)
             maskSecret()
         }
         body.addView(field, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })

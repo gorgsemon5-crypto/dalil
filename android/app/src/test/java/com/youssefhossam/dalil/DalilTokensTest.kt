@@ -98,7 +98,7 @@ class DalilTokensTest {
     @Test
     fun thePageIsWarmAndTheCardIsWarmWhite() {
         val light = readColors("values")
-        assertEquals("surface_page must be the nebula canvas", "FFF6F7FB", light.getValue("surface_page"))
+        assertEquals("surface_page must be the nebula canvas", "FFF7F6F2", light.getValue("surface_page"))
         assertEquals("surface_card must be the raised white", "FFFFFFFF", light.getValue("surface_card"))
     }
 

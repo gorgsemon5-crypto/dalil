@@ -98,6 +98,11 @@ class Prefs(context: Context) {
         get() = Strings.normalize(sp.getString("app_language", null) ?: Strings.deviceDefault())
         set(v) = put("app_language", Strings.normalize(v))
 
+    // ---- Appearance: "system" (default) | "light" | "dark" ----
+    var appearanceMode: String
+        get() = sp.getString("appearance_mode", null) ?: "system"
+        set(v) = put("appearance_mode", if (v in setOf("system", "light", "dark")) v else "system")
+
     // ---- Speaking & Voice UX ----
     // "live" (default — Skydive Hands-Free across all providers) | "smart" (Tap/Hold PTT + follow-up) | "wake" | "type"
     var micMode: String

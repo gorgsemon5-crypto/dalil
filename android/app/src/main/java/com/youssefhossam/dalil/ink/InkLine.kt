@@ -15,7 +15,7 @@ import kotlin.math.sin
 // Same palette, same brush maths, so the paper looks the way Freedive's demos look.
 
 private val inkColors = intArrayOf(
-    0xFF352737.toInt(), 0xFFF75D38.toInt(), 0xFFED9E1B.toInt(), 0xFF7C3AED.toInt(),
+    0xFF352737.toInt(), 0xFFF75D38.toInt(), 0xFFED9E1B.toInt(), 0xFF177E70.toInt(),
     0xFF387BDC.toInt(), 0xFF8D59CF.toInt(), 0xFFEA5684.toInt(), 0xFFFFFFFF.toInt()
 )
 
