@@ -47,13 +47,13 @@
     <color name="text_primary">#1A1410</color>
 
     <!-- Second level text (7.4:1 on canvas) -->
-    <color name="text_secondary">#46525C</color>
+    <color name="text_secondary">#4A423A</color>
 
     <!-- Hints and metadata; graphics and large text only (3.3:1) -->
-    <color name="text_muted">#7E8894</color>
+    <color name="text_muted">#877A6B</color>
 
     <!-- Dividers and disabled glyphs -->
-    <color name="text_faint">#C9CFD6</color>
+    <color name="text_faint">#D4C9B9</color>
 
     <!-- Text and icons on brand_primary_strong -->
     <color name="text_on_brand">#FFFFFF</color>
@@ -95,7 +95,7 @@
     <color name="status_error">#C0392B</color>
 
     <!-- Information, muted (6.5:1) -->
-    <color name="status_info">#4A5A66</color>
+    <color name="status_info">#5C4B3B</color>
 
     <!-- 10% success for backgrounds -->
     <color name="status_success_soft">#1AB4692A</color>

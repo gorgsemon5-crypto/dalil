@@ -20,11 +20,11 @@ package com.youssefhossam.dalil
 object DalilPalette {
     // Ink: deep, not black.
     const val INK = 0xFF1A1410.toInt()            // text_primary
-    const val DETAIL = 0xFF46525C.toInt()         // text_secondary
-    const val MUTED = 0xFF7E8894.toInt()          // text_muted, for text that is not body copy
+    const val DETAIL = 0xFF4A423A.toInt()         // text_secondary
+    const val MUTED = 0xFF877A6B.toInt()          // text_muted, for text that is not body copy
     /** Hint text on the cream surface: warm and dark enough to read, not a grey wash. */
     const val HINT = 0xFF5A5148.toInt()
-    const val FAINT = 0xFFC9CFD6.toInt()          // text_faint
+    const val FAINT = 0xFFD4C9B9.toInt()          // text_faint
     const val LINE = 0x140B0F14                   // border_hairline
     const val LINE_STRONG = 0x260B0F14            // border_strong
 
@@ -53,13 +53,13 @@ object DalilPalette {
     const val WARNING = 0xFFB57614.toInt()        // status_warning
     const val DANGER = 0xFFC0392B.toInt()         // status_error
     const val DANGER_DEEP = 0xFF8F2A1F.toInt()    // status_error darkened for the alert keel
-    const val INFO = 0xFF4A5A66.toInt()           // status_info
+    const val INFO = 0xFF5C4B3B.toInt()           // status_info
 
     enum class Hue(val start: Int, val end: Int) {
         SKY(0xFFF3E9DA.toInt(), 0xFFC87F3A.toInt()),
         SUN(0xFFE4D3B4.toInt(), 0xFFB08A4F.toInt()),
         CORAL(0xFFF0D3CE.toInt(), 0xFFC0392B.toInt()),
-        CLOUD(0xFFF7F5F0.toInt(), 0xFFC9CFD6.toInt()),
+        CLOUD(0xFFF7F5F0.toInt(), 0xFFD4C9B9.toInt()),
         TEAL(0xFFF3E9DA.toInt(), 0xFFB4692A.toInt()),
     }
 }

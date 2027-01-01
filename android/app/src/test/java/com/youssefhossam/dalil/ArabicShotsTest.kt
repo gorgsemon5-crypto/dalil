@@ -121,9 +121,8 @@ class ArabicShotsTest {
         @Suppress("UNCHECKED_CAST")
         val labels = MainActivity::class.java.getDeclaredField("navLabels").apply { isAccessible = true }
             .get(activity) as ArrayList<android.widget.TextView>
-        val onMarble = MainActivity::class.java.getDeclaredField("onMarble").apply { isAccessible = true }
-            .getInt(activity)
-        assertEquals("the bar did not follow the page", onMarble, labels[2].currentTextColor)
+        // The item you are on carries one copper on its icon and its word; the others are the cream.
+        assertEquals("the bar did not follow the page", DalilPalette.BRASS_LIGHT, labels[2].currentTextColor)
         frame()
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
@@ -141,6 +140,19 @@ class ArabicShotsTest {
             .use { end.compress(Bitmap.CompressFormat.PNG, 100, it) }
         assertNull("the report button is still in the settings", findText(root, "تقرير اليوم"))
         assertNotNull("the updates row is missing", findText(root, "التحديثات"))
+
+        // The two things the home screen used to carry as capsules live beside the models now.
+        val listening = findText(root, "الاستماع")
+        assertNotNull("the listening control did not move into the settings", listening)
+        var y = 0
+        var walk: View? = listening
+        while (walk != null && walk !== scroll.getChildAt(0)) { y += walk.top; walk = walk.parent as? View }
+        scroll.scrollTo(0, (y - 300).coerceAtLeast(0))
+        frame()
+        val models = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(models))
+        File(out, "ar-settings-models.png").outputStream()
+            .use { models.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun findDescription(v: View, text: String): View? {
