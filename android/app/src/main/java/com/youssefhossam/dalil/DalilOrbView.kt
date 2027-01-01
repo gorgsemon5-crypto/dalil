@@ -78,6 +78,11 @@ open class DalilOrbView(context: Context) : View(context) {
     }
     private val arcBounds = RectF()
     private val basePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rimLensPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        isDither = true
+    }
+    private val lensRect = RectF()
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
 
     private var level = 0f
@@ -203,7 +208,7 @@ open class DalilOrbView(context: Context) : View(context) {
         corePaint.shader = RadialGradient(
             cx, cy, coreR,
             intArrayOf(
-                withAlpha(0xFFFFFFFF.toInt(), (200 * coreEnergy + 40).toInt().coerceIn(0, 255)),
+                withAlpha(0xFFFFFFFF.toInt(), (225 * coreEnergy + 60).toInt().coerceIn(0, 255)),
                 withAlpha(0xFFFFFFFF.toInt(), 110),
                 withAlpha(0xFFFFFFFF.toInt(), 0),
             ),
@@ -224,15 +229,15 @@ open class DalilOrbView(context: Context) : View(context) {
         canvas.restoreToCount(layer)
 
         // --- Bloom: the light spills past the glass, so the sphere sits in the page instead of on it. ---
-        val bloomR = r * 1.45f
+        val bloomR = r * 1.95f
         glowPaint.shader = RadialGradient(
             cx, cy, bloomR,
             intArrayOf(
                 withAlpha(VIOLET, 0),
-                withAlpha(VIOLET, ((if (dark) 120f else 70f) * (1f + 0.8f * flare)).toInt().coerceIn(0, 255)),
+                withAlpha(VIOLET, ((if (dark) 165f else 95f) * (1f + 0.8f * flare)).toInt().coerceIn(0, 255)),
                 withAlpha(VIOLET, 0),
             ),
-            floatArrayOf(0f, 0.74f, 1f), Shader.TileMode.CLAMP,
+            floatArrayOf(0f, 0.66f, 1f), Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, bloomR, glowPaint)
 
@@ -257,7 +262,12 @@ open class DalilOrbView(context: Context) : View(context) {
         if (isShown) postInvalidateOnAnimation()
     }
 
-    /** One mass of coloured light: it drifts on its own slow orbit, so the picture never repeats. */
+    /**
+     * One lens of coloured light.
+     *
+     * It is an ellipse, not a puff: a wide soft body, a rim a shade brighter on its own edge so the
+     * shape stays readable where two lenses cross, and its own slow orbit so the picture never repeats.
+     */
     private fun drawMass(
         canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float,
         phase: Float, speed: Float, size: Float, color: Int, alpha: Float, alert: Boolean,
@@ -267,16 +277,29 @@ open class DalilOrbView(context: Context) : View(context) {
         val by = cy + sin(a * 0.83f + phase) * r * 0.26f
         val rr = r * size
         val c = if (alert) lerp(color, 0xFF8C3B33.toInt(), 0.55f) else color
+        val tilt = a * 22f // the lens leans as it travels
+
+        canvas.save()
+        canvas.rotate(tilt, bx, by)
+        lensRect.set(bx - rr * 1.06f, by - rr * 0.78f, bx + rr * 1.06f, by + rr * 0.78f)
+
         glowPaint.shader = RadialGradient(
-            bx, by, rr,
+            bx, by, rr * 1.06f,
             intArrayOf(
                 withAlpha(c, (alpha * 255).toInt().coerceIn(0, 255)),
-                withAlpha(c, (alpha * 120).toInt().coerceIn(0, 255)),
+                withAlpha(c, (alpha * 190).toInt().coerceIn(0, 255)),
+                withAlpha(c, (alpha * 40).toInt().coerceIn(0, 255)),
                 withAlpha(c, 0),
             ),
-            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP,
+            floatArrayOf(0f, 0.62f, 0.93f, 1f), Shader.TileMode.CLAMP,
         )
-        canvas.drawCircle(bx, by, rr, glowPaint)
+        canvas.drawOval(lensRect, glowPaint)
+
+        // The rim: one hairline of its own light, so the edge of the lens is visible against its neighbour.
+        rimLensPaint.color = withAlpha(lerp(c, 0xFFFFFFFF.toInt(), 0.45f), (alpha * 120).toInt().coerceIn(0, 255))
+        rimLensPaint.strokeWidth = r * 0.012f
+        canvas.drawOval(lensRect, rimLensPaint)
+        canvas.restore()
     }
 
     /** Additive where the platform has it, so the masses mix like light instead of stacking like paint. */

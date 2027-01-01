@@ -112,4 +112,29 @@ class OrbShotsTest {
         assertTrue("the masses must drift: $drift", drift > 500)
         assertTrue("the tap must light it: $flare", flare > 200)
     }
+
+    /** The same three moments on the dark page, which is where the orb is going to live. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theOrbOnTheDarkPage() {
+        prefs()
+        val ctx = RuntimeEnvironment.getApplication()
+        org.robolectric.Shadows.shadowOf(ctx).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        android.provider.Settings.Secure.putString(
+            ctx.contentResolver,
+            android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            AccessibilityState.component(ctx).flattenToString(),
+        )
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        tick(1500)
+        val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        val orb = find(root)
+        assertTrue("the orb must be in the tree", orb != null)
+        shoot(root, "orb-dark-1-rest")
+        tick(1400)
+        shoot(root, "orb-dark-2-drift")
+        orb!!.pulse()
+        tick(130)
+        shoot(root, "orb-dark-3-pressed")
+    }
 }

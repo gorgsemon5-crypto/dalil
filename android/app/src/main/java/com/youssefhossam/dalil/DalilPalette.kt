@@ -67,14 +67,15 @@ object DalilPalette {
     fun textSecondary(dark: Boolean) = pick(dark, DETAIL, 0xFFAEB6BE.toInt())
     fun textMuted(dark: Boolean) = pick(dark, MUTED, 0xFF8B949E.toInt())
     fun textFaint(dark: Boolean) = pick(dark, FAINT, 0xFF4A525B.toInt())
-    fun line(dark: Boolean) = pick(dark, LINE, 0x33F2F3F5)
+    fun line(dark: Boolean) = pick(dark, LINE, 0x2EF2F3F5)
     fun lineStrong(dark: Boolean) = pick(dark, LINE_STRONG, 0x4DF2F3F5)
 
     fun page(dark: Boolean) = pick(dark, CANVAS, 0xFF0B0E12.toInt())
     fun pageTop(dark: Boolean) = pick(dark, SUNKEN, 0xFF171B20.toInt())
     fun pageBottom(dark: Boolean) = pick(dark, SURFACE, 0xFF11151A.toInt())
-    fun cardFill(dark: Boolean) = pick(dark, CARD_FILL, 0xFF171C22.toInt())
-    fun fieldFill(dark: Boolean) = pick(dark, FIELD_FILL, 0xFF1D242C.toInt())
+    // The dark cards are glass: a thin sheet of light over the near-black page, never a solid slab.
+    fun cardFill(dark: Boolean) = pick(dark, CARD_FILL, 0x12F2F3F5)
+    fun fieldFill(dark: Boolean) = pick(dark, FIELD_FILL, 0x1AF2F3F5)
 
     fun brand(dark: Boolean) = pick(dark, BRAND, 0xFF3FA08F.toInt())
     fun brandStrong(dark: Boolean) = pick(dark, BRAND_STRONG, 0xFF6FBFA9.toInt())
