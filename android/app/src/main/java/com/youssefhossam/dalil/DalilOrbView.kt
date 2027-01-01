@@ -170,7 +170,19 @@ open class DalilOrbView(context: Context) : View(context) {
 
         val flare = if (pulseAt >= 0) (1f - ((now - pulseAt) / 520f)).coerceIn(0f, 1f) else 0f
         if (USE_POINT_ORB) {
-            drawPointOrb(canvas, cx, cy, r, t, dark, flare)
+            // Each real state has to look different from idle, so the shell answers all of them: the fold
+            // deepens while it thinks, swells while it speaks, steps up while it acts, flashes once when
+            // done, and goes quiet and warm when there is a fault.
+            val gain = when {
+                alert -> 0.60f
+                done -> 1.40f
+                speaking -> 1f + 0.45f * speakSwell
+                thinking -> 1f + 0.35f * thinkSwirl
+                acting -> 1f + 0.45f * actFocus
+                else -> 1f
+            }
+            val spin = 1f + (if (thinking) 0.55f else 0f) + (if (acting) 0.75f else 0f)
+            drawPointOrb(canvas, cx, cy, r, t, dark, flare, gain, spin)
             if (isShown) postInvalidateOnAnimation()
             return
         }
@@ -311,8 +323,8 @@ open class DalilOrbView(context: Context) : View(context) {
      * smooth, a word raises the hills, a loud voice raises them further and turns the sphere a touch
      * faster. Nothing is allocated inside this method.
      */
-    private fun drawPointOrb(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, dark: Boolean, flare: Float) {
-        val ink = if (dark) 0xFFFFFFFF.toInt() else 0xFF14181D.toInt()
+    private fun drawPointOrb(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, dark: Boolean, flare: Float, gain: Float, spin: Float) {
+        val ink = if (alert) (if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()) else if (dark) 0xFFFFFFFF.toInt() else 0xFF14181D.toInt()
         val squash = 1f - 0.04f * flare
 
         // --- The room: one soft aura that breathes, and a few thin rings when the voice rises. ---
@@ -341,7 +353,7 @@ open class DalilOrbView(context: Context) : View(context) {
         drawDust(canvas, cx, cy, r, t, ink, squash)
 
         // --- The shell. ---
-        drawShell(canvas, cx, cy, r, t, ink, flare, squash)
+        drawShell(canvas, cx, cy, r, t, ink, flare, squash, gain, spin)
     }
 
     /**
@@ -359,13 +371,13 @@ open class DalilOrbView(context: Context) : View(context) {
     }
 
     /** The shell: points on the Fibonacci sphere, bright along the fold's contours, faint elsewhere. */
-    private fun drawShell(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, flare: Float, squash: Float) {
-        val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level)
+    private fun drawShell(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, flare: Float, squash: Float, gain: Float, spin: Float) {
+        val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * spin
         val cs = Math.cos(turn).toFloat()
         val sn = Math.sin(turn).toFloat()
         val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
         val phase2 = (t * (2.0 * Math.PI / 3.1)).toFloat()
-        val amp = 0.10f + 0.16f * level + 0.04f * flare
+        val amp = (0.10f + 0.16f * level + 0.04f * flare) * gain
         bucketCount.fill(0)
 
         for (i in 0 until points) {
@@ -397,7 +409,7 @@ open class DalilOrbView(context: Context) : View(context) {
             val n = bucketCount[b]
             if (n == 0) continue
             val depth = b.toFloat() / (BUCKETS - 1)
-            val alpha = ((0.05f + 0.95f * depth) * (1f + 0.5f * flare) * 255f).toInt().coerceIn(0, 255)
+            val alpha = ((0.05f + 0.95f * depth) * (1f + 0.5f * flare) * (0.75f + 0.35f * gain) * 255f).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, alpha)
             pointPaint.strokeWidth = 0.65f + 1.0f * depth
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
