@@ -257,6 +257,7 @@ class MainActivity : Activity() {
         readyDot = View(this).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(accentGreen) }
         }
+        Motion.pulseLoop(readyDot)
         readyLabel = TextView(this).apply {
             text = getString(R.string.ready_badge)
             textSize = DalilType.SMALL
@@ -392,6 +393,10 @@ class MainActivity : Activity() {
                 marginStart = dp(4f); marginEnd = dp(4f)
             })
         }
+        // Posted, not called: the chips rise once the row is on screen, the way the hero does.
+        suggestionRow.post {
+            Motion.stagger((0 until suggestionRow.childCount).map { suggestionRow.getChildAt(it) })
+        }
 
 
         // Two sections under the headline, side by side: the model on one side, the way Dalil listens
@@ -412,9 +417,13 @@ class MainActivity : Activity() {
             clipToPadding = false
         }
         homeModelPill = sectionPill {
+            Motion.nudge(homeModelPill)
+            Motion.crossfade(homeModelPill)
             homeModelOptions.visibility = if (homeModelOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
         homeMicPill = sectionPill {
+            Motion.nudge(homeMicPill)
+            Motion.crossfade(homeMicPill)
             homeMicOptions.visibility = if (homeMicOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
         // The pair runs the full content width, the same width «ابدأ» takes below it, split in two
@@ -452,7 +461,10 @@ class MainActivity : Activity() {
         homeMicOptions.addView(homeMicBar, LinearLayout.LayoutParams(-1, -2))
         homeSetup.addView(homeMicOptions, LinearLayout.LayoutParams(-1, -2))
 
-        startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
+        startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) {
+            Motion.pulse(startButton)
+            handleStartOrStopTap()
+        }
         startButton.minHeight = dp(DalilSize.BUTTON.toFloat())
         // The page reads downwards: the mark, its headline, the two sections, then «ابدأ». The free
         // height is shared by the three gaps, so the sections sit in the middle of the page instead of
@@ -733,6 +745,8 @@ class MainActivity : Activity() {
         // content itself clear of the bars.
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(frame)
+        // Layer one: every pressable view in the tree gets the same press and ripple, from the outside.
+        Motion.installPress(frame)
         heroCloud.post { heroStage.dalilEnterChildren(60L); startButton.dalilEnter(180L) }
         setSettingsVisible(showingSettings, sync = false)
     }
@@ -1790,8 +1804,8 @@ private fun renderAppearanceControls() {
         incoming.animate()
             .alpha(1f)
             .translationX(0f)
-            .setDuration(270)
-            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .setDuration(300)
+            .setInterpolator(Motion.EMPHASIZED_DECELERATE)
             .start()
     }
 
@@ -1804,9 +1818,11 @@ private fun renderAppearanceControls() {
             navLabels.getOrNull(i)?.setTextColor(if (on) accentBlue else onMarbleSoft)
         }
         if (pop) navIcons.getOrNull(active)?.let { glyph ->
-            glyph.animate().scaleX(1.06f).scaleY(1.06f).setDuration(110).withEndAction {
-                glyph.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
-            }.start()
+            glyph.animate().scaleX(1.03f).scaleY(1.03f).setDuration(130)
+                .setInterpolator(Motion.EMPHASIZED_DECELERATE).withEndAction {
+                    glyph.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                        .setInterpolator(Motion.EMPHASIZED_DECELERATE).start()
+                }.start()
         }
     }
 
@@ -1826,8 +1842,8 @@ private fun renderAppearanceControls() {
             navIndicator.animate()
                 .x(x)
                 .y(y)
-                .setDuration(320)
-                .setInterpolator(android.view.animation.OvershootInterpolator(1.1f))
+                .setDuration(300)
+                .setInterpolator(Motion.EMPHASIZED_DECELERATE)
                 .start()
         } else {
             navIndicator.x = x
@@ -3121,9 +3137,11 @@ private fun renderAppearanceControls() {
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(if (active) onWarm else textPrimary)
         setPadding(0, dp(8f), 0, dp(8f))
+        // The chosen segment is the primary button's own teal in both schemes, with white on it:
+        // the lightened dark accent left white at 1.9:1, which is unreadable.
         background = if (active) GradientDrawable().apply {
             cornerRadius = dp(11f).toFloat()
-            setColor(accentBlueDeep)
+            setColor(DalilPalette.BRAND)
         } else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         setOnClickListener { it.dalilPressFeedback(); onClick() }
@@ -3243,7 +3261,7 @@ private fun renderAppearanceControls() {
             maxLines = 1
             minWidth = dp(64f)
             setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
-            background = dalilGradientPill(d, accentBlueDeep, accentBlueDeep, 14f, strokeColor = 0)
+            background = dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, 14f, strokeColor = 0)
             setOnClickListener { onSave() }
         })
     }

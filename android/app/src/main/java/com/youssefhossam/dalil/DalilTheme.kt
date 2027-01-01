@@ -210,10 +210,13 @@ fun View.dalilEnter(delayMs: Long = 0L) {
     animate().alpha(1f).translationY(0f).setStartDelay(delayMs).setDuration(320L)
         .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
 }
-/** Press feedback: quick shrink-and-return so every tap visibly lands. */
+/**
+ * Press feedback: the tap answers under the finger.
+ *
+ * The shrink itself belongs to [Motion.installPress], which every pressable view in the tree gets once;
+ * this keeps the haptic and stays the call site a button makes when it is pressed.
+ */
 fun View.dalilPressFeedback() {
-    val done = Runnable { animate().scaleX(1f).scaleY(1f).setDuration(140L).start() }
-    animate().scaleX(0.96f).scaleY(0.96f).setDuration(90L).withEndAction(done).start()
     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
 }
 /** Stagger a container's children in, top to bottom — used when a page first shows. */
