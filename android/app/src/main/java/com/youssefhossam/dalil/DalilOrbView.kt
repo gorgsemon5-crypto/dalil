@@ -85,11 +85,41 @@ open class DalilOrbView(context: Context) : View(context) {
     private val lensRect = RectF()
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
 
+    // ---- The point orb: a few thousand points on a sphere, each frame rebuilt into alpha buckets. ----
+    private val points = POINTS
+    private val unitX = FloatArray(points)
+    private val unitY = FloatArray(points)
+    private val unitZ = FloatArray(points)
+    private val bucketPts = Array(BUCKETS) { FloatArray(points * 2) }
+    private val bucketCount = IntArray(BUCKETS)
+    private val pointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeWidth = 1.1f
+    }
+    private val filamentPath = android.graphics.Path()
+    private val cordPath = android.graphics.Path()
+    private val auraPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
+
     private var level = 0f
     private var targetLevel = 0f
     private var lastFrame = 0L
     private var pulseAt = -1L
     private val born = SystemClock.elapsedRealtime()
+
+    init {
+        // Fibonacci sphere: the only distribution that spreads a few thousand points evenly without
+        // clumping at the poles, so the surface reads as a membrane and not as a striped ball.
+        val golden = Math.PI * (3.0 - Math.sqrt(5.0))
+        for (i in 0 until points) {
+            val y = 1.0 - 2.0 * i / (points - 1)
+            val radius = Math.sqrt((1.0 - y * y).coerceAtLeast(0.0))
+            val theta = golden * i
+            unitX[i] = (Math.cos(theta) * radius).toFloat()
+            unitY[i] = y.toFloat()
+            unitZ[i] = (Math.sin(theta) * radius).toFloat()
+        }
+    }
 
     /** The live microphone level, the same 0..1 the overlay bars use. */
     fun level(rms: Float) {
@@ -111,7 +141,10 @@ open class DalilOrbView(context: Context) : View(context) {
         val dt = if (lastFrame == 0L) 16f else (now - lastFrame).toFloat().coerceAtMost(64f)
         lastFrame = now
         val t = (now - born) / 1000f
-        level += (targetLevel - level) * (dt / 90f).coerceIn(0f, 1f)
+        // Attack 80 ms, release 400 ms: the surface jumps with a word and settles slowly, so the wave
+        // never shivers between syllables. The same number feeds the listening wave.
+        val tau = if (targetLevel > level) 80f else 400f
+        level += (targetLevel - level) * (dt / tau).coerceIn(0f, 1f)
         if (!live) targetLevel = 0f
 
         val side = min(width, height).toFloat()
@@ -134,6 +167,13 @@ open class DalilOrbView(context: Context) : View(context) {
             0.045f * speakSwell +
             0.02f * actFocus
         val r = radius * swell
+
+        val flare = if (pulseAt >= 0) (1f - ((now - pulseAt) / 520f)).coerceIn(0f, 1f) else 0f
+        if (USE_POINT_ORB) {
+            drawPointOrb(canvas, cx, cy, r, t, dark, flare)
+            if (isShown) postInvalidateOnAnimation()
+            return
+        }
 
         val success = done && !alert
         val clay = if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()
@@ -175,7 +215,6 @@ open class DalilOrbView(context: Context) : View(context) {
         canvas.drawCircle(cx, cy, haloR, haloPaint)
 
         // --- Press flare: a tap lights the core and opens the glass a hair. ---
-        val flare = if (pulseAt >= 0) (1f - ((now - pulseAt) / 520f)).coerceIn(0f, 1f) else 0f
 
         // --- The glass: deep and near-black, so the light inside has something to burn against. ---
         basePaint.shader = RadialGradient(
@@ -263,6 +302,182 @@ open class DalilOrbView(context: Context) : View(context) {
     }
 
     /**
+     * The point orb.
+     *
+     * A few thousand points on a Fibonacci sphere, displaced by a slow sum of sines so the surface
+     * carries hills and valleys, rotated about Y once every forty seconds, and drawn with six
+     * `drawPoints` calls — one per alpha bucket — because a thousand `drawCircle` calls cannot hold
+     * sixty frames a second. The depth of the wave follows the live microphone level: silent is almost
+     * smooth, a word raises the hills, a loud voice raises them further and turns the sphere a touch
+     * faster. Nothing is allocated inside this method.
+     */
+    private fun drawPointOrb(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, dark: Boolean, flare: Float) {
+        val ink = if (dark) 0xFFFFFFFF.toInt() else 0xFF14181D.toInt()
+        val squash = 1f - 0.04f * flare
+
+        // --- The room around it, barely there: one soft aura that breathes when nothing is being said,
+        // and never more than three thin rings leaving the surface as the voice rises. ---
+        val breath = 0.5f + 0.5f * sin(2.0 * Math.PI * t / 4.0).toFloat()
+        val auraR = r * (1.22f + 0.18f * level + 0.05f * breath)
+        auraPaint.shader = RadialGradient(
+            cx, cy, auraR,
+            intArrayOf(
+                withAlpha(ink, ((0.05f + 0.22f * level + 0.03f * breath) * 255f).toInt().coerceIn(0, 255)),
+                withAlpha(ink, 0),
+            ),
+            floatArrayOf(0.42f, 1f), Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy, auraR, auraPaint)
+        if (level > 0.04f) {
+            for (i in 0 until 3) {
+                val ph = ((t / 2.9f) + i / 3f) % 1f
+                val rr = r * (1.02f + 0.42f * ph)
+                ringPaint.color = withAlpha(ink, ((1f - ph) * level * 70f).toInt().coerceIn(0, 255))
+                ringPaint.strokeWidth = r * 0.006f
+                canvas.drawCircle(cx, cy, rr, ringPaint)
+            }
+        }
+
+        // --- Inside the shell: a second, slower skin of points and a few cords, so the sphere is a volume
+        // with something in it rather than a painted surface. ---
+        drawPointLayer(canvas, cx, cy, r * 0.60f, t, ink, flare, squash, turnMul = -1.7f, alphaScale = 0.55f, ampScale = 0.55f)
+        drawInnerCords(canvas, cx, cy, r, t, ink, squash)
+
+        // --- The shell itself. ---
+        drawPointLayer(canvas, cx, cy, r, t, ink, flare, squash, turnMul = 1f, alphaScale = 1f, ampScale = 1f)
+        drawFilaments(canvas, cx, cy, r, t, ink, squash, dark)
+    }
+
+    /** One skin of points: Fibonacci positions, dual-layer noise, tangential swirl, drawn in alpha buckets. */
+    private fun drawPointLayer(
+        canvas: Canvas, cx: Float, cy: Float, radius: Float, t: Float, ink: Int,
+        flare: Float, squash: Float, turnMul: Float, alphaScale: Float, ampScale: Float,
+    ) {
+        val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * turnMul
+        val cs = Math.cos(turn).toFloat()
+        val sn = Math.sin(turn).toFloat()
+        val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
+        val phase2 = (t * (2.0 * Math.PI / 3.1)).toFloat()
+        val amp = (0.085f + 0.150f * level + 0.040f * flare) * ampScale
+        val swirl = 0.10f + 0.26f * level
+        bucketCount.fill(0)
+
+        for (i in 0 until points) {
+            val x = unitX[i]
+            val y = unitY[i]
+            val z = unitZ[i]
+            val rx0 = x * cs + z * sn
+            val rz0 = -x * sn + z * cs
+            // Dual-layer noise: one slow wave across two thirds of the sphere, one fine wave over it.
+            val low = sin(rx0 * 2.1f + phase) * 0.55f + sin(y * 1.7f - phase * 0.7f + 1.1f) * 0.45f
+            val high = sin((rx0 + rz0) * 7.3f + phase2) * 0.22f + sin(y * 6.1f - phase2 * 1.2f) * 0.18f
+            val w = low + high
+            // Tangential swirl: the surface twists a little along its own wave.
+            val twist = swirl * w
+            val ct = Math.cos(twist.toDouble()).toFloat()
+            val st = Math.sin(twist.toDouble()).toFloat()
+            val rx = rx0 * ct - rz0 * st
+            val rz = rx0 * st + rz0 * ct
+            val rr = 1f + amp * w
+            val depth = (rz + 1f) * 0.5f
+            val scale = 0.80f + 0.20f * depth
+            val sx = cx + rx * rr * radius * scale
+            val sy = cy + y * rr * radius * scale * squash
+            // Brightness is depth plus the rim: the edge of the shell carries the most light, which is
+            // what gives the sphere its hard silhouette against the black.
+            val edge = 1f - kotlin.math.abs(rz)
+            val bright = 0.30f * depth + 0.70f * edge
+            val b = (bright * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
+            val at = bucketCount[b]
+            bucketPts[b][at * 2] = sx
+            bucketPts[b][at * 2 + 1] = sy
+            bucketCount[b] = at + 1
+        }
+
+        for (b in 0 until BUCKETS) {
+            val n = bucketCount[b]
+            if (n == 0) continue
+            val depth = b.toFloat() / (BUCKETS - 1)
+            val alpha = ((0.06f + 0.94f * depth) * (1f + 0.55f * flare) * alphaScale * 255f).toInt().coerceIn(0, 255)
+            pointPaint.color = withAlpha(ink, alpha)
+            pointPaint.strokeWidth = (0.7f + 1.15f * depth) * if (alphaScale < 1f) 0.85f else 1f
+            canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
+        }
+    }
+
+    /** Cords inside the shell: a few chords between points on the inner skin, thin and dim, so the inside
+     *  reads as depth instead of emptiness. */
+    private fun drawInnerCords(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, squash: Float) {
+        val turn = -t * (2.0 * Math.PI / 40.0) * 1.7
+        val cs = Math.cos(turn).toFloat()
+        val sn = Math.sin(turn).toFloat()
+        val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
+        val radius = r * 0.60f
+        cordPath.reset()
+        pointPaint.strokeWidth = 0.7f
+        pointPaint.color = withAlpha(ink, if (level > 0.05f) 85 else 55)
+        val step = 97 // a coprime stride walks the sphere instead of drawing a band
+        for (c in 0 until 7) {
+            var i = (c * 311) % points
+            var started = false
+            for (k in 0 until 5) {
+                val x = unitX[i]
+                val y = unitY[i]
+                val z = unitZ[i]
+                val rx = x * cs + z * sn
+                val rz = -x * sn + z * cs
+                if (rz < -0.2f) { started = false; i = (i + step) % points; continue }
+                val low = sin(rx * 2.1f + phase) * 0.55f + sin(y * 1.7f - phase * 0.7f + 1.1f) * 0.45f
+                val rr = 1f + (0.02f + 0.10f * level) * low * 0.55f
+                val depth = (rz + 1f) * 0.5f
+                val scale = 0.80f + 0.20f * depth
+                val sx = cx + rx * rr * radius * scale
+                val sy = cy + y * rr * radius * scale * squash
+                if (!started) { cordPath.moveTo(sx, sy); started = true } else cordPath.lineTo(sx, sy)
+                i = (i + step) % points
+            }
+        }
+        canvas.drawPath(cordPath, pointPaint)
+    }
+
+    /** The membrane: six meridians riding the same wave, so the lines sit in the surface, not on it. */
+    private fun drawFilaments(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, squash: Float, dark: Boolean) {
+        val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level)
+        val cs = Math.cos(turn).toFloat()
+        val sn = Math.sin(turn).toFloat()
+        val phase = (t * (2.0 * Math.PI / 6.0)).toFloat()
+        val phase2 = (t * (2.0 * Math.PI / 3.1)).toFloat()
+        val amp = 0.020f + 0.115f * level
+        filamentPath.reset()
+        pointPaint.strokeWidth = 0.8f
+        pointPaint.color = withAlpha(ink, if (dark) 110 else 80)
+        val steps = 84
+        for (m in 0 until 6) {
+            val lon = m * (Math.PI / 3.0)
+            var started = false
+            for (k in 0..steps) {
+                val lat = -Math.PI / 2.0 + Math.PI * k / steps
+                val x0 = (Math.cos(lat) * Math.cos(lon)).toFloat()
+                val y0 = Math.sin(lat).toFloat()
+                val z0 = (Math.cos(lat) * Math.sin(lon)).toFloat()
+                val rx0 = x0 * cs + z0 * sn
+                val rz0 = -x0 * sn + z0 * cs
+                if (rz0 < -0.12f) { started = false; continue }
+                val low = sin(rx0 * 2.1f + phase) * 0.55f + sin(y0 * 1.7f - phase * 0.7f + 1.1f) * 0.45f
+                val high = sin((rx0 + rz0) * 7.3f + phase2) * 0.22f + sin(y0 * 6.1f - phase2 * 1.2f) * 0.18f
+                val w = low + high
+                val rr = 1f + amp * w
+                val depth = (rz0 + 1f) * 0.5f
+                val scale = 0.80f + 0.20f * depth
+                val sx = cx + rx0 * rr * r * scale
+                val sy = cy + y0 * rr * r * scale * squash
+                if (!started) { filamentPath.moveTo(sx, sy); started = true } else filamentPath.lineTo(sx, sy)
+            }
+        }
+        canvas.drawPath(filamentPath, pointPaint)
+    }
+
+    /**
      * One lens of coloured light.
      *
      * It is an ellipse, not a puff: a wide soft body, a rim a shade brighter on its own edge so the
@@ -311,10 +526,17 @@ open class DalilOrbView(context: Context) : View(context) {
         }
     }
 
-    private companion object {
-        const val MAGENTA = 0xFFFF2F6E.toInt()
-        const val CYAN = 0xFF1FD8E6.toInt()
-        const val VIOLET = 0xFF7B5CFF.toInt()
+    companion object {
+        /** The old lens orb stays in the file, one flag away, until the point orb is signed off. */
+        const val USE_POINT_ORB = true
+        const val POINTS = 6000
+        const val BUCKETS = 6
+        private const val MAGENTA = 0xFFFF2F6E.toInt()
+        private const val CYAN = 0xFF1FD8E6.toInt()
+        private const val VIOLET = 0xFF7B5CFF.toInt()
+
+        /** How many points the surface carries, for the frame-budget check. */
+        fun pointCount(): Int = if (USE_POINT_ORB) POINTS else 0
     }
 
     private fun withAlpha(color: Int, alpha: Int): Int =

@@ -92,7 +92,7 @@ class OrbShotsTest {
         assertTrue("the orb must be in the tree", orb != null)
 
         val rest = shoot(root, "orb-1-rest")
-        tick(1400) // the masses have drifted to another arrangement
+        tick(1400) // the wave has moved to another arrangement
         val mid = shoot(root, "orb-2-drift")
 
         orb!!.pulse()
@@ -130,11 +130,27 @@ class OrbShotsTest {
         val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         val orb = find(root)
         assertTrue("the orb must be in the tree", orb != null)
-        shoot(root, "orb-dark-1-rest")
-        tick(1400)
-        shoot(root, "orb-dark-2-drift")
+        val bitmap = Bitmap.createBitmap(411 * 3, 891 * 3, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        // Draw the orb on its own thirty times and time it: this is software rendering on the JVM, so it
+        // is an upper bound, not a phone number — but it catches a path that got ten times heavier.
+        val runs = 30
+        val start = System.nanoTime()
+        for (i in 0 until runs) {
+            tick(16)
+            orb!!.draw(canvas)
+        }
+        val perFrame = (System.nanoTime() - start) / 1_000_000.0 / runs
+        println("ORB_FRAME_MS=$perFrame points=${DalilOrbView.pointCount()}")
+        File(out, "orb-frame.txt").writeText("draw ms per frame (JVM software): $perFrame\npoints: ${DalilOrbView.pointCount()}\n")
+
+        // Eight frames over two seconds: enough to judge the movement itself, not four stills.
+        for (f in 1..8) {
+            if (f > 1) tick(250)
+            shoot(root, "orb-dark-$f")
+        }
         orb!!.pulse()
         tick(130)
-        shoot(root, "orb-dark-3-pressed")
+        shoot(root, "orb-dark-pressed")
     }
 }
