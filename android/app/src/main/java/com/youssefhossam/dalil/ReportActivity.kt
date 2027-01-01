@@ -267,6 +267,12 @@ class ReportActivity : Activity() {
             setTextColor(mutedTextColor())
             setPadding(0, dp(12f), 0, 0)
         })
+        card.addView(TextView(this).apply {
+            text = Num.digits(WakeCalibration.summary(this@ReportActivity, arabic = true))
+            textSize = 11f
+            setTextColor(mutedTextColor())
+            setPadding(0, dp(6f), 0, 0)
+        })
         body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(18f) })
     }
 
