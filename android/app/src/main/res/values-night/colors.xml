@@ -23,8 +23,8 @@
     <color name="surface_page_top">#171B20</color>
     <color name="surface_page">#0B0E12</color>
     <color name="surface_page_bottom">#11151A</color>
-    <color name="surface_card">#FF11151A</color>
-    <color name="surface_field">#FF171B20</color>
+    <color name="surface_card">#FF171C22</color>
+    <color name="surface_field">#FF1D242C</color>
     <color name="surface_tile">#171B20</color>
     <color name="surface_line">#242B33</color>
     <color name="border_hairline">#33F2F3F5</color>
