@@ -1,5 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dalil AI mark: glowing dal orb with sound waves. Same artwork as the home screen. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/ring_mark"
-    android:inset="13%" />
+<!-- Dalil mark foreground: geometric D with destination dot, ink on transparent. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/dalil_mark_ink" android:inset="16%" />

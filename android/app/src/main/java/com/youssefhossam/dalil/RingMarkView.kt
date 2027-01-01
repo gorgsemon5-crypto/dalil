@@ -110,12 +110,7 @@ class RingMarkView(context: Context) : View(context) {
             (height + side) / 2f,
         )
 
-        // Living breath: a slow, tiny scale pulse (0.98..1.02) so the mark feels awake, never jumpy.
-        val breathScale = 1f + 0.02f * sin(2.0 * Math.PI * t / 3.8).toFloat()
-        val saveScale = canvas.save()
-        canvas.scale(breathScale, breathScale, width / 2f, height / 2f)
         drawMark(canvas, t, dt)
-        canvas.restoreToCount(saveScale)
         if (listen > 0.01f) drawBars(canvas, side)
         drawPulse(canvas, now, side)
 

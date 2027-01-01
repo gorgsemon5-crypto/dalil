@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">دليل</string>
+    <string name="app_name">Dalil</string>
     <string name="service_name">تحكم دليل</string>
     <string name="service_description">يسمح لتطبيق دليل بقراءة الشاشة والتقاط نوافذ التطبيقات والنقر والسحب والتمرير والكتابة عندما تطلب ذلك. لا يعمل شيء حتى تقوم بتشغيل دليل.</string>
     <string name="notif_service_name">ذاكرة دليل</string>

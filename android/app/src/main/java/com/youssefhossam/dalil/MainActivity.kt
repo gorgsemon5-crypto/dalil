@@ -639,7 +639,7 @@ class MainActivity : Activity() {
 
     /** The send button's two states: resting, and armed with something to send. */
     private fun paintSend(btn: ImageView, armed: Boolean) {
-        btn.background = if (armed) dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS, strokeColor = 0)
+        btn.background = if (armed) dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, strokeColor = 0)
         else GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(0x140B1020)
@@ -977,7 +977,7 @@ class MainActivity : Activity() {
         startButton.background = when {
             !access -> dalilGradientPill(d, DalilPalette.DETAIL, DalilPalette.DETAIL)
             on -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
-            else -> dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
+            else -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
         }
         startButton.setTextColor(if (on) Color.WHITE else onWarm)
         startButton.applySkyElevation(6f, when {
@@ -1079,7 +1079,7 @@ class MainActivity : Activity() {
             bar.addView(View(this).apply {
                 background = when {
                     done -> rounded(accentGreen, 999f)
-                    i == current -> dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
+                    i == current -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
                     else -> rounded(strokeSubtle, 999f)
                 }
             }, LinearLayout.LayoutParams(0, dp(5f), 1f).apply { if (i < steps.size - 1) marginEnd = dp(6f) })
@@ -1705,7 +1705,7 @@ class MainActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-            background = dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
+            background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
             setOnClickListener { actionClick() }
         })
         cardBox.addView(btnRow)
@@ -2129,7 +2129,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD)
         minHeight = 0
         minWidth = 0
-        background = dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
+        background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
         setPadding(dp(16f), dp(7f), dp(16f), dp(7f))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -2813,7 +2813,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
         setTextColor(if (active) onWarm else textPrimary)
         setPadding(0, dp(9f), 0, dp(9f))
-        background = if (active) dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS, 11f) else null
+        background = if (active) dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, 11f) else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         setOnClickListener { it.dalilPressFeedback(); onClick() }
     }
@@ -2925,7 +2925,7 @@ class MainActivity : Activity() {
         addView(TextView(this@MainActivity).apply {
             text = btnLabel; textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
             setPadding(dp(15f), dp(10f), dp(15f), dp(10f))
-            background = dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS, 14f)
+            background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, 14f)
             setOnClickListener { onSave() }
         })
     }
@@ -2936,7 +2936,7 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
         minHeight = dp(if (large) 58f else 50f)
         background = when (color) {
-            accentBlue -> dalilGradientPill(d, DalilPalette.BRASS_LIGHT, DalilPalette.BRASS)
+            accentBlue -> dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
             accentRed -> dalilGradientPill(d, DalilPalette.DANGER, DalilPalette.DANGER_DEEP)
             accentGreen -> dalilGradientPill(d, DalilPalette.SUCCESS_LIGHT, DalilPalette.SUCCESS)
             else -> rounded(color, 999f)
