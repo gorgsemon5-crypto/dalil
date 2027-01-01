@@ -419,11 +419,23 @@ class MainActivity : Activity() {
         homeMicPill = sectionPill {
             homeMicOptions.visibility = if (homeMicOptions.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
-        // Each pill is as wide as its own value, and the pair sits centred: the model is the leading
-        // pill, so it takes the right side in Arabic and the left in English.
-        sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(4f) })
-        sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(4f) })
-        homeSetup.addView(sectionsRow, LinearLayout.LayoutParams(-1, -2))
+        // The pair runs the full content width, the same width «ابدأ» takes below it, split in two
+        // equal halves with 8dp between them. The model is the leading pill: the right in Arabic, the
+        // left in English.
+        sectionsRow.addView(homeModelPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4f) })
+        sectionsRow.addView(homeMicPill, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4f) })
+        // The pair runs 72% of the content width, centred: wide enough to carry the two values, not
+        // a full-width bar. The two side spacers take the rest in equal shares.
+        val sectionsBand = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            clipChildren = false
+            clipToPadding = false
+            addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 0, 0.14f))
+            addView(sectionsRow, LinearLayout.LayoutParams(0, -2, 0.72f))
+            addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 0, 0.14f))
+        }
+        homeSetup.addView(sectionsBand, LinearLayout.LayoutParams(-1, -2))
 
         homeModelOptions = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
