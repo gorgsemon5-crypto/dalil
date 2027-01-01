@@ -391,6 +391,14 @@ open class DalilOrbView(context: Context) : View(context) {
         val st = Math.sin(turn).toFloat()
         val ca = Math.cos(tilt).toFloat()
         val sa = Math.sin(tilt).toFloat()
+        // The crease is a plane fixed in view space, so it reads the same way on screen however the
+        // body turns; it is pulled back into body space each frame so the surface really folds there.
+        val nvx = FOLD_VX; val nvy = FOLD_VY; val nvz = FOLD_VZ
+        val b0y = nvy * ca + nvz * sa
+        val b0z = -nvy * sa + nvz * ca
+        val fnx = nvx * ct - b0z * st
+        val fnz = nvx * st + b0z * ct
+        val fny = b0y
         val amp = 0.13f * gain
         bucketCount.fill(0)
 
@@ -414,7 +422,7 @@ open class DalilOrbView(context: Context) : View(context) {
                 val d2 = vx * MASK_X + vy * MASK_Y + vz * MASK_Z
                 val mask = smoothstep(-0.25f, 0.65f, d2)
                 val ampHere = amp * (0.35f + 0.65f * mask)
-                surfaceInto(pNow, theta, phi, sinPhi, cosPhi, ampHere, 0.02f + 0.98f * mask)
+                surfaceInto(pNow, theta, phi, sinPhi, cosPhi, ampHere, 0.02f + 0.98f * mask, fnx, fny, fnz)
                 // Spin about Y, then lean about X.
                 val rx = pNow[0] * ct + pNow[2] * st
                 val rz0 = -pNow[0] * st + pNow[2] * ct
@@ -425,10 +433,10 @@ open class DalilOrbView(context: Context) : View(context) {
                 // The normal, from two steps along the grid on the displaced surface.
                 val dTheta = 0.02f
                 val dPhi = 0.02f
-                surfaceInto(pTheta, theta + dTheta, phi, sinPhi, cosPhi, ampHere, 0.02f + 0.98f * mask)
+                surfaceInto(pTheta, theta + dTheta, phi, sinPhi, cosPhi, ampHere, 0.02f + 0.98f * mask, fnx, fny, fnz)
                 val phi2 = phi + dPhi
                 surfaceInto(pPhi, theta, phi2,
-                    Math.sin(phi2.toDouble()).toFloat(), Math.cos(phi2.toDouble()).toFloat(), ampHere, 0.02f + 0.98f * mask)
+                    Math.sin(phi2.toDouble()).toFloat(), Math.cos(phi2.toDouble()).toFloat(), ampHere, 0.02f + 0.98f * mask, fnx, fny, fnz)
                 val ax = pTheta[0] - pNow[0]; val ay = pTheta[1] - pNow[1]; val az = pTheta[2] - pNow[2]
                 val bx = pPhi[0] - pNow[0]; val by = pPhi[1] - pNow[1]; val bz = pPhi[2] - pNow[2]
                 var nx = ay * bz - az * by
@@ -444,7 +452,7 @@ open class DalilOrbView(context: Context) : View(context) {
 
                 val bx1 = sinPhi * Math.cos(theta.toDouble()).toFloat()
                 val bz1 = sinPhi * Math.sin(theta.toDouble()).toFloat()
-                val sFold = bx1 * FOLD_NX + cosPhi * FOLD_NY + bz1 * FOLD_NZ +
+                val sFold = bx1 * fnx + cosPhi * fny + bz1 * fnz +
                     0.22f * Math.sin(2.0 * theta.toDouble() + 0.6).toFloat() * sinPhi - 0.12f
                 val fold = FOLD_DEPTH * kotlin.math.exp(-kotlin.math.abs(sFold) / FOLD_K)
                 val lam = (nrx * LIGHT_X + nry * LIGHT_Y + nrz * LIGHT_Z).coerceAtLeast(0f)
@@ -454,11 +462,13 @@ open class DalilOrbView(context: Context) : View(context) {
                 val rim = Math.pow((1f - kotlin.math.abs(nrz)).toDouble(), 3.0).toFloat()
                 // The smooth patch goes dark as a patch, not thread by thread: the light itself is
                 // turned down inside it, so the lobe reads as one black sheet with the crease across it.
-                // The band, not just the line: the whole ridge carries light, so the bright region is as
-                // wide as the fold instead of one thread thick.
-                val band = (fold / FOLD_DEPTH).coerceIn(0f, 1f)
-                val bright = (0.05f + 1.30f * fres + 0.25f * Math.pow(lam.toDouble(), 2.0).toFloat() + 0.70f * rim + 1.80f * band) *
-                    (0.58f + 0.42f * mask) * (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
+                // The cloth has two sheets. One side of the crease is the sheet that catches the light:
+                // a wide band falling off from the crease, not a thread. The other side is the sheet
+                // turned away, and it goes black as a whole sheet, which is the lobe.
+                val band = kotlin.math.exp(-kotlin.math.abs(sFold) / 0.36f)
+                val darkSheet = smoothstep(0.0f, 0.28f, sFold)
+                val bright = (0.02f + 1.05f * fres + 0.20f * Math.pow(lam.toDouble(), 2.0).toFloat() + 0.60f * rim + 1.60f * band) *
+                    (1f - 0.97f * darkSheet) * (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
 
                 val depth = (rz + 1f) * 0.5f
                 val scale = 0.80f + 0.20f * depth
@@ -481,7 +491,7 @@ open class DalilOrbView(context: Context) : View(context) {
             if (n == 0) continue
             val depth = b.toFloat() / (BUCKETS - 1)
             // A constant term under the light: the lit sheets are white, not grey.
-            val alpha = (255f * (0.22f + 0.55f * depth)).toInt().coerceIn(0, 255)
+            val alpha = (255f * (0.16f + 0.55f * depth)).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, alpha)
             pointPaint.strokeWidth = 0.80f + 0.35f * depth
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
@@ -498,7 +508,7 @@ open class DalilOrbView(context: Context) : View(context) {
      * The fold is not a sine: `abs()` breaks the derivative, and a broken derivative is a crease — the
      * hard edge the cloth hangs on. A small extra wave sits on top of it.
      */
-    private fun surfaceInto(out: FloatArray, theta: Float, phi: Float, sinPhi: Float, cosPhi: Float, amp: Float, mask: Float) {
+    private fun surfaceInto(out: FloatArray, theta: Float, phi: Float, sinPhi: Float, cosPhi: Float, amp: Float, mask: Float, fnx: Float, fny: Float, fnz: Float) {
         // The crease is a plane slicing the body, bent into an S by a slow sine across the meridian.
         // `abs()` of the signed distance is what makes the edge hard: the surface meets itself along
         // one line and the derivative breaks there, so the finite-difference normal turns over within
@@ -506,7 +516,7 @@ open class DalilOrbView(context: Context) : View(context) {
         val bx0 = sinPhi * Math.cos(theta.toDouble()).toFloat()
         val by0 = cosPhi
         val bz0 = sinPhi * Math.sin(theta.toDouble()).toFloat()
-        val d = bx0 * FOLD_NX + by0 * FOLD_NY + bz0 * FOLD_NZ +
+        val d = bx0 * fnx + by0 * fny + bz0 * fnz +
             0.22f * Math.sin(2.0 * theta.toDouble() + 0.6).toFloat() * sinPhi
         val s = d - 0.12f
         // A cone would tilt the whole surface by the same amount, so the body would glow evenly.
@@ -624,12 +634,13 @@ open class DalilOrbView(context: Context) : View(context) {
         /** The grid: threads from pole to pole, and the rows that cross them. */
         private const val NLON = 420
         private const val NLAT = 150
-        // The plane the fold cuts along, normalized from (0.62, -0.30, 0.72).
-        private const val FOLD_NX = 0.6223f
-        private const val FOLD_NY = -0.3011f
-        private const val FOLD_NZ = 0.7226f
-        private const val FOLD_DEPTH = 0.135f
-        private const val FOLD_K = 0.13f
+        // The plane the fold cuts along, in view space: x + y fixed, so the crease runs from the
+        // upper left to the lower right the way the reference does.
+        private const val FOLD_VX = 0.58f
+        private const val FOLD_VY = -0.78f
+        private const val FOLD_VZ = 0.24f
+        private const val FOLD_DEPTH = 0.16f
+        private const val FOLD_K = 0.11f
         private const val LIGHT_X = -0.40f
         private const val LIGHT_Y = 0.55f
         private const val LIGHT_Z = 0.73f

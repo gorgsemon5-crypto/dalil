@@ -275,17 +275,31 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 return smoothstep(-0.25, 0.65, d2);
             }
 
-            vec3 surfaceAt(float theta, float phi, float amp) {
+            // The crease is a plane fixed in view space, so it reads the same on screen however the
+            // body turns; it is pulled back into body space so the surface really folds there.
+            vec3 foldNormal(float turn) {
+                vec3 nv = normalize(vec3(0.58, -0.78, 0.24));
+                float ca = cos(-0.349), sa = sin(-0.349);
+                float b0y = nv.y * ca + nv.z * sa;
+                float b0z = -nv.y * sa + nv.z * ca;
+                float ct = cos(turn), st = sin(turn);
+                return vec3(nv.x * ct - b0z * st, b0y, nv.x * st + b0z * ct);
+            }
+
+            float signedFold(float theta, float phi, vec3 fn) {
+                vec3 b = vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta));
+                return dot(b, fn) + 0.22 * sin(2.0 * theta + 0.6) * sin(phi) - 0.12;
+            }
+
+            vec3 surfaceAt(float theta, float phi, float amp, vec3 fn) {
                 float m = maskAt(theta, phi);
                 vec3 b = vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta));
-                // A plane through the body, bent into an S. abs() of the signed distance makes the edge
-                // hard: the surface meets itself along one line, the derivative breaks there, and the
-                // finite-difference normal flips across it, so fresnel lights the crease by itself.
-                float d = dot(b, normalize(vec3(0.62, -0.30, 0.72)))
-                        + 0.22 * sin(2.0 * theta + 0.6) * sin(phi);
-                float s = d - 0.12;
-                float fold = 0.135 * exp(-abs(s) / 0.13);
-                // The fold is not masked; only the fine wave is smoothed away inside the dark lobe.
+                // abs() of the signed distance keeps the cusp, so the edge stays hard, while exp() keeps
+                // the ridge local: a cone would tilt the whole surface by one amount and the body would
+                // glow evenly with no dark sheet at all.
+                float s = signedFold(theta, phi, fn);
+                float fold = 0.16 * exp(-abs(s) / 0.11);
+                // The fold is not masked; only the fine wave is smoothed away inside the dark sheet.
                 float rr = 1.0 + fold + amp * waveAt(theta, phi) * (0.02 + 0.98 * m);
                 return b * rr;
             }
@@ -295,16 +309,16 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 float phi   = aPos.y;
                 float amp = 0.13 * (1.0 + 0.35 * uFlare) + 0.020 * uLevel;
 
-                vec3 p = surfaceAt(theta, phi, amp);
+                float turn = uTime * 0.1570796 * (1.0 + 0.25 * uLevel);
+                vec3 fn = foldNormal(turn);
+                vec3 p = surfaceAt(theta, phi, amp, fn);
 
                 // The normal from two steps along the grid on the displaced surface: that is what puts
                 // the shine on the fold instead of on a swollen outline.
-                vec3 pt = surfaceAt(theta + 0.02, phi, amp) - p;
-                vec3 pp = surfaceAt(theta, phi + 0.02, amp) - p;
+                vec3 pt = surfaceAt(theta + 0.02, phi, amp, fn) - p;
+                vec3 pp = surfaceAt(theta, phi + 0.02, amp, fn) - p;
                 vec3 n = normalize(cross(pt, pp));
 
-                // One turn every forty seconds, then a -20 degree lean about X so the fold sits aslant.
-                float turn = uTime * 0.1570796 * (1.0 + 0.25 * uLevel);
                 float ct = cos(turn), st = sin(turn);
                 float ca = cos(-0.349), sa = sin(-0.349);
                 p = vec3(p.x * ct + p.z * st, p.y, -p.x * st + p.z * ct);
@@ -326,7 +340,13 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 // constant is small enough that the smooth patch goes genuinely black.
                 float fres = pow(1.0 - abs(n.z), 2.2);
                 float rim = pow(1.0 - abs(n.z), 3.0);
-                float bright = (0.06 + 1.55 * fres + 0.30 * pow(lam, 2.0) + 0.9 * rim)
+                // The cloth has two sheets: one catches the light in a wide band falling off from the
+                // crease, the other is turned away and goes black as a sheet. That is the lobe.
+                float sFold = signedFold(theta, phi, fn);
+                float band = exp(-abs(sFold) / 0.36);
+                float darkSheet = smoothstep(0.0, 0.28, sFold);
+                float bright = (0.02 + 1.05 * fres + 0.20 * pow(lam, 2.0) + 0.60 * rim + 1.60 * band)
+                             * (1.0 - 0.97 * darkSheet)
                              * (1.0 + 0.35 * uFlare)
                              * (0.30 + 0.70 * sin(phi));
                 vBright = clamp(bright, 0.0, 1.0);
