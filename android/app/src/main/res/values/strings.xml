@@ -614,6 +614,14 @@
     <string name="report_yesterday_h">Yesterday</string>
     <string name="report_empty">Nothing recorded yet.</string>
     <string name="report_share">Share</string>
+    <string name="report_back">Back</string>
+    <string name="report_empty_hint">Each action Dalil completes appears here for two days.</string>
+    <string name="report_error_title">The report isn\'t available right now.</string>
+    <string name="report_try_again">Try again</string>
+    <string name="report_stat_today">Today</string>
+    <string name="report_stat_wakes">Total activations</string>
+    <string name="report_stat_followed">Followed by command</string>
+    <string name="report_avg_confidence_fmt">Average confidence %1$s · Activations without a request %2$s</string>
     <string name="service_stopped_notice">Dalil stopped. Open the app and start it again.</string>
     <string name="section_summaries">Summaries</string>
     <string name="hint_summaries">One line in the morning, one at night, and a report at the end of the week. Each once.</string>
