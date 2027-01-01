@@ -201,4 +201,12 @@ class ThemeShotsTest {
         prefs("en", "system")
         shoot("en-settings", settings = true)
     }
+
+    /** The English settings page at night: the same page the owner reads in the dark, in English. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theSettingsInEnglishAtNight() {
+        prefs("en", "system")
+        shoot("en-settings-dark", settings = true)
+    }
 }

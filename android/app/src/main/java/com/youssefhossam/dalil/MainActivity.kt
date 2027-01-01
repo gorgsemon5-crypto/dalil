@@ -64,7 +64,6 @@ class MainActivity : Activity() {
     private lateinit var heroCloud: RingMarkView
     private lateinit var heroStage: LinearLayout
     private lateinit var readyDot: View
-    private lateinit var footerBar: LinearLayout
     private lateinit var readyRow: LinearLayout
     private lateinit var readyLabel: TextView
     private lateinit var heroHeadline: TextView
@@ -78,7 +77,6 @@ class MainActivity : Activity() {
     private lateinit var settingsPage: LinearLayout
     private lateinit var statusPill: LinearLayout
     private lateinit var dock: LinearLayout
-    private lateinit var privacyLine: TextView
     private var practiceStarted = false
     private lateinit var setupBanner: LinearLayout
     private lateinit var updateBox: LinearLayout
@@ -550,31 +548,6 @@ class MainActivity : Activity() {
             marginStart = dp(16f); marginEnd = dp(16f); bottomMargin = dp(4f)
         })
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
-        // The footer is the copyright in small letterspaced type under a hairline, and nothing else:
-        // no mark, no monogram beside it.
-        footerBar = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(16f), dp(16f), dp(16f), dp(8f))
-        }
-        footerBar.addView(View(this).apply { setBackgroundColor(withAlphaMode(textPrimary, 0x1F)) },
-            LinearLayout.LayoutParams(dp(64f), dp(1f)).apply { bottomMargin = dp(8f) })
-        val footerRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        privacyLine = TextView(this).apply {
-            textSize = DalilType.SMALL
-            letterSpacing = 0.06f
-            setTextColor(textMuted)
-            gravity = Gravity.CENTER
-            // The app face has no © glyph, so this one line is set in the system font: the sign is part of
-            // the copyright, not decoration to drop.
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-        }
-        footerRow.addView(privacyLine)
-        footerBar.addView(footerRow)
-
         cockpitPage.addView(cockpitMain, LinearLayout.LayoutParams(-1, 0, 1f))
         // The hero sits in the middle of the free space on a tall screen.
         root.addView(cockpitPage, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -743,9 +716,9 @@ class MainActivity : Activity() {
             // A quiet, adaptive canvas lets the Orb carry the visual focus.
             background = android.graphics.drawable.ColorDrawable(DalilPalette.page(darkNow))
             addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
-            addView(dock, LinearLayout.LayoutParams(-1, -2))
-            // The copyright is above the bar, so the bar is the last thing on the screen.
-            addView(footerBar, LinearLayout.LayoutParams(-1, -2))
+            // No copyright line under the dock: the page ends at the send box, and the gap under it
+            // belongs to the bar. The same credit lives in the settings' «عن دليل».
+            addView(dock, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             addView(buildNavBar(), LinearLayout.LayoutParams(-1, -2))
         }
         frame.setOnApplyWindowInsetsListener { v, insets ->
@@ -813,7 +786,6 @@ class MainActivity : Activity() {
         if (this::brandRow.isInitialized) brandRow.visibility = if (show) View.GONE else View.VISIBLE
         // The settings page is a full cover: the bar and the ready pill step aside while it is open.
         if (this::navHost.isInitialized) navHost.visibility = if (show) View.GONE else View.VISIBLE
-        if (this::footerBar.isInitialized) footerBar.visibility = if (show) View.GONE else View.VISIBLE
         if (this::readyRow.isInitialized) readyRow.visibility = if (show) View.GONE else View.VISIBLE
         if (Build.VERSION.SDK_INT < 33) {
             // onBackPressed closes the settings.
@@ -1205,7 +1177,6 @@ class MainActivity : Activity() {
         dock.visibility = if (homeReady && !showingSettings) View.VISIBLE else View.GONE
         renderFaultCard()
         renderShortcutTip(access, mic)
-        privacyLine.text = getString(R.string.footer_copyright)
         renderAppLanguageControls()
         renderAppearanceControls()
         renderProviders()
@@ -2322,6 +2293,9 @@ private fun renderAppearanceControls() {
         val autoLabel = getString(R.string.lang_auto)
         val currentLangCode = prefs.languageMode
         val currentLangDisplay = VoiceLanguages.displayName(currentLangCode, autoLabel)
+        // The picker shows each language in its own name; the sentence around it speaks the screen's language.
+        val hintLang = if (resources.configuration.locales[0].language == "ar") currentLangDisplay
+            else VoiceLanguages.englishName(currentLangCode)
         langBar.addView(pickerField(currentLangDisplay) {
             val presets = VoiceLanguages.presets
             val labels = presets.map { opt ->
@@ -2350,7 +2324,7 @@ private fun renderAppearanceControls() {
         langHint.text = if (currentLangCode == VoiceLanguages.AUTO_CODE) {
             getString(R.string.lang_hint_auto)
         } else {
-            getString(R.string.lang_hint_locked_fmt, currentLangDisplay)
+            getString(R.string.lang_hint_locked_fmt, hintLang)
         }
 
         pauseBar.removeAllViews()

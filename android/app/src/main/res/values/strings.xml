@@ -19,7 +19,7 @@
     <string name="appearance_dark">Dark</string>
     <string name="hint_appearance">Dalil follows your phone\'s appearance, or stays light or dark.</string>
     <string name="state_speaking">Speaking</string>
-    <string name="hero_headline_ready">Tell me what you want</string>
+    <string name="hero_headline_ready">What do you want?</string>
     <string name="hero_headline_active">Dalil is live</string>
     <string name="action_done">Done</string>
 
@@ -208,7 +208,7 @@
     <string name="mic_type">Type</string>
     <string name="mic_type_full">Type Only</string>
     <string name="mic_hint_wake">Wake word «دليل» · offline model, no network, no beep.</string>
-    <string name="mic_hint_live">Always listening with noise gate</string>
+    <string name="mic_hint_live">Always listening with noise gate.</string>
     <string name="mic_hint_type">Mic muted · tap orb to type.</string>
     <string name="mic_hint_smart">Mic off at rest · tap orb or hold Vol−.</string>
     <string name="label_voice_language">Voice &amp; AI Language</string>
@@ -244,7 +244,7 @@
     <string name="cap_som">960px Vision + Set-of-Marks</string>
     <string name="cap_macro">Routine Replay</string>
     <string name="cap_brain">Notifications &amp; Clipboard</string>
-    <string name="cap_fast_capture">30 FPS Fast Screen Capture (MediaProjection).</string>
+    <string name="cap_fast_capture">30 FPS Fast Screen Capture (MediaProjection)</string>
     <string name="hint_fast_capture">Optional GPU screen sharing for Gemini Live, Realtime, and turn-based models (~5 ms capture, zero overlay blink). Skydive uses it automatically.</string>
     <string name="hint_speech_languages">Speech languages (en-US,ar-JO)</string>
     <string name="label_routines">Routines</string>
@@ -488,9 +488,9 @@
     <string name="hint_long_memory">When it is on, Dalil keeps the few facts you tell it about yourself — your name, your work, what you like — so you never repeat them. Off means nothing is kept after a session ends.</string>
     <string name="btn_forget_memory">Forget everything stored (%1$d)</string>
     <string name="toast_memory_cleared">Memory cleared</string>
-    <string name="cap_device_watches">Tell me when a device connects or drops.</string>
+    <string name="cap_device_watches">Tell me when a device connects or drops</string>
     <string name="hint_device_watches">«قوللي لما السماعة تفصل» - the phone already announces every connect and disconnect, so this follows the phone signal, not a guess. One watch, said once, and it stops after it fires.</string>
-    <string name="cap_transcribe">Turn an audio file into text.</string>
+    <string name="cap_transcribe">Turn an audio file into text</string>
     <string name="hint_transcribe">Say «حوّل الملف ده لنص» with the file: Dalil decodes it on the phone (mp3, m4a, wav, ogg) and writes the words out. The decoding is local; the transcription uses the Gemini key today. The on-device model is a one-time download and is not wired yet, so this needs the network for now.</string>
     <string name="cap_camera">Take a photo</string>
     <string name="hint_camera">«صوّر» takes one picture with the phone in your pocket. Android requires a visible notification while the camera runs, so you will see one for a second; it closes by itself.</string>
@@ -527,7 +527,7 @@
     <string name="hint_auto_reply">«كل ما محمد يبعت، رُد عليه: مشغول هكلمك». The exact words are shown to you before the rule is saved, one reply per message and never twice, and it stops when you turn this off.</string>
     <string name="perm_admin">Device admin (to lock the screen).</string>
     <string name="admin_explain">Dalil uses this only to lock the screen when you ask it to.</string>
-    <string name="cap_devices">See and switch what is connected.</string>
+    <string name="cap_devices">See and switch what is connected</string>
     <string name="hint_devices">Says what is attached (headset, speaker, Wi-Fi) and moves the sound between the phone and the headset. Reading Bluetooth needs the nearby-devices permission. Connecting or dropping a headset is not something Android lets an app do, so that one opens the Bluetooth panel.</string>
     <string name="cap_media">Control what is playing</string>
     <string name="hint_media">Play, pause, next and previous on any app, through the notification access you already gave. It reads nothing else.</string>
@@ -589,7 +589,7 @@
     <string name="diag_show_more">Show the rest</string>
     <string name="diag_show_less">Show less</string>
     <string name="service_state_hint_battery">Let it keep running so it stays on.</string>
-    <string name="notif_reminder_title">تذكير من دليل</string>
+    <string name="notif_reminder_title">Reminder from Dalil</string>
     <string name="switch_tiny_asr">On-device hearing (tinyasr)</string>
     <string name="hint_tiny_asr">Arabic speech is recognised on the phone itself: no key, no network, and the words never leave the device. Numbers, Latin names and unsure endings are heard again by Google when a connection is up.</string>
     <string name="tiny_asr_download">Download the model</string>
@@ -659,4 +659,11 @@
     <string name="label_bridge_model">Model</string>
     <string name="label_bridge_effort">Effort</string>
     <string name="label_bridge_url">Local bridge address</string>
+
+    <!-- The listening line under Voice & AI Language, said in the language of the screen. -->
+    <string name="speech_note_unavailable">This phone has no speech recognition — install Speech Services from Play Store, and listening comes back in Arabic.</string>
+    <string name="speech_note_on_device_fmt">Listening in Egyptian Arabic (%1$s) — on the device.</string>
+    <string name="speech_note_pack_fmt">Listening in Egyptian Arabic (%1$s) — download the Arabic pack from the on-device listening section.</string>
+    <string name="speech_note_cloud_fmt">This phone has no on-device Arabic — listening in Arabic (%1$s) from the cloud, and it needs a network.</string>
+    <string name="speech_note_plain_fmt">Listening in Egyptian Arabic (%1$s).</string>
 </resources>

@@ -208,7 +208,7 @@
     <string name="mic_type">كتابة</string>
     <string name="mic_type_full">كتابة فقط</string>
     <string name="mic_hint_wake">كلمة التنبيه «دليل» · موديل محلي · بدون إنترنت وبدون صوت.</string>
-    <string name="mic_hint_live">استماع مستمر مع عزل الضوضاء</string>
+    <string name="mic_hint_live">استماع مستمر مع عزل الضوضاء.</string>
     <string name="mic_hint_type">الميكروفون مكتوم · اضغط الكرة للكتابة.</string>
     <string name="mic_hint_smart">الميكروفون متوقّف عند الراحة · اضغط الكرة أو استمر بزر خفض الصوت.</string>
     <string name="label_voice_language">لغة الصوت والذكاء الاصطناعي</string>
@@ -244,7 +244,7 @@
     <string name="cap_som">رؤية 960px + ترقيم العناصر</string>
     <string name="cap_macro">إعادة تشغيل الروتينات</string>
     <string name="cap_brain">الإشعارات والحافظة</string>
-    <string name="cap_fast_capture">التقاط شاشة سريع 30 إطار/ث (MediaProjection).</string>
+    <string name="cap_fast_capture">التقاط شاشة سريع 30 إطار/ث (MediaProjection)</string>
     <string name="hint_fast_capture">مشاركة شاشة اختيارية عبر المعالج الرسومي لكل المزوّدين (~5 مللي ثانية بدون وميض). يستخدمها Skydive تلقائياً.</string>
     <string name="hint_speech_languages">لغات النطق (en-US,ar-JO)</string>
     <string name="label_routines">الروتينات</string>
@@ -488,7 +488,7 @@
     <string name="hint_long_memory">لما يكون مفتوح، دليل بيحتفظ بالحاجات اللي بتقولها عن نفسك — اسمك وشغلك واللي بتحبه — عشان ما تعيدهاش تاني. ولما يكون مقفول مفيش حاجة بتتحفظ بعد ما الجلسة تخلص.</string>
     <string name="btn_forget_memory">امسح كل المتخزّن (%1$d)</string>
     <string name="toast_memory_cleared">الذاكرة اتمسحت</string>
-    <string name="cap_device_watches">قوللي لما جهاز يتوصل أو يفصل.</string>
+    <string name="cap_device_watches">قوللي لما جهاز يتوصل أو يفصل</string>
     <string name="hint_device_watches">«قوللي لما السماعة تفصل» - الموبايل بيعلن كل وصل وفصل بنفسه، فالوعد ده على إشارة الموبايل مش تخمين. وعد واحد، بيتقال مرة، وبيقف بعدها.</string>
     <string name="cap_transcribe">حوّل ملف صوتي لنص</string>
     <string name="hint_transcribe">قول «حوّل الملف ده لنص» ومعاه الملف: دليل بيفك ترميزه على الموبايل (mp3، m4a، wav، ogg) ويكتب الكلام. فك الترميز محلي؛ التحويل نفسه بيستخدم مفتاح Gemini حاليًا. الموديل المحلي تنزيل مرة واحدة ولسه مش موصّل، فالخاصية دي محتاجة نت دلوقتي.</string>
@@ -574,7 +574,7 @@
     <string name="section_service_state">دليل شغال؟</string>
     <string name="service_state_on">الخدمة شغالة</string>
     <string name="service_state_off">الخدمة واقفة</string>
-    <string name="service_state_system">النظام وقفها وبترجع لوحدها</string>
+    <string name="service_state_system">النظام وقفها وبترجع لوحدها.</string>
     <string name="service_state_battery">الخدمة شغالة، بس توفير البطارية ممكن يوقفها.</string>
     <string name="service_state_fix_battery">اسمح لها تكمل</string>
     <string name="service_state_ok">مفيش حاجة مطلوبة: النظام مش هيوقفها.</string>
@@ -659,4 +659,11 @@
     <string name="label_bridge_model">الموديل</string>
     <string name="label_bridge_effort">الجهد</string>
     <string name="label_bridge_url">عنوان الجسر المحلي</string>
+
+    <!-- The listening line under Voice & AI Language, said in the language of the screen. -->
+    <string name="speech_note_unavailable">الجهاز مفيهوش تعرّف على الكلام — نزّل Speech Services من Play Store، والسمع هيرجع عربي.</string>
+    <string name="speech_note_on_device_fmt">السمع بالعربي المصري (%1$s) — على الجهاز.</string>
+    <string name="speech_note_pack_fmt">السمع بالعربي المصري (%1$s) — محتاج تنزّل حزمة العربي من قسم السمع المحلي.</string>
+    <string name="speech_note_cloud_fmt">الجهاز مش فيه عربي للسمع على الجهاز — السمع بالعربي (%1$s) من السحاب، ومحتاج نت.</string>
+    <string name="speech_note_plain_fmt">السمع بالعربي المصري (%1$s).</string>
 </resources>
