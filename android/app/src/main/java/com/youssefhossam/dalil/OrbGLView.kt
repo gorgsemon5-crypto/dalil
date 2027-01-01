@@ -277,14 +277,18 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
 
             vec3 surfaceAt(float theta, float phi, float amp) {
                 float m = maskAt(theta, phi);
-                float rr = 1.0 + amp * (0.35 + 0.65 * m) * waveAt(theta, phi) * (0.02 + 0.98 * m);
+                // abs() breaks the derivative: that broken derivative is the crease the cloth hangs on.
+                float s = sin(2.0 * theta + 1.3 * sin(phi)) * sin(phi);
+                float fold = -abs(s - 0.15) + 0.35;
+                float extra = 0.02 * sin(5.0 * theta) * sin(phi);
+                float rr = 1.0 + amp * (0.35 + 0.65 * m) * waveAt(theta, phi) * fold * (0.55 + 0.45 * m) + extra;
                 return vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta)) * rr;
             }
 
             void main() {
                 float theta = aPos.x;
                 float phi   = aPos.y;
-                float amp = 0.075 * (1.0 + 0.35 * uFlare) + 0.020 * uLevel;
+                float amp = 0.16 * (1.0 + 0.35 * uFlare) + 0.020 * uLevel;
 
                 vec3 p = surfaceAt(theta, phi, amp);
 

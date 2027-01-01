@@ -391,7 +391,7 @@ open class DalilOrbView(context: Context) : View(context) {
         val st = Math.sin(turn).toFloat()
         val ca = Math.cos(tilt).toFloat()
         val sa = Math.sin(tilt).toFloat()
-        val amp = 0.075f * gain
+        val amp = 0.16f * gain
         bucketCount.fill(0)
 
         for (j in 0 until NLAT) {
@@ -482,9 +482,19 @@ open class DalilOrbView(context: Context) : View(context) {
         }
     }
 
-    /** One point of the parametric surface, displaced, written into [out]. */
+    /**
+     * One point of the parametric surface, displaced, written into [out].
+     *
+     * The fold is not a sine: `abs()` breaks the derivative, and a broken derivative is a crease — the
+     * hard edge the cloth hangs on. A small extra wave sits on top of it.
+     */
     private fun surfaceInto(out: FloatArray, theta: Float, phi: Float, sinPhi: Float, cosPhi: Float, amp: Float, mask: Float) {
-        val rr = 1f + amp * waveAt(theta, phi) * mask
+        val s = Math.sin(2.0 * theta + 1.3 * Math.sin(phi.toDouble())).toFloat() * sinPhi
+        val fold = -Math.abs(s - 0.15f) + 0.35f
+        val extra = 0.02f * Math.sin(5.0 * theta.toDouble()).toFloat() * sinPhi
+        // The crease survives the mask: it is what bounds the dark lobe, so it has to keep its edge
+        // even where the surface is at its smoothest.
+        val rr = 1f + amp * waveAt(theta, phi) * fold * (0.55f + 0.45f * mask) + extra
         out[0] = (sinPhi * Math.cos(theta.toDouble())).toFloat() * rr
         out[1] = cosPhi * rr
         out[2] = (sinPhi * Math.sin(theta.toDouble())).toFloat() * rr
