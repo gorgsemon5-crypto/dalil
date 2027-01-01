@@ -50,7 +50,7 @@ fun applyLightEdgeToEdge(activity: Activity) {
         decor.post {
             try {
                 val dark = dalilIsDark(activity)
-            val flags = if (dark) 0
+                val flags = if (dark) 0
                 else WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                     WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
                 w.insetsController?.setSystemBarsAppearance(flags, flags)

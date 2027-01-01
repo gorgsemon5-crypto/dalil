@@ -1229,12 +1229,17 @@ private fun renderAppearanceControls() {
         }, lp(top = 2))
         setupHead.addView(setupTitles)
         box.addView(setupHead, lp(bottom = 12))
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        steps.forEachIndexed { i, (_, done) ->
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = if (Strings.isRtl(prefs.appLanguage)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        }
+        steps.forEachIndexed { i, _ ->
             bar.addView(View(this).apply {
                 background = when {
-                    // Reached and current are the same colour; only what is still ahead stays quiet.
-                    done || i == current -> rounded(accentBlue, 999f)
+                    // The bar reads as one run of progress from the start edge, right to left in
+                    // Arabic. A step further along that is already done stays quiet, so the bar can
+                    // never disagree with the "step 1 of 3" line above it.
+                    i <= current -> rounded(accentBlue, 999f)
                     else -> rounded(strokeSubtle, 999f)
                 }
             }, LinearLayout.LayoutParams(0, dp(5f), 1f).apply { if (i < steps.size - 1) marginEnd = dp(6f) })

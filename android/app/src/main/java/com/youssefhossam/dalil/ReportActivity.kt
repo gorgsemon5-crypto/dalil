@@ -186,6 +186,7 @@ class ReportActivity : Activity() {
 
     private fun render() {
         body.removeAllViews()
+        body.gravity = Gravity.TOP
         val all = entries()
         if (all.isEmpty()) {
             emptyState()
@@ -209,7 +210,8 @@ class ReportActivity : Activity() {
             setPadding(dp(24f), dp(32f), dp(24f), dp(32f))
         }
         val icon = ImageView(this).apply {
-            setImageResource(R.drawable.ic_chat)
+            // The same line-icon family as the rest of the app, not a filled glyph.
+            setImageResource(R.drawable.nav_report)
             setColorFilter(mutedTextColor())
         }
         card.addView(icon, LinearLayout.LayoutParams(dp(32f), dp(32f)).apply { bottomMargin = dp(12f) })
@@ -227,7 +229,10 @@ class ReportActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(6f), 0, 0)
         })
-        body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24f) })
+        // The empty state is the page, so it sits in the middle of it instead of hanging under the
+        // header with a blank half-screen below.
+        body.gravity = Gravity.CENTER
+        body.addView(card, LinearLayout.LayoutParams(-1, -2))
     }
 
     /** A compact summary of real wake-word activity, not a decorative analytics dashboard. */

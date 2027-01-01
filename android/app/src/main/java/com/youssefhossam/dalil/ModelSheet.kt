@@ -192,6 +192,7 @@ class ModelSheet(
 
     private fun renderRail() {
         rail.removeAllViews()
+        // The strip keeps the settings order exactly; the one in use is scrolled into view below.
         for (p in Assistants.all) {
             val open = p.id == shown
             val active = p.id == prefs.provider
@@ -222,11 +223,15 @@ class ModelSheet(
                 }
             }, LinearLayout.LayoutParams(dp(84f), dp(72f)).apply { marginEnd = dp(4f) })
         }
-        // Open on the provider in use, not on the first one in the list.
+        // Open on the provider in use, not on the first one in the list. In Arabic the strip runs
+        // right to left, so scrollX 0 is the end of it and the start edge is the right one.
         railStrip?.post {
+            val strip = railStrip ?: return@post
             val index = Assistants.all.indexOfFirst { it.id == shown }.coerceAtLeast(0)
             val item = rail.getChildAt(index) ?: return@post
-            railStrip?.smoothScrollTo((item.left - dp(8f)).coerceAtLeast(0), 0)
+            val rtl = strip.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            val x = if (rtl) item.left - (strip.width - item.width) else item.left
+            strip.scrollTo(x.coerceAtLeast(0), 0)
         }
     }
 
@@ -414,6 +419,13 @@ class ModelSheet(
         }
         val field = EditText(activity).apply {
             this.hint = str(hint)
+            // The hint follows the field's own direction, so the field has to be right to left in an
+            // Arabic app: alignment alone leaves the placeholder at the left edge.
+            if (activity.window.decorView.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                textDirection = View.TEXT_DIRECTION_RTL
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            }
             isSingleLine = true
             textSize = DalilType.BODY
             setTextColor(DalilPalette.textPrimary(dark))
@@ -474,6 +486,11 @@ class ModelSheet(
 
     private fun modelIdField(value: String) = EditText(activity).apply {
         hint = str(R.string.hint_model_id)
+        if (activity.window.decorView.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            textDirection = View.TEXT_DIRECTION_RTL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
         setText(value)
         isSingleLine = true
         textSize = DalilType.BODY
