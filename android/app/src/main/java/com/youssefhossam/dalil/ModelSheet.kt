@@ -192,6 +192,20 @@ class ModelSheet(
 
     private fun renderRail() {
         rail.removeAllViews()
+        // No name is ever cut. Every item is as wide as the longest name measured in both weights,
+        // so the bold selected one fits too, and the strip scrolls instead of writing "...".
+        val metrics = activity.resources.displayMetrics
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = DalilType.MICRO * metrics.scaledDensity
+        }
+        val widest = Assistants.all.maxOf { p ->
+            paint.typeface = android.graphics.Typeface.DEFAULT
+            val normal = paint.measureText(p.railTitle)
+            paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            maxOf(normal, paint.measureText(p.railTitle))
+        }
+        val labelWidth = widest.toInt() + dp(4f)
+        val itemWidth = maxOf(dp(84f), labelWidth + dp(10f))
         // The strip keeps the settings order exactly; the one in use is scrolled into view below.
         for (p in Assistants.all) {
             val open = p.id == shown
@@ -210,18 +224,17 @@ class ModelSheet(
                     textSize = DalilType.MICRO
                     maxLines = 1
                     isSingleLine = true
-                    ellipsize = android.text.TextUtils.TruncateAt.END
                     gravity = Gravity.CENTER
                     setTextColor(if (open) DalilPalette.textPrimary(dark) else DalilPalette.textSecondary(dark))
                     setTypeface(typeface, if (open) Typeface.BOLD else Typeface.NORMAL)
-                }, LinearLayout.LayoutParams(dp(76f), -2).apply { topMargin = dp(4f) })
+                }, LinearLayout.LayoutParams(labelWidth, -2).apply { topMargin = dp(4f) })
                 setOnClickListener {
                     performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     shown = p.id
                     error = ""
                     render()
                 }
-            }, LinearLayout.LayoutParams(dp(84f), dp(72f)).apply { marginEnd = dp(4f) })
+            }, LinearLayout.LayoutParams(itemWidth, dp(72f)).apply { marginEnd = dp(4f) })
         }
         // Open on the provider in use, not on the first one in the list. In Arabic the strip runs
         // right to left, so scrollX 0 is the end of it and the start edge is the right one.
