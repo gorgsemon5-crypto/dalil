@@ -1839,7 +1839,7 @@ private fun renderAppearanceControls() {
             val active = prefs.provider == id
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
+                gravity = Gravity.CENTER_VERTICAL or Gravity.START
                 setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
                 minimumHeight = dp(DalilSpace.ROW_MIN_HEIGHT.toFloat())
                 background = rounded(
@@ -1857,8 +1857,9 @@ private fun renderAppearanceControls() {
                 }
             }
             row.layoutDirection = if (Strings.isRtl(prefs.appLanguage)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            // The mark, then one column: the provider's name over its state. The air stays outside, so
-            // the row reads as one thing instead of three pieces pushed apart.
+            // The mark, then the name with its state on the next line inside the SAME text view. One
+            // text block cannot drift away from its own second line, which is what two stacked
+            // children kept doing in an RTL row.
             val dot = View(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
@@ -1866,28 +1867,33 @@ private fun renderAppearanceControls() {
                 }
             }
             row.addView(dot, LinearLayout.LayoutParams(dp(10f), dp(10f)).apply { marginEnd = dp(12f) })
-            val column = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-            }
-            column.addView(TextView(this).apply {
-                text = title
-                // Gravity, not text alignment: a Latin name inside an Arabic row still has to start
-                // where the row starts, or it floats away from its own description.
+            // A right-to-left mark opens each line, so a Latin provider name keeps the row's own
+            // direction instead of flipping its line to the left edge.
+            val firstLine = "\u200F$title"
+            val label = android.text.SpannableString("$firstLine\n\u200F$tag")
+            label.setSpan(
+                android.text.style.StyleSpan(if (active) Typeface.BOLD else Typeface.NORMAL),
+                0, firstLine.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            label.setSpan(
+                android.text.style.AbsoluteSizeSpan(DalilType.SMALL.toInt(), true),
+                firstLine.length + 1, label.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            label.setSpan(
+                android.text.style.ForegroundColorSpan(if (active) accentBlueDeep else textMuted),
+                firstLine.length + 1, label.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            row.addView(TextView(this).apply {
+                text = label
+                // VIEW_START, not START: a Latin name resolves its own paragraph direction to LTR,
+                // so gravity alone would leave it stranded at the left edge of an Arabic row.
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 gravity = Gravity.START
                 textSize = DalilType.LABEL
                 setTextColor(textPrimary)
-                setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
+                setLineSpacing(dp(3f).toFloat(), 1f)
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             })
-            column.addView(TextView(this).apply {
-                text = tag
-                gravity = Gravity.START
-                textSize = DalilType.SMALL
-                setTypeface(typeface, if (active) Typeface.BOLD else Typeface.NORMAL)
-                setTextColor(if (active) accentBlueDeep else textMuted)
-                setPadding(0, dp(2f), 0, 0)
-            })
-            row.addView(column)
             providerChips.addView(row, lp(bottom = 4))
         }
 

@@ -149,7 +149,7 @@ class ArabicShotsTest {
         // The two things the home screen used to carry as capsules live beside the models now.
         // The provider list itself: the first provider's name is unique, so the shot always lands on
         // the model section even when the sections above it move.
-        val listening = findText(root, "Skydive")
+        val listening = findTextStartingWith(root, "Skydive")
         assertNotNull("the provider list is missing from the settings", listening)
         var y = 0
         var walk: View? = listening
@@ -177,6 +177,13 @@ class ArabicShotsTest {
     private fun findText(v: View, text: String): TextView? {
         if (v is TextView && v.text?.toString() == text) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) findText(v.getChildAt(i), text)?.let { return it }
+        return null
+    }
+
+    /** A row whose label now carries the name and its state in one text block. */
+    private fun findTextStartingWith(v: View, text: String): TextView? {
+        if (v is TextView && v.text?.toString()?.trimStart('\u200F')?.startsWith(text) == true) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) findTextStartingWith(v.getChildAt(i), text)?.let { return it }
         return null
     }
 
