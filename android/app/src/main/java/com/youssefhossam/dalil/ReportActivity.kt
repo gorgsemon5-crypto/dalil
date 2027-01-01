@@ -384,20 +384,20 @@ class ReportActivity : Activity() {
 
     /** The kind of thing it was, in the user's words rather than the code's. */
     private fun label(kind: String): String = when (kind) {
-        "said" -> "طلب"
-        "turn" -> "تنفيذ"
-        "wake" -> "تفعيل «دليل»"
-        "autoreply" -> "رد تلقائي"
-        "notify" -> "إشعار"
-        "reminder" -> "تذكير"
-        "task" -> "مهمة"
-        "place" -> "مكان"
-        "watch" -> "مراقبة"
-        "device" -> "جهاز"
-        "morning" -> "ملخص الصبح"
-        "night" -> "ملخص الليل"
-        "weekly" -> "ملخص الأسبوع"
-        "study" -> "مذاكرة"
+        "said" -> getString(R.string.report_kind_request)
+        "turn" -> getString(R.string.report_kind_execution)
+        "wake" -> getString(R.string.report_kind_wake)
+        "autoreply" -> getString(R.string.report_kind_autoreply)
+        "notify" -> getString(R.string.report_kind_notification)
+        "reminder" -> getString(R.string.report_kind_reminder)
+        "task" -> getString(R.string.report_kind_task)
+        "place" -> getString(R.string.report_kind_place)
+        "watch" -> getString(R.string.report_kind_watch)
+        "device" -> getString(R.string.report_kind_device)
+        "morning" -> getString(R.string.report_kind_morning)
+        "night" -> getString(R.string.report_kind_night)
+        "weekly" -> getString(R.string.report_kind_weekly)
+        "study" -> getString(R.string.report_kind_study)
         else -> kind
     }
 
