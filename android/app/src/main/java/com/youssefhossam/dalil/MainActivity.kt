@@ -333,10 +333,12 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             clipChildren = false
             clipToPadding = false
-            setPadding(0, dp(2f), 0, dp(2f))
         }
         heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
-        heroStage.addView(heroCloud, LinearLayout.LayoutParams(dp(160f), dp(160f)).apply { bottomMargin = dp(8f) })
+        // The mark has one size per screen class instead of growing into whatever is left: the free
+        // height belongs to the gaps, shared out evenly, so no single hole opens above or below it.
+        val orbSide = if (resources.displayMetrics.heightPixels / resources.displayMetrics.density < 760f) dp(160f) else dp(200f)
+        heroStage.addView(heroCloud, LinearLayout.LayoutParams(orbSide, orbSide).apply { bottomMargin = dp(10f) })
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
@@ -419,15 +421,16 @@ class MainActivity : Activity() {
         homeSetup.addView(homeModelPill, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6f) })
         homeMicBar = segmentedContainer()
         homeSetup.addView(homeMicBar, LinearLayout.LayoutParams(-1, -2))
-        cockpitMain.addView(homeSetup, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8f) })
+        cockpitMain.addView(homeSetup, LinearLayout.LayoutParams(-1, -2))
 
         startButton = pillButton(getString(R.string.btn_start), accentBlue, large = true) { handleStartOrStopTap() }
         startButton.minHeight = dp(54f)
-        // The stage takes every free pixel between the header and the button, and the mark grows into
-        // it: the screen has no empty band, and «ابدأ» sits directly on the field it starts.
-        cockpitMain.addView(heroStage, LinearLayout.LayoutParams(-1, 0, 1f))
+        // The mark and its headline sit between two equal gaps: the free height is shared with the
+        // gap above the field and the gap above the bar, so no single hole opens on the page.
+        cockpitMain.addView(weightedGap(), LinearLayout.LayoutParams(-1, 0, 1f))
+        cockpitMain.addView(heroStage, LinearLayout.LayoutParams(-1, -2))
+        cockpitMain.addView(weightedGap(), LinearLayout.LayoutParams(-1, 0, 1f))
         cockpitMain.addView(startButton, LinearLayout.LayoutParams(-1, -2))
-        heroStage.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitMark() }
 
         // Actionable Coded Session Fault Card (PD-60..PD-65)
         faultCardBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
@@ -436,6 +439,9 @@ class MainActivity : Activity() {
         // Slim one-time tip: adds the Quick Settings tile
         shortcutTipBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
         cockpitMain.addView(shortcutTipBox, lp())
+        // The same gap again under the button, so the space between the mark, the headline, the button
+        // and the field is one rhythm instead of two holes and a crowd.
+        cockpitMain.addView(weightedGap(), LinearLayout.LayoutParams(-1, 0, 1f))
 
         // Dock at the bottom of the screen: suggestions and the command field
         dock = LinearLayout(this).apply {
@@ -443,7 +449,6 @@ class MainActivity : Activity() {
             layoutDirection = root.layoutDirection
             clipChildren = false
             clipToPadding = false
-            setPadding(0, dp(2f), 0, 0)
         }
         val runWrap = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -501,6 +506,10 @@ class MainActivity : Activity() {
         val suggestionScroll = android.widget.HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
+            // The row runs past the edge in English: a soft fade says "there is more" without writing
+            // "..." on a chip or cutting the label dead.
+            isHorizontalFadingEdgeEnabled = true
+            setFadingEdgeLength(dp(28f))
             addView(suggestionRow)
         }
         dock.addView(suggestionScroll, LinearLayout.LayoutParams(-1, -2).apply {
@@ -512,7 +521,7 @@ class MainActivity : Activity() {
         footerBar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(16f), dp(6f), dp(16f), dp(10f))
+            setPadding(dp(16f), dp(20f), dp(16f), dp(10f))
         }
         footerBar.addView(View(this).apply { setBackgroundColor(withAlphaMode(textPrimary, 0x1F)) },
             LinearLayout.LayoutParams(dp(64f), dp(1f)).apply { bottomMargin = dp(8f) })
@@ -721,30 +730,9 @@ class MainActivity : Activity() {
         setSettingsVisible(showingSettings, sync = false)
     }
 
-    /**
-     * The mark is the one picture on this screen, so it takes the room the screen has rather than
-     * leaving a band of marble empty under it. It grows between a floor and a ceiling and stops there,
-     * so it never becomes a background and never crowds the headline.
-     */
-    private fun fitMark() {
-        if (!this::heroCloud.isInitialized || !this::heroHeadline.isInitialized) return
-        val stage = heroCloud.parent as? View ?: return
-        val room = stage.height - heroHeadline.height - dp(24f)
-        if (room <= 0) return
-        val size = room.coerceAtLeast(dp(136f)).coerceAtMost(dp(200f))
-        val params = heroCloud.layoutParams
-        if (params.width == size) return
-        stage.post {
-            val again = heroCloud.layoutParams
-            if (again.width != size) {
-                again.width = size
-                again.height = size
-                heroCloud.layoutParams = again
-            }
-        }
-    }
+    /** A gap with no height of its own: it takes an equal share of whatever height is left over. */
+    private fun weightedGap() = View(this)
 
-    /** The send button's two states: resting, and armed with something to send. */
     private fun paintSend(btn: ImageView, armed: Boolean) {
         btn.background = if (armed) dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, strokeColor = 0)
         else GradientDrawable().apply {
