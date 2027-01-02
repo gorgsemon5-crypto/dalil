@@ -595,7 +595,8 @@ class MainActivity : Activity() {
         }
         // The engraved glyph sheet behind the settings: measured against the real children, so it only
         // ever draws in the margins, the free half of a title row, and the gaps between cards.
-        root.setBackgroundColor(DalilPalette.page(darkNow))
+        // The stage behind the page owns the colour, so the sky can show through the page itself.
+        root.setBackgroundColor(Color.TRANSPARENT)
         // The page is built in sections and then placed in the owner's order at the bottom:
         // الصوت → الذاكرة → الصلاحيات → التطبيق → تقرير اليوم → عن دليل → التحديثات.
         val appSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -2790,7 +2791,7 @@ private fun renderAppearanceControls() {
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(12f), dp(16f), dp(8f))
-            setBackgroundColor(bgPage)
+            setBackgroundColor(Color.TRANSPARENT)
         }
         val searchField = cleanInput(getString(R.string.hint_search_models), "")
         container.addView(searchField, lp(bottom = 8))

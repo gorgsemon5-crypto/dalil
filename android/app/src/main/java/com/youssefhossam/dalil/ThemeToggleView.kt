@@ -116,6 +116,10 @@ class ThemeToggleView @JvmOverloads constructor(
         val moonR = (9f + 3.5f * moonActive) * d
         val sunR = (9f + 3.5f * sunActive) * d
 
+        // The hairline left the paint's own alpha at 8%: shader colours are multiplied by it, so the
+        // bodies would be drawn nearly invisible. Put it back before either body is drawn.
+        paint.alpha = 255
+        shadePaint.alpha = 255
         drawMoon(canvas, moonCx, cy, moonR, 0.55f + 0.45f * moonActive)
         drawSun(canvas, sunCx, cy, sunR, 0.50f + 0.50f * sunActive)
 
