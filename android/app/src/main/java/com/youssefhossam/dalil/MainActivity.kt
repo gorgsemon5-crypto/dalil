@@ -1184,7 +1184,8 @@ class MainActivity : Activity() {
         startButton.background = when {
             // Waiting on a permission: a quiet field, not a black slab, so the eye reads it as inactive.
             !access -> rounded(withAlphaMode(textPrimary, 0x10), 999f, strokeSubtle)
-            on -> dalilGradientPill(d, accentRed, accentRed, strokeColor = 0)
+            // One accent on the page: stopping is the same pill as starting, only the word changes.
+            on -> dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, strokeColor = 0)
             else -> dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, strokeColor = 0)
         }
         startButton.setTextColor(when {
@@ -1194,7 +1195,7 @@ class MainActivity : Activity() {
         })
         startButton.applySkyElevation(6f, when {
             !access -> withAlphaMode(textMuted, 0x26)
-            on -> withAlphaMode(accentRed, 0x48)
+            on -> withAlphaMode(accentBlueDeep, 0x45)
             else -> withAlphaMode(accentBlueDeep, 0x45)
         })
 
