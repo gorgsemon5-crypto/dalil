@@ -91,7 +91,7 @@ open class DalilOrbView(context: Context) : View(context) {
     private val unitY = FloatArray(points)
     private val unitZ = FloatArray(points)
     // Room for the whole grid: the front half is what draws, but the buckets are sized for all of it.
-    private val bucketPts = Array(BUCKETS) { FloatArray(NLON * NLAT * 2) }
+    private val bucketPts = Array(BUCKETS) { FloatArray(300 * 150 * 2) }
     private val bucketCount = IntArray(BUCKETS)
     private val pointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -392,32 +392,36 @@ open class DalilOrbView(context: Context) : View(context) {
         val ca = Math.cos(tilt).toFloat()
         val sa = Math.sin(tilt).toFloat()
 
-        // The crease plane, pulled back into body space so it reads the same on screen as the shader's.
-        val b0y = FOLD_VY * ca + FOLD_VZ * sa
-        val b0z = -FOLD_VY * sa + FOLD_VZ * ca
-        val fnx = FOLD_VX * ct - b0z * st
-        val fnz = FOLD_VX * st + b0z * ct
-        val fny = b0y
+        // Two crease planes, fixed in view space and pulled back into body space each frame: the cloth
+        // is folded twice, so the silhouette dents in more than one place.
+        fun bodyNormal(vx: Float, vy: Float, vz: Float): FloatArray {
+            val b0y = vy * ca + vz * sa
+            val b0z = -vy * sa + vz * ca
+            return floatArrayOf(vx * ct - b0z * st, b0y, vx * st + b0z * ct)
+        }
+        val n1 = bodyNormal(FOLD_VX, FOLD_VY, FOLD_VZ)
+        val n2 = bodyNormal(0.90f, 0.35f, 0.25f)
 
-        val depth = 0.085f + 0.115f * level + 0.02f * flare
-        val amp = 0.018f + 0.030f * level + 0.006f * sin(1.4 * t).toFloat() * gain
+        val depth = 0.100f + 0.240f * level + 0.02f * flare
+        val amp = 0.018f + 0.075f * level + 0.006f * sin(1.4 * t).toFloat() * gain
 
-        // A vertex of the mesh, displaced and lit exactly as the shader does it.
-        val n = (NLINE_LON + 1) * (NLINE_LAT + 1)
-        val px = FloatArray(n); val py = FloatArray(n)
-        val bright = FloatArray(n); val vis = BooleanArray(n)
-        for (j in 0..NLINE_LAT) {
-            val phi = j.toFloat() / NLINE_LAT * Math.PI.toFloat()
+        for (j in 0 until NLINE_LAT) {
+            val phi = (j + 0.5f) / NLINE_LAT * Math.PI.toFloat()
             val sinPhi = Math.sin(phi.toDouble()).toFloat()
             val cosPhi = Math.cos(phi.toDouble()).toFloat()
-            for (i in 0..NLINE_LON) {
-                val theta = i.toFloat() / NLINE_LON * (2f * Math.PI.toFloat())
+            for (i in 0 until NLINE_LON) {
+                val theta = (i + 0.5f) / NLINE_LON * (2f * Math.PI.toFloat())
                 val bx = sinPhi * Math.cos(theta.toDouble()).toFloat()
                 val bz = sinPhi * Math.sin(theta.toDouble()).toFloat()
-                val sFold = bx * fnx + cosPhi * fny + bz * fnz +
+                val s1 = bx * n1[0] + cosPhi * n1[1] + bz * n1[2] +
                     0.22f * Math.sin(2.0 * theta.toDouble() + 0.6).toFloat() * sinPhi - 0.12f
-                val fold = depth * kotlin.math.exp(-kotlin.math.abs(sFold) / 0.22f)
-                val rr = 1f + fold + amp * waveAt(theta, phi)
+                val s2 = bx * n2[0] + cosPhi * n2[1] + bz * n2[2] +
+                    0.18f * Math.sin(1.5 * theta.toDouble() + 2.1).toFloat() * sinPhi - 0.05f
+                val fold = depth * (kotlin.math.exp(-kotlin.math.abs(s1) / 0.12f) +
+                    0.70f * kotlin.math.exp(-kotlin.math.abs(s2) / 0.12f))
+                // The travelling wave: a ripple running from the middle of the body to its limb.
+                val travel = 0.045f * level * Math.sin(10.0 * (phi - t * 1.6)).toFloat()
+                val rr = 1f + fold + (amp + travel) * waveAt(theta, phi)
                 val ox = bx * rr
                 val oy = cosPhi * rr
                 val oz = bz * rr
@@ -425,58 +429,40 @@ open class DalilOrbView(context: Context) : View(context) {
                 val rz0 = -ox * st + oz * ct
                 val ry = oy * ca - rz0 * sa
                 val rz = oy * sa + rz0 * ca
-                val idx = j * (NLINE_LON + 1) + i
-                vis[idx] = rz < 0f
-                px[idx] = cx + rx * r
-                py[idx] = cy + ry * r * squash
-                // Light: directional, fresnel and rim, with the sheet turned away going black.
-                val lam = (rx * LIGHT_X + ry * LIGHT_Y + rz * LIGHT_Z).coerceAtLeast(0f)
-                val fres = Math.pow((1f - kotlin.math.abs(rz)).toDouble(), 2.2).toFloat()
-                val rim = Math.pow((1f - kotlin.math.abs(rz)).toDouble(), 3.2).toFloat()
-                val darkSheet = smoothstep(0f, 0.30f, sFold)
-                val band = kotlin.math.exp(-kotlin.math.abs(sFold) / 0.42f)
-                bright[idx] = (0.17f + 0.85f * lam + 0.55f * fres + 0.75f * rim) *
-                    (1f - 0.94f * darkSheet) * (0.30f + 1.05f * band) *
-                    (1f + 0.35f * flare) * (0.35f + 0.65f * sinPhi)
-            }
-        }
+                if (rz >= 0f) continue
 
-        // Threads, not points: every grid line is drawn as continuous segments, each one carrying the
-        // light of the surface it lies on.
-        val segs = Array(BUCKETS) { FloatArray(((NLINE_LON + 1) * NLINE_LAT + (NLINE_LAT + 1) * NLINE_LON) * 4) }
-        val counts = IntArray(BUCKETS)
-        fun segment(a: Int, b: Int) {
-            if (!vis[a] || !vis[b]) return
-            val v = (bright[a] + bright[b]) * 0.5f
-            val bucket = (v.coerceIn(0f, 1f) * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
-            val at = counts[bucket]
-            val arr = segs[bucket]
-            if (at * 4 + 3 < arr.size) {
-                arr[at * 4] = px[a]; arr[at * 4 + 1] = py[a]
-                arr[at * 4 + 2] = px[b]; arr[at * 4 + 3] = py[b]
-                counts[bucket] = at + 1
+                // The light lives on the edges and nowhere else: the limb, and the two creases. The
+                // sheet behind the main crease is black, so the body reads as dark cloth with lit seams.
+                val limb = smoothstep(0.62f, 1.0f, Math.sqrt((rx * rx + ry * ry).toDouble()).toFloat())
+                val crease1 = kotlin.math.exp(-kotlin.math.abs(s1) / 0.10f)
+                val crease2 = kotlin.math.exp(-kotlin.math.abs(s2) / 0.10f)
+                val darkSheet = smoothstep(0f, 0.25f, s1)
+                val bright = (1.15f * crease1 + 0.75f * crease2 + 0.95f * limb) *
+                    (1f - 0.97f * darkSheet) * (1f + 0.35f * flare)
+
+                val scale = 0.86f + 0.14f * ((rz + 1f) * 0.5f)
+                val sx = cx + rx * r * scale
+                val sy = cy + ry * r * scale * squash
+                val b = (bright.coerceIn(0f, 1f) * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
+                val at = bucketCount[b]
+                bucketPts[b][at * 2] = sx
+                bucketPts[b][at * 2 + 1] = sy
+                bucketCount[b] = at + 1
             }
-        }
-        for (j in 0..NLINE_LAT) {
-            val base = j * (NLINE_LON + 1)
-            for (i in 0 until NLINE_LON) segment(base + i, base + i + 1)
-        }
-        for (i in 0..NLINE_LON) {
-            for (j in 0 until NLINE_LAT) segment(j * (NLINE_LON + 1) + i, (j + 1) * (NLINE_LON + 1) + i)
         }
 
         if (dark) {
             if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.PLUS
             else pointPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
         }
-        pointPaint.strokeWidth = 1f
+        pointPaint.strokeWidth = 1.0f
         for (b in 0 until BUCKETS) {
-            val c = counts[b]
-            if (c == 0) continue
+            val n = bucketCount[b]
+            if (n == 0) continue
             val v = b.toFloat() / (BUCKETS - 1)
-            // A thread on the dark sheet stays nearly black: no floor, or the lobe turns grey.
-            pointPaint.color = withAlpha(ink, (255f * (0.11f + 0.89f * v)).toInt().coerceIn(0, 255))
-            canvas.drawLines(segs[b], 0, c * 4, pointPaint)
+            // A point on the dark sheet is nearly invisible: no floor to keep it company.
+            pointPaint.color = withAlpha(ink, (255f * (0.03f + 0.97f * v)).toInt().coerceIn(0, 255))
+            canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
         if (dark) {
             if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.SRC_OVER
@@ -616,8 +602,8 @@ open class DalilOrbView(context: Context) : View(context) {
         /** The grid: threads from pole to pole, and the rows that cross them. */
         private const val NLON = 420
         private const val NLAT = 150
-        private const val NLINE_LON = 176
-        private const val NLINE_LAT = 88
+        private const val NLINE_LON = 300
+        private const val NLINE_LAT = 150
         // The plane the fold cuts along, in view space: x + y fixed, so the crease runs from the
         // upper left to the lower right the way the reference does.
         private const val FOLD_VX = 0.58f

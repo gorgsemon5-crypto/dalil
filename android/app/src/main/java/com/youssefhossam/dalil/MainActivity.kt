@@ -374,17 +374,17 @@ class MainActivity : Activity() {
         for (label in suggestions) {
             val chip = TextView(this).apply {
                 text = label
-                textSize = DalilType.SMALL
+                textSize = DalilType.SUBTITLE
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(textPrimary)
                 // One line, one height, one padding: three chips have to look like three of the same.
-                maxLines = 1
-                isSingleLine = true
+                maxLines = 2
+                isSingleLine = false
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
                 includeFontPadding = false
-                minHeight = dp(40f)
-                setPadding(dp(12f), 0, dp(12f), 0)
+                minHeight = dp(48f)
+                setPadding(dp(6f), 0, dp(6f), 0)
                 background = dalilCardDrawable(d, DalilRadius.PILL, strokeSubtle, bgCard)
                 applySkyElevation(2f)
                 isClickable = true
@@ -397,7 +397,7 @@ class MainActivity : Activity() {
                     submitRequest(svc, label)
                 }
             }
-            suggestionRow.addView(chip, LinearLayout.LayoutParams(-2, -2).apply {
+            suggestionRow.addView(chip, LinearLayout.LayoutParams(0, dp(56f), 1f).apply {
                 marginStart = dp(4f); marginEnd = dp(4f)
             })
         }
@@ -557,22 +557,11 @@ class MainActivity : Activity() {
         // the typing, not up under the mark.
         // A chip keeps its whole label: in English the three do not fit one row, so the row scrolls
         // sideways instead of writing "..." on the last one.
-        val suggestionScroll = android.widget.HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            // The row clips at the same margin the rest of the page uses, so the first chip is whole
-            // and the overflow is cut by the margin instead of by the edge of the glass.
-            clipToPadding = true
-            setPadding(dp(16f), 0, dp(16f), 0)
-            // The row runs past the edge in English: a soft fade says "there is more" without writing
-            // "..." on a chip or cutting the label dead.
-            isHorizontalFadingEdgeEnabled = true
-            setFadingEdgeLength(dp(28f))
-            // The fade is drawn against this view's own colour: without a background there is nothing
-            // to fade into, and the row ends in a hard cut at the margin.
-            background = android.graphics.drawable.ColorDrawable(DalilPalette.page(darkNow))
-            addView(suggestionRow)
-        }
-        dock.addView(suggestionScroll, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4f) })
+        // Three equal columns across the content width: every chip is the same width, whatever its
+        // label, and the row never scrolls or clips.
+        dock.addView(suggestionRow, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(16f); marginEnd = dp(16f); bottomMargin = dp(4f)
+        })
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
         cockpitPage.addView(cockpitMain, LinearLayout.LayoutParams(-1, 0, 1f))
         // The hero sits in the middle of the free space on a tall screen.

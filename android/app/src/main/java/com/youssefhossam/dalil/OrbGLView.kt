@@ -505,10 +505,10 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 // The voice: a loud word deepens the fold and sends a wave out from the middle of the
                 // body to its limb, and silence falls back to a slow breath rather than a still frame.
                 float breath = 0.006 * sin(uTime * 1.4);
-                float depth = 0.085 + 0.115 * uLevel + 0.02 * uFlare;
+                float depth = 0.140 + 0.260 * uLevel + 0.02 * uFlare;
                 float amp = 0.018 + 0.030 * uLevel + breath;
-                float travel = 0.020 * uLevel
-                             * sin(10.0 * (length(vec2(theta, phi)) - uTime * 1.6));
+                float travel = 0.045 * uLevel
+                             * sin(10.0 * (phi - uTime * 1.6));
                 amp += travel;
 
                 vec3 fn = foldNormal(turn);
@@ -565,19 +565,23 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 float lam = max(dot(n, l), 0.0);
                 float fres = pow(1.0 - abs(dot(n, v)), 2.2);
                 float rim = pow(1.0 - abs(dot(n, v)), 3.2);
+                // Blinn-Phong highlight on the threads that face the light: the gloss of the cloth.
+                float spec = pow(max(dot(n, normalize(l + v)), 0.0), 42.0);
 
                 // The two sheets: one turned away from the light goes black, and the crease is the edge
                 // between them. Same shape as the reference, now on a real surface.
                 float darkSheet = smoothstep(0.0, 0.30, vFold);
-                float lit = (0.17 + 0.85 * lam + 0.55 * fres + 0.75 * rim) * (1.0 - 0.94 * darkSheet);
+                float lit = (0.03 + 0.30 * lam + 1.15 * fres + 0.85 * rim + 0.95 * spec) * (1.0 - 0.97 * darkSheet);
 
                 // A thread carries light because it is a thread, not because it is a point: the line is
                 // the emissive, and the surface underneath stays nearly black.
-                float threads = grid(vUv, vec2(512.0, 256.0), 1.0);
+                float threads = grid(vUv, vec2(640.0, 320.0), 1.6);
                 float band = exp(-abs(vFold) / 0.42);
+                // The voice ripples the threads themselves, not only the surface.
+                float ripple = 1.0 + 0.45 * uLevel * sin(vUv.y * 28.0 + uTime * 3.2);
 
                 vec3 base = vec3(0.02);
-                vec3 colour = base * lit + uInk.rgb * (threads * lit * (0.30 + 1.05 * band) + 0.06 * threads);
+                vec3 colour = base * lit + uInk.rgb * (threads * lit * ripple * (0.45 + 0.75 * band) + 0.03 * threads);
                 float alpha = clamp(threads * (0.30 + 0.70 * lit) + lit * 0.10, 0.0, 1.0);
                 fragColor = vec4(colour * alpha, alpha);
             }
