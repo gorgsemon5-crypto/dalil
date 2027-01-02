@@ -91,7 +91,7 @@ open class DalilOrbView(context: Context) : View(context) {
     private val unitY = FloatArray(points)
     private val unitZ = FloatArray(points)
     // Room for the whole grid: the front half is what draws, but the buckets are sized for all of it.
-    private val bucketPts = Array(BUCKETS) { FloatArray(500 * 250 * 2) }
+    private val bucketPts = Array(BUCKETS) { FloatArray(700 * 350 * 2) }
     private val bucketCount = IntArray(BUCKETS)
     private val pointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -411,6 +411,10 @@ open class DalilOrbView(context: Context) : View(context) {
             val phi = (j + 0.5f) / NLINE_LAT * Math.PI.toFloat()
             val sinPhi = Math.sin(phi.toDouble()).toFloat()
             val cosPhi = Math.cos(phi.toDouble()).toFloat()
+            // The rows are a separate, sparser set: a point belongs to the shell only when it sits on
+            // one of them, so the gap between rows is a gap and not a haze.
+            val rowPhase = (phi / (Math.PI.toFloat() / NLINE_ROWS)) % 1f
+            if (rowPhase > 0.34f) continue
             for (i in 0 until NLINE_LON) {
                 val theta = (i + 0.5f) / NLINE_LON * (2f * Math.PI.toFloat())
                 val bx = sinPhi * Math.cos(theta.toDouble()).toFloat()
@@ -462,7 +466,7 @@ open class DalilOrbView(context: Context) : View(context) {
             if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.PLUS
             else pointPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
         }
-        pointPaint.strokeWidth = 1.3f
+        pointPaint.strokeWidth = 0.9f
         for (b in 0 until BUCKETS) {
             val n = bucketCount[b]
             if (n == 0) continue
@@ -508,9 +512,11 @@ open class DalilOrbView(context: Context) : View(context) {
 
     /** The recipe's wave: two slow terms and a fine one. */
     private fun waveAt(theta: Float, phi: Float): Float =
-        0.65f * Math.sin(3.0 * theta + 1.7 * Math.sin(2.0 * phi)).toFloat() +
-            0.45f * Math.sin(2.3 * phi + 0.8).toFloat() +
-            0.10f * Math.sin(8.0 * theta + 3.5 * phi).toFloat()
+        // Three times the old amplitude, and the high frequency runs along phi: a thread ripples along
+        // its own length instead of the whole row sliding together.
+        1.95f * Math.sin(3.0 * theta + 1.7 * Math.sin(2.0 * phi)).toFloat() +
+            1.35f * Math.sin(2.3 * phi + 0.8).toFloat() +
+            0.95f * Math.sin(9.0 * phi + 2.0 * theta).toFloat()
 
     private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
         val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
@@ -609,8 +615,9 @@ open class DalilOrbView(context: Context) : View(context) {
         /** The grid: threads from pole to pole, and the rows that cross them. */
         private const val NLON = 420
         private const val NLAT = 150
-        private const val NLINE_LON = 500
-        private const val NLINE_LAT = 250
+        private const val NLINE_LON = 700
+        private const val NLINE_LAT = 350
+        private const val NLINE_ROWS = 88
         // The plane the fold cuts along, in view space: x + y fixed, so the crease runs from the
         // upper left to the lower right the way the reference does.
         private const val FOLD_VX = 0.58f

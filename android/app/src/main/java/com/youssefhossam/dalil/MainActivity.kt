@@ -374,18 +374,18 @@ class MainActivity : Activity() {
         for (label in suggestions) {
             val chip = TextView(this).apply {
                 text = label
-                textSize = DalilType.SUBTITLE
-                setTypeface(typeface, Typeface.BOLD)
+                textSize = DalilType.SMALL
+                setTypeface(typeface, Typeface.NORMAL)
                 setTextColor(textPrimary)
                 // One line, one height, one padding: three chips have to look like three of the same.
-                maxLines = 2
-                isSingleLine = false
+                maxLines = 1
+                isSingleLine = true
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
                 includeFontPadding = false
-                minHeight = dp(48f)
-                setPadding(dp(6f), 0, dp(6f), 0)
-                background = dalilCardDrawable(d, DalilRadius.PILL, strokeSubtle, bgCard)
+                minHeight = dp(40f)
+                setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+                background = dalilCardDrawable(d, DalilRadius.PILL, 0, bgField)
                 applySkyElevation(2f)
                 isClickable = true
                 setOnClickListener {
@@ -397,7 +397,7 @@ class MainActivity : Activity() {
                     submitRequest(svc, label)
                 }
             }
-            suggestionRow.addView(chip, LinearLayout.LayoutParams(0, dp(56f), 1f).apply {
+            suggestionRow.addView(chip, LinearLayout.LayoutParams(0, dp(40f), 1f).apply {
                 marginStart = dp(4f); marginEnd = dp(4f)
             })
         }
