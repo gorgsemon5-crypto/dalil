@@ -91,7 +91,7 @@ open class DalilOrbView(context: Context) : View(context) {
     private val unitY = FloatArray(points)
     private val unitZ = FloatArray(points)
     // Room for the whole grid: the front half is what draws, but the buckets are sized for all of it.
-    private val bucketPts = Array(BUCKETS) { FloatArray(700 * 350 * 2) }
+    private val bucketPts = Array(BUCKETS) { FloatArray(320 * 160 * 2) }
     private val bucketCount = IntArray(BUCKETS)
     private val pointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -325,7 +325,7 @@ open class DalilOrbView(context: Context) : View(context) {
      * faster. Nothing is allocated inside this method.
      */
     private fun drawPointOrb(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, dark: Boolean, flare: Float, gain: Float, spin: Float) {
-        val ink = if (alert) (if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()) else if (dark) 0xFFFFFFFF.toInt() else 0xFF14181D.toInt()
+        val ink = if (alert) (if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()) else if (dark) 0xFFFFFFFF.toInt() else 0xFF0A0A0A.toInt()
         val squash = 1f - 0.04f * flare
 
         // --- The room: one soft aura that breathes, and a few thin rings when the voice rises. ---
@@ -462,22 +462,19 @@ open class DalilOrbView(context: Context) : View(context) {
             }
         }
 
-        if (dark) {
-            if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.PLUS
-            else pointPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-        }
-        pointPaint.strokeWidth = 0.9f
+        pointPaint.strokeWidth = 2f
+        pointPaint.strokeCap = Paint.Cap.ROUND
+        pointPaint.style = Paint.Style.STROKE
         for (b in 0 until BUCKETS) {
             val n = bucketCount[b]
             if (n == 0) continue
             val v = b.toFloat() / (BUCKETS - 1)
             // A point on the dark sheet is nearly invisible: no floor to keep it company.
-            pointPaint.color = withAlpha(ink, (255f * (0.11f + 0.89f * v)).toInt().coerceIn(0, 255))
+            // The brightness is the alpha: nothing is added, nothing glows. Dark ink on a light page,
+            // white ink on a dark one.
+            val a = (230f * (0.10f + 0.90f * v)).toInt().coerceIn(0, 255)
+            pointPaint.color = withAlpha(ink, a)
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
-        }
-        if (dark) {
-            if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.SRC_OVER
-            else pointPaint.xfermode = null
         }
     }
 
@@ -615,8 +612,8 @@ open class DalilOrbView(context: Context) : View(context) {
         /** The grid: threads from pole to pole, and the rows that cross them. */
         private const val NLON = 420
         private const val NLAT = 150
-        private const val NLINE_LON = 700
-        private const val NLINE_LAT = 350
+        private const val NLINE_LON = 320
+        private const val NLINE_LAT = 160
         private const val NLINE_ROWS = 88
         // The plane the fold cuts along, in view space: x + y fixed, so the crease runs from the
         // upper left to the lower right the way the reference does.

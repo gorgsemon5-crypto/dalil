@@ -666,4 +666,5 @@
     <string name="speech_note_pack_fmt">السمع بالعربي المصري (%1$s) — محتاج تنزّل حزمة العربي من قسم السمع المحلي.</string>
     <string name="speech_note_cloud_fmt">الجهاز مش فيه عربي للسمع على الجهاز — السمع بالعربي (%1$s) من السحاب، ومحتاج نت.</string>
     <string name="speech_note_plain_fmt">السمع بالعربي المصري (%1$s).</string>
+    <string name="appearance_switch">تبديل الثيم</string>
 </resources>

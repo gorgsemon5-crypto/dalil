@@ -666,4 +666,5 @@
     <string name="speech_note_pack_fmt">Listening in Egyptian Arabic (%1$s) — download the Arabic pack from the on-device listening section.</string>
     <string name="speech_note_cloud_fmt">This phone has no on-device Arabic — listening in Arabic (%1$s) from the cloud, and it needs a network.</string>
     <string name="speech_note_plain_fmt">Listening in Egyptian Arabic (%1$s).</string>
+    <string name="appearance_switch">Switch theme</string>
 </resources>

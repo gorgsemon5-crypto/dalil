@@ -77,6 +77,8 @@ class MainActivity : Activity() {
     private lateinit var cockpitPage: LinearLayout
     private lateinit var settingsPage: LinearLayout
     private lateinit var statusPill: LinearLayout
+    private lateinit var themeToggle: ThemeToggleView
+    private lateinit var starfield: StarfieldView
     private lateinit var dock: LinearLayout
     private var practiceStarted = false
     private lateinit var setupBanner: LinearLayout
@@ -273,7 +275,21 @@ class MainActivity : Activity() {
         } else {
             readyRow.addView(readyLabel, LinearLayout.LayoutParams(-2, -2))
         }
-        header.addView(readyRow, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
+        // The ready chip is gone: the theme switch is the one thing that sits in the header, and the
+        // state itself is a single dot beside the name.
+        readyRow.visibility = View.GONE
+        themeToggle = ThemeToggleView(this).apply {
+            setDark(darkNow, animate = false)
+            onThemeChosen = { wantDark ->
+                val target = if (wantDark) "dark" else "light"
+                if (prefs.appearanceMode != target) {
+                    prefs.appearanceMode = target
+                    applyAppearanceMode()
+                    recreate()
+                }
+            }
+        }
+        header.addView(themeToggle, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
 
 
         settingsDoneBtn = iconView(R.drawable.ic_back, textPrimary).apply {
@@ -345,11 +361,9 @@ class MainActivity : Activity() {
         heroStage.addView(heroCloud, LinearLayout.LayoutParams(orbSide, orbSide).apply { bottomMargin = dp(8f) })
         // A phone draws the orb with the shader; the screenshot harness has no GL context and keeps the
         // Canvas orb, which draws the same sphere from the same maths.
-        heroGl = OrbGLView.maybe(this)?.also { gl ->
-            heroCloud.visibility = View.GONE
-            gl.setOnClickListener { gl.pulse() }
-            heroStage.addView(gl, LinearLayout.LayoutParams(orbSide, orbSide).apply { bottomMargin = dp(8f) })
-        }
+        // The orb is drawn by the ordinary view. Three GL surfaces failed to be transparent on the
+        // phone, and a view's alpha is part of the view hierarchy, so it cannot fail that way.
+        heroGl = null
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
@@ -730,8 +744,9 @@ class MainActivity : Activity() {
         }
         val frame = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            // A quiet, adaptive canvas lets the Orb carry the visual focus.
-            background = android.graphics.drawable.ColorDrawable(DalilPalette.page(darkNow))
+            // The page colour lives on the stage behind this frame; the frame itself stays clear so
+            // the stars sit between the page and the content.
+            background = null
             addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
             // No copyright line under the dock: the page ends at the send box, and the gap under it
             // belongs to the bar. The same credit lives in the settings' «عن دليل».
@@ -749,7 +764,15 @@ class MainActivity : Activity() {
         // icons sit on the artwork instead of on a black strip. The insets listener above keeps the
         // content itself clear of the bars.
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContentView(frame)
+        // The stage is the page: its own colour first, then the stars, then everything the page draws.
+        // A view's alpha is part of the hierarchy, so this cannot fail the way a GL surface did.
+        starfield = StarfieldView(this).apply { presence = if (darkNow) 1f else 0f }
+        val stage = android.widget.FrameLayout(this).apply {
+            setBackgroundColor(DalilPalette.page(darkNow))
+            addView(starfield, android.widget.FrameLayout.LayoutParams(-1, -1))
+            addView(frame, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }
+        setContentView(stage)
         // Layer one: every pressable view in the tree gets the same press and ripple, from the outside.
         Motion.installPress(frame)
         heroCloud.post { heroStage.dalilEnterChildren(60L); startButton.dalilEnter(180L) }
