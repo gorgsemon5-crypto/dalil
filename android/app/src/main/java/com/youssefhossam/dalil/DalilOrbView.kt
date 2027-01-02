@@ -100,6 +100,7 @@ open class DalilOrbView(context: Context) : View(context) {
         strokeWidth = 1.1f
     }
     private val foldPath = android.graphics.Path()
+    private val foldPath2 = android.graphics.Path()
     private val textureBuf = FloatArray(TEXTURE * 2)
     private val filamentPath = android.graphics.Path()
     private val cordPath = android.graphics.Path()
@@ -413,13 +414,20 @@ open class DalilOrbView(context: Context) : View(context) {
         bodyPaint.style = Paint.Style.FILL
         bodyPaint.isAntiAlias = true
         bodyPaint.alpha = 255
+        // The state reaches the body itself, not only its light: a state that is working lifts the
+        // whole surface, and a fault drops it. A change of a few percent would not be seen.
+        val lift = (gain - 1f).coerceIn(-0.45f, 0.55f)
+        val up = (lift * 1.6f).coerceIn(0f, 1f)
+        val down = (-lift * 1.6f).coerceIn(0f, 1f)
+        val inner = if (dark) lerp(0xFF3E3E3E.toInt(), 0xFF757575.toInt(), up)
+        else lerp(0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), 0f)
+        val middle = if (dark) lerp(0xFF1B1B1B.toInt(), 0xFF3C3C3C.toInt(), up)
+        else lerp(0xFFF2F2F2.toInt(), 0xFFDCDCDC.toInt(), up)
+        val outer = if (dark) lerp(0xFF0A0A0A.toInt(), 0xFF0A0A0A.toInt(), 0f)
+        else lerp(0xFFC9C9C9.toInt(), 0xFFA6A6A6.toInt(), up)
         bodyPaint.shader = RadialGradient(
             litX, litY, r * 1.85f,
-            if (dark) {
-                intArrayOf(0xFF3E3E3E.toInt(), 0xFF1B1B1B.toInt(), 0xFF0A0A0A.toInt())
-            } else {
-                intArrayOf(0xFFFFFFFF.toInt(), 0xFFF2F2F2.toInt(), 0xFFC9C9C9.toInt())
-            },
+            intArrayOf(inner, middle, outer),
             floatArrayOf(0f, 0.55f, 1f),
             Shader.TileMode.CLAMP,
         )
@@ -429,7 +437,7 @@ open class DalilOrbView(context: Context) : View(context) {
         // 2. The limb: the stroke runs from nothing on the shaded side to full light on the lit one,
         //    so the edge glows where the light falls and disappears where it does not.
         rimPaint.style = Paint.Style.STROKE
-        rimPaint.strokeWidth = 2f * d
+        rimPaint.strokeWidth = 2f * d * (1f + 0.45f * (gain - 1f).coerceIn(-0.5f, 0.6f))
         rimPaint.alpha = 255
         rimPaint.shader = LinearGradient(
             cx - r, cy - r, cx + r * 0.6f, cy + r * 0.8f,
@@ -455,7 +463,7 @@ open class DalilOrbView(context: Context) : View(context) {
         )
         val creaseInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
         rimPaint.style = Paint.Style.STROKE
-        rimPaint.strokeWidth = 1.7f * d
+        rimPaint.strokeWidth = 1.7f * d * (1f + 0.5f * (gain - 1f).coerceIn(-0.5f, 0.6f))
         rimPaint.alpha = 255
         rimPaint.shader = LinearGradient(
             cx - r * 0.9f, cy + r * 0.3f, cx + r * 0.9f, cy - r * 0.45f,
@@ -470,6 +478,46 @@ open class DalilOrbView(context: Context) : View(context) {
         canvas.drawPath(foldPath, rimPaint)
         rimPaint.shader = null
 
+        // One structural mark per state, so no state is only a shade of another: the eye and the
+        // frame both find it in the shape.
+        val markInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
+        rimPaint.shader = null
+        rimPaint.style = Paint.Style.STROKE
+        rimPaint.alpha = 255
+        when {
+            // Working: a second, fainter crease beside the first, the cloth folded twice.
+            thinking -> {
+                rimPaint.strokeWidth = 1.2f * d
+                rimPaint.color = withAlpha(markInk, 120)
+                foldPath2.reset()
+                foldPath2.moveTo(cx - r * 0.86f, cy + r * 0.52f)
+                foldPath2.cubicTo(
+                    cx - r * 0.30f, cy + r * 1.02f,
+                    cx + r * 0.46f, cy + r * 0.30f,
+                    cx + r * 0.92f, cy - r * 0.18f,
+                )
+                canvas.drawPath(foldPath2, rimPaint)
+            }
+            // Acting: the rim closes all the way round, a ring of intent.
+            acting -> {
+                rimPaint.strokeWidth = 1.4f * d
+                rimPaint.color = withAlpha(markInk, 150)
+                canvas.drawCircle(cx, cy, r * 0.99f, rimPaint)
+            }
+            // Speaking: a halo outside the body, the sound leaving it.
+            speaking -> {
+                rimPaint.strokeWidth = 1.1f * d
+                rimPaint.color = withAlpha(markInk, 70)
+                canvas.drawCircle(cx, cy, r * 1.10f, rimPaint)
+            }
+            // Done: one ring inside the body, the confirmation still standing.
+            done -> {
+                rimPaint.strokeWidth = 1.4f * d
+                rimPaint.color = withAlpha(markInk, 110)
+                canvas.drawCircle(cx, cy, r * 0.80f, rimPaint)
+            }
+        }
+
         canvas.restore()
 
         // 4. The texture: a light dust of points on the surface, only to say the body has a skin.
@@ -479,7 +527,7 @@ open class DalilOrbView(context: Context) : View(context) {
         pointPaint.style = Paint.Style.STROKE
         pointPaint.strokeCap = Paint.Cap.ROUND
         pointPaint.strokeWidth = 1.2f * d
-        pointPaint.color = withAlpha(ink, (34 + 40 * level).toInt().coerceIn(0, 255))
+        pointPaint.color = withAlpha(ink, ((34 + 40 * level) * gain).toInt().coerceIn(0, 255))
         var n = 0
         for (i in 0 until TEXTURE) {
             val k = (i * 7919) % points
