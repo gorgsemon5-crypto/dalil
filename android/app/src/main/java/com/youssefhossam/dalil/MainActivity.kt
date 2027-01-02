@@ -77,6 +77,7 @@ class MainActivity : Activity() {
     private lateinit var settingsPage: LinearLayout
     private lateinit var statusPill: LinearLayout
     private lateinit var themeToggle: ThemeToggleView
+    private var themeSwitching = false
     private lateinit var starfield: StarfieldView
     private lateinit var dock: LinearLayout
     private var practiceStarted = false
@@ -281,10 +282,16 @@ class MainActivity : Activity() {
             setDark(darkNow, animate = false)
             onThemeChosen = { wantDark ->
                 val target = if (wantDark) "dark" else "light"
-                if (prefs.appearanceMode != target) {
+                if (prefs.appearanceMode != target && !themeSwitching) {
+                    themeSwitching = true
                     prefs.appearanceMode = target
-                    applyAppearanceMode()
-                    recreate()
+                    // The stars fall in before the page turns: the gather is the switch itself, and it
+                    // cannot be seen if the activity is torn down on the same frame.
+                    starfield.setPresence(if (wantDark) 1f else 0f, 700L)
+                    postDelayed({
+                        applyAppearanceMode()
+                        recreate()
+                    }, 640L)
                 }
             }
         }
@@ -762,13 +769,15 @@ class MainActivity : Activity() {
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         // The stage is the page: its own colour first, then the stars, then everything the page draws.
         // A view's alpha is part of the hierarchy, so this cannot fail the way a GL surface did.
-        starfield = StarfieldView(this).apply { presence = if (darkNow) 1f else 0f }
+        starfield = StarfieldView(this)
         val stage = android.widget.FrameLayout(this).apply {
             setBackgroundColor(DalilPalette.page(darkNow))
             addView(starfield, android.widget.FrameLayout.LayoutParams(-1, -1))
             addView(frame, android.widget.FrameLayout.LayoutParams(-1, -1))
         }
         setContentView(stage)
+        // A dark page opens with the sky spreading out from the middle; a light page never shows one.
+        starfield.setPresence(if (darkNow) 1f else 0f, if (darkNow) 700L else 0L)
         // Layer one: every pressable view in the tree gets the same press and ripple, from the outside.
         Motion.installPress(frame)
         heroCloud.post { heroStage.dalilEnterChildren(60L); startButton.dalilEnter(180L) }

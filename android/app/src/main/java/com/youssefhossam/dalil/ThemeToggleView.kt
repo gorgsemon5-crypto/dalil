@@ -3,7 +3,6 @@ package com.youssefhossam.dalil
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
@@ -12,17 +11,15 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.PathInterpolator
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * The theme switch: a moon and a sun in one track, and the light travels between them.
  *
- * The track is a pill. The moon sits at one end, matte grey with its craters; the sun sits at the
- * other, warm and with a halo. Whichever is active is larger and brighter, the other is dimmer and a
- * little smaller, and the change is a single emphasised move — no bounce, no overshoot.
- *
- * It replaces the ready chip in the header, so it is the only thing up there that is not text.
+ * The track is a pill and everything the switch draws is clipped to it, so the sun's halo stops at
+ * the rim instead of spilling into the header. Both bodies are made of light and shade, not of
+ * outlines: the moon is a sphere with a highlight in the upper left and three shallow craters, the
+ * sun is a disc that runs from cream to amber inside a warm halo. Whichever side the switch is on is
+ * the larger, brighter one — the moon at night, the sun by day.
  */
 class ThemeToggleView @JvmOverloads constructor(
     context: Context,
@@ -41,9 +38,9 @@ class ThemeToggleView @JvmOverloads constructor(
     private var travel = if (dark) 0f else 1f
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val track = RectF()
-    private val sunRays = Path()
+    private val clip = Path()
 
     private var animator: ValueAnimator? = null
 
@@ -90,89 +87,108 @@ class ThemeToggleView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
-        val pad = 3f * d
+        val pad = 2f * d
         track.set(pad, pad, w - pad, h - pad)
         val radius = track.height() / 2f
 
-        // The track: a light well by day, a dark slot with a hairline at night.
+        // The track: a quiet well, and a hairline that only suggests an edge.
         paint.style = Paint.Style.FILL
         paint.color = if (dark) 0xFF101010.toInt() else 0xFFF2F2F2.toInt()
         canvas.drawRoundRect(track, radius, radius, paint)
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1f * d
-        paint.color = if (dark) 0xFF2A2A2A.toInt() else 0x14000000
+        paint.strokeWidth = 0.5f * d
+        paint.color = if (dark) 0x14FFFFFF else 0x14000000
         canvas.drawRoundRect(track, radius, radius, paint)
 
-        val moonCx = track.left + radius + 4f * d
-        val sunCx = track.right - radius - 4f * d
-        val cx = moonCx + (sunCx - moonCx) * travel
+        // Nothing leaves the pill: the halo, the knob's shadow and both bodies stop at the rim.
+        clip.reset()
+        clip.addRoundRect(track, radius, radius, Path.Direction.CW)
+        canvas.save()
+        canvas.clipPath(clip)
+
+        val moonCx = track.left + radius
+        val sunCx = track.right - radius
         val cy = track.centerY()
 
-        // The one that is not chosen is smaller and dimmer; the chosen one is bigger and carries light.
+        // The chosen body is larger and fully lit; the other is a little smaller and dimmed back.
         val moonActive = 1f - travel
         val sunActive = travel
-        val moonR = (9f + 4f * moonActive) * d
-        val sunR = (9f + 4f * sunActive) * d
+        val moonR = (9f + 3.5f * moonActive) * d
+        val sunR = (9f + 3.5f * sunActive) * d
 
-        drawMoon(canvas, moonCx, cy, moonR, 0.35f + 0.65f * moonActive)
-        drawSun(canvas, sunCx, cy, sunR, 0.35f + 0.65f * sunActive)
-        drawKnobShadow(canvas, cx, cy, moonR + (sunR - moonR) * travel)
+        drawMoon(canvas, moonCx, cy, moonR, 0.55f + 0.45f * moonActive)
+        drawSun(canvas, sunCx, cy, sunR, 0.50f + 0.50f * sunActive)
+
+        canvas.restore()
     }
 
+    /** A sphere, not a dot: lit from the upper left, turning into shadow at the lower right. */
     private fun drawMoon(canvas: Canvas, cx: Float, cy: Float, r: Float, alpha: Float) {
         paint.style = Paint.Style.FILL
-        paint.color = withAlpha(0xFFBFBFBF.toInt(), alpha)
+        paint.shader = RadialGradient(
+            cx - r * 0.38f, cy - r * 0.42f, r * 1.85f,
+            intArrayOf(
+                withAlpha(0xFFF2F2F2.toInt(), alpha),
+                withAlpha(0xFFB9B9B9.toInt(), alpha),
+                withAlpha(0xFF5E5E5E.toInt(), alpha),
+            ),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
+        )
         canvas.drawCircle(cx, cy, r, paint)
-        // Craters: matte, a shade darker, no shine.
-        paint.color = withAlpha(0xFF8E8E8E.toInt(), alpha * 0.85f)
-        canvas.drawCircle(cx - r * 0.30f, cy - r * 0.22f, r * 0.26f, paint)
-        canvas.drawCircle(cx + r * 0.28f, cy + r * 0.10f, r * 0.19f, paint)
-        canvas.drawCircle(cx - r * 0.05f, cy + r * 0.42f, r * 0.14f, paint)
+        paint.shader = null
+
+        // Three shallow craters: a soft inner shadow at the rim, nothing drawn on top of it.
+        crater(canvas, cx - r * 0.30f, cy - r * 0.20f, r * 0.30f, alpha)
+        crater(canvas, cx + r * 0.26f, cy + r * 0.12f, r * 0.22f, alpha)
+        crater(canvas, cx - r * 0.04f, cy + r * 0.40f, r * 0.16f, alpha)
     }
 
-    private fun drawSun(canvas: Canvas, cx: Float, cy: Float, r: Float, alpha: Float) {
-        // The halo: a warm disc of light that opens when the sun is the chosen one.
-        glowPaint.shader = RadialGradient(
-            cx, cy, r * 2.6f,
-            intArrayOf(withAlpha(0xFFFFD79A.toInt(), 0.42f * alpha), withAlpha(0xFFFFD79A.toInt(), 0f)),
-            null, Shader.TileMode.CLAMP,
+    private fun crater(canvas: Canvas, cx: Float, cy: Float, r: Float, alpha: Float) {
+        shadePaint.shader = RadialGradient(
+            cx, cy, r,
+            intArrayOf(
+                withAlpha(0xFF000000.toInt(), 0f),
+                withAlpha(0xFF000000.toInt(), 0f),
+                withAlpha(0xFF000000.toInt(), 0.10f * alpha),
+            ),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
         )
-        glowPaint.style = Paint.Style.FILL
-        canvas.drawCircle(cx, cy, r * 2.6f, glowPaint)
-        glowPaint.shader = null
+        shadePaint.style = Paint.Style.FILL
+        canvas.drawCircle(cx, cy, r, shadePaint)
+        shadePaint.shader = null
+    }
+
+    /** A warm disc inside a halo: cream in the middle, amber at the edge, no drawn rays. */
+    private fun drawSun(canvas: Canvas, cx: Float, cy: Float, r: Float, alpha: Float) {
+        shadePaint.shader = RadialGradient(
+            cx, cy, r * 2.2f,
+            intArrayOf(
+                withAlpha(0xFFFFE7B0.toInt(), 0.34f * alpha),
+                withAlpha(0xFFFFD79A.toInt(), 0.12f * alpha),
+                withAlpha(0xFFFFD79A.toInt(), 0f),
+            ),
+            floatArrayOf(0f, 0.45f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        shadePaint.style = Paint.Style.FILL
+        canvas.drawCircle(cx, cy, r * 2.2f, shadePaint)
+        shadePaint.shader = null
 
         paint.style = Paint.Style.FILL
-        paint.color = withAlpha(0xFFFFCE73.toInt(), alpha)
-        canvas.drawCircle(cx, cy, r, paint)
-
-        // Crystalline rays: eight short spokes, brighter on the chosen one.
-        sunRays.reset()
-        val inner = r * 1.25f
-        val outer = r * (1.75f + 0.45f * alpha)
-        for (i in 0 until 8) {
-            val a = Math.toRadians(i * 45.0)
-            val c = cos(a).toFloat()
-            val s = sin(a).toFloat()
-            sunRays.moveTo(cx + c * inner, cy + s * inner)
-            sunRays.lineTo(cx + c * outer, cy + s * outer)
-        }
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1.4f * d
-        paint.strokeCap = Paint.Cap.ROUND
-        paint.color = withAlpha(0xFFFFD79A.toInt(), 0.55f * alpha)
-        canvas.drawPath(sunRays, paint)
-    }
-
-    /** A soft drop shadow under the moving light, so the knob sits in the track. */
-    private fun drawKnobShadow(canvas: Canvas, cx: Float, cy: Float, r: Float) {
-        glowPaint.shader = RadialGradient(
-            cx, cy + 2f * d, r * 1.5f,
-            intArrayOf(withAlpha(Color.BLACK, if (dark) 0.55f else 0.18f), withAlpha(Color.BLACK, 0f)),
-            null, Shader.TileMode.CLAMP,
+        paint.shader = RadialGradient(
+            cx - r * 0.25f, cy - r * 0.28f, r * 1.02f,
+            intArrayOf(
+                withAlpha(0xFFFFF3C4.toInt(), alpha),
+                withAlpha(0xFFFFDC8E.toInt(), alpha),
+                withAlpha(0xFFF5B93A.toInt(), alpha),
+            ),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP,
         )
-        glowPaint.style = Paint.Style.FILL
-        canvas.drawCircle(cx, cy + 2f * d, r * 1.5f, glowPaint)
-        glowPaint.shader = null
+        canvas.drawCircle(cx, cy, r, paint)
+        paint.shader = null
     }
 
     private fun withAlpha(color: Int, alpha: Float): Int {

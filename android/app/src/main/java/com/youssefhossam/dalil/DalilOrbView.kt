@@ -442,14 +442,14 @@ open class DalilOrbView(context: Context) : View(context) {
                 // The light lives on the edges and nowhere else: the limb, and the two creases. The
                 // sheet behind the main crease is black, so the body reads as dark cloth with lit seams.
                 val rad = Math.sqrt((rx * rx + ry * ry).toDouble()).toFloat()
-                val limb = smoothstep(0.90f, 0.995f, rad)
+                val limb = smoothstep(0.93f, 0.998f, rad)
                 // The limb is brightest on the side the light comes from, not all the way round.
                 val limbSide = 0.55f + 0.45f * smoothstep(-1f, 1f, -(rx * 0.6f + ry * 0.8f) / (rad + 0.001f))
-                val crease1 = kotlin.math.exp(-kotlin.math.abs(s1) / 0.045f)
-                val crease2 = kotlin.math.exp(-kotlin.math.abs(s2) / 0.045f)
-                val darkSheet = smoothstep(0f, 0.25f, s1)
-                val bright = (0.80f * crease1 + 1.55f * limb * limbSide) *
-                    (1f - 0.97f * darkSheet) * (1f + 0.35f * flare)
+                val crease1 = kotlin.math.exp(-kotlin.math.abs(s1) / 0.022f)
+                val crease2 = kotlin.math.exp(-kotlin.math.abs(s2) / 0.022f)
+                val darkSheet = smoothstep(0.02f, 0.14f, s1)
+                val bright = (0.45f * crease1 + 1.90f * limb * limbSide) *
+                    (1f - 0.99f * darkSheet) * (1f + 0.35f * flare)
 
                 val scale = 0.86f + 0.14f * ((rz + 1f) * 0.5f)
                 val sx = cx + rx * r * scale
@@ -471,8 +471,8 @@ open class DalilOrbView(context: Context) : View(context) {
             val v = b.toFloat() / (BUCKETS - 1)
             // Only the limb and the seams are lit; the body between them stays near black. The curve
             // pulls the middle of the range down so the sheet reads as cloth and not as a haze.
-            val shaped = Math.pow(v.toDouble(), 1.8).toFloat()
-            val a = (235f * (0.03f + 0.97f * shaped)).toInt().coerceIn(0, 255)
+            val shaped = Math.pow(v.toDouble(), 2.6).toFloat()
+            val a = (235f * shaped).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, a)
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }

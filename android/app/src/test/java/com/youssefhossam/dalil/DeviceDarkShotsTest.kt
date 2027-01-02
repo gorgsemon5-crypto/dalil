@@ -48,6 +48,8 @@ class DeviceDarkShotsTest {
             AccessibilityState.component(ctx).flattenToString(),
         )
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        // Let the page settle: the header fades in and the sky spreads out.
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(3))
         val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         root.measure(
             View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY),
