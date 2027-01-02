@@ -133,7 +133,7 @@ class StarfieldView @JvmOverloads constructor(
             // Falling in, the star also dims: the two together read as one move, not a fade plus a slide.
             val a = (star.brightness * (0.15f + 0.85f * spread) * spread).coerceIn(0f, 1f)
             if (a <= 0.02f) continue
-            paint.color = withAlpha(0xFFFFFFFF.toInt(), a)
+            paint.color = withAlpha(0xFFFEFEFE.toInt(), a)
             canvas.drawCircle(x, y, star.size * d, paint)
         }
 

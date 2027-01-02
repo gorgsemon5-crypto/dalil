@@ -31,9 +31,9 @@ class DalilSwitch(context: Context) : View(context) {
     var onChange: ((Boolean) -> Unit)? = null
 
     private val dark get() = dalilIsDark(context)
-    private val trackOff get() = if (dark) 0xFF3A3F45.toInt() else 0xFFD5D2CB.toInt()
+    private val trackOff get() = if (dark) 0xFF3E3E3E.toInt() else 0xFFD2D2D2.toInt()
     private val trackOn get() = if (dark) DalilPalette.BRAND_LIGHT else DalilPalette.BRAND
-    private val thumbColor get() = if (dark) 0xFFF3F4F2.toInt() else 0xFFFFFFFF.toInt()
+    private val thumbColor get() = if (dark) 0xFFF3F3F3.toInt() else 0xFFFEFEFE.toInt()
 
     init {
         isClickable = true

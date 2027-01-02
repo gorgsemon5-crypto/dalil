@@ -15,8 +15,8 @@ import kotlin.math.sin
 // Same palette, same brush maths, so the paper looks the way Freedive's demos look.
 
 private val inkColors = intArrayOf(
-    0xFF352737.toInt(), 0xFFF75D38.toInt(), 0xFFED9E1B.toInt(), 0xFF177E70.toInt(),
-    0xFF387BDC.toInt(), 0xFF8D59CF.toInt(), 0xFFEA5684.toInt(), 0xFFFFFFFF.toInt()
+    0xFF2B2B2B.toInt(), 0xFF7B7B7B.toInt(), 0xFFA5A5A5.toInt(), 0xFF6B6B6B.toInt(),
+    0xFF737373.toInt(), 0xFF6C6C6C.toInt(), 0xFF787878.toInt(), 0xFFFEFEFE.toInt()
 )
 
 // Sample the centerline once. Both the pressure ribbon and the nib use its arc length.

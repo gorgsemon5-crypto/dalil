@@ -185,7 +185,7 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
                     dp(activity, 24f).toFloat(), dp(activity, 24f).toFloat(),
                     dp(activity, 24f).toFloat(), dp(activity, 24f).toFloat(),
                     0f, 0f, 0f, 0f)
-                setColor(0xFFFFFFFF.toInt())
+                setColor(0xFFFEFEFE.toInt())
             }
         } else {
             SheetSurface(dp(activity, 24f).toFloat(), dp(activity, 160f).toFloat())
@@ -416,7 +416,7 @@ private class SheetSurface(private val corner: Float, private val fade: Float) :
         if (b.isEmpty) return
         paint.shader = LinearGradient(
             0f, b.top.toFloat(), 0f, b.top + fade,
-            0xFF0B1020.toInt(), 0xFF0B1020.toInt(), Shader.TileMode.CLAMP,
+            0xFF101010.toInt(), 0xFF101010.toInt(), Shader.TileMode.CLAMP,
         )
         path.reset()
         rect.set(b)
@@ -475,7 +475,7 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
         card.setPadding(dp(activity, 20f), dp(activity, 20f), dp(activity, 20f), dp(activity, 20f))
         card.background = GradientDrawable().apply {
             cornerRadius = dp(activity, 20f).toFloat()
-            setColor(0xFFFFFFFF.toInt())
+            setColor(0xFFFEFEFE.toInt())
         }
         card.elevation = dp(activity, 12f).toFloat()
 
@@ -488,7 +488,7 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
         header.addView(titleView, LinearLayout.LayoutParams(0, -2, 1f))
         card.addView(header, LinearLayout.LayoutParams(-1, -2))
 
-        messageView.setTextColor(0xFF4A4A46.toInt())
+        messageView.setTextColor(0xFF494949.toInt())
         messageView.textSize = DalilType.BODY
         messageView.setLineSpacing(dp(activity, 6f).toFloat(), 1f)
         messageView.setLineSpacing(0f, 1.25f)

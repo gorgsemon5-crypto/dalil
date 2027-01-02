@@ -136,7 +136,7 @@ class ThemeToggleView @JvmOverloads constructor(
             cx - r * 0.38f, cy - r * 0.42f, r * 1.85f,
             intArrayOf(
                 withAlpha(0xFFF2F2F2.toInt(), alpha),
-                withAlpha(0xFFB9B9B9.toInt(), alpha),
+                withAlpha(0xFFB8B8B8.toInt(), alpha),
                 withAlpha(0xFF5E5E5E.toInt(), alpha),
             ),
             floatArrayOf(0f, 0.55f, 1f),
@@ -175,9 +175,9 @@ class ThemeToggleView @JvmOverloads constructor(
         shadePaint.shader = RadialGradient(
             cx, cy, r * 2.4f,
             intArrayOf(
-                withAlpha(0xFFFFE7B0.toInt(), 0.30f * alpha),
-                withAlpha(0xFFFFD79A.toInt(), 0.10f * alpha),
-                withAlpha(0xFFFFD79A.toInt(), 0f),
+                withAlpha(0xFFE8E8E8.toInt(), 0.30f * alpha),
+                withAlpha(0xFFDBDBDB.toInt(), 0.10f * alpha),
+                withAlpha(0xFFDBDBDB.toInt(), 0f),
             ),
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP,
@@ -192,7 +192,7 @@ class ThemeToggleView @JvmOverloads constructor(
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
         paint.strokeWidth = 1.6f * d
-        paint.color = withAlpha(0xFFFFC96B.toInt(), 0.95f * alpha)
+        paint.color = withAlpha(0xFFCDCDCD.toInt(), 0.95f * alpha)
         val inner = r * 1.38f
         val outer = r * 1.95f
         for (i in 0 until 8) {
@@ -207,9 +207,9 @@ class ThemeToggleView @JvmOverloads constructor(
         paint.shader = RadialGradient(
             cx - r * 0.25f, cy - r * 0.28f, r * 1.02f,
             intArrayOf(
-                withAlpha(0xFFFFF3C4.toInt(), alpha),
-                withAlpha(0xFFFFDC8E.toInt(), alpha),
-                withAlpha(0xFFF5B93A.toInt(), alpha),
+                withAlpha(0xFFF2F2F2.toInt(), alpha),
+                withAlpha(0xFFDDDDDD.toInt(), alpha),
+                withAlpha(0xFFBCBCBC.toInt(), alpha),
             ),
             floatArrayOf(0f, 0.5f, 1f),
             Shader.TileMode.CLAMP,

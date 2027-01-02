@@ -102,8 +102,9 @@ open class DalilOrbView(context: Context) : View(context) {
     private val bodyPath = android.graphics.Path()
     private val foldPath = android.graphics.Path()
     private val foldPath2 = android.graphics.Path()
-    private val fibrePath = android.graphics.Path()
-    private val fibrePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val specPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val grainBuf = FloatArray(GRAIN * 2)
+    private val grainPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val filamentPath = android.graphics.Path()
     private val cordPath = android.graphics.Path()
     private val auraPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
@@ -201,19 +202,19 @@ open class DalilOrbView(context: Context) : View(context) {
         }
 
         val success = done && !alert
-        val clay = if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()
+        val clay = if (dark) 0xFF808080.toInt() else 0xFF6A6A6A.toInt()
         val core = when {
             alert -> clay
             success -> DalilPalette.success(dark)
             else -> DalilPalette.brand(dark)
         }
         val coreLight = when {
-            alert -> if (dark) 0xFFC79A92.toInt() else 0xFFB07A70.toInt()
+            alert -> if (dark) 0xFFA2A2A2.toInt() else 0xFF848484.toInt()
             success -> DalilPalette.SUCCESS_LIGHT
             else -> DalilPalette.brandLight(dark)
         }
         val deep = when {
-            alert -> if (dark) 0xFF5E3A34.toInt() else 0xFF6E3F38.toInt()
+            alert -> if (dark) 0xFF414141.toInt() else 0xFF484848.toInt()
             success -> DalilPalette.SUCCESS
             else -> DalilPalette.brandDeep(dark)
         }
@@ -244,7 +245,7 @@ open class DalilOrbView(context: Context) : View(context) {
         // --- The glass: deep and near-black, so the light inside has something to burn against. ---
         basePaint.shader = RadialGradient(
             cx - r * 0.28f, cy - r * 0.34f, r * 1.25f,
-            intArrayOf(0xFF1A2138.toInt(), 0xFF0A0E1A.toInt(), 0xFF04060C.toInt()),
+            intArrayOf(0xFF212121.toInt(), 0xFF0E0E0E.toInt(), 0xFF060606.toInt()),
             floatArrayOf(0f, 0.58f, 1f), Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, r, basePaint)
@@ -272,9 +273,9 @@ open class DalilOrbView(context: Context) : View(context) {
         corePaint.shader = RadialGradient(
             cx, cy, coreR,
             intArrayOf(
-                withAlpha(0xFFFFFFFF.toInt(), (225 * coreEnergy + 60).toInt().coerceIn(0, 255)),
-                withAlpha(0xFFFFFFFF.toInt(), 110),
-                withAlpha(0xFFFFFFFF.toInt(), 0),
+                withAlpha(0xFFFEFEFE.toInt(), (225 * coreEnergy + 60).toInt().coerceIn(0, 255)),
+                withAlpha(0xFFFEFEFE.toInt(), 110),
+                withAlpha(0xFFFEFEFE.toInt(), 0),
             ),
             floatArrayOf(0f, 0.42f, 1f), Shader.TileMode.CLAMP,
         )
@@ -285,7 +286,7 @@ open class DalilOrbView(context: Context) : View(context) {
         val hy = cy - r * 0.38f
         corePaint.shader = RadialGradient(
             hx, hy, r * 0.38f,
-            intArrayOf(withAlpha(0xFFFFFFFF.toInt(), 170), withAlpha(0xFFFFFFFF.toInt(), 0)),
+            intArrayOf(withAlpha(0xFFFEFEFE.toInt(), 170), withAlpha(0xFFFEFEFE.toInt(), 0)),
             floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(hx, hy, r * 0.38f, corePaint)
@@ -306,7 +307,7 @@ open class DalilOrbView(context: Context) : View(context) {
         canvas.drawCircle(cx, cy, bloomR, glowPaint)
 
         // --- Rim: a hairline of light so the sphere holds its edge on any background. ---
-        rimPaint.color = withAlpha(if (dark) 0xFFFFFFFF.toInt() else deep, if (dark) 46 else 60)
+        rimPaint.color = withAlpha(if (dark) 0xFFFEFEFE.toInt() else deep, if (dark) 46 else 60)
         rimPaint.strokeWidth = side * 0.004f
         canvas.drawCircle(cx, cy, r - rimPaint.strokeWidth / 2f, rimPaint)
 
@@ -337,7 +338,7 @@ open class DalilOrbView(context: Context) : View(context) {
      * faster. Nothing is allocated inside this method.
      */
     private fun drawPointOrb(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, dark: Boolean, flare: Float, gain: Float, spin: Float) {
-        val ink = if (alert) (if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()) else if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
+        val ink = if (alert) (if (dark) 0xFF808080.toInt() else 0xFF6A6A6A.toInt()) else if (dark) 0xFFFEFEFE.toInt() else 0xFF111111.toInt()
         val squash = 1f - 0.04f * flare
 
         // --- The room: one soft aura that breathes, and a few thin rings when the voice rises. ---
@@ -410,10 +411,11 @@ open class DalilOrbView(context: Context) : View(context) {
         dark: Boolean,
     ) {
         val d = resources.displayMetrics.density
+        val turn = (t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * spin).toFloat()
         // The light comes from the upper left, so that is where the body is lit and the rim is brightest.
         val litX = cx - r * 0.34f
         val litY = cy - r * 0.38f
-        val limbInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
+        val limbInk = if (dark) 0xFFFEFEFE.toInt() else 0xFF111111.toInt()
 
         canvas.save()
         canvas.scale(1f, squash, cx, cy)
@@ -428,11 +430,11 @@ open class DalilOrbView(context: Context) : View(context) {
         val up = (lift * 1.6f).coerceIn(0f, 1f)
         val down = (-lift * 1.6f).coerceIn(0f, 1f)
         val inner = if (dark) lerp(0xFF3E3E3E.toInt(), 0xFF757575.toInt(), up)
-        else lerp(0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), 0f)
+        else lerp(0xFFFEFEFE.toInt(), 0xFFFEFEFE.toInt(), 0f)
         val middle = if (dark) lerp(0xFF1B1B1B.toInt(), 0xFF3C3C3C.toInt(), up)
         else lerp(0xFFF2F2F2.toInt(), 0xFFDCDCDC.toInt(), up)
-        val outer = if (dark) lerp(0xFF0A0A0A.toInt(), 0xFF0A0A0A.toInt(), 0f)
-        else lerp(0xFFC9C9C9.toInt(), 0xFFA6A6A6.toInt(), up)
+        val outer = if (dark) lerp(0xFF090909.toInt(), 0xFF090909.toInt(), 0f)
+        else lerp(0xFFC9C9C9.toInt(), 0xFFA5A5A5.toInt(), up)
         bodyPaint.shader = RadialGradient(
             litX, litY, r * 1.85f,
             intArrayOf(inner, middle, outer),
@@ -456,6 +458,27 @@ open class DalilOrbView(context: Context) : View(context) {
         bodyPath.close()
         canvas.drawPath(bodyPath, bodyPaint)
         bodyPaint.shader = null
+
+        // One small, fairly sharp light. It is tied to the body's own turn, so it crosses the surface
+        // as the body turns instead of sitting still on one spot.
+        val specX = cx + r * 0.46f * sin(turn * 0.55f)
+        val specY = cy - r * 0.40f * cos(turn * 0.42f)
+        val specR = r * 0.26f
+        specPaint.shader = RadialGradient(
+            specX, specY, specR,
+            intArrayOf(
+                withAlpha(0xFFFFFFFF.toInt(), 158),
+                withAlpha(0xFFFFFFFF.toInt(), 26),
+                withAlpha(0xFFFFFFFF.toInt(), 0),
+            ),
+            floatArrayOf(0f, 0.45f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.save()
+        canvas.clipPath(bodyPath)
+        canvas.drawCircle(specX, specY, specR, specPaint)
+        canvas.restore()
+        specPaint.shader = null
 
         // 2. The limb: the stroke runs from nothing on the shaded side to full light on the lit one,
         //    so the edge glows where the light falls and disappears where it does not.
@@ -484,7 +507,7 @@ open class DalilOrbView(context: Context) : View(context) {
             cx + r * 0.34f, cy + r * (0.06f - 0.135f * sin(wave * 0.9f) - 0.040f * sin(wave * 2.0f)),
             cx + r * 0.86f, cy - r * 0.46f,
         )
-        val creaseInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
+        val creaseInk = if (dark) 0xFFFEFEFE.toInt() else 0xFF111111.toInt()
         rimPaint.style = Paint.Style.STROKE
         rimPaint.strokeWidth = 1.7f * d * (1f + 0.5f * (gain - 1f).coerceIn(-0.5f, 0.6f))
         rimPaint.alpha = 255
@@ -503,7 +526,7 @@ open class DalilOrbView(context: Context) : View(context) {
 
         // One structural mark per state, so no state is only a shade of another: the eye and the
         // frame both find it in the shape.
-        val markInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
+        val markInk = if (dark) 0xFFFEFEFE.toInt() else 0xFF111111.toInt()
         rimPaint.shader = null
         rimPaint.style = Paint.Style.STROKE
         rimPaint.alpha = 255
@@ -541,20 +564,18 @@ open class DalilOrbView(context: Context) : View(context) {
             }
         }
 
-        // 4. The texture: short fibres that cross each other, clipped to the body's own outline so no
-        //    strand can leave the shape in any frame of the wave. They are the skin, and they move
-        //    with the same wave the outline rides.
-        val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * spin
-        val ct = Math.cos(turn).toFloat()
-        val st = Math.sin(turn).toFloat()
+        // 4. The skin: a very fine grain, gathered into soft bands, never a line and never a scratch.
+        //    The bands drift with the same wave the outline rides, so the surface moves as one thing.
+        val ct = kotlin.math.cos(turn)
+        val st = kotlin.math.sin(turn)
         canvas.save()
         canvas.clipPath(bodyPath)
-        fibrePaint.style = Paint.Style.STROKE
-        fibrePaint.strokeCap = Paint.Cap.ROUND
-        fibrePaint.strokeWidth = 1.1f * d
-        fibrePaint.color = withAlpha(ink, ((28 + 30 * level) * gain).toInt().coerceIn(0, 255))
-        fibrePath.reset()
-        for (i in 0 until FIBRES) {
+        grainPaint.style = Paint.Style.STROKE
+        grainPaint.strokeCap = Paint.Cap.ROUND
+        grainPaint.strokeWidth = 0.9f * d
+        grainPaint.color = withAlpha(ink, (26f * gain).toInt().coerceIn(0, 255))
+        var n = 0
+        for (i in 0 until GRAIN) {
             val k = (i * 7919) % points
             val x = unitX[k]
             val y = unitY[k]
@@ -562,24 +583,18 @@ open class DalilOrbView(context: Context) : View(context) {
             val rx = x * ct + z * st
             val rz = -x * st + z * ct
             if (rz > 0f) continue
-            val ride = 1f + 0.045f * sin(t * 1.6f + i * 0.11f)
-            val sx = cx + rx * r * 0.985f * ride
-            val sy = cy + y * r * 0.985f * ride * squash
-            // A short strand: three segments that curve away, so neighbours cross and re-cross.
-            val a = (i * 2.399963f) % 6.2832f
-            val len = (0.030f + 0.055f * ((i * 37) % 100) / 100f) * r
-            val bend = sin(t * 0.9f + i * 0.37f) * 0.5f
-            var px = sx
-            var py = sy
-            fibrePath.moveTo(px, py)
-            for (seg in 1..3) {
-                val ang = a + bend * seg * 0.5f
-                px += cos(ang) * len / 3f
-                py += sin(ang) * len / 3f
-                fibrePath.lineTo(px, py)
-            }
+            // Soft bands: where the surface is denser, the grain shows; where it is not, it fades.
+            val band = 0.5f + 0.5f * sin(
+                (if (grainStyle == 0) 2.2f else 5.5f) * y + 1.7f * rx + wave * 0.9f
+            )
+            if (band < 0.18f) continue
+            val ride = 1f + 0.030f * sin(t * 1.2f + i * 0.07f)
+            grainBuf[n * 2] = cx + rx * r * 0.975f * ride
+            grainBuf[n * 2 + 1] = cy + y * r * 0.975f * ride * squash
+            n++
+            if (n >= GRAIN) break
         }
-        canvas.drawPath(fibrePath, fibrePaint)
+        canvas.drawPoints(grainBuf, 0, n * 2, grainPaint)
         canvas.restore()
 
         canvas.restore()
@@ -630,7 +645,7 @@ open class DalilOrbView(context: Context) : View(context) {
         val bx = cx + cos(a) * r * 0.30f
         val by = cy + sin(a * 0.83f + phase) * r * 0.26f
         val rr = r * size
-        val c = if (alert) lerp(color, 0xFF8C3B33.toInt(), 0.55f) else color
+        val c = if (alert) lerp(color, 0xFF4B4B4B.toInt(), 0.55f) else color
         val tilt = a * 22f // the lens leans as it travels
 
         canvas.save()
@@ -650,7 +665,7 @@ open class DalilOrbView(context: Context) : View(context) {
         canvas.drawOval(lensRect, glowPaint)
 
         // The rim: one hairline of its own light, so the edge of the lens is visible against its neighbour.
-        rimLensPaint.color = withAlpha(lerp(c, 0xFFFFFFFF.toInt(), 0.45f), (alpha * 120).toInt().coerceIn(0, 255))
+        rimLensPaint.color = withAlpha(lerp(c, 0xFFFEFEFE.toInt(), 0.45f), (alpha * 120).toInt().coerceIn(0, 255))
         rimLensPaint.strokeWidth = r * 0.012f
         canvas.drawOval(lensRect, rimLensPaint)
         canvas.restore()
@@ -673,7 +688,10 @@ open class DalilOrbView(context: Context) : View(context) {
         private const val NLON = 420
         private const val NLAT = 150
         /** The texture: a few thousand points on the surface, not a grid of fifty thousand. */
-        private const val FIBRES = 1500
+        private const val GRAIN = 4200
+
+        /** 0: an even grain. 1: the same grain gathered into tighter bands. */
+        var grainStyle = 0
         // The plane the fold cuts along, in view space: x + y fixed, so the crease runs from the
         // upper left to the lower right the way the reference does.
         private const val FOLD_VX = 0.58f
@@ -690,9 +708,9 @@ open class DalilOrbView(context: Context) : View(context) {
         private const val MASK_Z = 0.86f
         private const val DUST = 420
         const val BUCKETS = 6
-        private const val MAGENTA = 0xFFFF2F6E.toInt()
-        private const val CYAN = 0xFF1FD8E6.toInt()
-        private const val VIOLET = 0xFF7B5CFF.toInt()
+        private const val MAGENTA = 0xFF5F5F5F.toInt()
+        private const val CYAN = 0xFFB1B1B1.toInt()
+        private const val VIOLET = 0xFF6E6E6E.toInt()
 
         /** How many points the surface carries, for the frame-budget check. */
         fun pointCount(): Int = if (USE_POINT_ORB) POINTS else 0

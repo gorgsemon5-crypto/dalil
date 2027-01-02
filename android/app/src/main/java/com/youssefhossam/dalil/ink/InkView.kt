@@ -264,7 +264,7 @@ internal class InkView(
 
     private fun drawDryInk(canvas: Canvas, sheet: RectF) {
         brush.style = Paint.Style.FILL
-        brush.color = 0xFFFFFFFF.toInt()
+        brush.color = 0xFFFEFEFE.toInt()
         brush.shader = paperShader
         brush.setShadowLayer(9f * dp, 0f, 4f * dp, 0x3D351625)
         canvas.drawRoundRect(sheet, 22f * dp, 22f * dp, brush)

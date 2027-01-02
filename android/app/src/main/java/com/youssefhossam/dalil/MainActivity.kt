@@ -156,7 +156,8 @@ class MainActivity : Activity() {
     private val textHint: Int get() = DalilPalette.textMuted(darkNow)
     private val accentBlue: Int get() = DalilPalette.brand(darkNow)
     private val accentBlueDeep: Int get() = DalilPalette.brandStrong(darkNow)
-    private val onWarm = 0xFFFFFFFF.toInt()
+    // What sits on the action button: black on the white pill by night, white on the black one by day.
+    private val onWarm: Int get() = DalilPalette.onAccent(darkNow)
 
     /** On the page: ink by day, soft white by night. Inside a card: the same rule. */
     private val onMarble: Int get() = DalilPalette.textPrimary(darkNow)
@@ -873,7 +874,8 @@ class MainActivity : Activity() {
             shape = GradientDrawable.OVAL
             setColor(withAlphaMode(textPrimary, 0x14))
         }
-        btn.setColorFilter(if (armed) Color.WHITE else textHint)
+        // The glyph sits on the accent, so it takes the colour that contrasts with the accent.
+        btn.setColorFilter(if (armed) DalilPalette.onAccent(darkNow) else textHint)
     }
 
     private fun setSettingsVisible(show: Boolean, sync: Boolean = true) {
