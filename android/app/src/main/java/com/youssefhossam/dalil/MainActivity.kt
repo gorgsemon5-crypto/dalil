@@ -62,7 +62,6 @@ class MainActivity : Activity() {
 
     private lateinit var skyDrawable: DalilSkyDrawable
     private lateinit var heroCloud: RingMarkView
-    private var heroGl: OrbGLView? = null
     private lateinit var heroStage: LinearLayout
     private lateinit var readyDot: View
     private lateinit var readyRow: LinearLayout
@@ -359,11 +358,8 @@ class MainActivity : Activity() {
         // height belongs to the gaps, shared out evenly, so no single hole opens above or below it.
         val orbSide = if (resources.displayMetrics.heightPixels / resources.displayMetrics.density < 760f) dp(160f) else dp(200f)
         heroStage.addView(heroCloud, LinearLayout.LayoutParams(orbSide, orbSide).apply { bottomMargin = dp(8f) })
-        // A phone draws the orb with the shader; the screenshot harness has no GL context and keeps the
-        // Canvas orb, which draws the same sphere from the same maths.
         // The orb is drawn by the ordinary view. Three GL surfaces failed to be transparent on the
         // phone, and a view's alpha is part of the view hierarchy, so it cannot fail that way.
-        heroGl = null
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
@@ -1080,7 +1076,6 @@ class MainActivity : Activity() {
         AgentService.onStateChanged = { runOnUiThread { refresh() } }
         AgentService.instance?.onLevel = { rms ->
             heroCloud.level(rms)
-            heroGl?.level(rms)
         }
         UpdateInstaller.listener = { runOnUiThread { renderUpdateCard() } }
         memory.load()
@@ -1138,14 +1133,6 @@ class MainActivity : Activity() {
         heroCloud.speaking = speaking
         heroCloud.done = done
         heroCloud.alert = AgentService.lastFault != null
-        heroGl?.let { gl ->
-            gl.live = listening
-            gl.thinking = thinking
-            gl.acting = acting
-            gl.speaking = speaking
-            gl.done = done
-            gl.alert = AgentService.lastFault != null
-        }
         readyLabel.text = getString(when {
             listening -> R.string.state_listening
             thinking -> R.string.state_thinking

@@ -462,17 +462,17 @@ open class DalilOrbView(context: Context) : View(context) {
             }
         }
 
-        pointPaint.strokeWidth = 2f
+        pointPaint.strokeWidth = 1.7f
         pointPaint.strokeCap = Paint.Cap.ROUND
         pointPaint.style = Paint.Style.STROKE
         for (b in 0 until BUCKETS) {
             val n = bucketCount[b]
             if (n == 0) continue
             val v = b.toFloat() / (BUCKETS - 1)
-            // A point on the dark sheet is nearly invisible: no floor to keep it company.
-            // The brightness is the alpha: nothing is added, nothing glows. Dark ink on a light page,
-            // white ink on a dark one.
-            val a = (230f * (0.10f + 0.90f * v)).toInt().coerceIn(0, 255)
+            // Only the limb and the seams are lit; the body between them stays near black. The curve
+            // pulls the middle of the range down so the sheet reads as cloth and not as a haze.
+            val shaped = Math.pow(v.toDouble(), 1.8).toFloat()
+            val a = (235f * (0.03f + 0.97f * shaped)).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, a)
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
