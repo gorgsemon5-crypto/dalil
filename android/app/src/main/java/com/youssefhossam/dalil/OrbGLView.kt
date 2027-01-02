@@ -560,7 +560,7 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             void main() {
                 vec3 n = normalize(vNormal);
                 vec3 v = normalize(vView);
-                vec3 l = normalize(vec3(-0.40, 0.55, 0.73));
+                vec3 l = normalize(vec3(-0.45, -0.55, 0.70));
 
                 float lam = max(dot(n, l), 0.0);
                 float fres = pow(1.0 - abs(dot(n, v)), 2.2);

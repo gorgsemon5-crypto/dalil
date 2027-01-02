@@ -91,7 +91,7 @@ open class DalilOrbView(context: Context) : View(context) {
     private val unitY = FloatArray(points)
     private val unitZ = FloatArray(points)
     // Room for the whole grid: the front half is what draws, but the buckets are sized for all of it.
-    private val bucketPts = Array(BUCKETS) { FloatArray(300 * 150 * 2) }
+    private val bucketPts = Array(BUCKETS) { FloatArray(500 * 250 * 2) }
     private val bucketCount = IntArray(BUCKETS)
     private val pointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -402,7 +402,9 @@ open class DalilOrbView(context: Context) : View(context) {
         val n1 = bodyNormal(FOLD_VX, FOLD_VY, FOLD_VZ)
         val n2 = bodyNormal(0.90f, 0.35f, 0.25f)
 
-        val depth = 0.100f + 0.240f * level + 0.02f * flare
+        // Stale points from the last frame would be drawn again: the buckets are shared.
+        bucketCount.fill(0)
+        val depth = 0.060f + 0.200f * level + 0.02f * flare
         val amp = 0.018f + 0.075f * level + 0.006f * sin(1.4 * t).toFloat() * gain
 
         for (j in 0 until NLINE_LAT) {
@@ -433,11 +435,14 @@ open class DalilOrbView(context: Context) : View(context) {
 
                 // The light lives on the edges and nowhere else: the limb, and the two creases. The
                 // sheet behind the main crease is black, so the body reads as dark cloth with lit seams.
-                val limb = smoothstep(0.62f, 1.0f, Math.sqrt((rx * rx + ry * ry).toDouble()).toFloat())
-                val crease1 = kotlin.math.exp(-kotlin.math.abs(s1) / 0.10f)
-                val crease2 = kotlin.math.exp(-kotlin.math.abs(s2) / 0.10f)
+                val rad = Math.sqrt((rx * rx + ry * ry).toDouble()).toFloat()
+                val limb = smoothstep(0.90f, 0.995f, rad)
+                // The limb is brightest on the side the light comes from, not all the way round.
+                val limbSide = 0.30f + 0.70f * (0.5f - 0.5f * (rx * 0.6f + ry * 0.8f) / (rad + 0.001f))
+                val crease1 = kotlin.math.exp(-kotlin.math.abs(s1) / 0.045f)
+                val crease2 = kotlin.math.exp(-kotlin.math.abs(s2) / 0.045f)
                 val darkSheet = smoothstep(0f, 0.25f, s1)
-                val bright = (1.15f * crease1 + 0.75f * crease2 + 0.95f * limb) *
+                val bright = (0.80f * crease1 + 1.55f * limb * limbSide) *
                     (1f - 0.97f * darkSheet) * (1f + 0.35f * flare)
 
                 val scale = 0.86f + 0.14f * ((rz + 1f) * 0.5f)
@@ -455,7 +460,7 @@ open class DalilOrbView(context: Context) : View(context) {
             if (Build.VERSION.SDK_INT >= 29) pointPaint.blendMode = BlendMode.PLUS
             else pointPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
         }
-        pointPaint.strokeWidth = 1.0f
+        pointPaint.strokeWidth = 1.3f
         for (b in 0 until BUCKETS) {
             val n = bucketCount[b]
             if (n == 0) continue
@@ -602,8 +607,8 @@ open class DalilOrbView(context: Context) : View(context) {
         /** The grid: threads from pole to pole, and the rows that cross them. */
         private const val NLON = 420
         private const val NLAT = 150
-        private const val NLINE_LON = 300
-        private const val NLINE_LAT = 150
+        private const val NLINE_LON = 500
+        private const val NLINE_LAT = 250
         // The plane the fold cuts along, in view space: x + y fixed, so the crease runs from the
         // upper left to the lower right the way the reference does.
         private const val FOLD_VX = 0.58f
@@ -611,8 +616,8 @@ open class DalilOrbView(context: Context) : View(context) {
         private const val FOLD_VZ = 0.24f
         private const val FOLD_DEPTH = 0.16f
         private const val FOLD_K = 0.11f
-        private const val LIGHT_X = -0.40f
-        private const val LIGHT_Y = 0.55f
+        private const val LIGHT_X = -0.45f
+        private const val LIGHT_Y = -0.55f
         private const val LIGHT_Z = 0.73f
         /** The patch that stays smooth: the dark lobe faces this way. */
         private const val MASK_X = 0.45f
