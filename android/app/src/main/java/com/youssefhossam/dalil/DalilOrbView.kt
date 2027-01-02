@@ -138,9 +138,15 @@ open class DalilOrbView(context: Context) : View(context) {
         invalidate()
     }
 
-    private fun isDark(): Boolean =
-        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    /**
+     * The scheme the page is drawn in. Set by the page when it is built, because the page can change
+     * scheme without the activity's configuration changing: the orb has to follow the page.
+     */
+    var themeDark: Boolean? = null
+
+    private fun isDark(): Boolean = themeDark
+        ?: ((resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES)
 
     override fun onDraw(canvas: Canvas) {
         val now = SystemClock.elapsedRealtime()
@@ -440,8 +446,8 @@ open class DalilOrbView(context: Context) : View(context) {
         for (i in 0..steps) {
             val a = (i.toFloat() / steps) * 2f * Math.PI.toFloat()
             val wobble = 1f +
-                0.012f * sin(a * 5f - wave * 1.7f) +
-                0.007f * sin(a * 3f + wave * 1.1f)
+                0.024f * sin(a * 5f - wave * 1.7f) +
+                0.014f * sin(a * 3f + wave * 1.1f)
             val px = cx + cos(a) * r * wobble
             val py = cy + sin(a) * r * wobble
             if (i == 0) bodyPath.moveTo(px, py) else bodyPath.lineTo(px, py)
@@ -473,8 +479,8 @@ open class DalilOrbView(context: Context) : View(context) {
         foldPath.reset()
         foldPath.moveTo(cx - r * 0.92f, cy + r * 0.30f)
         foldPath.cubicTo(
-            cx - r * 0.42f, cy + r * (0.86f + 0.055f * sin(wave * 1.2f)),
-            cx + r * 0.34f, cy + r * (0.06f - 0.045f * sin(wave * 0.9f)),
+            cx - r * 0.42f, cy + r * (0.86f + 0.100f * sin(wave * 1.2f)),
+            cx + r * 0.34f, cy + r * (0.06f - 0.090f * sin(wave * 0.9f)),
             cx + r * 0.86f, cy - r * 0.46f,
         )
         val creaseInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
@@ -553,7 +559,7 @@ open class DalilOrbView(context: Context) : View(context) {
             val rx = x * ct + z * st
             val rz = -x * st + z * ct
             if (rz > 0f) continue
-            val ride = 1f + 0.020f * sin(t * 1.6f + i * 0.11f)
+            val ride = 1f + 0.045f * sin(t * 1.6f + i * 0.11f)
             textureBuf[n * 2] = cx + rx * r * 0.985f * ride
             textureBuf[n * 2 + 1] = cy + y * r * 0.985f * ride * squash
             n++

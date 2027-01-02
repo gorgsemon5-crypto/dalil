@@ -316,6 +316,9 @@ class MainActivity : Activity() {
                         forcedDark = wantDark
                         buildPage()
                         applyLightEdgeToEdge(this@MainActivity)
+                        // The buttons carry their colours from the state, and the state is painted by
+                        // refresh: without it a primary button keeps the other scheme's fill.
+                        refresh()
                         themeSwitching = false
                     }, 380L)
                 }
@@ -386,7 +389,10 @@ class MainActivity : Activity() {
             // The orb draws on the page itself: nothing behind it may paint a rectangle.
             setBackgroundColor(Color.TRANSPARENT)
         }
-        heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
+        heroCloud = RingMarkView(this).apply {
+            themeDark = darkNow
+            setOnClickListener { pulse() }
+        }
         // The mark has one size per screen class instead of growing into whatever is left: the free
         // height belongs to the gaps, shared out evenly, so no single hole opens above or below it.
         val orbSide = if (resources.displayMetrics.heightPixels / resources.displayMetrics.density < 760f) dp(160f) else dp(200f)
@@ -1164,7 +1170,10 @@ class MainActivity : Activity() {
             else -> R.string.status_setup
         })
         // "Ready" is already the headline, so the pill shows only the other states.
-        statusPill.visibility = if (on || setupRequired(access, mic)) View.VISIBLE else View.GONE
+        // A pill with no text in it is an empty box in the header: it is only shown when it says
+        // something.
+        val says = statusBadge.text?.isNotBlank() == true
+        statusPill.visibility = if (says && (on || setupRequired(access, mic))) View.VISIBLE else View.GONE
 
         // Voice states drive the mark: ready -> listening -> thinking -> acting -> done/failed.
         // Each state is a colour + motion treatment on the same element, never a new widget.
@@ -1289,6 +1298,7 @@ private fun renderAppearanceControls() {
                 forcedDark = wantDark
                 buildPage()
                 applyLightEdgeToEdge(this)
+                refresh()
             })
         }
         appearanceHint.text = getString(R.string.hint_appearance)
