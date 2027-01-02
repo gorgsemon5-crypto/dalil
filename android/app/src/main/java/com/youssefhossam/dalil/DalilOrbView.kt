@@ -419,8 +419,10 @@ open class DalilOrbView(context: Context) : View(context) {
                     0.22f * Math.sin(2.0 * theta.toDouble() + 0.6).toFloat() * sinPhi - 0.12f
                 val s2 = bx * n2[0] + cosPhi * n2[1] + bz * n2[2] +
                     0.18f * Math.sin(1.5 * theta.toDouble() + 2.1).toFloat() * sinPhi - 0.05f
-                val fold = depth * (kotlin.math.exp(-kotlin.math.abs(s1) / 0.12f) +
-                    0.70f * kotlin.math.exp(-kotlin.math.abs(s2) / 0.12f))
+                // One crease, and one gentle bulge beside it: the second fold has no cusp, so the cloth
+                // reads as cloth without a second hard seam.
+                val fold = depth * kotlin.math.exp(-kotlin.math.abs(s1) / 0.12f) +
+                    0.45f * depth * kotlin.math.exp(-(s2 * s2) / 0.36f)
                 // The travelling wave: a ripple running from the middle of the body to its limb.
                 val travel = 0.045f * level * Math.sin(10.0 * (phi - t * 1.6)).toFloat()
                 val rr = 1f + fold + (amp + travel) * waveAt(theta, phi)
@@ -438,7 +440,7 @@ open class DalilOrbView(context: Context) : View(context) {
                 val rad = Math.sqrt((rx * rx + ry * ry).toDouble()).toFloat()
                 val limb = smoothstep(0.90f, 0.995f, rad)
                 // The limb is brightest on the side the light comes from, not all the way round.
-                val limbSide = 0.30f + 0.70f * (0.5f - 0.5f * (rx * 0.6f + ry * 0.8f) / (rad + 0.001f))
+                val limbSide = 0.55f + 0.45f * smoothstep(-1f, 1f, -(rx * 0.6f + ry * 0.8f) / (rad + 0.001f))
                 val crease1 = kotlin.math.exp(-kotlin.math.abs(s1) / 0.045f)
                 val crease2 = kotlin.math.exp(-kotlin.math.abs(s2) / 0.045f)
                 val darkSheet = smoothstep(0f, 0.25f, s1)
@@ -466,7 +468,7 @@ open class DalilOrbView(context: Context) : View(context) {
             if (n == 0) continue
             val v = b.toFloat() / (BUCKETS - 1)
             // A point on the dark sheet is nearly invisible: no floor to keep it company.
-            pointPaint.color = withAlpha(ink, (255f * (0.03f + 0.97f * v)).toInt().coerceIn(0, 255))
+            pointPaint.color = withAlpha(ink, (255f * (0.11f + 0.89f * v)).toInt().coerceIn(0, 255))
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
         if (dark) {
