@@ -22,13 +22,23 @@ object DalilPalette {
     const val CARD_FILL = 0xFFFFFFFF.toInt()      // surface_card
     const val FIELD_FILL = 0xFFF1EFE9.toInt()     // surface_field
 
-    const val BRAND = 0xFF177E70.toInt()          // brand_primary
-    const val BRAND_STRONG = 0xFF14655C.toInt()   // brand_primary_strong
+    const val BRAND = 0xFF8A6A1F.toInt()          // the accent, on a light page
+    const val BRAND_STRONG = 0xFF6F5516.toInt()   // the accent, pressed
+
+    /**
+     * The one colour that is not black, white or a grey. Warm gold, in two weights: dark enough to be
+     * read as text on white, bright enough to shine on black. Same identity, readable in both.
+     */
+    fun accent(dark: Boolean): Int = if (dark) 0xFFE3B341.toInt() else 0xFF8A6A1F.toInt()
+
+    /** What sits on top of the accent when it is filled. */
+    fun onAccent(dark: Boolean): Int = if (dark) 0xFF0A0A0A.toInt() else 0xFFFFFFFF.toInt()
+
     const val BRAND_DEEP = 0xFF122E2B.toInt()     // brand_primary_deep
     const val BRAND_LIGHT = 0xFF3FA08F.toInt()    // brand_accent
-    const val BRASS = 0xFF177E70.toInt()          // brand_warm (legacy name, accent value)
+    const val BRASS = 0xFF8A6A1F.toInt()          // brand_warm (legacy name, accent value)
     const val BRASS_LIGHT = 0xFF3FA08F.toInt()
-    const val BRASS_DEEP = 0xFF14655C.toInt()     // brass_deep
+    const val BRASS_DEEP = 0xFF6F5516.toInt()     // brass_deep
     const val BRASS_SOFT = 0xFFD9E8E3.toInt()     // brass_soft
 
     const val SUCCESS = 0xFF1E7A46.toInt()        // status_success
@@ -38,13 +48,13 @@ object DalilPalette {
     const val DANGER_DEEP = 0xFF8C1D18.toInt()
     const val INFO = 0xFF4A5A66.toInt()           // status_info
 
-    const val AI_VIOLET = 0xFF14655C.toInt()
+    const val AI_VIOLET = 0xFF6F5516.toInt()
     const val AI_VIOLET_DEEP = 0xFF122E2B.toInt()
-    const val AI_CYAN = 0xFF177E70.toInt()
+    const val AI_CYAN = 0xFF8A6A1F.toInt()
     const val AI_CYAN_LIGHT = 0xFF6FBFA9.toInt()
-    const val AI_PINK = 0xFF177E70.toInt()
+    const val AI_PINK = 0xFF8A6A1F.toInt()
 
-    // ---- Material 3 scheme, generated from one seed: the mark teal 0xFF177E70 ----
+    // ---- Material 3 scheme, generated from one seed: the mark teal 0xFF8A6A1F ----
     // Tonal palettes in LCh(ab): tone is L*, hue and chroma come from the seed. Every colour the
     // app draws comes from here, so there is one accent on the page and nothing hand-picked.
     object Scheme {
@@ -104,11 +114,11 @@ object DalilPalette {
     }
 
     enum class Hue(val start: Int, val end: Int) {
-        SKY(0xFF177E70.toInt(), 0xFF14655C.toInt()),
-        SUN(0xFF3FA08F.toInt(), 0xFF177E70.toInt()),
+        SKY(0xFF8A6A1F.toInt(), 0xFF6F5516.toInt()),
+        SUN(0xFF3FA08F.toInt(), 0xFF8A6A1F.toInt()),
         CORAL(0xFFB3261E.toInt(), 0xFF8C1D18.toInt()),
         CLOUD(0xFFF1EFE9.toInt(), 0xFFC9D1D9.toInt()),
-        TEAL(0xFF177E70.toInt(), 0xFF122E2B.toInt()),
+        TEAL(0xFF8A6A1F.toInt(), 0xFF122E2B.toInt()),
     }
 
     // ---- Appearance (system | light | dark) ----

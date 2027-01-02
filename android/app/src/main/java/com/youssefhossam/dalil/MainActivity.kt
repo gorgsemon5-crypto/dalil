@@ -161,7 +161,7 @@ class MainActivity : Activity() {
     /** On the page: ink by day, soft white by night. Inside a card: the same rule. */
     private val onMarble: Int get() = DalilPalette.textPrimary(darkNow)
     private val onMarbleSoft: Int get() = withAlphaMode(DalilPalette.textSecondary(darkNow), 0xCC)
-    private val accentGreen: Int get() = DalilPalette.success(darkNow)
+    private val accentGreen: Int get() = DalilPalette.accent(darkNow)
     private val accentRed: Int get() = DalilPalette.dangerDeep(darkNow)
 
     private fun withAlphaMode(color: Int, alpha: Int): Int =
@@ -793,7 +793,22 @@ class MainActivity : Activity() {
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
             root.setPadding(dp(16f), dp(12f), dp(16f), dp(16f))
-            v.setPadding(0, bars.top, 0, maxOf(bars.bottom, keyboard))
+            // The bar at the bottom belongs to the bottom of the screen: it never rides the keyboard.
+            // What rides the keyboard is the box he writes in, and the page behind it.
+            v.setPadding(0, bars.top, 0, bars.bottom)
+            val lift = (keyboard - bars.bottom).coerceAtLeast(0)
+            dock.translationY = -lift.toFloat()
+            pageScroll.setPadding(0, 0, 0, lift)
+            val hidden = lift > 0
+            val targetY = if (hidden) (navHost.height + bars.bottom + dp(12f)).toFloat() else 0f
+            if (navHost.translationY != targetY || navHost.alpha != (if (hidden) 0f else 1f)) {
+                navHost.animate()
+                    .translationY(targetY)
+                    .alpha(if (hidden) 0f else 1f)
+                    .setDuration(180L)
+                    .setInterpolator(android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f))
+                    .start()
+            }
             insets
         }
         // Edge to edge: the marble is drawn behind the status and navigation bars, so the system
@@ -851,7 +866,7 @@ class MainActivity : Activity() {
     }
 
     private fun paintSend(btn: ImageView, armed: Boolean) {
-        btn.background = if (armed) dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG, strokeColor = 0)
+        btn.background = if (armed) dalilGradientPill(d, DalilPalette.accent(darkNow), DalilPalette.accent(darkNow), strokeColor = 0)
         else GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(withAlphaMode(textPrimary, 0x14))
@@ -2016,7 +2031,7 @@ private fun renderAppearanceControls() {
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
-            background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
+            background = dalilGradientPill(d, DalilPalette.accent(darkNow), DalilPalette.accent(darkNow))
             setOnClickListener { actionClick() }
         })
         cardBox.addView(btnRow)
@@ -2500,7 +2515,7 @@ private fun renderAppearanceControls() {
         setTypeface(typeface, Typeface.BOLD)
         minHeight = 0
         minWidth = 0
-        background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_STRONG)
+        background = dalilGradientPill(d, DalilPalette.accent(darkNow), DalilPalette.accent(darkNow))
         setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -3197,7 +3212,7 @@ private fun renderAppearanceControls() {
         // the lightened dark accent left white at 1.9:1, which is unreadable.
         background = if (active) GradientDrawable().apply {
             cornerRadius = dp(11f).toFloat()
-            setColor(DalilPalette.BRAND)
+            setColor(DalilPalette.accent(darkNow))
         } else null
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         setOnClickListener { it.dalilPressFeedback(); onClick() }
@@ -3317,7 +3332,7 @@ private fun renderAppearanceControls() {
             maxLines = 1
             minWidth = dp(64f)
             setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
-            background = dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, 14f, strokeColor = 0)
+            background = dalilGradientPill(d, DalilPalette.accent(darkNow), DalilPalette.accent(darkNow), 14f, strokeColor = 0)
             setOnClickListener { onSave() }
         })
     }
@@ -3328,7 +3343,7 @@ private fun renderAppearanceControls() {
         setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
         minHeight = dp((if (large) DalilSize.BUTTON else DalilSize.BUTTON_SECONDARY).toFloat())
         background = when (color) {
-            accentBlue -> dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, strokeColor = 0)
+            accentBlue -> dalilGradientPill(d, DalilPalette.accent(darkNow), DalilPalette.accent(darkNow), strokeColor = 0)
             accentRed -> dalilGradientPill(d, accentRed, accentRed, strokeColor = 0)
             accentGreen -> dalilGradientPill(d, accentGreen, accentGreen, strokeColor = 0)
             else -> rounded(color, 999f)

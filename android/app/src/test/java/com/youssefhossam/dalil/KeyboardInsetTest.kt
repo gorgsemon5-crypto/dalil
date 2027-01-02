@@ -64,6 +64,20 @@ class KeyboardInsetTest {
         return loc[1] + label.height
     }
 
+    /** The view that carries the bar: it is the one that leaves the screen. */
+    private fun navHostOf(activity: MainActivity): View {
+        val label = findText(
+            activity.findViewById<ViewGroup>(android.R.id.content),
+            activity.getString(R.string.nav_home),
+        ) ?: throw AssertionError("no bottom bar on the page")
+        var v: View = label
+        while (v.parent is View && (v.parent as View).parent is View) {
+            v = v.parent as View
+            if (v is android.widget.FrameLayout) return v
+        }
+        throw AssertionError("the bar has no host")
+    }
+
     private fun findText(v: View, text: String): View? {
         if (v is android.widget.TextView && v.text?.toString() == text) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) findText(v.getChildAt(i), text)?.let { return it }
@@ -84,20 +98,25 @@ class KeyboardInsetTest {
         root.layout(0, 0, w, h)
     }
 
-    @Test fun theBottomBarRidesTheKeyboardUp() {
+    @Test fun theBottomBarLeavesTheScreenWithTheKeyboard() {
         setUp("dark")
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
-            .idleFor(java.time.Duration.ofSeconds(2))
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        looper.idleFor(java.time.Duration.ofSeconds(2))
         val w = 720
         val h = 1600
-        val closed = navBottom(activity, w, h)
+        sendKeyboard(activity, 0, w, h)
+        looper.idleFor(java.time.Duration.ofSeconds(1))
+        val barClosed = navHostOf(activity)
+        assertTrue("the bar was not on screen with the keyboard closed", barClosed.translationY == 0f)
+
         sendKeyboard(activity, 900, w, h)
-        val open = navBottom(activity, w, h)
+        looper.idleFor(java.time.Duration.ofSeconds(1))
         assertTrue(
-            "the bottom bar did not move up with the keyboard: $closed -> $open",
-            open < closed - 700,
+            "the bar stayed on screen while the keyboard was open: ${barClosed.translationY}",
+            barClosed.translationY > 0f,
         )
+        org.junit.Assert.assertEquals("the bar was still drawn while the keyboard was open", 0f, barClosed.alpha, 0.01f)
     }
 
     @Test fun theBottomBarComesBackWhenTheKeyboardCloses() {
@@ -108,9 +127,15 @@ class KeyboardInsetTest {
         val w = 720
         val h = 1600
         sendKeyboard(activity, 0, w, h)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofSeconds(1))
         val closed = navBottom(activity, w, h)
         sendKeyboard(activity, 900, w, h)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofSeconds(1))
         sendKeyboard(activity, 0, w, h)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofSeconds(1))
         val again = navBottom(activity, w, h)
         assertTrue(
             "the bottom bar did not come back after the keyboard closed: $closed -> $again",

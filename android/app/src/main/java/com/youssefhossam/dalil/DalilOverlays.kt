@@ -151,6 +151,8 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
     private val band: View = View(activity)
     private var cancelSpring: Runnable? = null
     private var closing = false
+    /** The phone's own bottom bar, so the sheet never rests on it. */
+    private var barBottom = 0
     private var backCallback: Any? = null
 
     init {
@@ -222,13 +224,20 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
         // animation callback keeps that padding in step with the keyboard's own animation.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            if (v.paddingBottom != ime) v.setPadding(0, 0, 0, ime)
+            // The sheet stops above the phone's own navigation bar, with air under it: the last row of
+            // a sheet sitting on the system buttons is a way to leave the app by accident.
+            barBottom = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            ).bottom
+            val bottom = maxOf(ime, barBottom + dp(activity, 10f))
+            if (v.paddingBottom != bottom) v.setPadding(0, 0, 0, bottom)
             insets
         }
         ViewCompat.setWindowInsetsAnimationCallback(root,
             object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
                 override fun onProgress(insets: WindowInsetsCompat, running: MutableList<WindowInsetsAnimationCompat>): WindowInsetsCompat {
-                    root.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+                    val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                    root.setPadding(0, 0, 0, maxOf(ime, barBottom + dp(activity, 10f)))
                     return insets
                 }
             })
