@@ -468,7 +468,7 @@ open class DalilOrbView(context: Context) : View(context) {
             cx - r, cy - r, cx + r * 0.6f, cy + r * 0.8f,
             intArrayOf(
                 withAlpha(limbInk, 0),
-                withAlpha(limbInk, ((0.62f + 0.38f * flare) * 255).toInt()),
+                withAlpha(limbInk, (((if (dark) 0.62f else 0.85f) + 0.38f * flare) * 255).toInt()),
                 withAlpha(limbInk, 20),
             ),
             floatArrayOf(0f, 0.58f, 1f),
