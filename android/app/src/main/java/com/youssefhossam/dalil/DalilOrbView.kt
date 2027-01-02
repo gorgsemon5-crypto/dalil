@@ -428,7 +428,7 @@ open class DalilOrbView(context: Context) : View(context) {
                 val fold = depth * kotlin.math.exp(-kotlin.math.abs(s1) / 0.12f) +
                     0.45f * depth * kotlin.math.exp(-(s2 * s2) / 0.36f)
                 // The travelling wave: a ripple running from the middle of the body to its limb.
-                val travel = 0.045f * level * Math.sin(10.0 * (phi - t * 1.6)).toFloat()
+                val travel = 0.045f * level * Math.sin(10.0 * (phi - t * 1.6) + j * 0.35).toFloat()
                 val rr = 1f + fold + (amp + travel) * waveAt(theta, phi)
                 val ox = bx * rr
                 val oy = cosPhi * rr

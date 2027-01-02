@@ -124,20 +124,24 @@ object DalilPalette {
 
     // Every getter below reads the generated scheme, not a hand-picked value: one seed, one accent,
     // and the surfaces and text tones that go with it in each mode.
-    fun textPrimary(dark: Boolean) = pick(dark, Scheme.N10, Scheme.N90)
-    fun textSecondary(dark: Boolean) = pick(dark, Scheme.V40, Scheme.V80)
-    fun textMuted(dark: Boolean) = pick(dark, Scheme.V50, Scheme.V60)
-    fun textFaint(dark: Boolean) = pick(dark, Scheme.N70, Scheme.V40)
+    fun textPrimary(dark: Boolean) = pick(dark, 0xFF111111.toInt(), 0xFFF2F2F2.toInt())
+    fun textSecondary(dark: Boolean) = pick(dark, 0xFF3A3A3A.toInt(), 0xFFC8C8C8.toInt())
+    fun textMuted(dark: Boolean) = pick(dark, 0xFF6B6B6B.toInt(), 0xFF9A9A9A.toInt())
+    fun textFaint(dark: Boolean) = pick(dark, 0xFF9A9A9A.toInt(), 0xFF6A6A6A.toInt())
     private fun alpha(color: Int, a: Int): Int = (color and 0x00FFFFFF) or (a shl 24)
-    fun line(dark: Boolean) = alpha(pick(dark, Scheme.V50, Scheme.V60), 0x1F)
-    fun lineStrong(dark: Boolean) = alpha(pick(dark, Scheme.V50, Scheme.V60), 0x38)
+    fun line(dark: Boolean) = alpha(pick(dark, 0xFF000000.toInt(), 0xFFFFFFFF.toInt()), 0x1F)
+    fun lineStrong(dark: Boolean) = alpha(pick(dark, 0xFF000000.toInt(), 0xFFFFFFFF.toInt()), 0x38)
+    /** The hairline that sits on the top edge of every raised surface. */
+    fun edgeHighlight(dark: Boolean) = alpha(pick(dark, 0xFF000000.toInt(), 0xFFFFFFFF.toInt()), if (dark) 0x0F else 0x0A)
 
-    fun page(dark: Boolean) = pick(dark, Scheme.N98, Scheme.N6)
-    fun pageTop(dark: Boolean) = pick(dark, Scheme.N96, Scheme.N10)
-    fun pageBottom(dark: Boolean) = pick(dark, Scheme.N99, Scheme.N4)
-    // The dark cards are glass: a thin sheet of light over the near-black page, never a solid slab.
-    fun cardFill(dark: Boolean) = pick(dark, 0xFFFFFFFF.toInt(), 0x14FFFFFF)
-    fun fieldFill(dark: Boolean) = pick(dark, Scheme.N95, 0x1FFFFFFF)
+    fun page(dark: Boolean) = pick(dark, 0xFFFFFFFF.toInt(), 0xFF0A0A0A.toInt())
+    fun pageTop(dark: Boolean) = pick(dark, 0xFFF5F5F5.toInt(), 0xFF161616.toInt())
+    fun pageBottom(dark: Boolean) = pick(dark, 0xFFFFFFFF.toInt(), 0xFF1F1F1F.toInt())
+    fun cardFill(dark: Boolean) = pick(dark, 0xFFFFFFFF.toInt(), 0xFF161616.toInt())
+    fun fieldFill(dark: Boolean) = pick(dark, 0xFFF5F5F5.toInt(), 0xFF141414.toInt())
+    /** The one action: white on black at night, black on white by day. */
+    fun actionFill(dark: Boolean) = pick(dark, 0xFF111111.toInt(), 0xFFF2F2F2.toInt())
+    fun onAction(dark: Boolean) = pick(dark, 0xFFF7F7F7.toInt(), 0xFF0A0A0A.toInt())
 
     fun brand(dark: Boolean) = pick(dark, Scheme.P40, Scheme.P80)
     fun brandStrong(dark: Boolean) = pick(dark, Scheme.P30, Scheme.P90)

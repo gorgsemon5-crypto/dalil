@@ -85,6 +85,10 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        // The surface carries an alpha channel, so the page shows through instead of a black rectangle.
+        holder.setFormat(PixelFormat.TRANSLUCENT)
+        setZOrderMediaOverlay(false)
+        setBackgroundColor(Color.TRANSPARENT)
         renderMode = RENDERMODE_CONTINUOUSLY
     }
 
@@ -290,8 +294,11 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             GLES30.glClearColor(0f, 0f, 0f, 0f)
             GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
             GLES30.glEnable(GLES30.GL_BLEND)
-            // Premultiplied additive: a thread adds light, and where two cross the light adds up.
-            GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE)
+            // On a dark page a thread adds light and crossings burn. On a light page there is no light
+            // to add: the ink is dark and it has to sit on the page, not glow into it.
+            val darkPage = DalilPalette.isDarkNight(appContext.resources.configuration.uiMode)
+            if (darkPage) GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE)
+            else GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
 
             val radius = minOf(viewW, viewH) * 0.30f
             val spin = if (thinking) 2.4f else if (acting) 1.7f else 1f
@@ -329,7 +336,7 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             GLES30.glEnableVertexAttribArray(quadPos)
             GLES30.glVertexAttribPointer(quadPos, 2, GLES30.GL_FLOAT, false, 0, quadBuffer)
             GLES30.glUniform1f(uBloom, 0.9f)
-            GLES30.glUniform1f(uExposure, 1.35f)
+            GLES30.glUniform1f(uExposure, 1.8f)
 
             // bright pass: what glows is what is already bright
             GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, bloomFboA)
@@ -507,8 +514,9 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 float breath = 0.006 * sin(uTime * 1.4);
                 float depth = 0.140 + 0.260 * uLevel + 0.02 * uFlare;
                 float amp = 0.018 + 0.030 * uLevel + breath;
+                float rowPhase = floor(phi * 88.0) * 0.35;
                 float travel = 0.045 * uLevel
-                             * sin(10.0 * (phi - uTime * 1.6));
+                             * sin(10.0 * (phi - uTime * 1.6) + rowPhase);
                 amp += travel;
 
                 vec3 fn = foldNormal(turn);
@@ -630,8 +638,9 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                     vec4 scene = texture(uTex, vUv);
                     vec4 glow = texture(uBloom, vUv);
                     vec3 c = scene.rgb + glow.rgb * 0.9;
-                    c = aces(c * uExposure);
-                    c = pow(c, vec3(1.0 / 2.2));
+                    // No filmic curve: it crushed the highlights on the phone and left a grey ball.
+                    // Straight exposure, then gamma.
+                    c = pow(max(c, 0.0) * uExposure, vec3(1.0 / 2.2)) * 2.5;
                     // Premultiplied: alpha is how much light landed, so the page shows through.
                     float a = clamp(max(max(c.r, c.g), c.b) * 1.15, 0.0, 1.0);
                     fragColor = vec4(c * a, a);

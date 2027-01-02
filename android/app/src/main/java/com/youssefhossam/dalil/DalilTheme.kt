@@ -71,11 +71,22 @@ fun View.applySkyElevation(elevationDp: Float, spotTint: Int = 0x330B1020) {
 }
 
 fun dalilCardDrawable(d: Float, radiusDp: Float = 24f, strokeColor: Int = Color.WHITE, fillColor: Int = DalilPalette.CARD_FILL): GradientDrawable =
-    GradientDrawable().apply {
-        setColor(fillColor)
+    GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(lift(fillColor, 1.06f), fillColor)).apply {
+        // A surface is not a flat slab: it carries a hair of light on top and settles darker at the
+        // bottom, which is the whole difference between a card and a rectangle of colour.
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
+
+/** The same colour a little lighter, for the top of a surface. */
+private fun lift(color: Int, factor: Float): Int {
+    val a = (color ushr 24) and 0xFF
+    val r = ((color ushr 16) and 0xFF)
+    val g = ((color ushr 8) and 0xFF)
+    val b = color and 0xFF
+    fun up(v: Int) = (v * factor).toInt().coerceIn(0, 255)
+    return (a shl 24) or (up(r) shl 16) or (up(g) shl 8) or up(b)
+}
 
 fun dalilFieldDrawable(
     d: Float,

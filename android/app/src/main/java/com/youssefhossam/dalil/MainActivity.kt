@@ -335,6 +335,8 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             clipChildren = false
             clipToPadding = false
+            // The orb draws on the page itself: nothing behind it may paint a rectangle.
+            setBackgroundColor(Color.TRANSPARENT)
         }
         heroCloud = RingMarkView(this).apply { setOnClickListener { pulse() } }
         // The mark has one size per screen class instead of growing into whatever is left: the free
@@ -351,7 +353,7 @@ class MainActivity : Activity() {
 
         heroHeadline = TextView(this).apply {
             text = getString(R.string.hero_headline_ready)
-            textSize = DalilType.DISPLAY
+            textSize = 26f
             letterSpacing = 0f
             gravity = Gravity.CENTER
             setTextColor(onMarble)
@@ -385,7 +387,7 @@ class MainActivity : Activity() {
                 includeFontPadding = false
                 minHeight = dp(40f)
                 setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
-                background = dalilCardDrawable(d, DalilRadius.PILL, 0, bgField)
+                background = dalilCardDrawable(d, 20f, DalilPalette.line(darkNow), bgField)
                 applySkyElevation(2f)
                 isClickable = true
                 setOnClickListener {
@@ -1177,14 +1179,13 @@ class MainActivity : Activity() {
         startButton.background = when {
             // Waiting on a permission: a quiet field, not a black slab, so the eye reads it as inactive.
             !access -> rounded(withAlphaMode(textPrimary, 0x10), 999f, strokeSubtle)
-            // One accent on the page: stopping is the same pill as starting, only the word changes.
-            on -> dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, strokeColor = 0)
-            else -> dalilGradientPill(d, DalilPalette.BRAND, DalilPalette.BRAND, strokeColor = 0)
+            // The action carries no colour at all: white on black by night, black on white by day.
+            on -> dalilGradientPill(d, DalilPalette.actionFill(darkNow), DalilPalette.actionFill(darkNow), strokeColor = 0)
+            else -> dalilGradientPill(d, DalilPalette.actionFill(darkNow), DalilPalette.actionFill(darkNow), strokeColor = 0)
         }
         startButton.setTextColor(when {
             !access -> textMuted
-            on -> Color.WHITE
-            else -> onWarm
+            else -> DalilPalette.onAction(darkNow)
         })
         startButton.applySkyElevation(6f, when {
             !access -> withAlphaMode(textMuted, 0x26)
