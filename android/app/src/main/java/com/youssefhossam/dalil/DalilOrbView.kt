@@ -325,7 +325,7 @@ open class DalilOrbView(context: Context) : View(context) {
      * faster. Nothing is allocated inside this method.
      */
     private fun drawPointOrb(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, dark: Boolean, flare: Float, gain: Float, spin: Float) {
-        val ink = if (alert) (if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()) else if (dark) 0xFFFFFFFF.toInt() else 0xFF0A0A0A.toInt()
+        val ink = if (alert) (if (dark) 0xFFB0756B.toInt() else 0xFF9A5F55.toInt()) else if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
         val squash = 1f - 0.04f * flare
 
         // --- The room: one soft aura that breathes, and a few thin rings when the voice rises. ---
@@ -471,8 +471,10 @@ open class DalilOrbView(context: Context) : View(context) {
             val v = b.toFloat() / (BUCKETS - 1)
             // Only the limb and the seams are lit; the body between them stays near black. The curve
             // pulls the middle of the range down so the sheet reads as cloth and not as a haze.
-            val shaped = Math.pow(v.toDouble(), 2.6).toFloat()
-            val a = (235f * shaped).toInt().coerceIn(0, 255)
+            // The surface has to read as a body, so it keeps a floor: the interior sits at a quarter,
+            // the limb and the seams run almost solid. The gap between them is what makes the sphere.
+            val shaped = Math.pow(v.toDouble(), 1.6).toFloat()
+            val a = (255f * (0.24f + 0.72f * shaped)).toInt().coerceIn(0, 255)
             pointPaint.color = withAlpha(ink, a)
             canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
         }
