@@ -142,7 +142,9 @@ class MainActivity : Activity() {
 
     // The active scheme, pinned from the Appearance setting in attachBaseContext.
     // Every colour below reads it live, so switching Appearance repaints the whole screen coherently.
-    private val darkNow: Boolean get() = dalilIsDark(this)
+    /** Set when the owner flips the scheme: the page is rebuilt against it in the same activity. */
+    private var forcedDark: Boolean? = null
+    private val darkNow: Boolean get() = forcedDark ?: dalilIsDark(this)
     private val bgPage: Int get() = DalilPalette.pageBottom(darkNow)
     private val bgCard: Int get() = DalilPalette.cardFill(darkNow)
     private val bgField: Int get() = DalilPalette.fieldFill(darkNow)
@@ -203,6 +205,16 @@ class MainActivity : Activity() {
         skydiveAuth = SkydiveAuth(prefs)
         showingSettings = savedInstanceState?.getBoolean(STATE_SHOWING_SETTINGS, false) ?: false
 
+        buildPage()
+    }
+
+    /**
+     * The page, built for the scheme that is active right now.
+     *
+     * Every colour is read when a view is made, so a scheme change is a rebuild of this page inside
+     * the same activity: no restart, no lifecycle, no reloading of anything the page only displays.
+     */
+    private fun buildPage() {
         val isRtl = Strings.isRtl(prefs.appLanguage)
         window.decorView.layoutDirection = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
 
@@ -297,10 +309,15 @@ class MainActivity : Activity() {
                 if (prefs.appearanceMode != target && !themeSwitching) {
                     themeSwitching = true
                     prefs.appearanceMode = target
-                    // The icon has already turned in this frame; the page follows as soon as the
-                    // gather is under way, so the whole switch stays inside the animation's own time.
+                    // The page is rebuilt against the new scheme in this same activity: the icon has
+                    // already turned in the press frame, and the page follows as the stars gather.
                     starfield.setPresence(if (wantDark) 1f else 0f, 380L)
-                    postDelayed({ recreate() }, 380L)
+                    postDelayed({
+                        forcedDark = wantDark
+                        buildPage()
+                        applyLightEdgeToEdge(this@MainActivity)
+                        themeSwitching = false
+                    }, 380L)
                 }
             }
         }
@@ -1264,7 +1281,14 @@ private fun renderAppearanceControls() {
             appearanceBar.addView(segmentBtn(label, prefs.appearanceMode == mode) {
                 if (prefs.appearanceMode == mode) return@segmentBtn
                 prefs.appearanceMode = mode
-                recreate()
+                val wantDark = when (mode) {
+                    "dark" -> true
+                    "light" -> false
+                    else -> dalilIsDark(this)
+                }
+                forcedDark = wantDark
+                buildPage()
+                applyLightEdgeToEdge(this)
             })
         }
         appearanceHint.text = getString(R.string.hint_appearance)

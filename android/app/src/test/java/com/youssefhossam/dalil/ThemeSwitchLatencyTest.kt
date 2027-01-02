@@ -67,7 +67,7 @@ class ThemeSwitchLatencyTest {
         return ((c shr 16 and 0xFF) + (c shr 8 and 0xFF) + (c and 0xFF)) / 3 > 200
     }
 
-    @Test fun theSwitchStartsInThePressItself() {
+    @Test fun theSwitchTurnsThePageWithoutRestartingIt() {
         store()
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
@@ -84,10 +84,13 @@ class ThemeSwitchLatencyTest {
         org.junit.Assert.assertEquals("the scheme was not stored on the press", "light", stored)
 
         // The press itself has to start the switch: the setting is stored, and the mark is already
-        // turning, in the same frame. Anything else is a wait the owner feels as lag.
+        // turning, in the same frame.
         org.junit.Assert.assertTrue("the mark was not turning right after the press", !toggle.settled)
-        val looper2 = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
-        looper2.idleFor(java.time.Duration.ofMillis(600))
+
+        // The page is rebuilt in this same activity: no restart, and it comes out in the new scheme.
+        looper.idleFor(java.time.Duration.ofMillis(600))
         org.junit.Assert.assertTrue("the mark never finished turning", toggle.settled)
+        org.junit.Assert.assertFalse("the activity was restarted", activity.isDestroyed || activity.isFinishing)
+        org.junit.Assert.assertTrue("the page did not turn light", pageIsLight(activity))
     }
 }
