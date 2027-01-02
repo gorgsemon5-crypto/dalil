@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.LinearGradient
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.BlendMode
@@ -98,6 +99,8 @@ open class DalilOrbView(context: Context) : View(context) {
         strokeCap = Paint.Cap.ROUND
         strokeWidth = 1.1f
     }
+    private val foldPath = android.graphics.Path()
+    private val textureBuf = FloatArray(TEXTURE * 2)
     private val filamentPath = android.graphics.Path()
     private val cordPath = android.graphics.Path()
     private val auraPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
@@ -384,149 +387,115 @@ open class DalilOrbView(context: Context) : View(context) {
      * the two tangents give the normal, and the normal is what picks out the fold. A constant term sits
      * under the lambert, so the lit sheets are white the way the reference is white.
      */
-    private fun drawShell(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, flare: Float, squash: Float, gain: Float, spin: Float, dark: Boolean) {
+    private fun drawShell(
+        canvas: Canvas,
+        cx: Float,
+        cy: Float,
+        r: Float,
+        t: Float,
+        ink: Int,
+        flare: Float,
+        squash: Float,
+        gain: Float,
+        spin: Float,
+        dark: Boolean,
+    ) {
+        val d = resources.displayMetrics.density
+        // The light comes from the upper left, so that is where the body is lit and the rim is brightest.
+        val litX = cx - r * 0.34f
+        val litY = cy - r * 0.38f
+        val limbInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
+
+        canvas.save()
+        canvas.scale(1f, squash, cx, cy)
+
+        // 1. The body: one shaded sphere. This is the shape the eye reads first, so it is solid.
+        bodyPaint.style = Paint.Style.FILL
+        bodyPaint.isAntiAlias = true
+        bodyPaint.alpha = 255
+        bodyPaint.shader = RadialGradient(
+            litX, litY, r * 1.85f,
+            if (dark) {
+                intArrayOf(0xFF3E3E3E.toInt(), 0xFF1B1B1B.toInt(), 0xFF0A0A0A.toInt())
+            } else {
+                intArrayOf(0xFFFFFFFF.toInt(), 0xFFF2F2F2.toInt(), 0xFFC9C9C9.toInt())
+            },
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy, r, bodyPaint)
+        bodyPaint.shader = null
+
+        // 2. The limb: the stroke runs from nothing on the shaded side to full light on the lit one,
+        //    so the edge glows where the light falls and disappears where it does not.
+        rimPaint.style = Paint.Style.STROKE
+        rimPaint.strokeWidth = 2f * d
+        rimPaint.alpha = 255
+        rimPaint.shader = LinearGradient(
+            cx - r, cy - r, cx + r * 0.6f, cy + r * 0.8f,
+            intArrayOf(
+                withAlpha(limbInk, 0),
+                withAlpha(limbInk, ((0.62f + 0.38f * flare) * 255).toInt()),
+                withAlpha(limbInk, 20),
+            ),
+            floatArrayOf(0f, 0.58f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy, r - 1f * d, rimPaint)
+        rimPaint.shader = null
+
+        // 3. The fold: one crease across the body, a band of light that fades out at both ends. This
+        //    is what makes the sphere read as cloth and not as a marble.
+        foldPath.reset()
+        foldPath.moveTo(cx - r * 0.92f, cy + r * 0.30f)
+        foldPath.cubicTo(
+            cx - r * 0.42f, cy + r * 0.86f,
+            cx + r * 0.34f, cy + r * 0.06f,
+            cx + r * 0.86f, cy - r * 0.46f,
+        )
+        val creaseInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
+        rimPaint.style = Paint.Style.STROKE
+        rimPaint.strokeWidth = 1.7f * d
+        rimPaint.alpha = 255
+        rimPaint.shader = LinearGradient(
+            cx - r * 0.9f, cy + r * 0.3f, cx + r * 0.9f, cy - r * 0.45f,
+            intArrayOf(
+                withAlpha(creaseInk, 0),
+                withAlpha(creaseInk, (170 * (1f + 0.3f * flare)).toInt().coerceIn(0, 255)),
+                withAlpha(creaseInk, 0),
+            ),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawPath(foldPath, rimPaint)
+        rimPaint.shader = null
+
+        canvas.restore()
+
+        // 4. The texture: a light dust of points on the surface, only to say the body has a skin.
         val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * spin
-        val tilt = Math.toRadians(-20.0)
         val ct = Math.cos(turn).toFloat()
         val st = Math.sin(turn).toFloat()
-        val ca = Math.cos(tilt).toFloat()
-        val sa = Math.sin(tilt).toFloat()
-
-        // Two crease planes, fixed in view space and pulled back into body space each frame: the cloth
-        // is folded twice, so the silhouette dents in more than one place.
-        fun bodyNormal(vx: Float, vy: Float, vz: Float): FloatArray {
-            val b0y = vy * ca + vz * sa
-            val b0z = -vy * sa + vz * ca
-            return floatArrayOf(vx * ct - b0z * st, b0y, vx * st + b0z * ct)
-        }
-        val n1 = bodyNormal(FOLD_VX, FOLD_VY, FOLD_VZ)
-        val n2 = bodyNormal(0.90f, 0.35f, 0.25f)
-
-        // Stale points from the last frame would be drawn again: the buckets are shared.
-        bucketCount.fill(0)
-        val depth = 0.060f + 0.200f * level + 0.02f * flare
-        val amp = 0.018f + 0.075f * level + 0.006f * sin(1.4 * t).toFloat() * gain
-
-        for (j in 0 until NLINE_LAT) {
-            val phi = (j + 0.5f) / NLINE_LAT * Math.PI.toFloat()
-            val sinPhi = Math.sin(phi.toDouble()).toFloat()
-            val cosPhi = Math.cos(phi.toDouble()).toFloat()
-            // The rows are a separate, sparser set: a point belongs to the shell only when it sits on
-            // one of them, so the gap between rows is a gap and not a haze.
-            val rowPhase = (phi / (Math.PI.toFloat() / NLINE_ROWS)) % 1f
-            if (rowPhase > 0.34f) continue
-            for (i in 0 until NLINE_LON) {
-                val theta = (i + 0.5f) / NLINE_LON * (2f * Math.PI.toFloat())
-                val bx = sinPhi * Math.cos(theta.toDouble()).toFloat()
-                val bz = sinPhi * Math.sin(theta.toDouble()).toFloat()
-                val s1 = bx * n1[0] + cosPhi * n1[1] + bz * n1[2] +
-                    0.22f * Math.sin(2.0 * theta.toDouble() + 0.6).toFloat() * sinPhi - 0.12f
-                val s2 = bx * n2[0] + cosPhi * n2[1] + bz * n2[2] +
-                    0.18f * Math.sin(1.5 * theta.toDouble() + 2.1).toFloat() * sinPhi - 0.05f
-                // One crease, and one gentle bulge beside it: the second fold has no cusp, so the cloth
-                // reads as cloth without a second hard seam.
-                val fold = depth * kotlin.math.exp(-kotlin.math.abs(s1) / 0.12f) +
-                    0.45f * depth * kotlin.math.exp(-(s2 * s2) / 0.36f)
-                // The travelling wave: a ripple running from the middle of the body to its limb.
-                val travel = 0.045f * level * Math.sin(10.0 * (phi - t * 1.6) + j * 0.35).toFloat()
-                val rr = 1f + fold + (amp + travel) * waveAt(theta, phi)
-                val ox = bx * rr
-                val oy = cosPhi * rr
-                val oz = bz * rr
-                val rx = ox * ct + oz * st
-                val rz0 = -ox * st + oz * ct
-                val ry = oy * ca - rz0 * sa
-                val rz = oy * sa + rz0 * ca
-                if (rz >= 0f) continue
-
-                // The light lives on the edges and nowhere else: the limb, and the two creases. The
-                // sheet behind the main crease is black, so the body reads as dark cloth with lit seams.
-                val rad = Math.sqrt((rx * rx + ry * ry).toDouble()).toFloat()
-                val limb = smoothstep(0.93f, 0.998f, rad)
-                // The limb is brightest on the side the light comes from, not all the way round.
-                val limbSide = 0.55f + 0.45f * smoothstep(-1f, 1f, -(rx * 0.6f + ry * 0.8f) / (rad + 0.001f))
-                val crease1 = kotlin.math.exp(-kotlin.math.abs(s1) / 0.022f)
-                val crease2 = kotlin.math.exp(-kotlin.math.abs(s2) / 0.022f)
-                val darkSheet = smoothstep(0.02f, 0.14f, s1)
-                val bright = (0.45f * crease1 + 1.90f * limb * limbSide) *
-                    (1f - 0.99f * darkSheet) * (1f + 0.35f * flare)
-
-                val scale = 0.86f + 0.14f * ((rz + 1f) * 0.5f)
-                val sx = cx + rx * r * scale
-                val sy = cy + ry * r * scale * squash
-                val b = (bright.coerceIn(0f, 1f) * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
-                val at = bucketCount[b]
-                bucketPts[b][at * 2] = sx
-                bucketPts[b][at * 2 + 1] = sy
-                bucketCount[b] = at + 1
-            }
-        }
-
-        pointPaint.strokeWidth = 1.7f
-        pointPaint.strokeCap = Paint.Cap.ROUND
         pointPaint.style = Paint.Style.STROKE
-        for (b in 0 until BUCKETS) {
-            val n = bucketCount[b]
-            if (n == 0) continue
-            val v = b.toFloat() / (BUCKETS - 1)
-            // Only the limb and the seams are lit; the body between them stays near black. The curve
-            // pulls the middle of the range down so the sheet reads as cloth and not as a haze.
-            // The surface has to read as a body, so it keeps a floor: the interior sits at a quarter,
-            // the limb and the seams run almost solid. The gap between them is what makes the sphere.
-            val shaped = Math.pow(v.toDouble(), 1.6).toFloat()
-            val a = (255f * (0.24f + 0.72f * shaped)).toInt().coerceIn(0, 255)
-            pointPaint.color = withAlpha(ink, a)
-            canvas.drawPoints(bucketPts[b], 0, n * 2, pointPaint)
+        pointPaint.strokeCap = Paint.Cap.ROUND
+        pointPaint.strokeWidth = 1.2f * d
+        pointPaint.color = withAlpha(ink, (34 + 40 * level).toInt().coerceIn(0, 255))
+        var n = 0
+        for (i in 0 until TEXTURE) {
+            val k = (i * 7919) % points
+            val x = unitX[k]
+            val y = unitY[k]
+            val z = unitZ[k]
+            val rx = x * ct + z * st
+            val rz = -x * st + z * ct
+            if (rz > 0f) continue
+            textureBuf[n * 2] = cx + rx * r * 0.985f
+            textureBuf[n * 2 + 1] = cy + y * r * 0.985f * squash
+            n++
         }
+        canvas.drawPoints(textureBuf, 0, n * 2, pointPaint)
     }
 
-    /**
-     * One point of the parametric surface, displaced, written into [out].
-     *
-     * The fold is not a sine: `abs()` breaks the derivative, and a broken derivative is a crease — the
-     * hard edge the cloth hangs on. A small extra wave sits on top of it.
-     */
-    private fun surfaceInto(out: FloatArray, theta: Float, phi: Float, sinPhi: Float, cosPhi: Float, amp: Float, mask: Float, fnx: Float, fny: Float, fnz: Float) {
-        // The crease is a plane slicing the body, bent into an S by a slow sine across the meridian.
-        // `abs()` of the signed distance is what makes the edge hard: the surface meets itself along
-        // one line and the derivative breaks there, so the finite-difference normal turns over within
-        // a couple of points and the fresnel term lights that line by itself.
-        val bx0 = sinPhi * Math.cos(theta.toDouble()).toFloat()
-        val by0 = cosPhi
-        val bz0 = sinPhi * Math.sin(theta.toDouble()).toFloat()
-        val d = bx0 * fnx + by0 * fny + bz0 * fnz +
-            0.22f * Math.sin(2.0 * theta.toDouble() + 0.6).toFloat() * sinPhi
-        val s = d - 0.12f
-        // A cone would tilt the whole surface by the same amount, so the body would glow evenly.
-        // The ridge has to be local: full depth on the crease, gone a little way off it, with the cusp
-        // at s = 0 kept so the edge stays hard.
-        val fold = FOLD_DEPTH * kotlin.math.exp(-kotlin.math.abs(s) / FOLD_K)
-        // The fold is not masked: it is what bounds the dark lobe, so it keeps its edge everywhere.
-        // Only the fine wave is smoothed away inside the lobe.
-        val rr = 1f + fold + amp * waveAt(theta, phi) * (0.02f + 0.98f * mask)
-        out[0] = (sinPhi * Math.cos(theta.toDouble())).toFloat() * rr
-        out[1] = cosPhi * rr
-        out[2] = (sinPhi * Math.sin(theta.toDouble())).toFloat() * rr
-    }
-
-    /** The recipe's wave: two slow terms and a fine one. */
-    private fun waveAt(theta: Float, phi: Float): Float =
-        // Three times the old amplitude, and the high frequency runs along phi: a thread ripples along
-        // its own length instead of the whole row sliding together.
-        1.95f * Math.sin(3.0 * theta + 1.7 * Math.sin(2.0 * phi)).toFloat() +
-            1.35f * Math.sin(2.3 * phi + 0.8).toFloat() +
-            0.95f * Math.sin(9.0 * phi + 2.0 * theta).toFloat()
-
-    private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
-        val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
-        return t * t * (3f - 2f * t)
-    }
-
-    private val pNow = FloatArray(3)
-    private val pTheta = FloatArray(3)
-    private val pPhi = FloatArray(3)
-
-    /** A little matter inside the volume, spread through it, with no ring and no shape of its own. */
     private fun drawDust(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, squash: Float) {
         val turn = -t * (2.0 * Math.PI / 52.0)
         val cs = Math.cos(turn).toFloat()
@@ -614,9 +583,8 @@ open class DalilOrbView(context: Context) : View(context) {
         /** The grid: threads from pole to pole, and the rows that cross them. */
         private const val NLON = 420
         private const val NLAT = 150
-        private const val NLINE_LON = 320
-        private const val NLINE_LAT = 160
-        private const val NLINE_ROWS = 88
+        /** The texture: a few thousand points on the surface, not a grid of fifty thousand. */
+        private const val TEXTURE = 2600
         // The plane the fold cuts along, in view space: x + y fixed, so the crease runs from the
         // upper left to the lower right the way the reference does.
         private const val FOLD_VX = 0.58f
