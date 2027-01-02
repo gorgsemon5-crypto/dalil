@@ -57,6 +57,10 @@ class ThemeToggleView @JvmOverloads constructor(
         }
     }
 
+    /** True when the mark has finished turning: the switch itself is the only thing it waits on. */
+    val settled: Boolean
+        get() = animator?.isRunning != true
+
     fun setDark(darkNow: Boolean, animate: Boolean) {
         if (dark == darkNow && morph == (if (darkNow) 0f else 1f)) return
         dark = darkNow

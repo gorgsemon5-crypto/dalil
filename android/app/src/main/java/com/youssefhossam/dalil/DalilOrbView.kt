@@ -99,6 +99,7 @@ open class DalilOrbView(context: Context) : View(context) {
         strokeCap = Paint.Cap.ROUND
         strokeWidth = 1.1f
     }
+    private val bodyPath = android.graphics.Path()
     private val foldPath = android.graphics.Path()
     private val foldPath2 = android.graphics.Path()
     private val textureBuf = FloatArray(TEXTURE * 2)
@@ -431,7 +432,22 @@ open class DalilOrbView(context: Context) : View(context) {
             floatArrayOf(0f, 0.55f, 1f),
             Shader.TileMode.CLAMP,
         )
-        canvas.drawCircle(cx, cy, r, bodyPaint)
+        // The surface is alive: the outline itself rides a slow wave, so the body moves with the
+        // points inside it instead of sitting still while they twinkle.
+        val wave = t * 1.05f
+        bodyPath.reset()
+        val steps = 96
+        for (i in 0..steps) {
+            val a = (i.toFloat() / steps) * 2f * Math.PI.toFloat()
+            val wobble = 1f +
+                0.012f * sin(a * 5f - wave * 1.7f) +
+                0.007f * sin(a * 3f + wave * 1.1f)
+            val px = cx + cos(a) * r * wobble
+            val py = cy + sin(a) * r * wobble
+            if (i == 0) bodyPath.moveTo(px, py) else bodyPath.lineTo(px, py)
+        }
+        bodyPath.close()
+        canvas.drawPath(bodyPath, bodyPaint)
         bodyPaint.shader = null
 
         // 2. The limb: the stroke runs from nothing on the shaded side to full light on the lit one,
@@ -449,7 +465,7 @@ open class DalilOrbView(context: Context) : View(context) {
             floatArrayOf(0f, 0.58f, 1f),
             Shader.TileMode.CLAMP,
         )
-        canvas.drawCircle(cx, cy, r - 1f * d, rimPaint)
+        canvas.drawPath(bodyPath, rimPaint)
         rimPaint.shader = null
 
         // 3. The fold: one crease across the body, a band of light that fades out at both ends. This
@@ -457,8 +473,8 @@ open class DalilOrbView(context: Context) : View(context) {
         foldPath.reset()
         foldPath.moveTo(cx - r * 0.92f, cy + r * 0.30f)
         foldPath.cubicTo(
-            cx - r * 0.42f, cy + r * 0.86f,
-            cx + r * 0.34f, cy + r * 0.06f,
+            cx - r * 0.42f, cy + r * (0.86f + 0.055f * sin(wave * 1.2f)),
+            cx + r * 0.34f, cy + r * (0.06f - 0.045f * sin(wave * 0.9f)),
             cx + r * 0.86f, cy - r * 0.46f,
         )
         val creaseInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
@@ -537,8 +553,9 @@ open class DalilOrbView(context: Context) : View(context) {
             val rx = x * ct + z * st
             val rz = -x * st + z * ct
             if (rz > 0f) continue
-            textureBuf[n * 2] = cx + rx * r * 0.985f
-            textureBuf[n * 2 + 1] = cy + y * r * 0.985f * squash
+            val ride = 1f + 0.020f * sin(t * 1.6f + i * 0.11f)
+            textureBuf[n * 2] = cx + rx * r * 0.985f * ride
+            textureBuf[n * 2 + 1] = cy + y * r * 0.985f * ride * squash
             n++
         }
         canvas.drawPoints(textureBuf, 0, n * 2, pointPaint)

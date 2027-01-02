@@ -297,10 +297,10 @@ class MainActivity : Activity() {
                 if (prefs.appearanceMode != target && !themeSwitching) {
                     themeSwitching = true
                     prefs.appearanceMode = target
-                    // The stars fall in before the page turns: the gather is the switch itself, and it
-                    // cannot be seen if the activity is torn down on the same frame.
-                    starfield.setPresence(if (wantDark) 1f else 0f, 700L)
-                    postDelayed({ recreate() }, 640L)
+                    // The icon has already turned in this frame; the page follows as soon as the
+                    // gather is under way, so the whole switch stays inside the animation's own time.
+                    starfield.setPresence(if (wantDark) 1f else 0f, 380L)
+                    postDelayed({ recreate() }, 380L)
                 }
             }
         }
