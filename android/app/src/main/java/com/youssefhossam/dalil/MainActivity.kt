@@ -324,7 +324,6 @@ class MainActivity : Activity() {
                 }
             }
         }
-        header.addView(themeToggle, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
 
 
         settingsDoneBtn = iconView(R.drawable.ic_back, textPrimary).apply {
@@ -344,6 +343,9 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         header.addView(settingsTitle, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8f) })
+        // The switch is the last child, which in Arabic is the far left of the header, on the page and
+        // on the settings alike.
+        header.addView(themeToggle, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
         settingsToggleBtn = iconView(R.drawable.ic_settings, textPrimary).apply {
             contentDescription = getString(R.string.action_settings)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -887,11 +889,20 @@ class MainActivity : Activity() {
         settingsPage.visibility = if (show) View.VISIBLE else View.GONE
         settingsToggleBtn.visibility = if (show) View.GONE else View.VISIBLE
         settingsDoneBtn.visibility = if (show) View.VISIBLE else View.GONE
-        if (this::settingsTitle.isInitialized) settingsTitle.visibility = if (show) View.VISIBLE else View.GONE
+        if (this::settingsTitle.isInitialized) {
+            settingsTitle.visibility = if (show) View.VISIBLE else View.GONE
+            // On the settings the title takes the room, so the switch stays at the far left.
+            (settingsTitle.layoutParams as? LinearLayout.LayoutParams)?.let {
+                it.weight = if (show) 1f else 0f
+                settingsTitle.layoutParams = it
+            }
+        }
         // On a sub page the app name is not a second title: the row starts with the back arrow.
         if (this::brandRow.isInitialized) brandRow.visibility = if (show) View.GONE else View.VISIBLE
         // The settings page is a full cover: the bar and the ready pill step aside while it is open.
         if (this::navHost.isInitialized) navHost.visibility = if (show) View.GONE else View.VISIBLE
+        // The box he writes in belongs to the home page: it must not sit on top of the settings.
+        if (this::dock.isInitialized) dock.visibility = if (show) View.GONE else View.VISIBLE
         if (this::readyRow.isInitialized) readyRow.visibility = if (show) View.GONE else View.VISIBLE
         if (Build.VERSION.SDK_INT < 33) {
             // onBackPressed closes the settings.
@@ -2220,7 +2231,7 @@ private fun renderAppearanceControls() {
             "chatgpt" -> {
                 val btn = pillButton(
                     getString(if (prefs.chatGptSignedIn) R.string.btn_sign_out else R.string.btn_signin_chatgpt),
-                    if (prefs.chatGptSignedIn) DalilPalette.DETAIL else 0xFF177E70.toInt()
+                    if (prefs.chatGptSignedIn) DalilPalette.DETAIL else DalilPalette.accent(darkNow)
                 ) {
                     if (prefs.chatGptSignedIn) {
                         scope.launch { chatGptAuth.signOut(); refresh() }

@@ -102,7 +102,8 @@ open class DalilOrbView(context: Context) : View(context) {
     private val bodyPath = android.graphics.Path()
     private val foldPath = android.graphics.Path()
     private val foldPath2 = android.graphics.Path()
-    private val textureBuf = FloatArray(TEXTURE * 2)
+    private val fibrePath = android.graphics.Path()
+    private val fibrePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val filamentPath = android.graphics.Path()
     private val cordPath = android.graphics.Path()
     private val auraPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
@@ -479,8 +480,8 @@ open class DalilOrbView(context: Context) : View(context) {
         foldPath.reset()
         foldPath.moveTo(cx - r * 0.92f, cy + r * 0.30f)
         foldPath.cubicTo(
-            cx - r * 0.42f, cy + r * (0.86f + 0.100f * sin(wave * 1.2f)),
-            cx + r * 0.34f, cy + r * (0.06f - 0.090f * sin(wave * 0.9f)),
+            cx - r * 0.42f, cy + r * (0.86f + 0.165f * sin(wave * 1.2f) + 0.045f * sin(wave * 2.3f + 1.1f)),
+            cx + r * 0.34f, cy + r * (0.06f - 0.135f * sin(wave * 0.9f) - 0.040f * sin(wave * 2.0f)),
             cx + r * 0.86f, cy - r * 0.46f,
         )
         val creaseInk = if (dark) 0xFFFFFFFF.toInt() else 0xFF111111.toInt()
@@ -540,18 +541,20 @@ open class DalilOrbView(context: Context) : View(context) {
             }
         }
 
-        canvas.restore()
-
-        // 4. The texture: a light dust of points on the surface, only to say the body has a skin.
+        // 4. The texture: short fibres that cross each other, clipped to the body's own outline so no
+        //    strand can leave the shape in any frame of the wave. They are the skin, and they move
+        //    with the same wave the outline rides.
         val turn = t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * spin
         val ct = Math.cos(turn).toFloat()
         val st = Math.sin(turn).toFloat()
-        pointPaint.style = Paint.Style.STROKE
-        pointPaint.strokeCap = Paint.Cap.ROUND
-        pointPaint.strokeWidth = 1.2f * d
-        pointPaint.color = withAlpha(ink, ((34 + 40 * level) * gain).toInt().coerceIn(0, 255))
-        var n = 0
-        for (i in 0 until TEXTURE) {
+        canvas.save()
+        canvas.clipPath(bodyPath)
+        fibrePaint.style = Paint.Style.STROKE
+        fibrePaint.strokeCap = Paint.Cap.ROUND
+        fibrePaint.strokeWidth = 1.1f * d
+        fibrePaint.color = withAlpha(ink, ((28 + 30 * level) * gain).toInt().coerceIn(0, 255))
+        fibrePath.reset()
+        for (i in 0 until FIBRES) {
             val k = (i * 7919) % points
             val x = unitX[k]
             val y = unitY[k]
@@ -560,11 +563,26 @@ open class DalilOrbView(context: Context) : View(context) {
             val rz = -x * st + z * ct
             if (rz > 0f) continue
             val ride = 1f + 0.045f * sin(t * 1.6f + i * 0.11f)
-            textureBuf[n * 2] = cx + rx * r * 0.985f * ride
-            textureBuf[n * 2 + 1] = cy + y * r * 0.985f * ride * squash
-            n++
+            val sx = cx + rx * r * 0.985f * ride
+            val sy = cy + y * r * 0.985f * ride * squash
+            // A short strand: three segments that curve away, so neighbours cross and re-cross.
+            val a = (i * 2.399963f) % 6.2832f
+            val len = (0.030f + 0.055f * ((i * 37) % 100) / 100f) * r
+            val bend = sin(t * 0.9f + i * 0.37f) * 0.5f
+            var px = sx
+            var py = sy
+            fibrePath.moveTo(px, py)
+            for (seg in 1..3) {
+                val ang = a + bend * seg * 0.5f
+                px += cos(ang) * len / 3f
+                py += sin(ang) * len / 3f
+                fibrePath.lineTo(px, py)
+            }
         }
-        canvas.drawPoints(textureBuf, 0, n * 2, pointPaint)
+        canvas.drawPath(fibrePath, fibrePaint)
+        canvas.restore()
+
+        canvas.restore()
     }
 
     private fun drawDust(canvas: Canvas, cx: Float, cy: Float, r: Float, t: Float, ink: Int, squash: Float) {
@@ -655,7 +673,7 @@ open class DalilOrbView(context: Context) : View(context) {
         private const val NLON = 420
         private const val NLAT = 150
         /** The texture: a few thousand points on the surface, not a grid of fifty thousand. */
-        private const val TEXTURE = 2600
+        private const val FIBRES = 1500
         // The plane the fold cuts along, in view space: x + y fixed, so the crease runs from the
         // upper left to the lower right the way the reference does.
         private const val FOLD_VX = 0.58f

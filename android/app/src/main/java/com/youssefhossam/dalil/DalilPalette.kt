@@ -41,8 +41,8 @@ object DalilPalette {
     const val BRASS_DEEP = 0xFF6F5516.toInt()     // brass_deep
     const val BRASS_SOFT = 0xFFD9E8E3.toInt()     // brass_soft
 
-    const val SUCCESS = 0xFF1E7A46.toInt()        // status_success
-    const val SUCCESS_LIGHT = 0xFF4CC38A.toInt()
+    const val SUCCESS = 0xFF8A6A1F.toInt()        // status_success, in the accent
+    const val SUCCESS_LIGHT = 0xFFE3B341.toInt()
     const val WARNING = 0xFF9A6A14.toInt()        // status_warning
     const val DANGER = 0xFFB3261E.toInt()         // status_error
     const val DANGER_DEEP = 0xFF8C1D18.toInt()
@@ -153,13 +153,14 @@ object DalilPalette {
     fun actionFill(dark: Boolean) = pick(dark, 0xFF111111.toInt(), 0xFFF2F2F2.toInt())
     fun onAction(dark: Boolean) = pick(dark, 0xFFF7F7F7.toInt(), 0xFF0A0A0A.toInt())
 
-    fun brand(dark: Boolean) = pick(dark, Scheme.P40, Scheme.P80)
-    fun brandStrong(dark: Boolean) = pick(dark, Scheme.P30, Scheme.P90)
+    // The brand is the accent: there is one colour that is not a grey, and this is it.
+    fun brand(dark: Boolean) = accent(dark)
+    fun brandStrong(dark: Boolean) = accent(dark)
     fun brandDeep(dark: Boolean) = pick(dark, Scheme.P20, Scheme.P30)
     fun brandLight(dark: Boolean) = pick(dark, Scheme.P60, Scheme.P90)
     fun brassSoft(dark: Boolean) = pick(dark, Scheme.P90, Scheme.P30)
 
-    fun success(dark: Boolean) = pick(dark, 0xFF1E7A46.toInt(), 0xFF4CC38A.toInt())
+    fun success(dark: Boolean) = accent(dark)
     fun warning(dark: Boolean) = pick(dark, 0xFF9A6A14.toInt(), 0xFFE0A83C.toInt())
     fun danger(dark: Boolean) = pick(dark, Scheme.E40, Scheme.E80)
     fun dangerDeep(dark: Boolean) = pick(dark, Scheme.E30, Scheme.E90)
