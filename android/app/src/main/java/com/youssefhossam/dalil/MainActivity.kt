@@ -559,16 +559,20 @@ class MainActivity : Activity() {
         // sideways instead of writing "..." on the last one.
         val suggestionScroll = android.widget.HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
-            clipToPadding = false
+            // The row clips at the same margin the rest of the page uses, so the first chip is whole
+            // and the overflow is cut by the margin instead of by the edge of the glass.
+            clipToPadding = true
+            setPadding(dp(16f), 0, dp(16f), 0)
             // The row runs past the edge in English: a soft fade says "there is more" without writing
             // "..." on a chip or cutting the label dead.
             isHorizontalFadingEdgeEnabled = true
             setFadingEdgeLength(dp(28f))
+            // The fade is drawn against this view's own colour: without a background there is nothing
+            // to fade into, and the row ends in a hard cut at the margin.
+            background = android.graphics.drawable.ColorDrawable(DalilPalette.page(d))
             addView(suggestionRow)
         }
-        dock.addView(suggestionScroll, LinearLayout.LayoutParams(-1, -2).apply {
-            marginStart = dp(16f); marginEnd = dp(16f); bottomMargin = dp(4f)
-        })
+        dock.addView(suggestionScroll, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4f) })
         dock.addView(runWrap, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(16f); marginEnd = dp(16f) })
         cockpitPage.addView(cockpitMain, LinearLayout.LayoutParams(-1, 0, 1f))
         // The hero sits in the middle of the free space on a tall screen.

@@ -471,10 +471,13 @@ open class DalilOrbView(context: Context) : View(context) {
                     (1f - 0.97f * darkSheet) * (1f + 0.35f * flare) * (0.30f + 0.70f * sinPhi)
 
                 val depth = (rz + 1f) * 0.5f
+                // The limb: a thread fades out at the silhouette instead of being cut off, so the end of
+                // the fold does not finish in a hard step.
+                val limb = smoothstep(1.0f, 0.86f, Math.sqrt((rx * rx + ry * ry).toDouble()).toFloat())
                 val scale = 0.80f + 0.20f * depth
                 val sx = cx + rx * r * scale
                 val sy = cy + ry * r * scale * squash
-                val b = (bright.coerceIn(0f, 1f) * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
+                val b = ((bright * limb).coerceIn(0f, 1f) * (BUCKETS - 1)).toInt().coerceIn(0, BUCKETS - 1)
                 val at = bucketCount[b]
                 bucketPts[b][at * 2] = sx
                 bucketPts[b][at * 2 + 1] = sy

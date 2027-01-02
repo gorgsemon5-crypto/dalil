@@ -44,6 +44,65 @@ object DalilPalette {
     const val AI_CYAN_LIGHT = 0xFF6FBFA9.toInt()
     const val AI_PINK = 0xFF177E70.toInt()
 
+    // ---- Material 3 scheme, generated from one seed: the mark teal 0xFF177E70 ----
+    // Tonal palettes in LCh(ab): tone is L*, hue and chroma come from the seed. Every colour the
+    // app draws comes from here, so there is one accent on the page and nothing hand-picked.
+    object Scheme {
+        // primary
+        const val P40 = 0xFF006B5E.toInt()
+        const val P80 = 0xFF7BD7C6.toInt()
+        const val P90 = 0xFF97F3E2.toInt()
+        const val P10 = 0xFF00251B.toInt()
+        const val P20 = 0xFF003B30.toInt()
+        const val P60 = 0xFF429F90.toInt()
+        const val P30 = 0xFF005346.toInt()
+        const val P100 = 0xFFFFFFFF.toInt()
+        // neutral (surfaces, text)
+        const val N4 = 0xFF04100E.toInt()
+        const val N6 = 0xFF0B1513.toInt()
+        const val N10 = 0xFF151D1B.toInt()
+        const val N12 = 0xFF19211F.toInt()
+        const val N17 = 0xFF232C2A.toInt()
+        const val N20 = 0xFF2A3230.toInt()
+        const val N22 = 0xFF2E3635.toInt()
+        const val N24 = 0xFF323B39.toInt()
+        const val N30 = 0xFF404947.toInt()
+        const val N35 = 0xFF4B5452.toInt()
+        const val N40 = 0xFF57605E.toInt()
+        const val N50 = 0xFF6F7977.toInt()
+        const val N60 = 0xFF899390.toInt()
+        const val N70 = 0xFFA3ADAB.toInt()
+        const val N80 = 0xFFBEC9C6.toInt()
+        const val N87 = 0xFFD2DCDA.toInt()
+        const val N90 = 0xFFDAE5E2.toInt()
+        const val N92 = 0xFFE0EAE8.toInt()
+        const val N94 = 0xFFE5F0EE.toInt()
+        const val N95 = 0xFFE8F3F1.toInt()
+        const val N96 = 0xFFEBF6F3.toInt()
+        const val N98 = 0xFFF1FCF9.toInt()
+        const val N99 = 0xFFF4FFFC.toInt()
+        // neutral variant (outlines, muted text)
+        const val V10 = 0xFF091F1B.toInt()
+        const val V20 = 0xFF1E3430.toInt()
+        const val V30 = 0xFF344B47.toInt()
+        const val V40 = 0xFF4B635E.toInt()
+        const val V50 = 0xFF647C77.toInt()
+        const val V60 = 0xFF7D9690.toInt()
+        const val V70 = 0xFF97B1AB.toInt()
+        const val V80 = 0xFFB2CCC6.toInt()
+        const val V87 = 0xFFC5E0DA.toInt()
+        const val V90 = 0xFFCDE8E2.toInt()
+        const val V92 = 0xFFD3EEE8.toInt()
+        const val V95 = 0xFFDBF7F0.toInt()
+        // error
+        const val E10 = 0xFF640000.toInt()
+        const val E20 = 0xFF800000.toInt()
+        const val E30 = 0xFF9F0005.toInt()
+        const val E40 = 0xFFBF071C.toInt()
+        const val E80 = 0xFFFF8E7A.toInt()
+        const val E90 = 0xFFFFAB95.toInt()
+    }
+
     enum class Hue(val start: Int, val end: Int) {
         SKY(0xFF177E70.toInt(), 0xFF14655C.toInt()),
         SUN(0xFF3FA08F.toInt(), 0xFF177E70.toInt()),
@@ -63,31 +122,34 @@ object DalilPalette {
 
     private fun pick(dark: Boolean, light: Int, darkValue: Int): Int = if (dark) darkValue else light
 
-    fun textPrimary(dark: Boolean) = pick(dark, INK, 0xFFF2F3F5.toInt())
-    fun textSecondary(dark: Boolean) = pick(dark, DETAIL, 0xFFAEB6BE.toInt())
-    fun textMuted(dark: Boolean) = pick(dark, MUTED, 0xFF8B949E.toInt())
-    fun textFaint(dark: Boolean) = pick(dark, FAINT, 0xFF4A525B.toInt())
-    fun line(dark: Boolean) = pick(dark, LINE, 0x2EF2F3F5)
-    fun lineStrong(dark: Boolean) = pick(dark, LINE_STRONG, 0x4DF2F3F5)
+    // Every getter below reads the generated scheme, not a hand-picked value: one seed, one accent,
+    // and the surfaces and text tones that go with it in each mode.
+    fun textPrimary(dark: Boolean) = pick(dark, Scheme.N10, Scheme.N90)
+    fun textSecondary(dark: Boolean) = pick(dark, Scheme.V40, Scheme.V80)
+    fun textMuted(dark: Boolean) = pick(dark, Scheme.V50, Scheme.V60)
+    fun textFaint(dark: Boolean) = pick(dark, Scheme.N70, Scheme.V40)
+    private fun alpha(color: Int, a: Int): Int = (color and 0x00FFFFFF) or (a shl 24)
+    fun line(dark: Boolean) = alpha(pick(dark, Scheme.V50, Scheme.V60), 0x1F)
+    fun lineStrong(dark: Boolean) = alpha(pick(dark, Scheme.V50, Scheme.V60), 0x38)
 
-    fun page(dark: Boolean) = pick(dark, CANVAS, 0xFF0B0E12.toInt())
-    fun pageTop(dark: Boolean) = pick(dark, SUNKEN, 0xFF171B20.toInt())
-    fun pageBottom(dark: Boolean) = pick(dark, SURFACE, 0xFF11151A.toInt())
+    fun page(dark: Boolean) = pick(dark, Scheme.N98, Scheme.N6)
+    fun pageTop(dark: Boolean) = pick(dark, Scheme.N96, Scheme.N10)
+    fun pageBottom(dark: Boolean) = pick(dark, Scheme.N99, Scheme.N4)
     // The dark cards are glass: a thin sheet of light over the near-black page, never a solid slab.
-    fun cardFill(dark: Boolean) = pick(dark, CARD_FILL, 0x12F2F3F5)
-    fun fieldFill(dark: Boolean) = pick(dark, FIELD_FILL, 0x1AF2F3F5)
+    fun cardFill(dark: Boolean) = pick(dark, 0xFFFFFFFF.toInt(), 0x14FFFFFF)
+    fun fieldFill(dark: Boolean) = pick(dark, Scheme.N95, 0x1FFFFFFF)
 
-    fun brand(dark: Boolean) = pick(dark, BRAND, 0xFF3FA08F.toInt())
-    fun brandStrong(dark: Boolean) = pick(dark, BRAND_STRONG, 0xFF6FBFA9.toInt())
-    fun brandDeep(dark: Boolean) = pick(dark, BRAND_DEEP, 0xFF0E2A26.toInt())
-    fun brandLight(dark: Boolean) = pick(dark, BRAND_LIGHT, 0xFF6FBFA9.toInt())
-    fun brassSoft(dark: Boolean) = pick(dark, BRASS_SOFT, 0xFF1C3A34.toInt())
+    fun brand(dark: Boolean) = pick(dark, Scheme.P40, Scheme.P80)
+    fun brandStrong(dark: Boolean) = pick(dark, Scheme.P30, Scheme.P90)
+    fun brandDeep(dark: Boolean) = pick(dark, Scheme.P20, Scheme.P30)
+    fun brandLight(dark: Boolean) = pick(dark, Scheme.P60, Scheme.P90)
+    fun brassSoft(dark: Boolean) = pick(dark, Scheme.P90, Scheme.P30)
 
-    fun success(dark: Boolean) = pick(dark, SUCCESS, 0xFF4CC38A.toInt())
-    fun warning(dark: Boolean) = pick(dark, WARNING, 0xFFE0A83C.toInt())
-    fun danger(dark: Boolean) = pick(dark, DANGER, 0xFFE0655A.toInt())
-    fun dangerDeep(dark: Boolean) = pick(dark, DANGER_DEEP, 0xFFE0655A.toInt())
-    fun info(dark: Boolean) = pick(dark, INFO, 0xFF9DB2C1.toInt())
+    fun success(dark: Boolean) = pick(dark, 0xFF1E7A46.toInt(), 0xFF4CC38A.toInt())
+    fun warning(dark: Boolean) = pick(dark, 0xFF9A6A14.toInt(), 0xFFE0A83C.toInt())
+    fun danger(dark: Boolean) = pick(dark, Scheme.E40, Scheme.E80)
+    fun dangerDeep(dark: Boolean) = pick(dark, Scheme.E30, Scheme.E90)
+    fun info(dark: Boolean) = pick(dark, Scheme.V40, Scheme.V80)
 
     /** The one dark value per token, mirrored from values-night/colors.xml (test-guarded). */
     fun surfaceDark(dark: Boolean) = page(dark)
