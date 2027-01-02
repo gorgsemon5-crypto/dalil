@@ -9,9 +9,9 @@
     <string name="status_active">نشط</string>
     <string name="status_ready">جاهز</string>
     <string name="status_setup">إعداد</string>
-        <string name="suggest_open_whatsapp">افتح واتساب</string>
-    <string name="suggest_weather">الجو عامل إيه النهاردة؟</string>
-    <string name="suggest_reminder">ذكّرني بعد 10 دقايق</string>
+        <string name="suggest_open_whatsapp">واتساب</string>
+    <string name="suggest_weather">الطقس</string>
+    <string name="suggest_reminder">ذكّرني ١٠ د</string>
     <string name="state_failed">ما قدرتش أكمّل ده</string>
         <string name="label_appearance">المظهر</string>
     <string name="appearance_system">النظام</string>

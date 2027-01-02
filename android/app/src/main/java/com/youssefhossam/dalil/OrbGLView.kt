@@ -505,7 +505,7 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 // The voice: a loud word deepens the fold and sends a wave out from the middle of the
                 // body to its limb, and silence falls back to a slow breath rather than a still frame.
                 float breath = 0.006 * sin(uTime * 1.4);
-                float depth = 0.055 + 0.115 * uLevel + 0.02 * uFlare;
+                float depth = 0.085 + 0.115 * uLevel + 0.02 * uFlare;
                 float amp = 0.018 + 0.030 * uLevel + breath;
                 float travel = 0.020 * uLevel
                              * sin(10.0 * (length(vec2(theta, phi)) - uTime * 1.6));
@@ -569,7 +569,7 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 // The two sheets: one turned away from the light goes black, and the crease is the edge
                 // between them. Same shape as the reference, now on a real surface.
                 float darkSheet = smoothstep(0.0, 0.30, vFold);
-                float lit = (0.10 + 0.85 * lam + 0.55 * fres + 0.75 * rim) * (1.0 - 0.94 * darkSheet);
+                float lit = (0.17 + 0.85 * lam + 0.55 * fres + 0.75 * rim) * (1.0 - 0.94 * darkSheet);
 
                 // A thread carries light because it is a thread, not because it is a point: the line is
                 // the emissive, and the surface underneath stays nearly black.
@@ -577,8 +577,8 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 float band = exp(-abs(vFold) / 0.42);
 
                 vec3 base = vec3(0.02);
-                vec3 colour = base * lit + uInk.rgb * (threads * lit * (0.55 + 0.9 * band) + 0.06 * threads);
-                float alpha = clamp(threads * 0.9 + lit * 0.10, 0.0, 1.0) * smoothstep(0.0, 0.05, threads + lit * 0.15);
+                vec3 colour = base * lit + uInk.rgb * (threads * lit * (0.30 + 1.05 * band) + 0.06 * threads);
+                float alpha = clamp(threads * (0.30 + 0.70 * lit) + lit * 0.10, 0.0, 1.0);
                 fragColor = vec4(colour * alpha, alpha);
             }
         """.trimIndent()
