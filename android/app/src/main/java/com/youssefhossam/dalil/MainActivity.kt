@@ -140,7 +140,7 @@ class MainActivity : Activity() {
     private val d get() = resources.displayMetrics.density
     private fun dp(v: Float) = (v * d).toInt()
 
-    // The active scheme, resolved from the Appearance setting + the system (see applyAppearanceMode).
+    // The active scheme, pinned from the Appearance setting in attachBaseContext.
     // Every colour below reads it live, so switching Appearance repaints the whole screen coherently.
     private val darkNow: Boolean get() = dalilIsDark(this)
     private val bgPage: Int get() = DalilPalette.pageBottom(darkNow)
@@ -166,8 +166,21 @@ class MainActivity : Activity() {
         android.graphics.Color.argb(alpha, android.graphics.Color.red(color), android.graphics.Color.green(color), android.graphics.Color.blue(color))
 
     override fun attachBaseContext(newBase: Context) {
-        val lang = Prefs(newBase).appLanguage
-        super.attachBaseContext(Strings.localizedContext(newBase, lang))
+        val prefs = Prefs(newBase)
+        val base = Strings.localizedContext(newBase, prefs.appLanguage)
+        super.attachBaseContext(base)
+        // The stored scheme has to be pinned here, before anything reads this activity's resources:
+        // applyOverrideConfiguration throws once getResources() has been called, and onCreate is far
+        // too late. Doing it there is what made a stored light scheme crash on every launch.
+        val night = when (prefs.appearanceMode) {
+            "light" -> Configuration.UI_MODE_NIGHT_NO
+            "dark" -> Configuration.UI_MODE_NIGHT_YES
+            else -> -1
+        }
+        if (night < 0) return
+        val local = Configuration(newBase.resources.configuration)
+        local.uiMode = (local.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+        applyOverrideConfiguration(local)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -178,7 +191,6 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        applyAppearanceMode()
         applyLightEdgeToEdge(this)
         memory = Memory(this)
         // The first time the app is opened, everything it needs is asked for in one go. Nothing waits
@@ -288,10 +300,7 @@ class MainActivity : Activity() {
                     // The stars fall in before the page turns: the gather is the switch itself, and it
                     // cannot be seen if the activity is torn down on the same frame.
                     starfield.setPresence(if (wantDark) 1f else 0f, 700L)
-                    postDelayed({
-                        applyAppearanceMode()
-                        recreate()
-                    }, 640L)
+                    postDelayed({ recreate() }, 640L)
                 }
             }
         }
@@ -777,7 +786,18 @@ class MainActivity : Activity() {
             addView(frame, android.widget.FrameLayout.LayoutParams(-1, -1))
         }
         setContentView(stage)
-        // A dark page opens with the sky spreading out from the middle; a light page never shows one.
+        // The sky leaves from the switch and returns to it, so the switch's own place is the origin.
+        stage.post {
+            val t = IntArray(2)
+            val f = IntArray(2)
+            themeToggle.getLocationInWindow(t)
+            starfield.getLocationInWindow(f)
+            starfield.setOrigin(
+                t[0] - f[0] + themeToggle.width / 2f,
+                t[1] - f[1] + themeToggle.height / 2f,
+            )
+        }
+        // A dark page opens with the sky spreading out of the switch; a light page never shows one.
         starfield.setPresence(if (darkNow) 1f else 0f, if (darkNow) 700L else 0L)
         // Layer one: every pressable view in the tree gets the same press and ripple, from the outside.
         Motion.installPress(frame)
@@ -1244,24 +1264,10 @@ private fun renderAppearanceControls() {
             appearanceBar.addView(segmentBtn(label, prefs.appearanceMode == mode) {
                 if (prefs.appearanceMode == mode) return@segmentBtn
                 prefs.appearanceMode = mode
-                applyAppearanceMode()
                 recreate()
             })
         }
         appearanceHint.text = getString(R.string.hint_appearance)
-    }
-
-    /** Pins this activity's uiMode from the Appearance preference (system follows the OS). */
-    private fun applyAppearanceMode() {
-        val night = when (prefs.appearanceMode) {
-            "light" -> Configuration.UI_MODE_NIGHT_NO
-            "dark" -> Configuration.UI_MODE_NIGHT_YES
-            else -> -1
-        }
-        if (night < 0) return
-        val local = Configuration(resources.configuration)
-        local.uiMode = (local.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
-        applyOverrideConfiguration(local)
     }
 
     private fun renderAppLanguageControls() {

@@ -42,9 +42,19 @@ class StarfieldView @JvmOverloads constructor(
     private var time = 0f
     private var animator: ValueAnimator? = null
 
-    /** 0 = fallen into the middle and gone, 1 = spread across the page. */
+    /** 0 = fallen into the switch and gone, 1 = spread across the page. */
     var presence = 0f
         private set
+
+    /** Where the stars come from and where they go back to, in this view's own coordinates. */
+    private var originX = -1f
+    private var originY = -1f
+
+    fun setOrigin(x: Float, y: Float) {
+        originX = x
+        originY = y
+        invalidate()
+    }
 
     init {
         isClickable = false
@@ -104,8 +114,9 @@ class StarfieldView @JvmOverloads constructor(
         lastFrame = now
         time += dt
 
-        val cx = w / 2f
-        val cy = h * 0.44f
+        // The switch is the door the sky comes through, so the gather and the spread both happen there.
+        val cx = if (originX >= 0f) originX else w / 2f
+        val cy = if (originY >= 0f) originY else h * 0.44f
         val d = resources.displayMetrics.density
         // The gather: a star travels from where it belongs to the middle as the field goes out.
         val spread = presence

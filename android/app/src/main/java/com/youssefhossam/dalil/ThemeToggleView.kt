@@ -11,15 +11,15 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.PathInterpolator
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
- * The theme switch: a moon and a sun in one track, and the light travels between them.
+ * The appearance switch: one mark, and the mark is the mode you are in.
  *
- * The track is a pill and everything the switch draws is clipped to it, so the sun's halo stops at
- * the rim instead of spilling into the header. Both bodies are made of light and shade, not of
- * outlines: the moon is a sphere with a highlight in the upper left and three shallow craters, the
- * sun is a disc that runs from cream to amber inside a warm halo. Whichever side the switch is on is
- * the larger, brighter one — the moon at night, the sun by day.
+ * At night it is the moon; by day it is the sun, with rays of its own so it is a sun and not a warm
+ * circle. A press turns one into the other — a short turn and a cross-fade, both inside the button.
+ * Nothing is drawn outside the button's own bounds.
  */
 class ThemeToggleView @JvmOverloads constructor(
     context: Context,
@@ -34,18 +34,17 @@ class ThemeToggleView @JvmOverloads constructor(
 
     private var dark = DalilPalette.isDarkNight(context.resources.configuration.uiMode)
 
-    /** 0 = the moon end, 1 = the sun end. Animated, never set by hand. */
-    private var travel = if (dark) 0f else 1f
+    /** 0 = the moon is showing, 1 = the sun is. Animated, never set by hand. */
+    private var morph = if (dark) 0f else 1f
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val track = RectF()
     private val clip = Path()
+    private val bounds = RectF()
 
     private var animator: ValueAnimator? = null
 
-    private val trackW = 96f * d
-    private val trackH = 40f * d
+    private val side = 44f * d
 
     init {
         isClickable = true
@@ -59,18 +58,18 @@ class ThemeToggleView @JvmOverloads constructor(
     }
 
     fun setDark(darkNow: Boolean, animate: Boolean) {
-        if (dark == darkNow && travel == (if (darkNow) 0f else 1f)) return
+        if (dark == darkNow && morph == (if (darkNow) 0f else 1f)) return
         dark = darkNow
-        if (animate) animateTo(if (dark) 0f else 1f) else { travel = if (dark) 0f else 1f; invalidate() }
+        if (animate) animateTo(if (dark) 0f else 1f) else { morph = if (dark) 0f else 1f; invalidate() }
     }
 
     private fun animateTo(target: Float) {
         animator?.cancel()
-        animator = ValueAnimator.ofFloat(travel, target).apply {
-            duration = 420
+        animator = ValueAnimator.ofFloat(morph, target).apply {
+            duration = 380
             interpolator = emphasised
             addUpdateListener {
-                travel = it.animatedValue as Float
+                morph = it.animatedValue as Float
                 invalidate()
             }
             start()
@@ -79,55 +78,55 @@ class ThemeToggleView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         setMeasuredDimension(
-            resolveSize(trackW.toInt(), widthMeasureSpec),
-            resolveSize(trackH.toInt(), heightMeasureSpec),
+            resolveSize(side.toInt(), widthMeasureSpec),
+            resolveSize(side.toInt(), heightMeasureSpec),
         )
     }
 
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
-        val pad = 2f * d
-        track.set(pad, pad, w - pad, h - pad)
-        val radius = track.height() / 2f
+        if (w <= 0f || h <= 0f) return
+        bounds.set(0f, 0f, w, h)
 
-        // The track: a quiet well, and a hairline that only suggests an edge.
-        paint.style = Paint.Style.FILL
-        paint.color = if (dark) 0xFF101010.toInt() else 0xFFF2F2F2.toInt()
-        canvas.drawRoundRect(track, radius, radius, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 0.5f * d
-        paint.color = if (dark) 0x14FFFFFF else 0x14000000
-        canvas.drawRoundRect(track, radius, radius, paint)
-
-        // Nothing leaves the pill: the halo, the knob's shadow and both bodies stop at the rim.
+        // Nothing leaves the button: the rays are cut at its own edge, not at the header's.
         clip.reset()
-        clip.addRoundRect(track, radius, radius, Path.Direction.CW)
+        clip.addRoundRect(bounds, w / 2f, w / 2f, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
 
-        val moonCx = track.left + radius
-        val sunCx = track.right - radius
-        val cy = track.centerY()
+        val cx = w / 2f
+        val cy = h / 2f
+        // The sun carries rays, so its disc is a little smaller: the whole mark has to fit the button.
+        val moonR = minOf(w, h) * 0.25f
+        val sunR = minOf(w, h) * 0.185f
 
-        // The chosen body is larger and fully lit; the other is a little smaller and dimmed back.
-        val moonActive = 1f - travel
-        val sunActive = travel
-        val moonR = (9f + 3.5f * moonActive) * d
-        val sunR = (9f + 3.5f * sunActive) * d
-
-        // The hairline left the paint's own alpha at 8%: shader colours are multiplied by it, so the
-        // bodies would be drawn nearly invisible. Put it back before either body is drawn.
-        paint.alpha = 255
-        shadePaint.alpha = 255
-        drawMoon(canvas, moonCx, cy, moonR, 0.55f + 0.45f * moonActive)
-        drawSun(canvas, sunCx, cy, sunR, 0.50f + 0.50f * sunActive)
+        // The one that is leaving turns away and shrinks; the one that is arriving turns in.
+        if (morph < 0.995f) {
+            val a = (1f - morph).coerceIn(0f, 1f)
+            canvas.save()
+            canvas.rotate(-60f * morph, cx, cy)
+            val s = 1f - 0.22f * morph
+            canvas.scale(s, s, cx, cy)
+            drawMoon(canvas, cx, cy, moonR, a)
+            canvas.restore()
+        }
+        if (morph > 0.005f) {
+            val a = morph.coerceIn(0f, 1f)
+            canvas.save()
+            canvas.rotate(60f * (1f - morph), cx, cy)
+            val s = 0.78f + 0.22f * morph
+            canvas.scale(s, s, cx, cy)
+            drawSun(canvas, cx, cy, sunR, a)
+            canvas.restore()
+        }
 
         canvas.restore()
     }
 
     /** A sphere, not a dot: lit from the upper left, turning into shadow at the lower right. */
     private fun drawMoon(canvas: Canvas, cx: Float, cy: Float, r: Float, alpha: Float) {
+        paint.alpha = 255
         paint.style = Paint.Style.FILL
         paint.shader = RadialGradient(
             cx - r * 0.38f, cy - r * 0.42f, r * 1.85f,
@@ -141,14 +140,13 @@ class ThemeToggleView @JvmOverloads constructor(
         )
         canvas.drawCircle(cx, cy, r, paint)
         paint.shader = null
-
-        // Three shallow craters: a soft inner shadow at the rim, nothing drawn on top of it.
         crater(canvas, cx - r * 0.30f, cy - r * 0.20f, r * 0.30f, alpha)
         crater(canvas, cx + r * 0.26f, cy + r * 0.12f, r * 0.22f, alpha)
         crater(canvas, cx - r * 0.04f, cy + r * 0.40f, r * 0.16f, alpha)
     }
 
     private fun crater(canvas: Canvas, cx: Float, cy: Float, r: Float, alpha: Float) {
+        shadePaint.alpha = 255
         shadePaint.shader = RadialGradient(
             cx, cy, r,
             intArrayOf(
@@ -164,22 +162,43 @@ class ThemeToggleView @JvmOverloads constructor(
         shadePaint.shader = null
     }
 
-    /** A warm disc inside a halo: cream in the middle, amber at the edge, no drawn rays. */
+    /**
+     * The sun is its rays: eight tapered spokes around a disc, drawn shorter and fainter than the
+     * disc's own light so the shape reads first and the colour second.
+     */
     private fun drawSun(canvas: Canvas, cx: Float, cy: Float, r: Float, alpha: Float) {
+        shadePaint.alpha = 255
         shadePaint.shader = RadialGradient(
-            cx, cy, r * 2.2f,
+            cx, cy, r * 2.4f,
             intArrayOf(
-                withAlpha(0xFFFFE7B0.toInt(), 0.34f * alpha),
-                withAlpha(0xFFFFD79A.toInt(), 0.12f * alpha),
+                withAlpha(0xFFFFE7B0.toInt(), 0.30f * alpha),
+                withAlpha(0xFFFFD79A.toInt(), 0.10f * alpha),
                 withAlpha(0xFFFFD79A.toInt(), 0f),
             ),
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP,
         )
         shadePaint.style = Paint.Style.FILL
-        canvas.drawCircle(cx, cy, r * 2.2f, shadePaint)
+        canvas.drawCircle(cx, cy, r * 2.4f, shadePaint)
         shadePaint.shader = null
 
+        // The rays: eight spokes, each a line that starts clear of the disc and stops short of the
+        // button's edge, so they read as light and not as a border.
+        paint.alpha = 255
+        paint.style = Paint.Style.STROKE
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeWidth = 1.6f * d
+        paint.color = withAlpha(0xFFFFC96B.toInt(), 0.95f * alpha)
+        val inner = r * 1.38f
+        val outer = r * 1.95f
+        for (i in 0 until 8) {
+            val a = Math.toRadians(i * 45.0)
+            val c = cos(a).toFloat()
+            val s = sin(a).toFloat()
+            canvas.drawLine(cx + c * inner, cy + s * inner, cx + c * outer, cy + s * outer, paint)
+        }
+
+        // The disc: cream in the middle, amber at the edge.
         paint.style = Paint.Style.FILL
         paint.shader = RadialGradient(
             cx - r * 0.25f, cy - r * 0.28f, r * 1.02f,
