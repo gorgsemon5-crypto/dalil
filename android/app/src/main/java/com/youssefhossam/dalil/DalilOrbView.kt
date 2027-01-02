@@ -411,7 +411,7 @@ open class DalilOrbView(context: Context) : View(context) {
         dark: Boolean,
     ) {
         val d = resources.displayMetrics.density
-        val turn = (t * (2.0 * Math.PI / 40.0) * (1.0 + 0.25 * level) * spin).toFloat()
+        val turn = (t * (2.0 * Math.PI / 72.0) * (1.0 + 0.12 * level) * spin).toFloat()
         // The light comes from the upper left, so that is where the body is lit and the rim is brightest.
         val litX = cx - r * 0.34f
         val litY = cy - r * 0.38f
@@ -449,8 +449,8 @@ open class DalilOrbView(context: Context) : View(context) {
         for (i in 0..steps) {
             val a = (i.toFloat() / steps) * 2f * Math.PI.toFloat()
             val wobble = 1f +
-                0.024f * sin(a * 5f - wave * 1.7f) +
-                0.014f * sin(a * 3f + wave * 1.1f)
+                0.0045f * sin(a * 5f - wave * 1.7f) +
+                0.0030f * sin(a * 3f + wave * 1.1f)
             val px = cx + cos(a) * r * wobble
             val py = cy + sin(a) * r * wobble
             if (i == 0) bodyPath.moveTo(px, py) else bodyPath.lineTo(px, py)
@@ -458,27 +458,6 @@ open class DalilOrbView(context: Context) : View(context) {
         bodyPath.close()
         canvas.drawPath(bodyPath, bodyPaint)
         bodyPaint.shader = null
-
-        // One small, fairly sharp light. It is tied to the body's own turn, so it crosses the surface
-        // as the body turns instead of sitting still on one spot.
-        val specX = cx + r * 0.46f * sin(turn * 0.55f)
-        val specY = cy - r * 0.40f * cos(turn * 0.42f)
-        val specR = r * 0.26f
-        specPaint.shader = RadialGradient(
-            specX, specY, specR,
-            intArrayOf(
-                withAlpha(0xFFFFFFFF.toInt(), 158),
-                withAlpha(0xFFFFFFFF.toInt(), 26),
-                withAlpha(0xFFFFFFFF.toInt(), 0),
-            ),
-            floatArrayOf(0f, 0.45f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.save()
-        canvas.clipPath(bodyPath)
-        canvas.drawCircle(specX, specY, specR, specPaint)
-        canvas.restore()
-        specPaint.shader = null
 
         // 2. The limb: the stroke runs from nothing on the shaded side to full light on the lit one,
         //    so the edge glows where the light falls and disappears where it does not.
@@ -509,7 +488,7 @@ open class DalilOrbView(context: Context) : View(context) {
         )
         val creaseInk = if (dark) 0xFFFEFEFE.toInt() else 0xFF111111.toInt()
         rimPaint.style = Paint.Style.STROKE
-        rimPaint.strokeWidth = 1.7f * d * (1f + 0.5f * (gain - 1f).coerceIn(-0.5f, 0.6f))
+        rimPaint.strokeWidth = 1.25f * d * (1f + 0.5f * (gain - 1f).coerceIn(-0.5f, 0.6f))
         rimPaint.alpha = 255
         rimPaint.shader = LinearGradient(
             cx - r * 0.9f, cy + r * 0.3f, cx + r * 0.9f, cy - r * 0.45f,
@@ -573,7 +552,7 @@ open class DalilOrbView(context: Context) : View(context) {
         grainPaint.style = Paint.Style.STROKE
         grainPaint.strokeCap = Paint.Cap.ROUND
         grainPaint.strokeWidth = 0.9f * d
-        grainPaint.color = withAlpha(ink, (26f * gain).toInt().coerceIn(0, 255))
+        grainPaint.color = withAlpha(ink, (16f * gain).toInt().coerceIn(0, 255))
         var n = 0
         for (i in 0 until GRAIN) {
             val k = (i * 7919) % points
@@ -588,7 +567,7 @@ open class DalilOrbView(context: Context) : View(context) {
                 (if (grainStyle == 0) 2.2f else 5.5f) * y + 1.7f * rx + wave * 0.9f
             )
             if (band < 0.18f) continue
-            val ride = 1f + 0.030f * sin(t * 1.2f + i * 0.07f)
+            val ride = 1f + 0.012f * sin(turn * 1.4f + i * 0.05f)
             grainBuf[n * 2] = cx + rx * r * 0.975f * ride
             grainBuf[n * 2 + 1] = cy + y * r * 0.975f * ride * squash
             n++

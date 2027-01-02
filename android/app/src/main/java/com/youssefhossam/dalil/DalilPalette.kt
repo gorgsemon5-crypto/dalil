@@ -16,10 +16,10 @@ object DalilPalette {
     const val LINE = 0x1414181D                   // border_hairline
     const val LINE_STRONG = 0x2614181D            // border_strong
 
-    const val CANVAS = 0xFFF5F5F5.toInt()         // surface_page
+    const val CANVAS = 0xFFF7F6F2.toInt()         // surface_page
     const val SUNKEN = 0xFFEEEEEE.toInt()         // surface_page_top
-    const val SURFACE = 0xFFFEFEFE.toInt()        // surface_page_bottom
-    const val CARD_FILL = 0xFFFEFEFE.toInt()      // surface_card
+    const val SURFACE = 0xFFFFFFFF.toInt()        // surface_page_bottom
+    const val CARD_FILL = 0xFFFFFFFF.toInt()      // surface_card
     const val FIELD_FILL = 0xFFEEEEEE.toInt()     // surface_field
 
     const val BRAND = 0xFF6B6B6B.toInt()          // the accent, on a light page
