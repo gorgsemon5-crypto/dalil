@@ -151,6 +151,8 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
     private val band: View = View(activity)
     private var cancelSpring: Runnable? = null
     private var closing = false
+    /** The phone's own bottom bar, so the sheet never rests on it. */
+    private var barBottom = 0
     private var backCallback: Any? = null
 
     init {
@@ -183,7 +185,7 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
                     dp(activity, 24f).toFloat(), dp(activity, 24f).toFloat(),
                     dp(activity, 24f).toFloat(), dp(activity, 24f).toFloat(),
                     0f, 0f, 0f, 0f)
-                setColor(0xFFFFFFFF.toInt())
+                setColor(0xFFFEFEFE.toInt())
             }
         } else {
             SheetSurface(dp(activity, 24f).toFloat(), dp(activity, 160f).toFloat())
@@ -191,8 +193,8 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
         panel.elevation = dp(activity, 16f).toFloat()
         panel.isClickable = true
 
-        // The lip: 1dp of copper at 22%, inset 26dp from both sides.
-        panel.addView(View(activity).apply { setBackgroundColor(0x3806B6D4) },
+        // The lip: 1dp of the brand at 22%, inset 26dp from both sides.
+        panel.addView(View(activity).apply { setBackgroundColor(0x38177E70) },
             LinearLayout.LayoutParams(-1, dp(activity, 1f)).apply {
                 marginStart = dp(activity, 26f)
                 marginEnd = dp(activity, 26f)
@@ -222,13 +224,20 @@ class DalilSheet(private val activity: Activity, private val light: Boolean = fa
         // animation callback keeps that padding in step with the keyboard's own animation.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            if (v.paddingBottom != ime) v.setPadding(0, 0, 0, ime)
+            // The sheet stops above the phone's own navigation bar, with air under it: the last row of
+            // a sheet sitting on the system buttons is a way to leave the app by accident.
+            barBottom = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            ).bottom
+            val bottom = maxOf(ime, barBottom + dp(activity, 10f))
+            if (v.paddingBottom != bottom) v.setPadding(0, 0, 0, bottom)
             insets
         }
         ViewCompat.setWindowInsetsAnimationCallback(root,
             object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
                 override fun onProgress(insets: WindowInsetsCompat, running: MutableList<WindowInsetsAnimationCompat>): WindowInsetsCompat {
-                    root.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+                    val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                    root.setPadding(0, 0, 0, maxOf(ime, barBottom + dp(activity, 10f)))
                     return insets
                 }
             })
@@ -407,7 +416,7 @@ private class SheetSurface(private val corner: Float, private val fade: Float) :
         if (b.isEmpty) return
         paint.shader = LinearGradient(
             0f, b.top.toFloat(), 0f, b.top + fade,
-            0xFF241B12.toInt(), 0xFF17120C.toInt(), Shader.TileMode.CLAMP,
+            0xFF101010.toInt(), 0xFF101010.toInt(), Shader.TileMode.CLAMP,
         )
         path.reset()
         rect.set(b)
@@ -466,30 +475,22 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
         card.setPadding(dp(activity, 20f), dp(activity, 20f), dp(activity, 20f), dp(activity, 20f))
         card.background = GradientDrawable().apply {
             cornerRadius = dp(activity, 20f).toFloat()
-            setColor(0xFFFFFFFF.toInt())
+            setColor(0xFFFEFEFE.toInt())
         }
         card.elevation = dp(activity, 12f).toFloat()
 
         header.orientation = LinearLayout.HORIZONTAL
         header.gravity = Gravity.CENTER_VERTICAL
         titleView.setTextColor(DalilPalette.INK)
-        titleView.textSize = 16f
+        titleView.textSize = DalilType.TITLE
         titleView.setTypeface(titleView.typeface, Typeface.BOLD)
-        // The app reads right to left, so the copper dot is the first child: it sits at the right
-        // edge of the title, where the eye starts.
-        header.addView(View(activity).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(DalilPalette.BRASS)
-            }
-        }, LinearLayout.LayoutParams(dp(activity, 7f), dp(activity, 7f)).apply {
-            marginEnd = dp(activity, 10f)
-        })
+        // A dot means one thing in this app: a live state. The title carries no decoration.
         header.addView(titleView, LinearLayout.LayoutParams(0, -2, 1f))
         card.addView(header, LinearLayout.LayoutParams(-1, -2))
 
-        messageView.setTextColor(0xFF4A4A46.toInt())
-        messageView.textSize = 14f
+        messageView.setTextColor(0xFF494949.toInt())
+        messageView.textSize = DalilType.BODY
+        messageView.setLineSpacing(dp(activity, 6f).toFloat(), 1f)
         messageView.setLineSpacing(0f, 1.25f)
         card.addView(messageView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(activity, 10f) })
 
@@ -541,7 +542,36 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
     }
 
     fun setMessage(text: CharSequence?) {
-        messageView.text = text
+        // A bulleted line wraps under its first letter, not under the mark: a hanging indent, so the
+        // second line never runs into the dot.
+        val indent = dp(activity, 24f)
+        messageView.text = when {
+            text == null -> null
+            text.contains('•') -> android.text.SpannableString(text).apply {
+                // The span has to cover the whole item, wrapped lines included, or the second line
+                // falls back to the page margin and runs into the mark.
+                var lineStart = 0
+                while (lineStart <= length) {
+                    val lineEnd = indexOf('\n', lineStart).let { if (it < 0) length else it }
+                    if (lineStart < lineEnd && this[lineStart] == '•') {
+                        var itemEnd = lineEnd
+                        while (itemEnd < length) {
+                            val nextStart = itemEnd + 1
+                            if (nextStart >= length) { itemEnd = length; break }
+                            val nextEnd = indexOf('\n', nextStart).let { if (it < 0) length else it }
+                            if (nextStart < nextEnd && this[nextStart] == '•') break
+                            itemEnd = nextEnd
+                        }
+                        setSpan(
+                            android.text.style.LeadingMarginSpan.Standard(0, indent),
+                            lineStart, itemEnd, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+                        )
+                    }
+                    lineStart = lineEnd + 1
+                }
+            }
+            else -> text
+        }
         messageView.visibility = if (text.isNullOrBlank()) View.GONE else View.VISIBLE
     }
 
@@ -555,34 +585,42 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
      * one per line. Nothing is ever set beside the pill, so no Arabic label is cut and nothing
      * leaves the card, however long the words are.
      */
+    /**
+     * One button system for every dialog and sheet:
+     *  - primary  : the brand pill, always the last thing in the card
+     *  - secondary: the brand colour as plain text, no fill
+     *  - cancel   : the muted colour as plain text, lighter than the secondary
+     */
     fun setActions(
-        secondaries: List<Pair<CharSequence, (() -> Unit)?>>,
+        secondary: Pair<CharSequence, (() -> Unit)?>?,
         action: Pair<CharSequence, (() -> Unit)?>?,
+        cancel: Pair<CharSequence, (() -> Unit)?>? = null,
     ) {
         actions.removeAllViews()
         actions.gravity = Gravity.START
         val inner = cardWidth() - dp(activity, 40f)
-        for ((label, onClick) in secondaries) {
-            actions.addView(textButton(label, onClick), LinearLayout.LayoutParams(-2, -2).apply {
-                gravity = Gravity.START
-            })
+        secondary?.let { (label, onClick) ->
+            actions.addView(textButton(label, onClick, primary = true), LinearLayout.LayoutParams(-2, -2))
+        }
+        cancel?.let { (label, onClick) ->
+            actions.addView(textButton(label, onClick, primary = false), LinearLayout.LayoutParams(-2, -2))
         }
         if (action != null) {
             val (label, onClick) = action
-            actions.addView(pill(label, onClick, inner), LinearLayout.LayoutParams(-2, dp(activity, 30f)).apply {
-                gravity = Gravity.START
-                topMargin = if (secondaries.isEmpty()) 0 else dp(activity, 10f)
+            actions.addView(pill(label, onClick, inner), LinearLayout.LayoutParams(-2, dp(activity, 50f)).apply {
+                topMargin = if (secondary == null && cancel == null) 0 else dp(activity, 12f)
             })
         }
     }
 
-    private fun textButton(label: CharSequence, onClick: (() -> Unit)?) = TextView(activity).apply {
+    private fun textButton(label: CharSequence, onClick: (() -> Unit)?, primary: Boolean) = TextView(activity).apply {
         text = label
-        textSize = 13f
+        textSize = DalilType.LABEL
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
-        setTextColor(0xFF6B6357.toInt())
-        setPadding(dp(activity, 12f), dp(activity, 8f), dp(activity, 12f), dp(activity, 8f))
+        setTypeface(typeface, if (primary) Typeface.BOLD else Typeface.NORMAL)
+        setTextColor(if (primary) DalilPalette.BRAND else DalilPalette.MUTED)
+        setPadding(dp(activity, 4f), dp(activity, 10f), dp(activity, 4f), dp(activity, 10f))
         setOnClickListener {
             onClick?.invoke()
             dismiss()
@@ -592,19 +630,19 @@ class DalilDialogView(private val activity: Activity) : DalilOverlayHost {
     /** The copper pill: at least 88dp, wider when the words need it, never wider than the card. */
     private fun pill(label: CharSequence, onClick: (() -> Unit)?, maxWidth: Int) = TextView(activity).apply {
         text = label
-        textSize = 12.5f
+        textSize = DalilType.LABEL
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         gravity = Gravity.CENTER
         includeFontPadding = false
-        setTextColor(DalilPalette.INK)
+        setTextColor(android.graphics.Color.WHITE)
         setTypeface(typeface, Typeface.BOLD)
-        minWidth = dp(activity, 88f)
+        minWidth = dp(activity, 120f)
         this.maxWidth = maxWidth
-        setPadding(dp(activity, 14f), 0, dp(activity, 14f), 0)
+        setPadding(dp(activity, 20f), 0, dp(activity, 20f), 0)
         background = GradientDrawable().apply {
-            cornerRadius = dp(activity, 15f).toFloat()
-            setColor(DalilPalette.BRASS)
+            cornerRadius = dp(activity, 999f).toFloat()
+            setColor(DalilPalette.BRAND)
         }
         setOnClickListener {
             onClick?.invoke()
@@ -763,7 +801,7 @@ class DalilAlert(private val activity: Activity) : DialogInterface {
                 }
                 row.addView(TextView(activity).apply {
                     text = label
-                    textSize = 14f
+                    textSize = DalilType.BODY
                     setTextColor(DalilPalette.INK)
                 }, LinearLayout.LayoutParams(0, -2, 1f))
                 row.addView(View(activity).apply {
@@ -779,17 +817,20 @@ class DalilAlert(private val activity: Activity) : DialogInterface {
             v.addBody(list)
         }
         if (!cancelable) v.setOutsideTouchable(false)
-        val secondaries = ArrayList<Pair<CharSequence, (() -> Unit)?>>()
-        neutral?.let { (label, l) -> secondaries.add(label to { l?.onClick(this, DialogInterface.BUTTON_NEUTRAL) }) }
-        negative?.let { (label, l) -> secondaries.add(label to { l?.onClick(this, DialogInterface.BUTTON_NEGATIVE) }) }
+        val secondary: Pair<CharSequence, (() -> Unit)?>? = neutral?.let { (label, l) ->
+            label to { l?.onClick(this, DialogInterface.BUTTON_NEUTRAL) }
+        }
+        val cancel: Pair<CharSequence, (() -> Unit)?>? = negative?.let { (label, l) ->
+            label to { l?.onClick(this, DialogInterface.BUTTON_NEGATIVE) }
+        }
         val action: Pair<CharSequence, (() -> Unit)?>? = positive?.let { (label, l) ->
             label to { l?.onClick(this, DialogInterface.BUTTON_POSITIVE) }
-        } ?: if (secondaries.isEmpty()) {
+        } ?: if (secondary == null && cancel == null) {
             activity.getString(android.R.string.ok) to null
         } else {
             null
         }
-        v.setActions(secondaries, action)
+        v.setActions(secondary, action, cancel)
         v.show()
         return this
     }

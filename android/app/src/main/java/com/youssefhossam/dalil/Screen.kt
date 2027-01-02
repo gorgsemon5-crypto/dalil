@@ -482,7 +482,7 @@ class Screen(private val svc: AgentService) {
         val sy = bmp.height.toFloat() / obs.height
         val box = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f; color = 0xCCC0392B.toInt() }
         val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xE6111827.toInt() }
-        val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 13f; isFakeBoldText = true }
+        val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = DalilType.SMALL; isFakeBoldText = true }
         var drawn = 0
         for (e in obs.elements) {
             if (e.role == "text" || e.role == "list") continue

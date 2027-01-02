@@ -50,7 +50,7 @@ fun applyLightEdgeToEdge(activity: Activity) {
         decor.post {
             try {
                 val dark = dalilIsDark(activity)
-            val flags = if (dark) 0
+                val flags = if (dark) 0
                 else WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                     WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
                 w.insetsController?.setSystemBarsAppearance(flags, flags)
@@ -71,15 +71,31 @@ fun View.applySkyElevation(elevationDp: Float, spotTint: Int = 0x330B1020) {
 }
 
 fun dalilCardDrawable(d: Float, radiusDp: Float = 24f, strokeColor: Int = Color.WHITE, fillColor: Int = DalilPalette.CARD_FILL): GradientDrawable =
-    GradientDrawable().apply {
-        setColor(fillColor)
+    GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(lift(fillColor, 1.06f), fillColor)).apply {
+        // A surface is not a flat slab: it carries a hair of light on top and settles darker at the
+        // bottom, which is the whole difference between a card and a rectangle of colour.
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
 
-fun dalilFieldDrawable(d: Float, radiusDp: Float = 16f, strokeColor: Int = DalilPalette.LINE): GradientDrawable =
+/** The same colour a little lighter, for the top of a surface. */
+private fun lift(color: Int, factor: Float): Int {
+    val a = (color ushr 24) and 0xFF
+    val r = ((color ushr 16) and 0xFF)
+    val g = ((color ushr 8) and 0xFF)
+    val b = color and 0xFF
+    fun up(v: Int) = (v * factor).toInt().coerceIn(0, 255)
+    return (a shl 24) or (up(r) shl 16) or (up(g) shl 8) or up(b)
+}
+
+fun dalilFieldDrawable(
+    d: Float,
+    radiusDp: Float = 16f,
+    strokeColor: Int = DalilPalette.LINE,
+    fillColor: Int = DalilPalette.FIELD_FILL,
+): GradientDrawable =
     GradientDrawable().apply {
-        setColor(DalilPalette.FIELD_FILL)
+        setColor(fillColor)
         cornerRadius = radiusDp * d
         setStroke((1f * d).toInt().coerceAtLeast(1), strokeColor)
     }
@@ -205,10 +221,13 @@ fun View.dalilEnter(delayMs: Long = 0L) {
     animate().alpha(1f).translationY(0f).setStartDelay(delayMs).setDuration(320L)
         .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
 }
-/** Press feedback: quick shrink-and-return so every tap visibly lands. */
+/**
+ * Press feedback: the tap answers under the finger.
+ *
+ * The shrink itself belongs to [Motion.installPress], which every pressable view in the tree gets once;
+ * this keeps the haptic and stays the call site a button makes when it is pressed.
+ */
 fun View.dalilPressFeedback() {
-    val done = Runnable { animate().scaleX(1f).scaleY(1f).setDuration(140L).start() }
-    animate().scaleX(0.96f).scaleY(0.96f).setDuration(90L).withEndAction(done).start()
     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
 }
 /** Stagger a container's children in, top to bottom — used when a page first shows. */

@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings: two sliders on the same 24 grid as the other two glyphs. The knobs are drawn as rings
-     with the same 1.6 stroke, not filled discs, so all three icons carry one weight in the bar. -->
+<!-- Settings: two sliders on the same 24 unit grid. The knobs are rings at the same 1.6 stroke, set
+     at mirrored points so the glyph has a centre, and the rails stop clear of each knob. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M3.6,7.9 L9.2,7.9"
+        android:pathData="M3.8,8.2 L6.4,8.2"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.6"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M14.8,7.9 L20.4,7.9"
+        android:pathData="M10.8,8.2 L20.2,8.2"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.6"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M12,5.8 A2.1,2.1 0 1,0 12,10 A2.1,2.1 0 1,0 12,5.8 Z"
+        android:pathData="M8.6,6 A2.2,2.2 0 1,0 8.6,10.4 A2.2,2.2 0 1,0 8.6,6 Z"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.6" />
     <path
-        android:pathData="M3.6,16.1 L7.6,16.1"
+        android:pathData="M3.8,15.8 L13.2,15.8"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.6"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M13.2,16.1 L20.4,16.1"
+        android:pathData="M17.6,15.8 L20.2,15.8"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.6"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M10.4,13.9 A2.1,2.1 0 1,0 10.4,18.1 A2.1,2.1 0 1,0 10.4,13.9 Z"
+        android:pathData="M15.4,13.6 A2.2,2.2 0 1,0 15.4,18 A2.2,2.2 0 1,0 15.4,13.6 Z"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.6" />
 </vector>

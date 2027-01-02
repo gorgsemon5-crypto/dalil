@@ -217,16 +217,22 @@ components:
     completed: "{colors.status.success}"
     failed: "{colors.status.error}"
 ---
-## Dalil AI — Dalil Orb identity (2027 rebrand)
+## Dalil Orb identity (2027)
 
-Dalil is now a dark-first AI assistant identity: **deep navy space, violet primary `#7C3AED`, cyan accent `#06B6D4`**.
-The mark is a glowing orb: the letter **د** in IBM Plex Sans Arabic SemiBold, an AI sparkle, and sound-wave arcs —
-it says "hears you, guides you". The page background is a generated nebula (`page_bg.jpg`, 841x1870) with soft
-violet/cyan/pink blooms and stars, kept subtle so text stays readable. Light tokens mirror the same hues on a
-pale lavender canvas (`#F6F7FB`) for dialogs and legacy surfaces; the home experience is dark in both modes
-because the artwork is dark. Motion: the orb breathes (slow scale pulse), a light shine travels around it,
-bars replace the mark while listening, and every pill button gives a press feedback + haptic tick.
-Entrances use `dalilEnter` (fade + rise, 320ms). No new dependencies were added; all effects are Canvas/ViewPropertyAnimator.
+Dalil is a **voice-first mobile assistant**, not a chat application. Its signature visual is the living Orb:
+a refined luminous sphere that responds to listening, processing, executing, speaking, completion, and errors.
+The Orb is the product's recognizable presence; it is not a profile avatar and should never be duplicated inside
+the chat or command field.
+
+The surrounding interface follows the existing identity kit above: **warm paper, deep ink, one emerald accent,
+and brass only for small tactile details**. The application supports System, Light, and Dark appearance. The
+home screen is a hybrid voice cockpit: the Orb remains central, while a concise greeting/status, a small set of
+useful shortcuts, a recent-activity preview, and minimal navigation make the assistant practical without turning
+the screen into a dashboard.
+
+Keep the Orb expressive but restrained. Its material may use subtle translucency, internal light, and organic
+motion; the rest of the interface stays matte and quiet. Do not add a generated nebula, violet/cyan palette,
+neon, or decorative glass cards. All state changes must be connected to real assistant state, never simulated.
 
 
 # Dalil

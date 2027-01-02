@@ -42,10 +42,10 @@ internal class InkPen(resources: Resources) {
         if (pulse > 0f && pulse < 1f) {
             val opacity = minOf(pulse * 7f, 1f - pulse)
             ring.strokeWidth = 2.2f - pulse
-            ring.color = 0xFF7152DB.toInt()
+            ring.color = 0xFF626262.toInt()
             ring.alpha = (opacity * 235).roundToInt()
             canvas.drawCircle(0f, 0f, 4f + 22f * pulse, ring)
-            ring.color = 0xFFFFF3F8.toInt()
+            ring.color = 0xFFF5F5F5.toInt()
             ring.alpha = (opacity * 200).roundToInt()
             ring.strokeWidth = 1.3f
             canvas.drawCircle(0f, 0f, 3f + 17f * pulse, ring)
@@ -56,12 +56,12 @@ internal class InkPen(resources: Resources) {
         canvas.rotate(tilt)
         canvas.scale(scale, if (above) -scale else scale)
         canvas.drawCircle(0f, 11f, 11f, shadow)
-        body.color = 0xFF2A2438.toInt()
+        body.color = 0xFF262626.toInt()
         canvas.drawPath(nib, body)
         edge.strokeWidth = 1.1f
-        edge.color = 0xFFFFFFFF.toInt()
+        edge.color = 0xFFFEFEFE.toInt()
         canvas.drawPath(nib, edge)
-        body.color = 0xFFFFFFFF.toInt()
+        body.color = 0xFFFEFEFE.toInt()
         canvas.drawCircle(-2.1f, 8.6f, 1.8f, body)
         canvas.restoreToCount(saved)
     }

@@ -24,17 +24,17 @@ object SpeechNote {
         val lang = listeningLanguage(prefs)
         val recogniser = runCatching { SpeechRecognizer.isRecognitionAvailable(context) }.getOrDefault(false)
         if (!recogniser) {
-            return "الجهاز مفيهوش تعرّف على الكلام — نزّل Speech Services من Play Store، والسمع هيرجع عربي."
+            return context.getString(R.string.speech_note_unavailable)
         }
         val status = LocalSpeech.status()
         val installedArabic = status.installed.any { it.startsWith("ar", true) }
         val canDownloadArabic = status.downloadable.any { it.startsWith("ar", true) }
         return when {
-            installedArabic -> "السمع بالعربي المصري ($lang) — على الجهاز."
-            canDownloadArabic -> "السمع بالعربي المصري ($lang) — محتاج تنزّل حزمة العربي من قسم السمع المحلي."
+            installedArabic -> context.getString(R.string.speech_note_on_device_fmt, lang)
+            canDownloadArabic -> context.getString(R.string.speech_note_pack_fmt, lang)
             status.checked && status.supported && status.installed.isNotEmpty() ->
-                "الجهاز مش فيه عربي للسمع على الجهاز — السمع بالعربي ($lang) من السحاب، ومحتاج نت."
-            else -> "السمع بالعربي المصري ($lang)."
+                context.getString(R.string.speech_note_cloud_fmt, lang)
+            else -> context.getString(R.string.speech_note_plain_fmt, lang)
         }
     }
 }

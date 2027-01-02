@@ -69,7 +69,14 @@ class ArabicShotsTest {
     }
 
     @Test fun theHomeScreenInArabic() {
-        arabic { putString("provider", "claude"); putBoolean("finished_practice", true) }
+        // The everyday page: both one-time hints (battery card, quick-settings tile) are dismissed,
+        // so the shot is the layout the owner actually opens the app to.
+        arabic {
+            putString("provider", "claude")
+            putBoolean("finished_practice", true)
+            putBoolean("dismissed_battery_tip", true)
+            putBoolean("dismissed_shortcut_tip", true)
+        }
         shadowOf(RuntimeEnvironment.getApplication())
             .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
         val ctx = RuntimeEnvironment.getApplication()
@@ -121,8 +128,13 @@ class ArabicShotsTest {
         @Suppress("UNCHECKED_CAST")
         val labels = MainActivity::class.java.getDeclaredField("navLabels").apply { isAccessible = true }
             .get(activity) as ArrayList<android.widget.TextView>
-        // The item you are on carries one copper on its icon and its word; the others are the cream.
-        assertEquals("the bar did not follow the page", DalilPalette.BRASS_LIGHT, labels[2].currentTextColor)
+        // The item you are on carries the brand colour on its icon and its word; the others are the
+        // quiet ink. The bar has to follow the page, not stay on the item it started from.
+        assertEquals("the bar did not follow the page", DalilPalette.brand(false), labels[2].currentTextColor)
+        assertTrue(
+            "the whole bar is painted as active",
+            labels[0].currentTextColor != labels[2].currentTextColor,
+        )
         frame()
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
@@ -142,12 +154,14 @@ class ArabicShotsTest {
         assertNotNull("the updates row is missing", findText(root, "التحديثات"))
 
         // The two things the home screen used to carry as capsules live beside the models now.
-        val listening = findText(root, "الاستماع")
-        assertNotNull("the listening control did not move into the settings", listening)
+        // The provider list itself: the first provider's name is unique, so the shot always lands on
+        // the model section even when the sections above it move.
+        val listening = findTextStartingWith(root, "Skydive")
+        assertNotNull("the provider list is missing from the settings", listening)
         var y = 0
         var walk: View? = listening
         while (walk != null && walk !== scroll.getChildAt(0)) { y += walk.top; walk = walk.parent as? View }
-        scroll.scrollTo(0, (y - 300).coerceAtLeast(0))
+        scroll.scrollTo(0, (y - 240).coerceAtLeast(0))
         frame()
         val models = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(models))
@@ -170,6 +184,13 @@ class ArabicShotsTest {
     private fun findText(v: View, text: String): TextView? {
         if (v is TextView && v.text?.toString() == text) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) findText(v.getChildAt(i), text)?.let { return it }
+        return null
+    }
+
+    /** A row whose label now carries the name and its state in one text block. */
+    private fun findTextStartingWith(v: View, text: String): TextView? {
+        if (v is TextView && v.text?.toString()?.trimStart('\u200F')?.startsWith(text) == true) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) findTextStartingWith(v.getChildAt(i), text)?.let { return it }
         return null
     }
 
@@ -220,12 +241,13 @@ class ArabicShotsTest {
             root.draw(scratch)
         }
         // Prove the picture really is the listening state, not the rest state again.
-        val listen = RingMarkView::class.java.getDeclaredField("listen").apply { isAccessible = true }
+        // The mark is the Orb now: the listening state is a real flag plus the eased microphone level.
+        val live = DalilOrbView::class.java.getDeclaredField("live").apply { isAccessible = true }
+            .getBoolean(mark)
+        val level = DalilOrbView::class.java.getDeclaredField("level").apply { isAccessible = true }
             .getFloat(mark)
-        val level = RingMarkView::class.java.getDeclaredField("level").apply { isAccessible = true }
-            .getFloat(mark)
-        assertTrue("the cross-fade never ran: listen=$listen", listen > 0.8f)
-        assertTrue("the bars have no level: level=$level", level > 0.1f)
+        assertTrue("the listening state never engaged", live)
+        assertTrue("the orb never took the microphone level: level=$level", level > 0.1f)
         draw("ar-home-listening")
 
         // The mark on its own, in both states, so the artwork can be looked at without the screen.
@@ -242,6 +264,55 @@ class ArabicShotsTest {
         }
         File(out, "ar-mark-listening.png").outputStream()
             .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /**
+     * The seven states of the Orb, each drawn from its real flag. The picture has to change with the
+     * state: an assistant that looks identical while listening and while idle is telling the person
+     * nothing. Every state is asserted to differ from idle by a real number of pixels.
+     */
+    @Test fun theSevenStatesOfTheOrb() {
+        val ctx = RuntimeEnvironment.getApplication()
+        fun shot(name: String, setup: DalilOrbView.() -> Unit): IntArray {
+            val orb = DalilOrbView(ctx)
+            val spec = View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY)
+            orb.measure(spec, spec)
+            orb.layout(0, 0, 600, 600)
+            orb.setup()
+            val bitmap = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            repeat(40) {
+                org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(40))
+                orb.draw(canvas)
+            }
+            File(out, "orb-$name.png").outputStream()
+                .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            return IntArray(600 * 600).also { bitmap.getPixels(it, 0, 600, 0, 0, 600, 600) }
+        }
+
+        val idle = shot("idle") { }
+        val listening = shot("listening") { live = true; level(8f) }
+        val thinking = shot("thinking") { thinking = true }
+        val acting = shot("acting") { acting = true }
+        val speaking = shot("speaking") { speaking = true }
+        val done = shot("done") { done = true }
+        val failed = shot("failed") { alert = true }
+
+        fun changed(other: IntArray, from: IntArray): Int {
+            var n = 0
+            for (i in from.indices) if (from[i] != other[i]) n++
+            return n
+        }
+        val states = mapOf(
+            "listening" to listening, "thinking" to thinking, "acting" to acting,
+            "speaking" to speaking, "done" to done, "failed" to failed,
+        )
+        for ((name, pixels) in states) {
+            assertTrue(
+                "the $name state looks the same as idle",
+                changed(pixels, idle) > 2000,
+            )
+        }
     }
 
     private fun findMark(v: View): RingMarkView? {

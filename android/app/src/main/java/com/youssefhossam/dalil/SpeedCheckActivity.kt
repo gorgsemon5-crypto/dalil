@@ -54,23 +54,23 @@ class SpeedCheckActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = DalilSkyDrawable(calm = true)
-            setPadding(dp(18f), dp(48f), dp(18f), dp(24f))
+            setPadding(dp(16f), dp(24f), dp(16f), dp(24f))
         }
         root.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
-            v.setPadding(dp(18f), bars.top + dp(14f), dp(18f), bars.bottom + dp(20f))
+            v.setPadding(dp(16f), bars.top + dp(12f), dp(16f), bars.bottom + dp(16f))
             insets
         }
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(this).apply {
             text = getString(R.string.speedcheck_title)
-            textSize = 21f; setTypeface(typeface, Typeface.BOLD); setTextColor(DalilPalette.INK)
+            textSize = DalilType.TITLE; setTypeface(typeface, Typeface.BOLD); setTextColor(DalilPalette.INK)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         header.addView(TextView(this).apply {
             text = getString(R.string.action_done)
-            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(DalilPalette.BRAND_DEEP)
-            setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
+            textSize = DalilType.BODY; setTypeface(typeface, Typeface.BOLD); setTextColor(DalilPalette.BRAND_DEEP)
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
             background = dalilQuietPill(d)
             setOnClickListener { finish() }
         })
@@ -78,16 +78,16 @@ class SpeedCheckActivity : Activity() {
 
         statusView = TextView(this).apply {
             text = getString(R.string.speedcheck_ready)
-            textSize = 13f; setTextColor(DalilPalette.DETAIL)
-            setPadding(dp(2f), dp(8f), 0, dp(12f))
+            textSize = DalilType.SMALL; setTextColor(DalilPalette.DETAIL)
+            setPadding(dp(0f), dp(8f), 0, dp(12f))
         }
         root.addView(statusView)
 
         stage = FrameLayout(this).apply {
-            background = dalilCardDrawable(d, 22f)
+            background = dalilCardDrawable(d, DalilRadius.DIALOG)
             applySkyElevation(4f)
         }
-        root.addView(stage, LinearLayout.LayoutParams(-1, dp(260f)).apply { bottomMargin = dp(14f) })
+        root.addView(stage, LinearLayout.LayoutParams(-1, dp(260f)).apply { bottomMargin = dp(12f) })
 
         val btnRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         runBtn = Button(this).apply {
@@ -105,7 +105,7 @@ class SpeedCheckActivity : Activity() {
             setTextColor(DalilPalette.INK)
             setTypeface(typeface, Typeface.BOLD)
             background = dalilQuietPill(d)
-            setPadding(dp(18f), 0, dp(18f), 0)
+            setPadding(dp(16f), 0, dp(16f), 0)
             isEnabled = false
             setOnClickListener {
                 getSystemService(ClipboardManager::class.java)
@@ -113,16 +113,16 @@ class SpeedCheckActivity : Activity() {
                 Toast.makeText(this@SpeedCheckActivity, R.string.help_copy, Toast.LENGTH_SHORT).show()
             }
         }
-        btnRow.addView(runBtn, LinearLayout.LayoutParams(0, dp(48f), 1f).apply { marginEnd = dp(10f) })
+        btnRow.addView(runBtn, LinearLayout.LayoutParams(0, dp(48f), 1f).apply { marginEnd = dp(8f) })
         btnRow.addView(copyBtn, LinearLayout.LayoutParams(-2, dp(48f)))
-        root.addView(btnRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14f) })
+        root.addView(btnRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
 
         reportView = TextView(this).apply {
-            textSize = 11.5f; typeface = Typeface.MONOSPACE; setTextColor(DalilPalette.INK)
-            setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+            textSize = DalilType.MICRO; typeface = Typeface.MONOSPACE; setTextColor(DalilPalette.INK)
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
         }
         val reportScroll = ScrollView(this).apply {
-            background = dalilCardDrawable(d, 20f)
+            background = dalilCardDrawable(d, DalilRadius.CARD)
             applySkyElevation(3f)
             addView(reportView)
         }
@@ -238,7 +238,7 @@ class SpeedCheckActivity : Activity() {
         for (i in 1..220) {
             list.addView(TextView(this).apply {
                 text = "Row $i · Dalil speed check"
-                textSize = 15f; setTextColor(DalilPalette.INK); setPadding(0, dp(6f), 0, dp(6f))
+                textSize = DalilType.BODY; setTextColor(DalilPalette.INK); setPadding(0, dp(8f), 0, dp(8f))
             })
         }
         scroll.addView(list)
@@ -273,9 +273,9 @@ class SpeedCheckActivity : Activity() {
         for (i in 1..30) {
             row.addView(TextView(this).apply {
                 text = "Card $i"
-                textSize = 14f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
+                textSize = DalilType.BODY; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
                 background = dalilGradientPill(d, DalilPalette.BRAND_STRONG, DalilPalette.BRAND_DEEP, radiusDp = 14f)
-            }, LinearLayout.LayoutParams(dp(110f), dp(80f)).apply { marginEnd = dp(10f) })
+            }, LinearLayout.LayoutParams(dp(110f), dp(80f)).apply { marginEnd = dp(8f) })
         }
         hScroll.addView(row)
         stage.addView(hScroll, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
@@ -297,8 +297,8 @@ class SpeedCheckActivity : Activity() {
         stage.removeAllViews()
         val field = EditText(this).apply {
             hint = "Speed check input"
-            setTextColor(DalilPalette.INK); setHintTextColor(DalilPalette.MUTED); textSize = 15f
-            setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+            setTextColor(DalilPalette.INK); setHintTextColor(DalilPalette.MUTED); textSize = DalilType.BODY
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
             background = dalilFieldDrawable(d, 14f)
         }
         stage.addView(field, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
