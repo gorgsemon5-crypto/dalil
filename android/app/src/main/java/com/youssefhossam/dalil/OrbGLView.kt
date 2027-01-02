@@ -121,7 +121,8 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
         private var uAlphaMul = 0
 
         private var shellBuffer: FloatBuffer? = null
-        private var shellCount = 0
+        private var indexBuffer: java.nio.IntBuffer? = null
+        private var indexCount = 0
         private var quadBuffer: FloatBuffer? = null
 
         private var viewW = 1
@@ -309,7 +310,9 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             GLES30.glEnableVertexAttribArray(aPos)
             shellBuffer?.let {
                 GLES30.glVertexAttribPointer(aPos, 2, GLES30.GL_FLOAT, false, 0, it)
-                GLES30.glDrawArrays(GLES30.GL_POINTS, 0, shellCount)
+                indexBuffer?.let { idx ->
+                    GLES30.glDrawElements(GLES30.GL_TRIANGLES, indexCount, GLES30.GL_UNSIGNED_INT, idx)
+                }
             }
             GLES30.glDisableVertexAttribArray(aPos)
             GLES30.glDisable(GLES30.GL_BLEND)
@@ -380,19 +383,40 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             return if (dark) floatArrayOf(0.96f, 0.98f, 1f) else floatArrayOf(0.06f, 0.09f, 0.10f)
         }
 
-        /** theta, phi per point: the grid, generated once and uploaded. */
+        /**
+         * A real mesh, not a cloud of points: a sphere of NLON by NLAT quads, each vertex carrying the
+         * theta and phi it came from. The threads are drawn in the fragment shader from those two
+         * numbers, so a line lies on the surface and takes the surface's light.
+         */
         private fun uploadPoints() {
-            val shell = FloatArray(NLON * NLAT * 2)
+            val verts = FloatArray((NLON + 1) * (NLAT + 1) * 2)
             var k = 0
-            for (j in 0 until NLAT) {
-                val phi = (j + 0.5) / NLAT * Math.PI
-                for (i in 0 until NLON) {
-                    shell[k++] = ((i + 0.5) / NLON * 2.0 * Math.PI).toFloat()
-                    shell[k++] = phi.toFloat()
+            for (j in 0..NLAT) {
+                val phi = j.toDouble() / NLAT * Math.PI
+                for (i in 0..NLON) {
+                    verts[k++] = (i.toDouble() / NLON * 2.0 * Math.PI).toFloat()
+                    verts[k++] = phi.toFloat()
                 }
             }
-            shellCount = NLON * NLAT
-            shellBuffer = shell.toBuffer()
+            shellBuffer = verts.toBuffer()
+
+            // Two triangles per quad. 512 by 256 is 131k vertices, past a 16 bit index, so the indices
+            // are 32 bit: ES3 takes them and the buffer is built once.
+            val indices = IntArray(NLON * NLAT * 6)
+            var t = 0
+            for (j in 0 until NLAT) {
+                for (i in 0 until NLON) {
+                    val a = j * (NLON + 1) + i
+                    val b = a + 1
+                    val c = (j + 1) * (NLON + 1) + i
+                    val d = c + 1
+                    indices[t++] = a; indices[t++] = c; indices[t++] = b
+                    indices[t++] = b; indices[t++] = c; indices[t++] = d
+                }
+            }
+            indexCount = indices.size
+            indexBuffer = ByteBuffer.allocateDirect(indices.size * 4)
+                .order(ByteOrder.nativeOrder()).asIntBuffer().apply { put(indices); position(0) }
         }
 
         private fun FloatArray.toBuffer(): FloatBuffer =
@@ -420,8 +444,8 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
     }
 
     companion object {
-        private const val NLON = 720
-        private const val NLAT = 320
+        private const val NLON = 512
+        private const val NLAT = 256
 
         /**
          * A GL orb on a phone, the Canvas orb everywhere else.
@@ -440,13 +464,15 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
             uniform float uTime;
             uniform float uLevel;
             uniform float uFlare;
-            uniform float uSize;
             uniform float uRadius;
-            uniform vec2  uResolution;
             uniform float uSpin;
-            uniform vec4  uInk;
+            uniform vec2  uResolution;
             in vec2 aPos;                 // theta, phi
-            out vec4 vColor;
+            out vec2  vUv;
+            out vec3  vNormal;
+            out vec3  vView;
+            out float vFold;
+            out float vWave;
 
             float waveAt(float theta, float phi) {
                 return 0.65 * sin(3.0 * theta + 1.7 * sin(2.0 * phi))
@@ -464,29 +490,31 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 return vec3(nv.x * ct - b0z * st, b0y, nv.x * st + b0z * ct);
             }
 
-            float signedFold(vec3 b, vec3 fn, float theta, float phi) {
-                return dot(b, fn) + 0.22 * sin(2.0 * theta + 0.6) * sin(phi) - 0.12;
-            }
-
-            vec3 surfaceAt(float theta, float phi, float amp, vec3 fn) {
+            vec3 surfaceAt(float theta, float phi, float depth, float amp, vec3 fn) {
                 vec3 b = vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta));
-                float s = signedFold(b, fn, theta, phi);
-                // One gentle fold: enough to bend the limb, not enough to break the sphere.
-                float fold = 0.055 * exp(-abs(s) / 0.22);
-                float rr = 1.0 + fold + amp * waveAt(theta, phi);
-                return b * rr;
+                float s = dot(b, fn) + 0.22 * sin(2.0 * theta + 0.6) * sin(phi) - 0.12;
+                float fold = depth * exp(-abs(s) / 0.22);
+                return b * (1.0 + fold + amp * waveAt(theta, phi));
             }
 
             void main() {
                 float theta = aPos.x;
                 float phi   = aPos.y;
-                float amp = 0.022 * (1.0 + 0.6 * uLevel) + 0.006 * uFlare;
                 float turn = uTime * 0.1570796 * uSpin;
 
+                // The voice: a loud word deepens the fold and sends a wave out from the middle of the
+                // body to its limb, and silence falls back to a slow breath rather than a still frame.
+                float breath = 0.006 * sin(uTime * 1.4);
+                float depth = 0.055 + 0.115 * uLevel + 0.02 * uFlare;
+                float amp = 0.018 + 0.030 * uLevel + breath;
+                float travel = 0.020 * uLevel
+                             * sin(10.0 * (length(vec2(theta, phi)) - uTime * 1.6));
+                amp += travel;
+
                 vec3 fn = foldNormal(turn);
-                vec3 p = surfaceAt(theta, phi, amp, fn);
-                vec3 pt = surfaceAt(theta + 0.02, phi, amp, fn) - p;
-                vec3 pp = surfaceAt(theta, phi + 0.02, amp, fn) - p;
+                vec3 p = surfaceAt(theta, phi, depth, amp, fn);
+                vec3 pt = surfaceAt(theta + 0.02, phi, depth, amp, fn) - p;
+                vec3 pp = surfaceAt(theta, phi + 0.02, depth, amp, fn) - p;
                 vec3 n = normalize(cross(pt, pp));
 
                 float ca = cos(-0.349), sa = sin(-0.349);
@@ -496,51 +524,62 @@ class OrbGLView(context: Context) : GLSurfaceView(context) {
                 n = vec3(n.x * ct + n.z * st, n.y, -n.x * st + n.z * ct);
                 n = vec3(n.x, n.y * ca - n.z * sa, n.y * sa + n.z * ca);
 
-                if (p.z < 0.0) {
-                    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-                    gl_PointSize = 0.0;
-                    vColor = vec4(0.0);
-                    return;
-                }
+                vUv = vec2(theta / 6.2831853, phi / 3.1415926);
+                vNormal = n;
+                vView = normalize(-p);
+                float s = dot(vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta)), fn)
+                        + 0.22 * sin(2.0 * theta + 0.6) * sin(phi) - 0.12;
+                vFold = s;
+                vWave = amp;
 
-                vec3 L = normalize(vec3(-0.4, 0.55, 0.73));
-                float lam = max(0.0, dot(n, L));
-                float fres = pow(1.0 - abs(n.z), 2.2);
-                float rim = pow(1.0 - abs(n.z), 3.0);
-                float sFold = signedFold(vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta)), fn, theta, phi);
-                float band = exp(-abs(sFold) / 0.42);
-                float darkSheet = smoothstep(0.0, 0.30, sFold);
-                float bright = (0.05 + 1.10 * fres + 0.18 * pow(lam, 2.0) + 0.55 * rim + 1.15 * band)
-                             * (1.0 - 0.92 * darkSheet)
-                             * (1.0 + 0.35 * uFlare)
-                             * (0.35 + 0.65 * sin(phi));
-
-                // The limb: a thread fades out at the silhouette instead of being cut off, so no point
-                // strays outside the sphere and none ends in a hard step.
-                float limb = smoothstep(1.0, 0.90, length(p.xy));
-                bright *= limb;
-
-                float depth = clamp((p.z + 1.0) * 0.5, 0.0, 1.0);
-                vec2 screen = p.xy * (0.86 + 0.14 * depth) * uRadius;
-                gl_Position = vec4(screen / (uResolution * 0.5), 0.0, 1.0);
-                gl_PointSize = uSize * (0.75 + 0.5 * depth);
-                vColor = vec4(uInk.rgb, clamp(bright, 0.0, 1.0));
+                gl_Position = vec4(p.xy * uRadius / (uResolution * 0.5), 0.0, 1.0);
             }
         """.trimIndent()
 
         private const val SHELL_FRAGMENT = """#version 300 es
             precision highp float;
-            in vec4 vColor;
+            uniform vec4  uInk;
+            uniform float uTime;
+            uniform float uLevel;
+            in vec2  vUv;
+            in vec3  vNormal;
+            in vec3  vView;
+            in float vFold;
+            in float vWave;
             out vec4 fragColor;
 
+            // The threads: a grid in uv, one pixel wide, antialiased by how fast the coordinate changes.
+            float grid(vec2 uv, vec2 count, float width) {
+                vec2 g = fract(uv * count);
+                vec2 d = min(g, 1.0 - g);
+                vec2 w = fwidth(uv * count) * width;
+                vec2 l = 1.0 - smoothstep(vec2(0.0), w, d);
+                return max(l.x, l.y);
+            }
+
             void main() {
-                // A round, soft dot: a thread, not a square.
-                vec2 d = gl_PointCoord - vec2(0.5);
-                float r = length(d);
-                if (r > 0.5) discard;
-                float soft = smoothstep(0.5, 0.16, r);
-                // Premultiplied additive: the colour carries the light, the alpha carries the glow.
-                fragColor = vec4(vColor.rgb * vColor.a * soft, vColor.a * soft);
+                vec3 n = normalize(vNormal);
+                vec3 v = normalize(vView);
+                vec3 l = normalize(vec3(-0.40, 0.55, 0.73));
+
+                float lam = max(dot(n, l), 0.0);
+                float fres = pow(1.0 - abs(dot(n, v)), 2.2);
+                float rim = pow(1.0 - abs(dot(n, v)), 3.2);
+
+                // The two sheets: one turned away from the light goes black, and the crease is the edge
+                // between them. Same shape as the reference, now on a real surface.
+                float darkSheet = smoothstep(0.0, 0.30, vFold);
+                float lit = (0.10 + 0.85 * lam + 0.55 * fres + 0.75 * rim) * (1.0 - 0.94 * darkSheet);
+
+                // A thread carries light because it is a thread, not because it is a point: the line is
+                // the emissive, and the surface underneath stays nearly black.
+                float threads = grid(vUv, vec2(512.0, 256.0), 1.0);
+                float band = exp(-abs(vFold) / 0.42);
+
+                vec3 base = vec3(0.02);
+                vec3 colour = base * lit + uInk.rgb * (threads * lit * (0.55 + 0.9 * band) + 0.06 * threads);
+                float alpha = clamp(threads * 0.9 + lit * 0.10, 0.0, 1.0) * smoothstep(0.0, 0.05, threads + lit * 0.15);
+                fragColor = vec4(colour * alpha, alpha);
             }
         """.trimIndent()
 

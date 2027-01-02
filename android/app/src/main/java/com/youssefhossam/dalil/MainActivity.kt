@@ -569,7 +569,7 @@ class MainActivity : Activity() {
             setFadingEdgeLength(dp(28f))
             // The fade is drawn against this view's own colour: without a background there is nothing
             // to fade into, and the row ends in a hard cut at the margin.
-            background = android.graphics.drawable.ColorDrawable(DalilPalette.page(d))
+            background = android.graphics.drawable.ColorDrawable(DalilPalette.page(darkNow))
             addView(suggestionRow)
         }
         dock.addView(suggestionScroll, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4f) })
